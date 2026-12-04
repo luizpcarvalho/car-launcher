@@ -35,6 +35,7 @@ dependencies {
     api(project(":core:common"))
     api(project(":core:data"))
     api(project(":core:ui"))
+    implementation(project(":core:location"))
     implementation(project(":feature:launcher"))
 
     api(platform(libs.androidx.compose.bom))

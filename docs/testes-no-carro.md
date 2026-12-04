@@ -42,6 +42,27 @@
 - [ ] Sem nenhum app tocando: card "Nenhuma mídia tocando" (sem crash)
 - [ ] Metadados nulos/capa gigante não causam crash nem OOM
 
+### Localização (Etapa 4)
+> Por ora nenhuma tela consome os fixes (o velocímetro chega na Etapa 5).
+> Validar por enquanto via `adb logcat | grep -i carlauncher` ou aguardando
+> o dashboard. O fluxo de permissão já pode ser testado em Configurações.
+
+- [ ] Configurações → Localização → "Permitir": diálogo do sistema aparece
+      e o estado muda para "concedida" (em ROM com diálogo bugado:
+      `adb shell pm grant app.carlauncher.debug android.permission.ACCESS_FINE_LOCATION`)
+- [ ] Fonte "GPS do sistema": após conceder, fixes começam a fluir
+      (logcat/`GpsStatus`: PermissionMissing → Acquiring → Ok)
+- [ ] Fixes param por > 3 s (túnel/estacionamento): status vira `Stale`
+- [ ] Precisão ruim (> ~30 m) é descartada sem quebrar o fluxo
+- [ ] Fonte "Replay de GPX": "Escolher arquivo GPX" via SAF, selecionar um
+      .gpx, ajustar velocidade 1x/2x/5x/10x — fixes no ritmo dos timestamps
+- [ ] Fonte "Rota simulada": fixes fluem na geometria de demonstração
+      (~36 km/h por padrão)
+- [ ] Trocar de fonte nas configurações não derruba o app; voltar para
+      "GPS do sistema" retoma o GPS normalmente
+- [ ] Reiniciar o app: última posição conhecida persistida (base da câmera
+      do mapa na Etapa 6+)
+
 ### GPS / Mapa / Navegação
 - _(preencher nas etapas correspondentes)_
 

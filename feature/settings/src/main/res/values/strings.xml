@@ -9,4 +9,17 @@
     <string name="sort_alphabetical">Ordem alfabética</string>
     <string name="sort_most_used">Mais usados</string>
     <string name="sort_recent">Recentes</string>
+    <string name="settings_location">Localização</string>
+    <string name="location_permission_granted">Permissão de localização concedida</string>
+    <string name="location_permission_missing">Permissão de localização não concedida</string>
+    <string name="location_permission_request">Permitir</string>
+    <string name="location_source">Fonte de localização</string>
+    <string name="location_source_system">GPS do sistema</string>
+    <string name="location_source_replay">Replay de GPX</string>
+    <string name="location_source_simulated">Rota simulada</string>
+    <string name="location_choose_gpx">Escolher arquivo GPX</string>
+    <string name="location_no_gpx">Nenhum GPX selecionado.</string>
+    <string name="location_gpx_selected">GPX selecionado.</string>
+    <string name="location_replay_speed">Velocidade do replay</string>
+    <string name="location_sim_speed">Velocidade simulada</string>
 </resources>

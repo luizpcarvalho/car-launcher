@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.4.0] — 2026-12-04 — Etapa 4: Localização
+
+### Adicionado
+- `core:model`: `LocationSourceMode` (SYSTEM/REPLAY_GPX/SIMULATED_ROUTE),
+  `GnssLocationSource` (satélites) e `start()`/`stop()` na interface
+  `LocationSource` (RNF-06: GPS só roda quando alguém precisa).
+- `core:common/geo/SunCalc`: nascer/pôr do sol offline pelo algoritmo NOAA
+  (`sunTimesUtc`, `isDaylight`) — base do modo claro/escuro automático (4.6).
+- `core:common/location`: `GpxParser` (GPX→`GpxFix`, XXE-safe),
+  `TrackInterpolator` (avanço determinístico sobre polilinha) e
+  `GeoFixSmoothing` (velocidade < ~2 km/h zerada, rumo só ≥ ~2 m/s,
+  filtro de precisão configurável) — tarefas 4.2/4.3.
+- `core:data`: `LocationPreferences` (modo, caminho GPX, velocidades de
+  replay/simulação) e `LastLocationStore` (último fix em DataStore, 4.5).
+- `core:location`: `SystemLocationSource` (LocationManager GPS a 1 s,
+  `GnssStatus.Callback` para satélites, watchdog de 3 s → `GpsStatus.Stale`,
+  suavização + persistência do último fix); `ReplayLocationSource`
+  (GPX local ou `content://` do SAF, replay 1×–10×); `SimulatedRouteSource`
+  + `SimulatedRouteFactory` (geometria de demonstração até a Etapa 10);
+  `RoutedLocationSource` (ponto único de injeção que troca a fonte ativa
+  via `flatMapLatest`) e módulo Hilt `LocationModule`.
+- `core:location/ui`: `rememberLocationPermissionState` +
+  `hasLocationPermission` (fluxo de permissão Compose, tarefa 4.4).
+- `feature:settings`: seção "Localização" com status/botão de permissão,
+  seleção de fonte, seletor SAF de GPX (com permissão persistida) e
+  velocidades de replay (1×–10×) e rota simulada (km/h).
+
+### Alterado
+- `feature:settings` passou a depender de `core:location`; `core:location`
+  ganhou Hilt, Compose e dependência de `core:data`.
+- `versionName` 0.3.0 → 0.4.0, `versionCode` 3 → 4.
+
+### Testes
+- `SunCalcTest` (referência NOAA de 5 datas/locais do Brasil, tolerância
+  de 3 min), `GpxParserTest`, `TrackInterpolatorTest` (determinismo,
+  fim de trajeto, rumo por segmento) e `GeoFixSmoothingTest`.
+
+### Pendências 🧑
+- Nenhuma tela consome fixes ainda (velocímetro é Etapa 5); validar GPS
+  real, replay e troca de fontes na unidade — ver
+  `docs/testes-no-carro.md` §Localização.
+
 ## [0.3.0] — 2026-12-04 — Etapa 3: Mídia
 
 ### Adicionado

@@ -1,0 +1,14 @@
+{
+  "version": 8,
+  "name": "CarLauncher Dark",
+  "sources": {
+    "protomaps": {
+      "type": "vector",
+      "url": "pmtiles://{{PMTILES_URL}}",
+      "attribution": "© OpenStreetMap contributors · Protomaps"
+    }
+  },
+  "glyphs": "{{GLYPHS_URL}}/{fontstack}/{range}.pbf",
+  "sprite": "{{SPRITE_URL}}/sprite",
+  "layers": []
+}

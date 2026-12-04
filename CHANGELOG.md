@@ -1,5 +1,44 @@
 # Changelog
 
+## [Não lançado] — Etapa 6: Pipeline de dados (parcial 🧑)
+
+### Adicionado
+- `tools/data-pipeline/`: pipeline reproduzível do pacote offline do
+  Brasil — `Dockerfile` (Valhalla **3.9.2** = submodule do
+  `valhalla-mobile` 0.6.6, pmtiles CLI, osmium/pyosmium), `Makefile`
+  (`download`, `valhalla`, `map`, `search`, `manifest`, `verify`,
+  `all`, `install`), `pipeline.env` com versões/URLs fixadas.
+- `scripts/download.sh`: extrato `brazil-latest.osm.pbf` do Geofabrik +
+  arquivo `.meta` com data/Last-Modified/SHA-256 (6.2).
+- `scripts/valhalla_tiles.sh`: `valhalla_build_config` +
+  `valhalla_build_tiles` + `valhalla_build_extract` →
+  `brasil.valhalla.tar` (arquivo único para `adb push`, ADR 0004).
+- `scripts/map_assets.sh`: `pmtiles extract` do build diário Protomaps
+  por bbox (lon −74,0 a −34,7; lat −34,0 a 5,4), glyphs Noto Sans
+  (0–255), sprites e estilos `light.json`/`dark.json` com placeholders
+  `{{PMTILES_URL}}`/`{{GLYPHS_URL}}`/`{{SPRITE_URL}}` (6.4/6.5).
+- `scripts/build_places_db.py`: índice `places.db` SQLite+FTS5
+  (`unicode61 remove_diacritics 2`) com localidades, ruas/rodovias,
+  POIs e endereços; normalização pt-BR (minúsculas, sem acentos,
+  abreviações) e peso de `importance` para ranking (6.6, R11).
+- `scripts/make_manifest.py`: `manifest.json` com região, data do
+  extrato, versões, bbox e SHA-256 de cada arquivo (6.7).
+- `scripts/verify_pack.py`: confere checksums, 20 consultas ouro
+  (`tests/golden_queries.json`), cabeçalho/bbox do PMTiles e rota de
+  teste BH→Contagem via `valhalla_service` com `--valhalla` (6.8).
+- `install_to_device.sh`: `adb push` do pacote para
+  `/sdcard/Android/data/{APP_ID}/files/maps/brasil/` (6.9).
+- `docs/data-pipeline.md`: medições reais (471 GB livres, Docker
+  29.x/WSL2), requisitos (~50 GB, ≥16 GB RAM, ~3–8 h), procedimento de
+  atualização e licenças (6.10).
+- ADR `0004-pipeline-dados.md`: PMTiles extract vs. Planetiler e tiles
+  Valhalla em arquivo único.
+
+### Pendências 🧑
+- Geração completa do pacote (`make docker-build && make all`) —
+  horas de CPU; `make verify` e `make install` na unidade antes de
+  marcar a etapa como concluída.
+
 ## [0.5.0] — 2026-12-04 — Etapa 5: Dashboard, medidores e viagens
 
 ### Adicionado

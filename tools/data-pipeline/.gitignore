@@ -1,0 +1,4 @@
+work/
+pack/
+*.osm.pbf
+__pycache__/

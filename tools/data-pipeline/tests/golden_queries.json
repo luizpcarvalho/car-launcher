@@ -1,0 +1,22 @@
+[
+  { "q": "sao paulo", "expect": "place/city" },
+  { "q": "rio de janeiro", "expect": "place/city" },
+  { "q": "belo horizonte", "expect": "place/city" },
+  { "q": "curitiba", "expect": "place/city" },
+  { "q": "porto alegre", "expect": "place/city" },
+  { "q": "salvador", "expect": "place/city" },
+  { "q": "recife", "expect": "place/city" },
+  { "q": "fortaleza", "expect": "place/city" },
+  { "q": "brasilia", "expect": "place/city" },
+  { "q": "manaus", "expect": "place/city" },
+  { "q": "avenida paulista", "expect": "road/" },
+  { "q": "rodovia fernão dias", "expect": "road/" },
+  { "q": "br 040", "expect": "road/" },
+  { "q": "posto ipiranga", "expect": "poi/" },
+  { "q": "hospital das clinicas", "expect": "poi/" },
+  { "q": "shopping patio", "expect": "poi/" },
+  { "q": "aeroporto guarulhos", "expect": "poi/" },
+  { "q": "igreja nossa senhora", "expect": "poi/" },
+  { "q": "universidade federal", "expect": "poi/" },
+  { "q": "mercado municipal", "expect": "poi/" }
+]

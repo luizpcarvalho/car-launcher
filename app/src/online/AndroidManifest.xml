@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Variante `online`: habilita SOMENTE o recurso opcional de clima (RF-14).
+         A variante `offline` (padrao) nao declara INTERNET (RNF-01). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+</manifest>

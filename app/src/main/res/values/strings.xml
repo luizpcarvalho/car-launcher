@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Car Launcher</string>
+    <string name="placeholder_subtitle">Fundacao do projeto (Etapa 1)</string>
+    <string name="placeholder_button">Em breve</string>
+</resources>

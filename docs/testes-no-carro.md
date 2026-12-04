@@ -28,7 +28,21 @@
 - [ ] Confirmar que o app abre e a tela aparece
 - [ ] (Quando houver device profile real) re-rodar `tools/device-probe.sh`
 
-### Mídia / GPS / Mapa / Navegação
+### Mídia (Etapa 3)
+- [ ] Ativar o acesso do launcher em
+      Configurações do sistema → Notificações → acesso às notificações
+      (ou via `adb shell cmd notification allow_listener app.carlauncher/app.carlauncher.feature.media.data.MediaNotificationListener`;
+      em debug o pacote é `app.carlauncher.debug` — o card mostra o comando exato)
+- [ ] Tocar música em app local e via Bluetooth → card mostra título/artista/capa
+- [ ] Play/pause/próxima/anterior funcionam nos dois casos
+- [ ] Barra de progresso acompanha e não pula ao pausar/retomar
+- [ ] Toque no card abre o player; toque na capa abre o app de origem
+- [ ] Com 2 apps tocando, o card alterna para o que está tocando
+- [ ] Sem permissão: card explicativo com botão de ativação aparece
+- [ ] Sem nenhum app tocando: card "Nenhuma mídia tocando" (sem crash)
+- [ ] Metadados nulos/capa gigante não causam crash nem OOM
+
+### GPS / Mapa / Navegação
 - _(preencher nas etapas correspondentes)_
 
 ### Estabilidade

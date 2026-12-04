@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_card_playing">Tocando</string>
+    <string name="media_empty">Nenhuma mídia tocando</string>
+    <string name="media_permission_title">Acesso à mídia</string>
+    <string name="media_permission_message">Para mostrar e controlar a música de outros apps, ative o acesso às notificações do Car Launcher nas configurações do sistema.</string>
+    <string name="media_permission_button">Ativar acesso</string>
+    <string name="media_permission_adb_hint">Sem a tela de configurações, libere via ADB: %1$s</string>
+    <string name="media_play">Tocar</string>
+    <string name="media_pause">Pausar</string>
+    <string name="media_next">Próxima faixa</string>
+    <string name="media_previous">Faixa anterior</string>
+    <string name="media_open_app">Abrir app de origem</string>
+    <string name="media_open_player">Abrir player</string>
+    <string name="media_unknown_artist">Artista desconhecido</string>
+    <string name="media_unknown_title">Faixa desconhecida</string>
+    <string name="media_seek">Posição na faixa</string>
+    <string name="player_title">Player</string>
+    <string name="player_back">Voltar</string>
+</resources>

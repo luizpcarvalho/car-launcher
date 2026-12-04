@@ -55,6 +55,7 @@ import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.launcher.LauncherUiState
 import app.carlauncher.feature.launcher.LauncherViewModel
 import app.carlauncher.feature.launcher.R
+import app.carlauncher.feature.media.ui.MediaCard
 
 /**
  * Tela HOME do launcher (Etapa 2): barra de status, busca, dock de
@@ -65,6 +66,7 @@ import app.carlauncher.feature.launcher.R
 @Composable
 fun LauncherScreen(
     onOpenSettings: () -> Unit,
+    onOpenPlayer: () -> Unit,
     viewModel: LauncherViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -74,6 +76,8 @@ fun LauncherScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         StatusBar(onOpenSettings = onOpenSettings)
+        // Card de midia da Etapa 3; o dashboard (Etapa 5) reutiliza o mesmo card.
+        MediaCard(onOpenPlayer = onOpenPlayer, modifier = Modifier.padding(horizontal = 12.dp))
         SearchBar(
             query = state.query,
             onQueryChange = viewModel::onQueryChange,

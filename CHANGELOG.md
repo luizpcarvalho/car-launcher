@@ -1,5 +1,46 @@
 # Changelog
 
+## [0.3.0] — 2026-12-04 — Etapa 3: Mídia
+
+### Adicionado
+- `feature:media`: `MediaNotificationListener` (NotificationListenerService
+  que só existe para liberar `MediaSessionManager.getActiveSessions`, tarefa
+  3.1) declarado no manifest do módulo.
+- `MediaSessionRegistry`: observa sessões ativas e callbacks de
+  `MediaController` (metadata/estado), expondo `sessions` + `updates`.
+- `MediaRepository`: regra de seleção de sessão ativa (toca > última que
+  tocou > vazio), `MediaUiState` (PermissionMissing/Empty/Active),
+  transporte play/pause/próxima/anterior/seek filtrado por
+  `PlaybackState.getActions()` e `openSourceApp` (tarefas 3.2–3.4).
+- Posição estimada sem polling: `playbackPositionMs` +
+  `PlaybackPosition` em `core:common` (tarefa 3.5); UI avança a cada 500 ms.
+- Capa com fallback `ALBUM_ART` → `ART` → `ART_URI`, reduzida a ≤ 512 px
+  (`AlbumArtLoader`, tarefa 3.8).
+- UI: `MediaCard` compacto (usado na `LauncherScreen`), `PlayerScreen`
+  em tela cheia com seek, metadados e "abrir app de origem" (tarefa 3.6).
+- Estado sem permissão com botão para
+  `ACTION_NOTIFICATION_LISTENER_SETTINGS` + comando adb exato do componente
+  (tarefa 3.7).
+- `core:common/media`: `MediaPlayState`, `MediaSessionSnapshot`,
+  `MediaSessionSelector` (função pura, testada em JVM).
+
+### Alterado
+- `feature:launcher` agora depende de `feature:media` e hospeda o `MediaCard`
+  abaixo da barra de status; rota `player` adicionada ao `AppNavHost`.
+- `feature:media` ganhou Hilt, lifecycle-compose e o serviço de listener;
+  `feature:launcher` passou a depender dele para hospedar o `MediaCard`.
+- `versionName` 0.2.0 → 0.3.0, `versionCode` 2 → 3.
+
+### Testes
+- `MediaSessionSelectorTest` (9 cenários: tocando/pausada/parada/erro,
+  estabilidade com múltiplas sessões) e `PlaybackPositionTest` (avanço,
+  velocidade, limites).
+
+### Pendências 🧑
+- Validar com apps reais (Bluetooth e local) na unidade — ver
+  `docs/testes-no-carro.md`, seção Mídia.
+- Risco R4 (tela de acesso a notificações na ROM) continua PENDENTE.
+
 ## [0.2.0] — 2026-12-04 — Etapa 2: Launcher base
 
 ### Adicionado

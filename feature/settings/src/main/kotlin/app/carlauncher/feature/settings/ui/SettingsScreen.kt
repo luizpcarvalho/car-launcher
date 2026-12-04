@@ -94,6 +94,19 @@ fun SettingsScreen(
                 )
             }
             item {
+                AppearanceSection(
+                    current = state.themeMode,
+                    onSelect = viewModel::onThemeModeChange,
+                )
+            }
+            item {
+                TripsSection(
+                    trips = state.trips,
+                    onExport = viewModel::exportTripGpx,
+                    fileNameFor = viewModel::gpxFileName,
+                )
+            }
+            item {
                 Text(
                     text = stringResource(R.string.settings_hidden_apps),
                     style = MaterialTheme.typography.titleMedium,

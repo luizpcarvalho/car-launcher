@@ -7,6 +7,9 @@ import android.os.StrictMode
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.carlauncher.core.ui.theme.CarLauncherTheme
 import app.carlauncher.safety.CrashGuard
 import app.carlauncher.ui.AppNavHost
@@ -19,12 +22,15 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var crashGuard: CrashGuard
 
+    private val themeViewModel: ThemeViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableStrictModeInDebug()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            CarLauncherTheme {
+            val darkTheme by themeViewModel.darkTheme.collectAsStateWithLifecycle()
+            CarLauncherTheme(darkTheme = darkTheme) {
                 if (crashGuard.shouldEnterSafeMode()) {
                     SafetyScreen(
                         onOpenOriginalLauncher = ::openOriginalLauncher,

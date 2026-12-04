@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
 }
 
 android {
@@ -34,6 +36,7 @@ dependencies {
     api(project(":core:ui"))
     api(project(":core:location"))
     api(project(":core:data"))
+    implementation(project(":feature:media"))
 
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.ui)
@@ -41,6 +44,11 @@ dependencies {
     api(libs.androidx.compose.ui.tooling.preview)
     api(libs.androidx.lifecycle.runtime.compose)
     api(libs.androidx.lifecycle.viewmodel.compose)
+    api(libs.androidx.activity.compose)
+
+    implementation(libs.hilt.android)
+    implementation(libs.hilt.navigation.compose)
+    ksp(libs.hilt.compiler)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)

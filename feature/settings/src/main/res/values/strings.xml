@@ -22,4 +22,13 @@
     <string name="location_gpx_selected">GPX selecionado.</string>
     <string name="location_replay_speed">Velocidade do replay</string>
     <string name="location_sim_speed">Velocidade simulada</string>
+    <string name="settings_appearance">Aparência</string>
+    <string name="theme_system">Seguir o sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="theme_auto_suncalc">Automático (sol)</string>
+    <string name="settings_trips">Viagens gravadas</string>
+    <string name="settings_no_trips">Nenhuma viagem gravada ainda.</string>
+    <string name="trip_row_summary">%1$s — %2$s • %3$d pontos</string>
+    <string name="trip_export_gpx">Exportar GPX</string>
 </resources>

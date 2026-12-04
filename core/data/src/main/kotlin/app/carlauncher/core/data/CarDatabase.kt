@@ -4,17 +4,28 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import app.carlauncher.core.data.dao.AppUsageDao
 import app.carlauncher.core.data.dao.FavoriteAppDao
 import app.carlauncher.core.data.dao.HiddenAppDao
+import app.carlauncher.core.data.dao.TripDao
 import app.carlauncher.core.data.entity.AppUsageEntity
 import app.carlauncher.core.data.entity.FavoriteAppEntity
 import app.carlauncher.core.data.entity.HiddenAppEntity
+import app.carlauncher.core.data.entity.TrackPointEntity
+import app.carlauncher.core.data.entity.TripEntity
 
 @Database(
-    entities = [FavoriteAppEntity::class, HiddenAppEntity::class, AppUsageEntity::class],
-    version = 1,
-    exportSchema = false,
+    entities = [
+        FavoriteAppEntity::class,
+        HiddenAppEntity::class,
+        AppUsageEntity::class,
+        TripEntity::class,
+        TrackPointEntity::class,
+    ],
+    version = 2,
+    exportSchema = true,
 )
 abstract class CarDatabase : RoomDatabase() {
     abstract fun favoriteAppDao(): FavoriteAppDao
@@ -23,7 +34,41 @@ abstract class CarDatabase : RoomDatabase() {
 
     abstract fun appUsageDao(): AppUsageDao
 
+    abstract fun tripDao(): TripDao
+
     companion object {
+        /** v1 -> v2: cria `trips` e `track_points` (Etapa 5, tarefa 5.4). */
+        private val MIGRATION_1_2 =
+            object : Migration(1, 2) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL(
+                        "CREATE TABLE IF NOT EXISTS `trips` (" +
+                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "`startTimeMs` INTEGER NOT NULL, " +
+                            "`endTimeMs` INTEGER NOT NULL, " +
+                            "`pointCount` INTEGER NOT NULL, " +
+                            "`distanceM` REAL NOT NULL)",
+                    )
+                    db.execSQL(
+                        "CREATE TABLE IF NOT EXISTS `track_points` (" +
+                            "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "`tripId` INTEGER NOT NULL, " +
+                            "`seq` INTEGER NOT NULL, " +
+                            "`lat` REAL NOT NULL, " +
+                            "`lon` REAL NOT NULL, " +
+                            "`eleM` REAL, " +
+                            "`speedMps` REAL, " +
+                            "`timeMs` INTEGER NOT NULL, " +
+                            "FOREIGN KEY(`tripId`) REFERENCES `trips`(`id`) " +
+                            "ON UPDATE NO ACTION ON DELETE CASCADE)",
+                    )
+                    db.execSQL(
+                        "CREATE INDEX IF NOT EXISTS `index_track_points_tripId` " +
+                            "ON `track_points`(`tripId`)",
+                    )
+                }
+            }
+
         @Volatile
         private var instance: CarDatabase? = null
 
@@ -35,7 +80,8 @@ abstract class CarDatabase : RoomDatabase() {
                             context.applicationContext,
                             CarDatabase::class.java,
                             "car_launcher.db",
-                        ).build()
+                        ).addMigrations(MIGRATION_1_2)
+                        .build()
                         .also { instance = it }
             }
     }

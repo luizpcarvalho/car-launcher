@@ -1,5 +1,58 @@
 # Changelog
 
+## [0.5.0] — 2026-12-04 — Etapa 5: Dashboard, medidores e viagens
+
+### Adicionado
+- `core:common/trips/TripLogic`: máquina de estados pura da gravação de
+  trajetos — inicia após ~5 s contínuos acima de ~5 km/h, encerra após
+  ~5 min parado, com decimação por distância/tempo (5.4).
+- `core:common/geo/GpxWriter`: exportação GPX 1.1 de trajetos (5.4).
+- `core:common/sensors/SensorMath`: `LowPassFilter` (passa-baixa) e
+  `CircularMean` (média circular de ângulos, com epsilon para vetores que
+  se anulam) — base dos medidores (5.3).
+- `core:model`: `DashboardCardId` (9 cards) e `AppThemeMode`
+  (SYSTEM/LIGHT/DARK/AUTO_SUNCALC).
+- `core:data`: Room v2 com `trips`/`track_points` (migração manual
+  `MIGRATION_1_2`, `exportSchema`), `TripRepository` (lotes em transação),
+  `DashboardPreferences` (ordem + cards desligados em DataStore),
+  `AppearancePreferences` (tema) e `WeatherCache` (último clima + hora).
+- `feature:dashboard` (novo módulo):
+  - `SensorRepository` — bússola (rotation vector + média circular +
+    declinação via `GeomagneticField`), inclinômetro (pitch/roll
+    passa-baixa) e força G (linear acceleration, com fallback para
+    acelerômetro bruto); `capabilities` para esconder o que o hardware
+    não tiver (5.3).
+  - `WeatherRepository` — Open-Meteo somente na variante `online`;
+    cache em DataStore, timeout curto, nunca bloqueia a UI; offline nem
+    declara INTERNET e o card não existe (5.7, RNF-01).
+  - `TripRecorder` — alimenta o `TripLogic` com os fixes da fonte ativa e
+    descarrega lotes para o Room a cada 10 s ou 50 pontos (5.4).
+  - `DashboardViewModel`/`DashboardUiState` e `DashboardCardsSection` —
+    fileira horizontal de cards abaixo da barra de status; GPS, sensores,
+    gravação e clima só rodam entre `ON_START`/`ON_STOP` (5.1/5.8).
+  - Cards: mídia (reuso do `MediaCard`), velocidade+GPS, relógio, viagem,
+    clima, bússola, inclinômetro, força G e altitude — com editor de cards
+    (ligar/desligar e reordenar, 5.5).
+- `feature:settings`: seção "Aparência" (tema manual/automático por sol/
+  sistema, 5.6) e "Viagens gravadas" (lista + exportação GPX via SAF, 5.4).
+- `app`: `ThemeViewModel` resolve o tema — AUTO_SUNCALC usa `SunCalc`
+  com a última posição conhecida (5.6).
+
+### Alterado
+- `LauncherScreen`: `MediaCard` solto substituído por
+  `DashboardCardsSection` (a mídia virou um dos cards).
+- `versionName` 0.4.0 → 0.5.0, `versionCode` 4 → 5.
+
+### Testes
+- `TripLogicTest` (início/fim por dwell, decimação), `GpxWriterTest` e
+  `SensorMathTest` (passa-baixa e média circular, incluindo vetores
+  opostos).
+
+### Pendências 🧑
+- Medidores estáveis na unidade, gravação de trajeto real (distância
+  confere com odômetro ~3%), clima online e tema automático — itens em
+  `docs/testes-no-carro.md` §Dashboard.
+
 ## [0.4.0] — 2026-12-04 — Etapa 4: Localização
 
 ### Adicionado

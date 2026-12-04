@@ -52,10 +52,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.carlauncher.core.model.AppSortMode
 import app.carlauncher.core.model.LauncherApp
 import app.carlauncher.core.ui.components.CarIconButton
+import app.carlauncher.feature.dashboard.ui.DashboardCardsSection
 import app.carlauncher.feature.launcher.LauncherUiState
 import app.carlauncher.feature.launcher.LauncherViewModel
 import app.carlauncher.feature.launcher.R
-import app.carlauncher.feature.media.ui.MediaCard
 
 /**
  * Tela HOME do launcher (Etapa 2): barra de status, busca, dock de
@@ -76,8 +76,9 @@ fun LauncherScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         StatusBar(onOpenSettings = onOpenSettings)
-        // Card de midia da Etapa 3; o dashboard (Etapa 5) reutiliza o mesmo card.
-        MediaCard(onOpenPlayer = onOpenPlayer, modifier = Modifier.padding(horizontal = 12.dp))
+        // Dashboard da Etapa 5: fileira de cards (midia, GPS, relogio,
+        // viagem, clima e medidores) logo abaixo da barra de status.
+        DashboardCardsSection(onOpenPlayer = onOpenPlayer)
         SearchBar(
             query = state.query,
             onQueryChange = viewModel::onQueryChange,

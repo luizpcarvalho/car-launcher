@@ -5,6 +5,7 @@ import app.carlauncher.core.data.CarDatabase
 import app.carlauncher.core.data.dao.AppUsageDao
 import app.carlauncher.core.data.dao.FavoriteAppDao
 import app.carlauncher.core.data.dao.HiddenAppDao
+import app.carlauncher.core.data.dao.TripDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -29,4 +30,7 @@ object DataModule {
 
     @Provides
     fun provideAppUsageDao(database: CarDatabase): AppUsageDao = database.appUsageDao()
+
+    @Provides
+    fun provideTripDao(database: CarDatabase): TripDao = database.tripDao()
 }

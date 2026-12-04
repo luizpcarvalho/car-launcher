@@ -63,6 +63,34 @@
 - [ ] Reiniciar o app: última posição conhecida persistida (base da câmera
       do mapa na Etapa 6+)
 
+### Dashboard (Etapa 5)
+- [ ] Fileira de cards aparece abaixo da barra de status: mídia,
+      velocidade, relógio, viagem, clima (só na variante online) e os
+      medidores que o hardware tiver
+- [ ] Velocímetro acompanha o GPS de verdade; parando, zera ou some
+      conforme a suavização; satélites contam no rodapé do card
+- [ ] Relógio 24h e data corretos; atualiza a cada segundo
+- [ ] Bússola: rumo casa com o sentido real de marcha (~dezenas de
+      graus de tolerância; calibração da bússola do carro ajuda)
+- [ ] Inclinômetro e força G respondem a curvas/freadadas/solavancos
+- [ ] Card de altitude bate com o GPS de referência (~±50 m)
+- [ ] Card de clima (variante online): temperatura e condição aparecem;
+      sem internet, mostra último valor com a hora da atualização
+- [ ] Gravação de viagem: acima de ~5 km/h por alguns segundos o card
+      mostra "Gravando viagem" e a distância acumulada
+- [ ] Após ~5 min parado a viagem encerra; em Configurações → Viagens
+      gravadas a viagem aparece com data/distância/pontos
+- [ ] "Exportar GPX": arquivo abre no visualizador de GPX de referência
+      e a distância bate com o odômetro dentro de ~3%
+- [ ] Editor de cards (⚙ no fim da fileira): desligar/reordenar cards
+      persiste após reiniciar o app
+- [ ] Cards de medidor somem quando o sensor não existe (sem cards
+      quebrados/"—" onde não deveria)
+- [ ] Tela apagada/ligada: GPS e sensores param e retomam (bateria)
+- [ ] Tema: manual claro/escuro aplica na hora; "Automático (sol)" troca
+      claro↔escuro perto do nascer/pôr do sol reais
+- [ ] Apagar a tela do carro (standby) e voltar: nada trava, cards voltam
+
 ### GPS / Mapa / Navegação
 - _(preencher nas etapas correspondentes)_
 

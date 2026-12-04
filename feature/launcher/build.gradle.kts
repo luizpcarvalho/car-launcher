@@ -36,6 +36,7 @@ dependencies {
     api(project(":core:ui"))
     implementation(project(":core:data"))
     implementation(project(":feature:media"))
+    implementation(project(":feature:dashboard"))
 
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.ui)

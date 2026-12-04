@@ -1,0 +1,167 @@
+package app.carlauncher.feature.settings.ui
+
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import app.carlauncher.core.data.entity.TripEntity
+import app.carlauncher.core.model.AppThemeMode
+import app.carlauncher.core.ui.components.CarCard
+import app.carlauncher.feature.settings.R
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.math.roundToInt
+
+private fun formatTripDate(epochMs: Long): String =
+    SimpleDateFormat("d/M/yyyy HH:mm", Locale("pt", "BR")).format(Date(epochMs))
+
+private fun formatTripDistance(distanceM: Double): String =
+    if (distanceM >= 1000) {
+        "${(distanceM / 1000 * 10).roundToInt() / 10.0} km"
+    } else {
+        "${distanceM.roundToInt()} m"
+    }
+
+/** Tema claro/escuro (Etapa 5, tarefa 5.6). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun AppearanceSection(
+    current: AppThemeMode,
+    onSelect: (AppThemeMode) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val label = stringResource(themeModeLabelRes(current))
+    CarCard {
+        Text(
+            text = stringResource(R.string.settings_appearance),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        ExposedDropdownMenuBox(
+            expanded = expanded,
+            onExpandedChange = { expanded = it },
+            modifier = Modifier.padding(top = 8.dp),
+        ) {
+            OutlinedButton(
+                onClick = { expanded = true },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(label)
+            }
+            ExposedDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+            ) {
+                AppThemeMode.entries.forEach { mode ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(themeModeLabelRes(mode))) },
+                        onClick = {
+                            onSelect(mode)
+                            expanded = false
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun themeModeLabelRes(mode: AppThemeMode): Int =
+    when (mode) {
+        AppThemeMode.SYSTEM -> R.string.theme_system
+        AppThemeMode.LIGHT -> R.string.theme_light
+        AppThemeMode.DARK -> R.string.theme_dark
+        AppThemeMode.AUTO_SUNCALC -> R.string.theme_auto_suncalc
+    }
+
+/**
+ * Lista de viagens gravadas + exportacao GPX via SAF
+ * (Etapa 5, tarefa 5.4).
+ */
+@Composable
+internal fun TripsSection(
+    trips: List<TripEntity>,
+    onExport: (Long, Uri) -> Unit,
+    fileNameFor: (TripEntity) -> String,
+) {
+    var pendingTrip by remember { mutableStateOf<TripEntity?>(null) }
+    val gpxExporter =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.CreateDocument("application/gpx+xml"),
+        ) { uri ->
+            val trip = pendingTrip
+            pendingTrip = null
+            if (uri != null && trip != null) onExport(trip.id, uri)
+        }
+    CarCard {
+        Text(
+            text = stringResource(R.string.settings_trips),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        if (trips.isEmpty()) {
+            Text(
+                text = stringResource(R.string.settings_no_trips),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        } else {
+            trips.take(MAX_TRIPS_SHOWN).forEach { trip ->
+                TripRow(
+                    trip = trip,
+                    onExport = {
+                        pendingTrip = trip
+                        gpxExporter.launch(fileNameFor(trip))
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TripRow(
+    trip: TripEntity,
+    onExport: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text =
+                stringResource(
+                    R.string.trip_row_summary,
+                    formatTripDate(trip.startTimeMs),
+                    formatTripDistance(trip.distanceM),
+                    trip.pointCount,
+                ),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f).padding(end = 8.dp),
+        )
+        OutlinedButton(onClick = onExport) {
+            Text(stringResource(R.string.trip_export_gpx))
+        }
+    }
+}
+
+private const val MAX_TRIPS_SHOWN = 10

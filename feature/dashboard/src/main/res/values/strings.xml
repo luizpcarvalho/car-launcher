@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Titulos dos cards -->
+    <string name="card_media">Mídia</string>
+    <string name="card_speed">Velocidade</string>
+    <string name="card_clock">Hora</string>
+    <string name="card_trip">Viagem</string>
+    <string name="card_weather">Clima</string>
+    <string name="card_compass">Bússola</string>
+    <string name="card_inclinometer">Inclinômetro</string>
+    <string name="card_gforce">Força G</string>
+    <string name="card_altitude">Altitude</string>
+
+    <!-- Editor de cards -->
+    <string name="card_editor_title">Personalizar cards</string>
+    <string name="card_move_up">Mover para cima</string>
+    <string name="card_move_down">Mover para baixo</string>
+
+    <!-- GPS / velocidade -->
+    <string name="gps_permission_missing">Permissão de localização ausente</string>
+    <string name="gps_provider_disabled">GPS desligado</string>
+    <string name="gps_acquiring">Procurando satélites…</string>
+    <string name="gps_stale">Sinal GPS perdido</string>
+    <string name="gps_satellites">%1$d satélites</string>
+    <string name="gps_ok">GPS ativo</string>
+
+    <!-- Viagem -->
+    <string name="trip_recording">Gravando viagem</string>
+    <string name="trip_idle">Nenhuma viagem gravada</string>
+    <string name="trip_last_summary">%1$s • %2$d pontos</string>
+
+    <!-- Clima -->
+    <string name="weather_updated_at">Atualizado %1$s</string>
+    <string name="weather_unavailable">Clima indisponível</string>
+    <string name="weather_clear">Céu limpo</string>
+    <string name="weather_cloudy">Nublado</string>
+    <string name="weather_fog">Nevoeiro</string>
+    <string name="weather_drizzle">Garoa</string>
+    <string name="weather_rain">Chuva</string>
+    <string name="weather_snow">Neve</string>
+    <string name="weather_shower">Pancadas</string>
+    <string name="weather_thunder">Trovoadas</string>
+    <string name="weather_unknown">—</string>
+
+    <!-- Pontos cardeais (pt-BR) -->
+    <string name="cardinal_n">N</string>
+    <string name="cardinal_ne">NE</string>
+    <string name="cardinal_e">L</string>
+    <string name="cardinal_se">SE</string>
+    <string name="cardinal_s">S</string>
+    <string name="cardinal_so">SO</string>
+    <string name="cardinal_o">O</string>
+    <string name="cardinal_no">NO</string>
+
+    <!-- Medidores -->
+    <string name="gforce_label">Força G resultante</string>
+    <string name="altitude_label">Altitude GPS</string>
+</resources>

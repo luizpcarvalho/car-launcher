@@ -6,6 +6,7 @@ plugins {
 // Sem toolchain explicita: usa a JVM que roda o Gradle (17 na CI, 21 local).
 
 dependencies {
+    api(project(":core:model"))
     api(libs.kotlinx.coroutines.core)
     testImplementation(libs.junit)
 }

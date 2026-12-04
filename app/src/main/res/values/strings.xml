@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Car Launcher</string>
-    <string name="placeholder_subtitle">Fundacao do projeto (Etapa 1)</string>
-    <string name="placeholder_button">Em breve</string>
+    <string name="safety_title">Modo de segurança</string>
+    <string name="safety_message">O app fechou várias vezes seguidas. Para não travar a unidade, os módulos opcionais foram desativados.</string>
+    <string name="safety_open_original">Abrir launcher original</string>
+    <string name="safety_restart">Tentar novamente</string>
 </resources>

@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.2.0] — 2026-12-04 — Etapa 2: Launcher base
+
+### Adicionado
+- `MainActivity` agora é HOME de verdade: intent-filter `MAIN`+`HOME`+`DEFAULT`
+  (mais `LAUNCHER` para a gaveta), `<queries>` MAIN/LAUNCHER sem
+  `QUERY_ALL_PACKAGES` (tarefa 2.1).
+- `feature:launcher`: `LauncherRepository` (lista apps via `PackageManager`,
+  callback `LauncherApps` para instalação/remoção, cache LRU de ícones,
+  lançamento com `FLAG_ACTIVITY_NEW_TASK`), `LauncherViewModel` e
+  `LauncherScreen` com grade responsiva (`GridCells.Adaptive`), busca sem
+  acento, ordenação alfabética/mais usados/recentes, dock de favoritos,
+  menu de pressão longa (dock/ocultar/info) e barra de status própria
+  (hora 24h, Wi-Fi via `ConnectivityManager`, Bluetooth quando a permissão
+  `BLUETOOTH_CONNECT` existir, volume −/+).
+- `feature:settings`: tela de Configurações com ordem da grade e lista de
+  apps ocultos com opção de reexibir.
+- `core:data`: Room (`car_launcher.db`) com `favorite_apps`, `hidden_apps` e
+  `app_usage`; `LauncherPreferences` em DataStore; módulo Hilt `DataModule`.
+  Decisão em `docs/adr/0003` (uso próprio em vez de `UsageStatsManager`).
+- Modo de segurança (RNF-02): `CrashGuard` registra crashes via
+  `UncaughtExceptionHandler`; 3 crashes em 60 s abrem `SafetyScreen` com
+  "Abrir launcher original" e "Tentar novamente" (`CrashWindow` em
+  `core:common`).
+- Estado restaurado após morte de processo: rota de navegação (Navigation
+  Compose) e query de busca via `SavedStateHandle` (tarefa 2.9).
+- Botão voltar consumido dentro do launcher (tarefa 2.7).
+
+### Alterado
+- `core:common` agora depende de `core:model` (para `AppListSorter`).
+- `PlaceholderScreen` removida; strings de placeholder saíram do app.
+
+### Testes
+- `AppListSorterTest` (filtro sem acento, 3 ordenações), `CrashWindowTest`
+  (janela de 60 s/limite), `LauncherViewModelTest` (carga, filtro, launch).
+
 ## [0.1.0] — 2026-12-04 — Etapa 1: Fundação
 
 ### Adicionado

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_hint">Buscar apps</string>
+    <string name="search_clear">Limpar busca</string>
+    <string name="loading_apps">Carregando apps…</string>
+    <string name="no_apps_found">Nenhum app encontrado</string>
+    <plurals name="apps_count">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <string name="sort_label">Ordenar</string>
+    <string name="sort_alphabetical">Ordem alfabética</string>
+    <string name="sort_most_used">Mais usados</string>
+    <string name="sort_recent">Recentes</string>
+    <string name="menu_add_dock">Adicionar ao dock</string>
+    <string name="menu_remove_dock">Remover do dock</string>
+    <string name="menu_hide_app">Ocultar app</string>
+    <string name="menu_app_info">Informações do app</string>
+    <string name="status_open_settings">Configurações</string>
+    <string name="status_wifi_on">Wi-Fi conectado</string>
+    <string name="status_wifi_off">Wi-Fi desconectado</string>
+    <string name="status_bluetooth_on">Bluetooth ligado</string>
+    <string name="status_volume_down">Diminuir volume</string>
+    <string name="status_volume_up">Aumentar volume</string>
+</resources>

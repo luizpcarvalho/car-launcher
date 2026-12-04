@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Configurações</string>
+    <string name="settings_back">Voltar</string>
+    <string name="settings_sort_order">Ordem dos apps</string>
+    <string name="settings_hidden_apps">Apps ocultos</string>
+    <string name="settings_no_hidden_apps">Nenhum app oculto.</string>
+    <string name="settings_unhide">Mostrar</string>
+    <string name="sort_alphabetical">Ordem alfabética</string>
+    <string name="sort_most_used">Mais usados</string>
+    <string name="sort_recent">Recentes</string>
+</resources>

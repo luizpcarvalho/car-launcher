@@ -1,4 +1,4 @@
-package app.carlauncher
+package app.carlauncher.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,39 +11,47 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import app.carlauncher.R
 import app.carlauncher.core.ui.components.CarCard
 import app.carlauncher.core.ui.components.CarPrimaryButton
+import app.carlauncher.core.ui.components.CarSecondaryButton
 
 /**
- * Tela provisoria da Etapa 1 ("Ola" estilizada).
- * Substituida pelo dashboard na Etapa 5 e pelo launcher na Etapa 2.
+ * Tela minima do modo de seguranca (tarefa 2.8): aberta quando ha crashes
+ * repetidos; oferece saida para o launcher original ou nova tentativa.
  */
 @Composable
-fun PlaceholderScreen() {
+fun SafetyScreen(
+    onOpenOriginalLauncher: () -> Unit,
+    onRestartNormally: () -> Unit,
+) {
     Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(32.dp),
+        modifier = Modifier.fillMaxSize().padding(32.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         CarCard {
             Text(
-                text = stringResource(R.string.app_name),
+                text = stringResource(R.string.safety_title),
                 style = MaterialTheme.typography.headlineMedium,
             )
             Text(
-                text = stringResource(R.string.placeholder_subtitle),
+                text = stringResource(R.string.safety_message),
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
         CarPrimaryButton(
-            onClick = {},
+            onClick = onOpenOriginalLauncher,
             modifier = Modifier.padding(top = 24.dp),
         ) {
-            Text(stringResource(R.string.placeholder_button))
+            Text(stringResource(R.string.safety_open_original))
+        }
+        CarSecondaryButton(
+            onClick = onRestartNormally,
+            modifier = Modifier.padding(top = 12.dp),
+        ) {
+            Text(stringResource(R.string.safety_restart))
         }
     }
 }

@@ -22,8 +22,7 @@ valhalla_build_config \
     --mjolnir-admin "" \
     --mjolnir-timezone "" \
     --mjolnir-traffic-extract "" \
-    --additional-data "" \
-    work/valhalla-config/valhalla.json
+    -o work/valhalla-config/valhalla.json
 
 # O valhalla_build_config gera um JSON com caminhos relativos; ajustamos
 # os caminhos absolutos do container (/work).
@@ -31,7 +30,9 @@ python3 - <<'PY'
 import json
 p = "work/valhalla-config/valhalla.json"
 cfg = json.load(open(p))
-cfg["mjolnir"]["tile_dir"] = "/work/valhalla-tiles"
+# No container /work = tools/data-pipeline, entao "work/..." relativo
+# resolve para /work/work/... — o tile_dir absoluto precisa refletir isso.
+cfg["mjolnir"]["tile_dir"] = "/work/work/valhalla-tiles"
 cfg["mjolnir"]["tile_extract"] = ""
 cfg["mjolnir"]["admin"] = ""
 json.dump(cfg, open(p, "w"), indent=2)
@@ -46,6 +47,6 @@ mkdir -p "$PACK_DIR"
 echo "== Empacotando tiles em arquivo unico =="
 valhalla_build_extract \
     -c work/valhalla-config/valhalla.json \
-    --tar "${EXTRACT}"
+    -e "${EXTRACT}" -O -b "${BBOX}"
 
 echo "OK: ${EXTRACT}"

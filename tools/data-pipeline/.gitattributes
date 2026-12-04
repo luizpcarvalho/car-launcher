@@ -1,0 +1,8 @@
+# Os scripts rodam dentro do container Linux — precisam de LF mesmo em
+# checkouts Windows (core.autocrlf=true converteria para CRLF e quebraria
+# o bash com "invalid option name" em `set -euo pipefail`).
+*.sh        text eol=lf
+Makefile    text eol=lf
+pipeline.env text eol=lf
+Dockerfile  text eol=lf
+*.py        text eol=lf

@@ -26,10 +26,14 @@
 - Estado restaurado após morte de processo: rota de navegação (Navigation
   Compose) e query de busca via `SavedStateHandle` (tarefa 2.9).
 - Botão voltar consumido dentro do launcher (tarefa 2.7).
+- `tools/emulator-setup.sh`: cria os 3 AVDs da matriz 5.4 (API 29,
+  1280×720, 1024×600 e variante 2 GB RAM) + `docs/emulador.md` com o
+  passo a passo de instalação, definição como HOME e GPS simulado.
 
 ### Alterado
 - `core:common` agora depende de `core:model` (para `AppListSorter`).
 - `PlaceholderScreen` removida; strings de placeholder saíram do app.
+- `versionName` 0.1.0 → 0.2.0.
 
 ### Testes
 - `AppListSorterTest` (filtro sem acento, 3 ordenações), `CrashWindowTest`

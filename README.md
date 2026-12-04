@@ -4,7 +4,7 @@ Launcher automotivo Android com navegação offline para o Brasil.
 App pessoal, uso em unidade multimídia TS18 (Unisoc UIS8581A, Android 10).
 
 > Plano completo: `docs/specs/task-car-launcher.md` (Etapas 0–14).
-> Estado atual: **Etapa 1 — Fundação do projeto**.
+> Estado atual: **Etapa 2 — Launcher base**.
 
 ## Requisitos
 
@@ -43,12 +43,14 @@ core/location/        # LocationSource (sistema, replay, simulado)
 core/ui/              # Tema para carro, componentes >= 56 dp
 feature/*             # launcher, dashboard, media, map, routing, search, navigation, settings
 tools/device-probe.sh # sonda ADB da unidade (Etapa 0)
+tools/emulator-setup.sh # cria os AVDs de teste (ver docs/emulador.md)
 tools/data-pipeline/  # pipeline de dados offline (Etapa 6)
 docs/                 # ADRs, perfil do dispositivo, riscos, bloqueios
 ```
 
 ## Documentação
 
+- `docs/emulador.md` — AVDs de teste e como usá-los como "unidade"
 - `docs/device-profile.md` — perfil assumido da unidade (sonda pendente)
 - `docs/recuperacao.md` — como voltar ao launcher original
 - `docs/riscos.md` — matriz de riscos R1–R15

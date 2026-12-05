@@ -86,9 +86,14 @@ def check_places_db() -> bool:
     ok = True
     for item in queries:
         q = normalize(item["q"])
+        # Ranking de referencia para a busca do app (Etapa 7):
+        # place/ primeiro (cidades sao destino primario), depois bm25;
+        # importance so como desempate final.
         rows = conn.execute(
             "SELECT kind, name, lat, lon, importance FROM places "
-            "WHERE places MATCH ? ORDER BY importance DESC, rank LIMIT 3",
+            "WHERE places MATCH ? "
+            "ORDER BY CASE WHEN kind LIKE 'place/%' THEN 0 ELSE 1 END, "
+            "rank, importance DESC LIMIT 3",
             (q,),
         ).fetchall()
         if not rows:

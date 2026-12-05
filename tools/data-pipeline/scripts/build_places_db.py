@@ -45,6 +45,17 @@ POI_SKIP_VALUES = {
 }
 ADDRESS_TAGS = ("addr:housenumber", "addr:street")
 
+# Classes de highway que nao sao destinos de navegacao (ramais de
+# estacionamento, calçadas, plataformas etc.) — excluidas do indice para
+# nao competirem com POIs na busca.
+ROAD_SKIP_CLASSES = {
+    "service", "services", "path", "footway", "steps", "pedestrian",
+    "cycleway", "platform", "bus_stop", "corridor", "bridleway",
+    "dummy", "raceway", "rest_area", "escape", "emergency_bay",
+    "via_ferrata", "water_slide", "ladder", "crossing", "disused",
+    "planned", "proposed", "construction",
+}
+
 # Abreviacoes comuns no Brasil -> forma expandida (indice e busca usam a
 # mesma normalizacao; FTS5 remove acentos via remove_diacritics 2).
 ABBREVIATIONS = {
@@ -188,7 +199,7 @@ class PlacesHandler(osmium.SimpleHandler):
             return
 
         highway = tags.get("highway")
-        if highway and tags.get("name"):
+        if highway and highway not in ROAD_SKIP_CLASSES and tags.get("name"):
             ref = tags.get("ref", "")
             name = f"{tags['name']} ({ref})" if ref else tags["name"]
             self.rows.append(

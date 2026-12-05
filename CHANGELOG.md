@@ -34,10 +34,24 @@
 - ADR `0004-pipeline-dados.md`: PMTiles extract vs. Planetiler e tiles
   Valhalla em arquivo único.
 
+### Pacote gerado e verificado (2026-12-05)
+- `pack/` completo: `brasil.pmtiles` **6,15 GB**, `brasil.valhalla.tar`
+  **3,23 GB**, `places.db` **649 MB** (4.915.296 lugares), fonts/sprites/
+  estilos — **10,04 GB** em 777 arquivos com `manifest.json`.
+- `make verify` → **PASS**: checksums SHA-256, 20/20 consultas golden,
+  header PMTiles v3. Rota Valhalla pulada (`valhalla_service` não é
+  compilado) — coberta no teste na unidade.
+- Incidentes resolvidos: Docker/WSL travado (`.wslconfig memory=26GB`),
+  patch upstream p/ SIGSEGV no `enhance` do Valhalla
+  (`patches/0001-graphenhancer-turnlanes-empty.patch`), API pyosmium 4.x
+  do `NodeLocationsForWays`, CRLF via `.gitattributes`.
+- `places.db`: 113.560 vias de classes não-navegáveis excluídas
+  (`ROAD_SKIP_CLASSES`); ranking de referência (place/ → bm25 →
+  importance) documentado para a busca da Etapa 7.
+
 ### Pendências 🧑
-- Geração completa do pacote (`make docker-build && make all`) —
-  horas de CPU; `make verify` e `make install` na unidade antes de
-  marcar a etapa como concluída.
+- `make install` na unidade e conferência de checksums no app
+  (Etapa 7); rota de teste Valhalla na unidade.
 
 ## [0.5.0] — 2026-12-04 — Etapa 5: Dashboard, medidores e viagens
 

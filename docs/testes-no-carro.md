@@ -92,7 +92,15 @@
 - [ ] Apagar a tela do carro (standby) e voltar: nada trava, cards voltam
 
 ### GPS / Mapa / Navegação
-- _(preencher nas etapas correspondentes)_
+
+#### Dados offline (Etapa 6)
+- [ ] `tools/data-pipeline/install_to_device.sh` copia o pacote para
+      `/sdcard/Android/data/app.carlauncher/files/maps/brasil/` (~10 GB —
+      verificar espaço livre antes)
+- [ ] App confere `manifest.json` (SHA-256) sem divergências
+- [ ] Rota de teste BH→Contagem via Valhalla offline funciona (o
+      `verify_pack.py` não pôde testar — `valhalla_service` não é
+      compilado na imagem do pipeline)
 
 ### Estabilidade
 - [ ] Sem crash no arranque (logcat limpo: `adb logcat | grep -i carlauncher`)

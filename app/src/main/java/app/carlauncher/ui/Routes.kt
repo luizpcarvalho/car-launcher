@@ -7,6 +7,7 @@ import androidx.navigation.navArgument
 object Routes {
     const val HOME = "home"
     const val SETTINGS = "settings"
+    const val ABOUT = "about"
     const val PLAYER = "player"
     const val MAP = "map"
     const val MAPS = "maps"

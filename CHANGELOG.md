@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.14.0] — 2026-12-07 — Etapa 14: Release e campo
+
+### Adicionado
+- **Regras R8 (14.2):** `app/proguard-rules.pro` documenta que os AARs
+  de MapLibre 13.8, valhalla-mobile 0.6.6 e Ferrostar 0.59 já trazem
+  regras de consumidor (JNI/UniFFI/Moshi) aplicadas automaticamente;
+  mantém `LineNumberTable` para stack traces legíveis no crash-log.
+  APKs release gerados: `app-{offline,online}-release-unsigned.apk`
+  (~551 MB) — assinatura depende do keystore (🧑, ver manual).
+- **Tela "Sobre" (14.3):** rota `about`, entrada no fim de
+  Configurações — versão/build, estado e data do pacote de mapas e
+  atribuições de licença (OSM/ODbL, Protomaps, MapLibre, Valhalla,
+  Ferrostar, Noto Sans, valhalla-mobile).
+- **`tools/install.sh` (14.4):** instalação/atualização idempotente —
+  build release offline, `install -r`, `pm grant`, NotificationListener
+  de mídia, role HOME e cópia opcional dos mapas (`--with-maps`).
+- **`docs/manual-do-dono.md` (14.5):** instalação, atualização do app
+  e dos mapas, recuperação do launcher original, exportação de logs
+  e tabela de problemas comuns.
+
+### Notas
+- Assinatura do release (14.1), instalação na unidade (14.2), campo de
+  2 semanas (14.6) e marcação `1.0.0` (14.7) são itens 🧑 pendentes.
+
+
 ## [0.13.0] — 2026-12-07 — Etapa 13: Personalização
 
 ### Adicionado

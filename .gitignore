@@ -14,3 +14,5 @@ local.properties
 !debug.keystore
 captures/
 .externalNativeBuild/
+keystore.properties
+*.jks

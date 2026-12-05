@@ -29,21 +29,15 @@ fun AppNavHost(darkTheme: Boolean?) {
         // Etapa 13 (13.2): papel de parede atras de toda a navegacao.
         WallpaperBackdrop()
         NavHost(navController = navController, startDestination = Routes.HOME) {
-            composable(Routes.HOME) {
-                LauncherScreen(
-                    darkTheme = isDark,
-                    actions =
-                        LauncherActions(
-                            onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                            onOpenPlayer = { navController.navigate(Routes.PLAYER) },
-                            onOpenMap = { navController.navigate(Routes.MAP) },
-                            onOpenNavigate = { navController.navigate(Routes.NAVIGATE) },
-                            onOpenSearch = { navController.navigate(Routes.search()) },
-                        ),
-                )
-            }
+            homeRoute(navController, isDark)
             composable(Routes.SETTINGS) {
                 SettingsScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenAbout = { navController.navigate(Routes.ABOUT) },
+                )
+            }
+            composable(Routes.ABOUT) {
+                AboutScreen(
                     onBack = { navController.popBackStack() },
                 )
             }
@@ -103,4 +97,23 @@ fun AppNavHost(darkTheme: Boolean?) {
 
     // Etapa 10 (10.10): oferece retomada de sessao de navegacao na HOME.
     NavigationResumeHost(onNavigate = { navController.navigate(Routes.NAVIGATE) })
+}
+
+private fun androidx.navigation.NavGraphBuilder.homeRoute(
+    navController: androidx.navigation.NavHostController,
+    isDark: Boolean,
+) {
+    composable(Routes.HOME) {
+        LauncherScreen(
+            darkTheme = isDark,
+            actions =
+                LauncherActions(
+                    onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                    onOpenPlayer = { navController.navigate(Routes.PLAYER) },
+                    onOpenMap = { navController.navigate(Routes.MAP) },
+                    onOpenNavigate = { navController.navigate(Routes.NAVIGATE) },
+                    onOpenSearch = { navController.navigate(Routes.search()) },
+                ),
+        )
+    }
 }

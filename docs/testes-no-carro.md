@@ -235,5 +235,21 @@
       `verify_pack.py` não pôde testar — `valhalla_service` não é
       compilado na imagem do pipeline)
 
+### Release e campo (Etapa 14)
+- [ ] **14.1 🧑:** gerar keystore, configurar `keystore.properties`,
+      guardar backup fora do PC; gerar APK assinado
+- [ ] **14.2 🧑:** instalar o APK **release** (não debug) na unidade e
+      confirmar paridade com o debug: mapa renderiza, rota calcula,
+      navegação guia, mídia controla, busca responde
+- [ ] **14.3 🤖→🧑:** Configurações → Sobre mostra versão, data do
+      pacote de mapas e licenças
+- [ ] **14.4 🧑:** `./tools/install.sh` roda de ponta a ponta
+      (permissões, listener de notificação, HOME)
+- [ ] **14.5 🤖:** `docs/manual-do-dono.md` cobre instalação, update,
+      mapas, recuperação do launcher e logs
+- [ ] **14.6 🧑:** duas semanas de uso diário — checklist da seção 9
+      do spec; cada problema vira issue priorizada
+- [ ] **14.7:** corrigir críticos → marcar `1.0.0`
+
 ### Estabilidade
 - [ ] Sem crash no arranque (logcat limpo: `adb logcat | grep -i carlauncher`)

@@ -1,4 +1,5 @@
 import org.gradle.api.artifacts.result.ResolvedComponentResult
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -12,6 +13,16 @@ plugins {
 // O dono pode trocar; trocar exige atualizar {APP_ID} nos scripts e docs.
 val appId = "app.carlauncher"
 
+// Etapa 14 (14.1): assinatura release opcional via keystore.properties
+// na raiz (NUNCA comitar — ver docs/manual-do-dono.md §3).
+val keystorePropsFile = rootProject.file("keystore.properties")
+val keystoreProps =
+    if (keystorePropsFile.exists()) {
+        Properties().apply { keystorePropsFile.inputStream().use { load(it) } }
+    } else {
+        null
+    }
+
 android {
     namespace = appId
     compileSdk = 36
@@ -20,8 +31,8 @@ android {
         applicationId = appId
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "0.13.0"
+        versionCode = 14
+        versionName = "0.14.0"
     }
 
     flavorDimensions += "distribution"
@@ -48,6 +59,15 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            if (keystoreProps != null) {
+                signingConfig =
+                    signingConfigs.create("release") {
+                        storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                        storePassword = keystoreProps.getProperty("storePassword")
+                        keyAlias = keystoreProps.getProperty("keyAlias")
+                        keyPassword = keystoreProps.getProperty("keyPassword")
+                    }
+            }
         }
     }
 

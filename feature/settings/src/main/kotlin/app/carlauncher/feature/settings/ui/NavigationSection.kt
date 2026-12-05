@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +25,7 @@ import app.carlauncher.feature.settings.R
 @Composable
 internal fun NavigationSection(
     navigation: NavigationSettings,
-    onChange: (voiceEnabled: Boolean?, speedWarning: Boolean?) -> Unit,
+    onChange: (voiceEnabled: Boolean?, speedWarning: Boolean?, voiceVolume: Int?) -> Unit,
 ) {
     CarCard {
         Text(
@@ -43,9 +44,26 @@ internal fun NavigationSection(
             )
             Switch(
                 checked = navigation.voiceEnabled,
-                onCheckedChange = { onChange(it, null) },
+                onCheckedChange = { onChange(it, null, null) },
             )
         }
+        // Etapa 12 (12.8): volume da voz de navegacao.
+        Text(
+            text =
+                stringResource(
+                    R.string.settings_nav_voice_volume,
+                    navigation.voiceVolume,
+                ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        Slider(
+            value = navigation.voiceVolume.toFloat(),
+            onValueChange = { onChange(null, null, it.toInt()) },
+            valueRange = 10f..100f,
+            modifier = Modifier.fillMaxWidth(),
+        )
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -58,7 +76,7 @@ internal fun NavigationSection(
             )
             Switch(
                 checked = navigation.speedWarning,
-                onCheckedChange = { onChange(null, it) },
+                onCheckedChange = { onChange(null, it, null) },
             )
         }
     }

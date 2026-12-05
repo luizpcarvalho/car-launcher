@@ -193,6 +193,11 @@ class NavigationController
         private val _resumePrompt = MutableStateFlow<NavigationResumePrompt?>(null)
         val resumePrompt: StateFlow<NavigationResumePrompt?> = _resumePrompt.asStateFlow()
 
+        // Etapa 12 (12.8): volume da voz aplicado ao stream de midia do TTS.
+        private val audioManager =
+            context.getSystemService(android.media.AudioManager::class.java)
+        private val previousMusicVolume = AtomicReference<Int?>(null)
+
         init {
             scope.launch {
                 combine(core.state, navLocationProvider.isSimulating) { nav, sim -> nav to sim }
@@ -217,6 +222,7 @@ class NavigationController
             _uiState.value = NavigationUiState(phase = NavigationPhase.CALCULATING)
             locationSource.start()
             ttsObserver.start()
+            applyVoiceVolume()
             try {
                 val ferroWaypoints = waypoints.map { it.toWaypoint() }
                 val userLocation = awaitUserLocation()
@@ -265,6 +271,7 @@ class NavigationController
             runCatching { ttsObserver.stopAndClearQueue() }
             runCatching { ttsObserver.shutdown() }
             locationSource.stop()
+            restoreMusicVolume()
             activeRoute.set(null)
             _uiState.value = NavigationUiState.Idle
         }
@@ -284,4 +291,29 @@ class NavigationController
         }
 
         private suspend fun awaitUserLocation(): UserLocation = liveLocationProvider.lastLocation().toUserLocation()
+
+        /** Ajusta STREAM_MUSIC ao percentual configurado (voz usa esse stream). */
+        private suspend fun applyVoiceVolume() {
+            val am = audioManager ?: return
+            val percent = navigationPreferences.voiceVolumePercent.first()
+            if (previousMusicVolume.get() == null) {
+                previousMusicVolume.set(
+                    am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC),
+                )
+            }
+            val max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
+            am.setStreamVolume(
+                android.media.AudioManager.STREAM_MUSIC,
+                (max * percent / 100).coerceIn(0, max),
+                0,
+            )
+        }
+
+        private fun restoreMusicVolume() {
+            val am = audioManager ?: return
+            val previous = previousMusicVolume.getAndSet(null) ?: return
+            runCatching {
+                am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, previous, 0)
+            }
+        }
     }

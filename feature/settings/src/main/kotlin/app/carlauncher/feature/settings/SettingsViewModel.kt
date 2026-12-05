@@ -48,6 +48,15 @@ data class RoutingSettings(
 data class NavigationSettings(
     val voiceEnabled: Boolean = true,
     val speedWarning: Boolean = true,
+    /** Volume da voz em % (10–100; Etapa 12, tarefa 12.8). */
+    val voiceVolume: Int = 100,
+)
+
+/** Preferencias de inicio automatico (Etapa 12, tarefa 12.2). */
+data class AutoStartSettings(
+    val enabled: Boolean = false,
+    val delaySeconds: Int = 15,
+    val packageName: String = "",
 )
 
 /** Fatia de preferencias simples (localizacao + tema + roteamento + busca + navegacao). */
@@ -57,6 +66,7 @@ private data class PrefsSlice(
     val routing: RoutingSettings,
     val passengerMode: Boolean,
     val navigation: NavigationSettings,
+    val autoStart: AutoStartSettings,
 )
 
 data class SettingsUiState(
@@ -69,6 +79,7 @@ data class SettingsUiState(
     /** Modo passageiro: teclado de busca bloqueado mesmo em movimento (Etapa 9). */
     val passengerMode: Boolean = false,
     val navigation: NavigationSettings = NavigationSettings(),
+    val autoStart: AutoStartSettings = AutoStartSettings(),
 )
 
 @HiltViewModel
@@ -98,8 +109,21 @@ class SettingsViewModel
             }
 
         private val navigationSlice =
-            combine(prefs.navigation.voiceEnabled, prefs.navigation.speedWarningEnabled) { voice, warning ->
-                NavigationSettings(voice, warning)
+            combine(
+                prefs.navigation.voiceEnabled,
+                prefs.navigation.speedWarningEnabled,
+                prefs.navigation.voiceVolumePercent,
+            ) { voice, warning, volume ->
+                NavigationSettings(voice, warning, volume)
+            }
+
+        private val autoStartSlice =
+            combine(
+                prefs.autoStart.enabled,
+                prefs.autoStart.delaySeconds,
+                prefs.autoStart.packageName,
+            ) { enabled, delay, pkg ->
+                AutoStartSettings(enabled, delay, pkg)
             }
 
         private val prefsSlice =
@@ -107,11 +131,14 @@ class SettingsViewModel
                 locationSettings,
                 prefs.appearance.themeMode,
                 routingSlice,
-                prefs.search.passengerMode,
-                navigationSlice,
-            ) { location, theme, routing, passenger, navigation ->
-                PrefsSlice(location, theme, routing, passenger, navigation)
+                combine(prefs.search.passengerMode, navigationSlice, autoStartSlice) { p, n, a -> Triple(p, n, a) },
+            ) { location, theme, routing, rest ->
+                val (passenger, navigation, autoStart) = rest
+                PrefsSlice(location, theme, routing, passenger, navigation, autoStart)
             }
+
+        /** Apps lancaveis para o seletor de auto-start (Etapa 12). */
+        val availableApps: StateFlow<List<LauncherApp>> = allApps
 
         val uiState: StateFlow<SettingsUiState> =
             combine(
@@ -129,6 +156,7 @@ class SettingsViewModel
                     routing = prefs.routing,
                     passengerMode = prefs.passengerMode,
                     navigation = prefs.navigation,
+                    autoStart = prefs.autoStart,
                     trips = trips,
                     hiddenApps =
                         hidden.map { entity ->

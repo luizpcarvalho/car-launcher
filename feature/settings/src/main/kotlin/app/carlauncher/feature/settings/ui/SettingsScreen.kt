@@ -55,6 +55,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val apps by viewModel.availableApps.collectAsStateWithLifecycle()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -93,7 +94,7 @@ fun SettingsScreen(
                     onSimSpeed = viewModel::onSimulatedSpeedChange,
                 )
             }
-            preferenceSections(state = state, viewModel = viewModel)
+            preferenceSections(state = state, apps = apps, viewModel = viewModel)
             item {
                 TripsSection(
                     trips = state.trips,

@@ -27,6 +27,10 @@ private const val PACK_DIR_NAME = "maps/brasil"
 private const val MANIFEST_NAME = "manifest.json"
 private const val HASH_CHUNK = 1 shl 20
 private const val PROGRESS_STEP_BYTES = 64L shl 20
+private const val HEALTH_CHECK_FIRST_DELAY_MS = 60_000L
+private const val HEALTH_CHECK_INTERVAL_MS = 6L * 60 * 60 * 1_000
+private const val SPACE_MARGIN_NUM = 6L
+private const val SPACE_MARGIN_DEN = 5L
 
 /**
  * Repositorio do pacote de mapas offline (Etapa 7, tarefa 7.1): le
@@ -55,6 +59,27 @@ class MapPackRepositoryImpl
             scope.launch { refreshFromDisk() }
             // Checksums em segundo plano na primeira carga (tarefa 7.1).
             scope.launch { verify() }
+            // Etapa 12 (12.4): checagem leve periodica de integridade —
+            // existencia + tamanho de cada arquivo (sem hash), detecta
+            // pack truncado/corrompido por midia removida.
+            scope.launch { scheduleHealthChecks() }
+        }
+
+        private suspend fun scheduleHealthChecks() {
+            kotlinx.coroutines.delay(HEALTH_CHECK_FIRST_DELAY_MS)
+            while (true) {
+                val manifest = readManifest() ?: break
+                val missing =
+                    manifest.files.firstOrNull { entry ->
+                        val file = packDir.resolve(entry.path)
+                        !file.isFile || file.length() != entry.sizeBytes
+                    }
+                if (missing != null) {
+                    _state.value =
+                        MapPackState.Corrupt("arquivo ausente: ${missing.path}")
+                }
+                kotlinx.coroutines.delay(HEALTH_CHECK_INTERVAL_MS)
+            }
         }
 
         private suspend fun refreshFromDisk() {
@@ -162,6 +187,20 @@ class MapPackRepositoryImpl
                 verifyMutex.withLock {
                     if (!sourceDir.isDirectory) {
                         return@withContext MapPackState.Corrupt("pasta de origem inexistente")
+                    }
+                    // Etapa 12 (12.4): recusa importacao se nao houver espaco
+                    // para o pacote + folga (evita pack meio-copiado).
+                    val needed =
+                        sourceDir
+                            .walkTopDown()
+                            .filter { it.isFile }
+                            .sumOf { it.length() }
+                    val usable = packDir.usableSpace.takeIf { it > 0 } ?: Long.MAX_VALUE
+                    if (needed * SPACE_MARGIN_NUM / SPACE_MARGIN_DEN > usable) {
+                        return@withContext MapPackState.Corrupt(
+                            "espaco insuficiente no armazenamento (necessario ~" +
+                                "${needed / (1 shl 20)} MB)",
+                        )
                     }
                     packDir.mkdirs()
                     // Recursivo: o pacote tem subdiretorios (fonts/, sprites/)

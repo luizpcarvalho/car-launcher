@@ -20,6 +20,7 @@ class CrashGuard
     @Inject
     constructor(
         @ApplicationContext context: Context,
+        private val crashLog: CrashLog,
     ) {
         private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
@@ -27,13 +28,14 @@ class CrashGuard
         fun install() {
             val previous = Thread.getDefaultUncaughtExceptionHandler()
             Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
-                runCatching { recordCrash() }
+                runCatching { recordCrash(throwable) }
                 previous?.uncaughtException(thread, throwable)
             }
         }
 
-        fun recordCrash() {
+        fun recordCrash(throwable: Throwable? = null) {
             val now = System.currentTimeMillis()
+            if (throwable != null) runCatching { crashLog.append(throwable) }
             val timestamps =
                 readTimestamps()
                     .filter { now - it <= CrashWindow.DEFAULT_WINDOW_MS }

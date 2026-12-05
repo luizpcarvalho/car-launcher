@@ -1,8 +1,10 @@
 package app.carlauncher.feature.settings.ui
 
 import androidx.compose.foundation.lazy.LazyListScope
+import app.carlauncher.core.model.LauncherApp
 import app.carlauncher.feature.settings.SettingsUiState
 import app.carlauncher.feature.settings.SettingsViewModel
+import app.carlauncher.feature.settings.onAutoStartChange
 import app.carlauncher.feature.settings.onNavigationPrefsChange
 
 /**
@@ -12,6 +14,7 @@ import app.carlauncher.feature.settings.onNavigationPrefsChange
  */
 internal fun LazyListScope.preferenceSections(
     state: SettingsUiState,
+    apps: List<LauncherApp>,
     viewModel: SettingsViewModel,
 ) {
     item {
@@ -24,8 +27,17 @@ internal fun LazyListScope.preferenceSections(
     item {
         NavigationSection(
             navigation = state.navigation,
-            onChange = { voice, warning ->
-                viewModel.onNavigationPrefsChange(voice, warning)
+            onChange = { voice, warning, volume ->
+                viewModel.onNavigationPrefsChange(voice, warning, volume)
+            },
+        )
+    }
+    item {
+        AutoStartSection(
+            autoStart = state.autoStart,
+            apps = apps,
+            onChange = { enabled, delay, pkg ->
+                viewModel.onAutoStartChange(enabled, delay, pkg)
             },
         )
     }

@@ -1,5 +1,48 @@
 # Changelog
 
+## [0.12.0] — 2026-12-07 — Etapa 12: Robustez veicular
+
+### Adicionado
+- **Ciclo de ignição (12.1):** `BootReceiver` em `ACTION_BOOT_COMPLETED`
+  garante o HOME visível no boot (roms que atrasam o restore) —
+  `RECEIVE_BOOT_COMPLETED` no manifest.
+- **Início automático (12.2):** opção em Configurações → "Início
+  automático" — abre um app escolhido (seletor com apps lançáveis) após
+  atraso configurável de 5–120 s; `AutoStartPreferences` (DataStore) +
+  `BootReceiver` com `goAsync`.
+- **Energia de tela (12.3):** `ScreenPowerReceiver` para GPS/fonte de
+  localização em `ACTION_SCREEN_OFF` — **exceto durante a navegação**
+  (GPS continua para guiar; o serviço foreground mantém o processo).
+  Nenhum wake lock fora da navegação.
+- **Resiliência de dados (12.4):** checagem leve periódica do pacote de
+  mapas (existência+tamanho de cada arquivo, a cada 6 h após 1 min) —
+  detecta pack truncado/corrompido por mídia removida e marca
+  `MapPackState.Corrupt`; `importFromDirectory` recusa importação sem
+  espaço (necessário × 1,2).
+- **Telemetria local de crashes (12.5):** `CrashLog` anexa cada crash
+  não tratado em `filesDir/crash-log.txt` (rotacionado a 256 KB / 200
+  entradas, 15 linhas de stack) — diagnóstico sem rede.
+- **Watchdog de ANR (12.6):** `MainThreadWatchdog` bate sinal na main
+  thread a cada 2 s; stall > 10 s registra no crash log (StrictMode em
+  debug continua cobrindo o resto).
+- **Dead-reckoning de GPS (12.7):** `DeadReckoning` (core:common, JVM
+  puro, testado) projeta posição por até 8 s em túnel/ponte usando
+  velocidade+rumo do último fix; `LauncherLocationProvider` emite
+  posições projetadas a cada 500 ms após 3 s sem fix, com precisão
+  degradando conforme o gap — a navegação não "voa" nem recalcula.
+- **Volume da voz (12.8):** `NavigationPreferences.voiceVolumePercent`
+  (10–100%, padrão 100) + slider em Configurações → Navegação;
+  `NavigationController` aplica o percentual ao `STREAM_MUSIC` ao
+  iniciar e restaura o volume anterior ao encerrar.
+
+### Notas
+- Proteção contra crash-loop já existia (`CrashGuard` + `CrashWindow`
+  → modo de segurança); agora cada crash também grava stack no
+  `crash-log.txt` local.
+- Teste de estresse instrumentado (12.9, 50 ciclos) fica como item 🧑
+  em `docs/testes-no-carro.md` — requer unidade/emulador Android.
+
+
 ## [0.11.0] — 2026-12-06 — Etapa 11: Integracao dashboard + mapa
 
 ### Adicionado

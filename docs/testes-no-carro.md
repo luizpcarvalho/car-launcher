@@ -182,6 +182,35 @@
 - [ ] Gestos do mini-mapa estao desativados (toque unico abre tela
       cheia; sem scroll/zoom acidental)
 
+#### Robustez veicular (Etapa 12)
+- [ ] Boot: desligar e ligar a unidade → HOME do Car Launcher aparece
+      sem intervenção; logcat sem crash no `BootReceiver`
+- [ ] Início automático: Configurações → "Início automático" → ligar,
+      escolher app (ex.: player de música), atraso 5 s → após o boot o
+      app escolhido abre sozinho; desligar a opção e repetir → não abre
+- [ ] Tela apagada (standby do carro): GPS e sensores param; durante
+      navegação ativa o GPS **continua** (rota não para) e o serviço
+      foreground segue vivo
+- [ ] Remover/corromper um arquivo do pacote de mapas e esperar a
+      checagem (~1 min após abrir o app) → tela "Mapas" marca o pacote
+      como corrompido
+- [ ] Importação de mapas com pouco espaço livre → erro "espaço
+      insuficiente" sem copiar pacote pela metade
+- [ ] Forçar crash (`adb shell am crash` ou kill -9) → `filesDir/
+      crash-log.txt` registra a exceção; 3 crashes em <60 s → modo de
+      segurança; reiniciar limpa a janela
+- [ ] ANR watchdog: app responde a toques durante uso pesado
+      (navegação + mapa + mídia); stall >10 s apareceria no log
+- [ ] GPS: entrar em túnel/estacionamento subterrâneo em movimento →
+      puck/navegação projetam por até ~8 s sem saltos grandes; ao sair,
+      o fix real retoma suavemente
+- [ ] Volume da voz: slider em Configurações → Navegação ajusta o
+      volume das instruções; ao encerrar a navegação o volume de mídia
+      volta ao anterior
+- [ ] **Teste de estresse (12.9, 🧑):** 50 ciclos de ligar/desligar a
+      tela + abrir/fechar apps + navegação simulada 10 min — sem crash,
+      sem vazamento de memória, logcat limpo
+
 #### Dados offline (Etapa 6)
 - [ ] `tools/data-pipeline/install_to_device.sh` copia o pacote para
       `/sdcard/Android/data/app.carlauncher/files/maps/brasil/` (~10 GB —

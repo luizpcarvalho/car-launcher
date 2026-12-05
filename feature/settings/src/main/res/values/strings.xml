@@ -18,7 +18,14 @@
     <string name="settings_passenger_mode_hint">Bloqueia o teclado de busca mesmo em movimento</string>
     <string name="settings_navigation">Navegação</string>
     <string name="settings_nav_voice">Voz de navegação</string>
+    <string name="settings_nav_voice_volume">Volume da voz: %1$d%%</string>
     <string name="settings_nav_speed_warning">Alerta de limite de velocidade</string>
+    <string name="settings_autostart">Início automático</string>
+    <string name="settings_autostart_enabled">Abrir app ao ligar</string>
+    <string name="settings_autostart_hint">Abre o app escolhido alguns segundos após o boot</string>
+    <string name="settings_autostart_delay">Atraso: %1$d s</string>
+    <string name="settings_autostart_app">App a abrir</string>
+    <string name="settings_autostart_none">Nenhum</string>
     <string name="location_permission_granted">Permissão de localização concedida</string>
     <string name="location_permission_missing">Permissão de localização não concedida</string>
     <string name="location_permission_request">Permitir</string>

@@ -47,8 +47,20 @@ class NavigationPreferences
                 it[SPEED_WARNING_KEY] ?: true
             }
 
+        /** Volume da voz de navegacao em % (10–100; Etapa 12, tarefa 12.8). */
+        val voiceVolumePercent: Flow<Int> =
+            context.navigationPreferencesDataStore.data.map {
+                (it[VOICE_VOLUME_KEY] ?: DEFAULT_VOICE_VOLUME).coerceIn(10, 100)
+            }
+
         suspend fun setVoiceEnabled(value: Boolean) {
             context.navigationPreferencesDataStore.edit { it[VOICE_ENABLED_KEY] = value }
+        }
+
+        suspend fun setVoiceVolumePercent(value: Int) {
+            context.navigationPreferencesDataStore.edit {
+                it[VOICE_VOLUME_KEY] = value.coerceIn(10, 100)
+            }
         }
 
         suspend fun setResumeWindowSeconds(value: Int) {
@@ -66,7 +78,9 @@ class NavigationPreferences
         companion object {
             const val DEFAULT_RESUME_WINDOW_SECONDS = 12 * 3600
             const val MAX_SIM_WARP = 10
+            const val DEFAULT_VOICE_VOLUME = 100
             private val VOICE_ENABLED_KEY = booleanPreferencesKey("nav_voice_enabled")
+            private val VOICE_VOLUME_KEY = intPreferencesKey("nav_voice_volume")
             private val RESUME_WINDOW_KEY = intPreferencesKey("nav_resume_window_seconds")
             private val SIM_WARP_KEY = intPreferencesKey("nav_sim_warp")
             private val SPEED_WARNING_KEY = booleanPreferencesKey("nav_speed_warning")

@@ -19,11 +19,19 @@ class CarLauncherApp : Application() {
     @Inject
     lateinit var routingEngine: RoutingEngine
 
+    @Inject
+    lateinit var mainThreadWatchdog: MainThreadWatchdog
+
+    @Inject
+    lateinit var screenPowerReceiver: ScreenPowerReceiver
+
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
         super.onCreate()
         crashGuard.install()
+        mainThreadWatchdog.start()
+        screenPowerReceiver.register()
         if (BuildConfig.DEBUG) {
             Timber.plant(Timber.DebugTree())
         }

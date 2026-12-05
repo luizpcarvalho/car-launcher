@@ -14,6 +14,7 @@
 
     <!-- Editor de cards -->
     <string name="card_editor_title">Personalizar cards</string>
+    <string name="card_editor_reset">Restaurar padrão</string>
     <string name="card_move_up">Mover para cima</string>
     <string name="card_move_down">Mover para baixo</string>
 

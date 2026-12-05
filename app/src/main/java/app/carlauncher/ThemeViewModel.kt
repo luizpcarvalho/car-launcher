@@ -45,6 +45,22 @@ class ThemeViewModel
                 fix?.let { !SunCalc.isDaylight(it.lat, it.lon, nowMs) }
             }
 
+        /** Cor de destaque personalizada (Etapa 13, 13.1); null = padrao. */
+        val accentArgb: StateFlow<Int?> =
+            appearancePreferences.accentArgb.stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = null,
+            )
+
+        /** Escala da fonte global (Etapa 13, 13.4). */
+        val fontScale: StateFlow<Float> =
+            appearancePreferences.fontScale.stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = 1f,
+            )
+
         val darkTheme: StateFlow<Boolean?> =
             appearancePreferences.themeMode
                 .flatMapLatest { mode ->

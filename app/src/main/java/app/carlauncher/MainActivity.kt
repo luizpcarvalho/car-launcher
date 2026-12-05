@@ -8,7 +8,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.carlauncher.core.ui.theme.CarLauncherTheme
 import app.carlauncher.safety.CrashGuard
@@ -30,17 +33,26 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val darkTheme by themeViewModel.darkTheme.collectAsStateWithLifecycle()
-            CarLauncherTheme(darkTheme = darkTheme) {
-                if (crashGuard.shouldEnterSafeMode()) {
-                    SafetyScreen(
-                        onOpenOriginalLauncher = ::openOriginalLauncher,
-                        onRestartNormally = {
-                            crashGuard.reset()
-                            recreate()
-                        },
-                    )
-                } else {
-                    AppNavHost(darkTheme = darkTheme)
+            val accentArgb by themeViewModel.accentArgb.collectAsStateWithLifecycle()
+            val fontScale by themeViewModel.fontScale.collectAsStateWithLifecycle()
+            // Etapa 13 (13.4): escala de fonte global via Density.
+            val density = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides
+                    Density(density.density, density.fontScale * fontScale),
+            ) {
+                CarLauncherTheme(darkTheme = darkTheme, accentArgb = accentArgb) {
+                    if (crashGuard.shouldEnterSafeMode()) {
+                        SafetyScreen(
+                            onOpenOriginalLauncher = ::openOriginalLauncher,
+                            onRestartNormally = {
+                                crashGuard.reset()
+                                recreate()
+                            },
+                        )
+                    } else {
+                        AppNavHost(darkTheme = darkTheme)
+                    }
                 }
             }
         }

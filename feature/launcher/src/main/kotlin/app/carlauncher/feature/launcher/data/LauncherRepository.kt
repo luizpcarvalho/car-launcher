@@ -44,6 +44,7 @@ class LauncherRepository
         private val hiddenAppDao: HiddenAppDao,
         private val appUsageDao: AppUsageDao,
         private val launcherPreferences: LauncherPreferences,
+        private val iconPackManager: IconPackManager,
     ) {
         private val packageManager: PackageManager get() = context.packageManager
 
@@ -126,14 +127,22 @@ class LauncherRepository
             iconCache.get(app.key)?.let { return it }
             return withContext(Dispatchers.IO) {
                 iconCache.get(app.key) ?: run {
+                    // Etapa 13 (13.3): pacote de icones primeiro; fallback
+                    // para o icone original do app.
                     val drawable =
-                        runCatching { packageManager.getApplicationIcon(app.packageName) }
-                            .onFailure { Timber.w(it, "Falha ao carregar icone de %s", app.packageName) }
-                            .getOrNull()
+                        iconPackManager.iconFor(app)
+                            ?: runCatching {
+                                packageManager.getApplicationIcon(app.packageName)
+                            }.onFailure {
+                                Timber.w(it, "Falha ao carregar icone de %s", app.packageName)
+                            }.getOrNull()
                     drawable?.also { iconCache.put(app.key, it) }
                 }
             }
         }
+
+        /** Candidatos a pacote de icones instalados (para Configuracoes). */
+        suspend fun iconPackCandidates(): List<IconPackInfo> = iconPackManager.candidates()
 
         /** Abre o app e registra o uso para as ordenacoes. Retorna false se nao abriu. */
         suspend fun launch(app: LauncherApp): Boolean {

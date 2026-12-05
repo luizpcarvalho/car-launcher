@@ -86,8 +86,14 @@ fun CardEditorDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(android.R.string.ok))
+            Row {
+                // Etapa 13 (13.5): restaura a configuracao padrao.
+                TextButton(onClick = { viewModel.resetCards() }) {
+                    Text(stringResource(R.string.card_editor_reset))
+                }
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(android.R.string.ok))
+                }
             }
         },
     )

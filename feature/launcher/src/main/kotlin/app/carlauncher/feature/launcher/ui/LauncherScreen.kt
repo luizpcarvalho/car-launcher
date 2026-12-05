@@ -154,6 +154,7 @@ private fun DockRow(
                 app = app,
                 viewModel = viewModel,
                 isFavorite = true,
+                iconSizeDp = state.iconSize.iconDp,
                 actions = tileActions(app, viewModel, context),
             )
         }
@@ -169,7 +170,7 @@ private fun AppGrid(
     val gridState = rememberLazyGridState()
     LazyVerticalGrid(
         state = gridState,
-        columns = GridCells.Adaptive(minSize = 96.dp),
+        columns = GridCells.Adaptive(minSize = state.iconSize.cellMinDp.dp),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(12.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -202,6 +203,7 @@ private fun AppGrid(
                     app = app,
                     viewModel = viewModel,
                     isFavorite = state.favoriteKeys.contains(app.key),
+                    iconSizeDp = state.iconSize.iconDp,
                     actions = tileActions(app, viewModel, context),
                 )
             }
@@ -293,6 +295,7 @@ private fun AppTile(
     app: LauncherApp,
     viewModel: LauncherViewModel,
     isFavorite: Boolean,
+    iconSizeDp: Int,
     actions: AppTileActions,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
@@ -306,7 +309,7 @@ private fun AppTile(
                 ).padding(4.dp),
     ) {
         Box {
-            AppIcon(app = app, viewModel = viewModel, size = 56.dp)
+            AppIcon(app = app, viewModel = viewModel, size = iconSizeDp.dp)
             DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
                 DropdownMenuItem(
                     text = {

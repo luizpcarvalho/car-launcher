@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.carlauncher.core.common.launcher.AppListSorter
+import app.carlauncher.core.data.prefs.AppearancePreferences
+import app.carlauncher.core.data.prefs.IconSize
 import app.carlauncher.core.model.AppSortMode
 import app.carlauncher.core.model.AppUsage
 import app.carlauncher.core.model.LauncherApp
@@ -28,6 +30,8 @@ data class LauncherUiState(
     val dockApps: List<LauncherApp> = emptyList(),
     val favoriteKeys: Set<String> = emptySet(),
     val hiddenKeys: Set<String> = emptySet(),
+    /** Tamanho dos icones (Etapa 13, 13.4). */
+    val iconSize: IconSize = IconSize.NORMAL,
 )
 
 @HiltViewModel
@@ -36,6 +40,7 @@ class LauncherViewModel
     constructor(
         savedStateHandle: SavedStateHandle,
         private val repository: LauncherRepository,
+        appearancePreferences: AppearancePreferences,
     ) : ViewModel() {
         private val allApps = MutableStateFlow<List<LauncherApp>>(emptyList())
         private val isLoading = MutableStateFlow(true)
@@ -46,7 +51,7 @@ class LauncherViewModel
 
         private val sortModeAndQuery = combine(repository.sortMode, query) { mode, q -> mode to q }
 
-        val uiState: StateFlow<LauncherUiState> =
+        private val baseState =
             combine(
                 appsAndLoading,
                 repository.favorites,
@@ -80,6 +85,11 @@ class LauncherViewModel
                     favoriteKeys = favoriteKeys,
                     hiddenKeys = hiddenKeys,
                 )
+            }
+
+        val uiState: StateFlow<LauncherUiState> =
+            combine(baseState, appearancePreferences.iconSize) { state, size ->
+                state.copy(iconSize = size)
             }.stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),

@@ -6,12 +6,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.carlauncher.core.common.geo.GpxTrackPoint
 import app.carlauncher.core.common.geo.GpxWriter
+import app.carlauncher.core.data.backup.SettingsBackup
 import app.carlauncher.core.data.entity.TripEntity
+import app.carlauncher.core.data.prefs.DistanceUnit
+import app.carlauncher.core.data.prefs.IconSize
+import app.carlauncher.core.data.prefs.SpeedUnit
 import app.carlauncher.core.data.trips.TripRepository
+import app.carlauncher.core.data.wallpaper.WallpaperStore
 import app.carlauncher.core.model.AppSortMode
 import app.carlauncher.core.model.AppThemeMode
 import app.carlauncher.core.model.LauncherApp
 import app.carlauncher.core.model.LocationSourceMode
+import app.carlauncher.feature.launcher.data.IconPackInfo
 import app.carlauncher.feature.launcher.data.LauncherRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -59,6 +65,18 @@ data class AutoStartSettings(
     val packageName: String = "",
 )
 
+/** Personalizacao (Etapa 13): destaque, fonte, icones, unidades, wallpaper e pacote de icones. */
+data class PersonalizationSettings(
+    val accentArgb: Int? = null,
+    val fontScale: Float = 1f,
+    val iconSize: IconSize = IconSize.NORMAL,
+    val speedUnit: SpeedUnit = SpeedUnit.KMH,
+    val distanceUnit: DistanceUnit = DistanceUnit.KM,
+    val wallpaperDim: Float = 0.35f,
+    val hasWallpaper: Boolean = false,
+    val iconPackPackage: String = "",
+)
+
 /** Fatia de preferencias simples (localizacao + tema + roteamento + busca + navegacao). */
 private data class PrefsSlice(
     val location: LocationSettings,
@@ -67,6 +85,7 @@ private data class PrefsSlice(
     val passengerMode: Boolean,
     val navigation: NavigationSettings,
     val autoStart: AutoStartSettings,
+    val personalization: PersonalizationSettings,
 )
 
 data class SettingsUiState(
@@ -80,18 +99,23 @@ data class SettingsUiState(
     val passengerMode: Boolean = false,
     val navigation: NavigationSettings = NavigationSettings(),
     val autoStart: AutoStartSettings = AutoStartSettings(),
+    val personalization: PersonalizationSettings = PersonalizationSettings(),
 )
 
 @HiltViewModel
 class SettingsViewModel
     @Inject
     constructor(
-        @ApplicationContext private val context: Context,
+        @ApplicationContext internal val context: Context,
         private val repository: LauncherRepository,
         internal val prefs: SettingsPreferenceStores,
         private val tripRepository: TripRepository,
+        internal val wallpaperStore: WallpaperStore,
+        internal val settingsBackup: SettingsBackup,
     ) : ViewModel() {
         private val allApps = MutableStateFlow<List<LauncherApp>>(emptyList())
+        private val iconPackCandidates = MutableStateFlow<List<IconPackInfo>>(emptyList())
+        internal val hasWallpaper = MutableStateFlow(wallpaperStore.file.isFile)
 
         private val locationSettings =
             combine(
@@ -126,21 +150,49 @@ class SettingsViewModel
                 AutoStartSettings(enabled, delay, pkg)
             }
 
+        private val personalizationSlice =
+            combine(
+                combine(
+                    prefs.appearance.accentArgb,
+                    prefs.appearance.fontScale,
+                    prefs.appearance.iconSize,
+                ) { a, f, i -> Triple(a, f, i) },
+                combine(prefs.units.speedUnit, prefs.units.distanceUnit) { s, d -> s to d },
+                combine(prefs.wallpaper.dim, prefs.iconPack.selectedPackage) { d, p -> d to p },
+            ) { appearance, units, wallpaper ->
+                val (accent, font, icon) = appearance
+                val (speed, distance) = units
+                val (dim, pack) = wallpaper
+                PersonalizationSettings(
+                    accentArgb = accent,
+                    fontScale = font,
+                    iconSize = icon,
+                    speedUnit = speed,
+                    distanceUnit = distance,
+                    wallpaperDim = dim,
+                    iconPackPackage = pack,
+                )
+            }
+
         private val prefsSlice =
             combine(
                 locationSettings,
                 prefs.appearance.themeMode,
                 routingSlice,
                 combine(prefs.search.passengerMode, navigationSlice, autoStartSlice) { p, n, a -> Triple(p, n, a) },
-            ) { location, theme, routing, rest ->
+                personalizationSlice,
+            ) { location, theme, routing, rest, personalization ->
                 val (passenger, navigation, autoStart) = rest
-                PrefsSlice(location, theme, routing, passenger, navigation, autoStart)
+                PrefsSlice(location, theme, routing, passenger, navigation, autoStart, personalization)
             }
 
         /** Apps lancaveis para o seletor de auto-start (Etapa 12). */
         val availableApps: StateFlow<List<LauncherApp>> = allApps
 
-        val uiState: StateFlow<SettingsUiState> =
+        /** Pacotes de icones instalados (Etapa 13, 13.3). */
+        val iconPacks: StateFlow<List<IconPackInfo>> = iconPackCandidates
+
+        private val baseUiState: StateFlow<SettingsUiState> =
             combine(
                 repository.hiddenApps,
                 allApps,
@@ -157,6 +209,7 @@ class SettingsViewModel
                     passengerMode = prefs.passengerMode,
                     navigation = prefs.navigation,
                     autoStart = prefs.autoStart,
+                    personalization = prefs.personalization,
                     trips = trips,
                     hiddenApps =
                         hidden.map { entity ->
@@ -172,9 +225,21 @@ class SettingsViewModel
                 initialValue = SettingsUiState(),
             )
 
+        val uiState: StateFlow<SettingsUiState> =
+            combine(baseUiState, hasWallpaper) { state, has ->
+                state.copy(
+                    personalization = state.personalization.copy(hasWallpaper = has),
+                )
+            }.stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = SettingsUiState(),
+            )
+
         init {
             viewModelScope.launch {
                 allApps.value = repository.loadApps()
+                iconPackCandidates.value = repository.iconPackCandidates()
             }
         }
 

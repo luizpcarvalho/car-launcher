@@ -8,6 +8,7 @@ import app.carlauncher.core.model.DashboardCardId
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -97,6 +98,41 @@ class DashboardPreferences
             val base = order.ifEmpty { DashboardCardId.entries.toList() }
             val missing = DashboardCardId.entries.filter { it !in base }
             return (base + missing).filter { it !in disabled }
+        }
+
+        /** Restaura a configuracao padrao: todos os cards, ordem canonica (13.5). */
+        suspend fun resetToDefault() {
+            context.dashboardPreferencesDataStore.edit { prefs ->
+                prefs.remove(CARD_ORDER_KEY)
+                prefs.remove(DISABLED_CARDS_KEY)
+            }
+        }
+
+        /** Estado bruto para backup JSON (13.6): "ordem" e "desabilitados". */
+        suspend fun exportState(): Pair<String, String> {
+            val prefs = context.dashboardPreferencesDataStore.data.first()
+            return Pair(
+                prefs[CARD_ORDER_KEY] ?: "",
+                prefs[DISABLED_CARDS_KEY] ?: "",
+            )
+        }
+
+        suspend fun restoreState(
+            cardOrder: String,
+            disabledCards: String,
+        ) {
+            context.dashboardPreferencesDataStore.edit { prefs ->
+                if (cardOrder.isEmpty()) {
+                    prefs.remove(CARD_ORDER_KEY)
+                } else {
+                    prefs[CARD_ORDER_KEY] = cardOrder
+                }
+                if (disabledCards.isEmpty()) {
+                    prefs.remove(DISABLED_CARDS_KEY)
+                } else {
+                    prefs[DISABLED_CARDS_KEY] = disabledCards
+                }
+            }
         }
 
         private companion object {

@@ -1,6 +1,8 @@
 package app.carlauncher.feature.launcher
 
 import androidx.lifecycle.SavedStateHandle
+import app.carlauncher.core.data.prefs.AppearancePreferences
+import app.carlauncher.core.data.prefs.IconSize
 import app.carlauncher.core.model.AppSortMode
 import app.carlauncher.core.model.LauncherApp
 import app.carlauncher.feature.launcher.data.LauncherRepository
@@ -27,6 +29,7 @@ import org.junit.Test
 class LauncherViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private lateinit var repository: LauncherRepository
+    private lateinit var appearancePreferences: AppearancePreferences
     private val packageChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     private val alfa = LauncherApp("a.app", "Alfa")
@@ -36,6 +39,8 @@ class LauncherViewModelTest {
     fun setUp() {
         Dispatchers.setMain(dispatcher)
         repository = mockk(relaxed = true)
+        appearancePreferences = mockk()
+        every { appearancePreferences.iconSize } returns flowOf(IconSize.NORMAL)
         every { repository.sortMode } returns flowOf(AppSortMode.ALPHABETICAL)
         every { repository.favorites } returns flowOf(emptyList())
         every { repository.hiddenApps } returns flowOf(emptyList())
@@ -64,7 +69,7 @@ class LauncherViewModelTest {
     @Test
     fun `carrega apps e ordena alfabeticamente`() =
         runTest(dispatcher) {
-            val viewModel = LauncherViewModel(SavedStateHandle(), repository)
+            val viewModel = LauncherViewModel(SavedStateHandle(), repository, appearancePreferences)
             val state = viewModel.lastState()
             assertEquals(listOf(alfa, zeta), state.visibleApps)
             assertEquals(false, state.isLoading)
@@ -73,7 +78,7 @@ class LauncherViewModelTest {
     @Test
     fun `query filtra a grade`() =
         runTest(dispatcher) {
-            val viewModel = LauncherViewModel(SavedStateHandle(), repository)
+            val viewModel = LauncherViewModel(SavedStateHandle(), repository, appearancePreferences)
             viewModel.onQueryChange("alf")
             dispatcher.scheduler.advanceUntilIdle()
             assertEquals(listOf(alfa), viewModel.lastState().visibleApps)
@@ -82,7 +87,7 @@ class LauncherViewModelTest {
     @Test
     fun `lancar app chama repositorio`() =
         runTest(dispatcher) {
-            val viewModel = LauncherViewModel(SavedStateHandle(), repository)
+            val viewModel = LauncherViewModel(SavedStateHandle(), repository, appearancePreferences)
             coEvery { repository.launch(alfa) } returns true
             viewModel.launch(alfa)
             dispatcher.scheduler.advanceUntilIdle()

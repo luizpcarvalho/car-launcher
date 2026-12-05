@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.13.0] — 2026-12-07 — Etapa 13: Personalização
+
+### Adicionado
+- **Cor de destaque (13.1):** paletas predefinidas + cor livre (sliders
+  H/S/L) em Configurações; `ColorMath` (core:common, JVM puro, testado)
+  garante contraste WCAG AA ≥4.5:1 ajustando a cor em HSL e escolhe
+  on-color preto/branco; `CarLauncherTheme` deriva o esquema claro/escuro.
+- **Papel de parede (13.2):** `WallpaperStore` reduz a imagem da galeria
+  (SAF) para ≤1280 px e salva JPEG em `filesDir` — sem OOM com foto de
+  12 MP; `WallpaperBackdrop` aplica a imagem com *dim* configurável
+  (0–80%) atrás de toda a navegação.
+- **Pacotes de ícones (13.3):** `AppFilterParser` (ADW/Nova/Lawnchair,
+  testado) + `IconPackManager` enumeram apps com `appfilter.xml`
+  (res/xml ou assets), resolvem drawable do pacote selecionado com
+  fallback ao ícone original; seção "Pacote de ícones" em Configurações.
+- **Fonte e ícones (13.4):** escala de fonte global 85–130% via
+  `LocalDensity`; tamanho de ícones P/M/G na grade; unidades km/h↔mph e
+  km↔milhas (`UnitsPreferences`).
+- **Editor de cards (13.5):** botão "Restaurar padrão" no editor do
+  dashboard (`DashboardPreferences.resetToDefault`).
+- **Backup JSON (13.6):** `SettingsBackup` exporta/importa todas as
+  preferências (tema, destaque, fonte, ícones, unidades, wallpaper-dim,
+  pacote, auto-start, dashboard, ordenação, localização, navegação,
+  roteamento, passageiro) via SAF; dados de uso (Room) ficam de fora —
+  documentado.
+
+### Notas
+- Aplicação das unidades de velocidade/distância nas telas de
+  navegação/mapa fica para polimento — prefs já persistem e o backup
+  as cobre.
+
+
 ## [0.12.0] — 2026-12-07 — Etapa 12: Robustez veicular
 
 ### Adicionado

@@ -211,6 +211,21 @@
       tela + abrir/fechar apps + navegação simulada 10 min — sem crash,
       sem vazamento de memória, logcat limpo
 
+#### Personalização (Etapa 13)
+- [ ] Cor de destaque: trocar paleta e cor livre → tema inteiro muda;
+      textos continuam legíveis (contraste AA); "Padrão" restaura
+- [ ] Papel de parede: escolher foto grande (~12 MP) → não trava nem
+      consome muita memória; slider de escurecimento ajusta a leitura
+- [ ] Pacote de ícones: instalar um pacote ADW e selecionar → ícones
+      trocam; apps sem mapeamento mantêm o ícone original; "Ícones
+      originais" restaura
+- [ ] Fonte 85–130% e ícones P/M/G aplicam na grade sem quebrar o layout
+- [ ] Unidades mph/milhas refletem nos cards (dashboard/viagens)
+- [ ] Editor de cards: "Restaurar padrão" volta todos os cards ligados
+      na ordem original
+- [ ] Backup: exportar JSON, mudar tudo, importar → configurações
+      voltam exatamente; arquivo abre em outro aparelho também
+
 #### Dados offline (Etapa 6)
 - [ ] `tools/data-pipeline/install_to_device.sh` copia o pacote para
       `/sdcard/Android/data/app.carlauncher/files/maps/brasil/` (~10 GB —

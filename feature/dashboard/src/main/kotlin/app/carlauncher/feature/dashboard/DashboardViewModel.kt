@@ -189,6 +189,11 @@ class DashboardViewModel
             viewModelScope.launch { dashboardPreferences.moveCard(card, up) }
         }
 
+        /** Restaura cards e ordem padrao (Etapa 13, 13.5). */
+        fun resetCards() {
+            viewModelScope.launch { dashboardPreferences.resetToDefault() }
+        }
+
         private fun startTicker() {
             tickerJob =
                 viewModelScope.launch {

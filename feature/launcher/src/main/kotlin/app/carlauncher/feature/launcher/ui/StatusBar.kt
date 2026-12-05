@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeDown
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.WifiOff
@@ -46,7 +47,10 @@ private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
  * Bluetooth quando existirem/permissoes permitirem, e controle de volume.
  */
 @Composable
-fun StatusBar(onOpenSettings: () -> Unit) {
+fun StatusBar(
+    onOpenSettings: () -> Unit,
+    onOpenMap: () -> Unit = {},
+) {
     val context = LocalContext.current
     Row(
         modifier =
@@ -60,6 +64,13 @@ fun StatusBar(onOpenSettings: () -> Unit) {
         WifiStatus(context)
         BluetoothStatus(context)
         VolumeControls(context)
+        CarIconButton(onClick = onOpenMap) {
+            Icon(
+                imageVector = Icons.Default.Map,
+                contentDescription = stringResource(R.string.status_open_map),
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
+        }
         CarIconButton(onClick = onOpenSettings) {
             Icon(
                 imageVector = Icons.Default.Settings,

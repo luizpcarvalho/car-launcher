@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- RNF-01: o MapLibre declara INTERNET no proprio manifest; como o
+         launcher so usa tiles locais (pmtiles://file://), removemos a
+         permissao do merge da variante offline. A variante `online`
+         continua com INTERNET para o clima (RF-14). -->
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:node="remove" />
+
+</manifest>

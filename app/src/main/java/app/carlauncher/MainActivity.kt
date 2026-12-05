@@ -40,7 +40,7 @@ class MainActivity : ComponentActivity() {
                         },
                     )
                 } else {
-                    AppNavHost()
+                    AppNavHost(darkTheme = darkTheme)
                 }
             }
         }

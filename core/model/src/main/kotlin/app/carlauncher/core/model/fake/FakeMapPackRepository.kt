@@ -8,14 +8,18 @@ import app.carlauncher.core.model.MapPackState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.io.File
 
 class FakeMapPackRepository(
     initialState: MapPackState = MapPackState.Missing,
+    override val packDir: File = File("/tmp/fake-pack"),
 ) : MapPackRepository {
     private val _state = MutableStateFlow(initialState)
     override val state: StateFlow<MapPackState> = _state.asStateFlow()
 
     override suspend fun verify(): MapPackState = _state.value
+
+    override suspend fun importFromDirectory(sourceDir: File): MapPackState = _state.value
 
     fun setState(newState: MapPackState) {
         _state.value = newState

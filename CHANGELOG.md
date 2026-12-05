@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.7.0] — 2026-12-05 — Etapa 7: Mapa offline
+
+### Adicionado
+- `feature:map` (novo módulo): `MapScreen` com `MapView` do MapLibre
+  13.8 consumindo `brasil.pmtiles` via `pmtiles://file://` — zero rede
+  (7.3/7.6).
+- `MapStyleProvider`/`StyleTemplate`: `light.json`/`dark.json` do pacote
+  com placeholders `{{PMTILES_URL}}`/`{{GLYPHS_URL}}`/`{{SPRITE_URL}}`
+  resolvidos para `file://`; glyphs copiados para `filesDir/map-fonts/`
+  sem espaços no font-stack (7.2).
+- `MapLayers`/`MapPalette`: 18 camadas do basemap Protomaps (schema v4)
+  com temas claro/escuro e rótulos `name:pt` → `name` → `name:en` (7.6).
+- `core:common/map`: `PuckAnimator` (suavização exponencial τ=0,6 s,
+  determinística) e `CameraPolicy` (zoom/pitch por velocidade e modo
+  NORTH_UP/HEADING_UP, retomada de seguimento após 8 s) — JVM puro,
+  testados (7.4/7.5).
+- `MapViewModel` + `MapScreen`: puck com ícone rotacionado por cache de
+  faixas de 10°, câmera seguindo o veículo a ~30 fps, alternância de modo
+  de câmera, recentralizar, toque longo marcando ponto no mapa e
+  indicador de velocidade/status GPS (7.4/7.5/7.7/7.9).
+- `core:model`/`core:data`: `MapPackState.Verifying`, `MapPackRepository.
+  packDir`/`verify()`/`importFromDirectory()` e `MapPackRepositoryImpl`
+  com SHA-256 por arquivo, progresso e mutex (7.1).
+- `MapPackScreen` (rota `maps`): status do pacote, progresso de
+  importação/verificação e importação via seletor de pasta SAF
+  (`OpenDocumentTree` + cópia para `cacheDir` → `importFromDirectory`)
+  (7.1c).
+- Rotas `map`/`maps`, botão de mapa na `StatusBar` e tema do mapa
+  seguindo `ThemeViewModel` (claro/escuro/AUTO_SUNCALC) (7.6).
+
+### Verificação
+- `./gradlew build`, `ktlintCheck`, `detekt` e testes verdes
+  (`PuckAnimatorTest` 7 cenários, `CameraPolicyTest` 5).
+- ⚠️ MapLibre Android **13.8** tem API nova: anotações em
+  `org.maplibre.android.annotations`, `Style` em `org.maplibre.android.
+  maps`, `IconFactory` para ícones e `setMinZoom` — documentado no código.
+
+### Pendente 🧑
+- Renderização real do PMTiles/glyphs/sprites, desempenho do puck e
+  câmera, e importação SAF de ~10 GB na unidade — itens em
+  `docs/testes-no-carro.md` §Mapa.
+
 ## [Não lançado] — Etapa 6: Pipeline de dados (parcial 🧑)
 
 ### Adicionado

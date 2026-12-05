@@ -10,6 +10,11 @@ sealed interface MapPackState {
         val progress: Float,
     ) : MapPackState
 
+    /** Checksums SHA-256 sendo conferidos em segundo plano. */
+    data class Verifying(
+        val progress: Float,
+    ) : MapPackState
+
     data class Ready(
         val manifest: MapPackManifest,
     ) : MapPackState
@@ -48,5 +53,14 @@ data class MapPackFile(
 interface MapPackRepository {
     val state: StateFlow<MapPackState>
 
+    /** Diretorio do pacote (`getExternalFilesDir(null)/maps/brasil`); pode nao existir. */
+    val packDir: java.io.File
+
     suspend fun verify(): MapPackState
+
+    /**
+     * Move o conteudo de [sourceDir] (ex.: `brasil.pmtiles`, `places.db`,
+     * `manifest.json`...) para [packDir] e verifica os checksums.
+     */
+    suspend fun importFromDirectory(sourceDir: java.io.File): MapPackState
 }

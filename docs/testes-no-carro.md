@@ -93,6 +93,24 @@
 
 ### GPS / Mapa / Navegação
 
+#### Mapa offline (Etapa 7)
+- [ ] Botão de mapa na barra de status abre a tela de mapa; sem pacote
+      instalado mostra aviso + atalho para "Mapas"
+- [ ] Tela "Mapas": importa pasta via SAF (~10 GB — conferir espaço em
+      `getExternalFilesDir`), mostra Importando→Verificando→"Instalado"
+- [ ] Mapa renderiza Brasil do `brasil.pmtiles` sem rede (modo avião);
+      zoom 3–17 liso, rótulos `name:pt` corretos
+- [ ] Tema claro/escuro do mapa acompanha o tema do app (inclusive
+      automático por sol)
+- [ ] Puck segue o veículo liso (sem saltos) em movimento; câmera
+      NORTH_UP/HEADING_UP alterna pelo botão; arrastar pausa o seguimento
+      e retoma após ~8 s parado
+- [ ] Toque longo marca ponto no mapa; toque simples limpa
+- [ ] GPS real: velocidade/bússola coerentes; fonte replay GPX também
+      move o puck suavemente
+- [ ] `places.db` busca (Etapa 8+) usa a mesma ordenação do
+      `verify_pack.py` (place/ → bm25 → importance)
+
 #### Dados offline (Etapa 6)
 - [ ] `tools/data-pipeline/install_to_device.sh` copia o pacote para
       `/sdcard/Android/data/app.carlauncher/files/maps/brasil/` (~10 GB —

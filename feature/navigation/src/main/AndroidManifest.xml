@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Etapa 10 (tarefa 10.8): servico em primeiro plano do Ferrostar
+         mantem a sessao de navegacao viva com o app em segundo plano. -->
+    <application>
+        <service
+            android:name="com.stadiamaps.ferrostar.core.service.FerrostarForegroundService"
+            android:foregroundServiceType="location"
+            android:exported="false" />
+    </application>
+
+</manifest>

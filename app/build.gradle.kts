@@ -20,8 +20,8 @@ android {
         applicationId = appId
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.9.0"
+        versionCode = 10
+        versionName = "0.10.0"
     }
 
     flavorDimensions += "distribution"
@@ -57,6 +57,7 @@ android {
     }
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -200,6 +201,7 @@ tasks.matching { it.name == "check" }.configureEach {
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.androidx.desugar.jdk.libs)
     implementation(project(":core:model"))
     implementation(project(":core:common"))
     implementation(project(":core:data"))

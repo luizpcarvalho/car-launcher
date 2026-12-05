@@ -1,6 +1,7 @@
 package app.carlauncher.feature.routing
 
 import app.carlauncher.core.model.LatLon
+import app.carlauncher.core.model.RouteOptions
 import app.carlauncher.core.model.RouteRequest
 import org.json.JSONArray
 import org.json.JSONObject
@@ -41,6 +42,34 @@ object ValhallaRequestFactory {
             .put("directions_type", "instructions")
             .put("shape_format", "polyline6")
             .put("alternates", alternates)
+            .toString()
+    }
+
+    /**
+     * Requisicao em formato OSRM (Etapa 10): usada pelo provedor de rotas
+     * do Ferrostar, que consome o JSON OSRM via `createRouteFromOsrmRoute`.
+     * Sem alternativas — a navegacao usa sempre a melhor rota.
+     */
+    fun buildOsrm(
+        locations: List<LatLon>,
+        options: RouteOptions,
+    ): String {
+        require(locations.size >= 2) { "rota precisa de origem e destino" }
+        val auto =
+            JSONObject()
+                .put("use_tolls", if (options.avoidTolls) 0.0 else 0.5)
+                .put("exclude_unpaved", options.avoidUnpaved)
+        return JSONObject()
+            .put(
+                "locations",
+                JSONArray().also { array -> locations.forEach { array.put(waypoint(it)) } },
+            ).put("costing", "auto")
+            .put("costing_options", JSONObject().put("auto", auto))
+            .put("units", "km")
+            .put("language", "pt-BR")
+            .put("directions_type", "instructions")
+            .put("format", "osrm")
+            .put("alternates", 0)
             .toString()
     }
 

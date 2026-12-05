@@ -12,6 +12,11 @@
     <!-- Status Bluetooth da barra de status (tarefa 2.6); permissao opcional:
          sem ela o icone simplesmente nao aparece. -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Etapa 10: servico em primeiro plano de navegacao (Ferrostar) e
+         notificacao de andamento. As permissoes de localizacao ja existem. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Visibilidade de pacotes (Android 11+): permite listar apps lancaveis
          sem QUERY_ALL_PACKAGES (tarefa 2.2). -->

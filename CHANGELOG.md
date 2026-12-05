@@ -1,5 +1,64 @@
 # Changelog
 
+## [0.10.0] — 2026-12-06 — Etapa 10: Navegação turn-by-turn (Marco M2)
+
+### Adicionado
+- **Ferrostar 0.59.0** como motor de navegação (ADR `0006`): máquina de
+  estados, map matching na rota, detecção de desvio com recálculo,
+  instruções de voz/banner, serviço em primeiro plano e snapshot de
+  retomada — tudo offline sobre o Valhalla local.
+- `ValhallaOsrmRouteProvider : CustomRouteProvider` (`feature:navigation`):
+  converte waypoints do Ferrostar em `LatLon`, chama
+  `ValhallaRoutingEngine.routeOsrm()` (`routeRaw` com `"format":"osrm"`,
+  `buildOsrm` no `ValhallaRequestFactory`) e parseia com
+  `createRouteFromOsrmRoute` — as preferências de pedágio/terra são
+  lidas a cada chamada, inclusive nos recálculos.
+- `NavigationInstructionInjector`: injeta banner e voz **pt-BR** em cada
+  `RouteStep` via `NavigationPhrases`/`ManeuverText` (core:common, JVM
+  puro, testado) — o Valhalla local não narra pt-BR.
+- `NavigationController` (Hilt singleton): dono do `FerrostarCore`,
+  `FerrostarSessionBuilder` com `NavigationCache`, TTS pt-BR via
+  `AndroidTtsObserver` (audio focus embutida, aviso quando a voz pt-BR
+  não está instalada) e `NavigationLocationProvider` com
+  `SimulatedLocationProvider` (warp 1×–10× pela preferência).
+- `NavigationCacheStore : NavigationCache`: snapshot de sessão em
+  `filesDir/navigation-session.bin` (sobrevive a reinício/ignição).
+- `NavigationScreen` (rota `navigate`, entrada por "Iniciar navegação"
+  no planejamento de rota): mapa com rota total + restante destacado,
+  banner de manobra (ícone, distância, instrução), barra inferior com
+  ETA/hora de chegada/distância/limite/velocidade, botão de visão geral,
+  controles de voz/simulação/encerrar e cartões de calculando/
+  recalculando/chegada/erro. Câmera heading-up com zoom por velocidade
+  (`CameraPolicy`/`PuckAnimator` reutilizados).
+- Retomada (10.10): `NavigationResumeHost` na HOME oferece "Retomar
+  navegação?" quando há snapshot válido (rótulo do destino vem do
+  `PendingDestinationStore`).
+- Limite de velocidade (10.7): extraído das anotações OSRM do step;
+  placa + velocidade atual, com alerta visual em vermelho quando há
+  excesso — opção `speedWarningEnabled` em `NavigationPreferences`.
+- `LauncherNotificationBuilder` + serviço `FerrostarForegroundService`
+  no manifest do módulo; permissões `FOREGROUND_SERVICE`,
+  `FOREGROUND_SERVICE_LOCATION` e `POST_NOTIFICATIONS` no app.
+- Core library desugaring habilitado (`desugar_jdk_libs` 2.1.5) —
+  exigência do AAR do Ferrostar.
+
+### Notas
+- `NavigationUiMapping`/`NavigationLocations`/`ManeuverText`/
+  `ManeuverTextSpecial`/`NavigationOverlay`/`MapViewLifecycle` são
+  divisões criadas para respeitar os limites do detekt.
+- `PuckResources` do `feature:map` passou de `internal` para público
+  (reuso pelo puck da navegação); `rememberMapViewWithLifecycle` virou
+  composable compartilhado.
+- Contorno para bug de const-eval do Kotlin 2.2 com `.toUShort()` em
+  literais (receptor não-constante).
+- Hilt `2.57.2` → `2.58`: o Ferrostar 0.59 foi compilado com Kotlin
+  2.3 (metadata 2.3.0) e o `kotlin-metadata-jvm` do Hilt falhava no
+  `hiltJavaCompile`. A 2.58 é a mais recente compatível com AGP 8
+  (2.59+ exigem AGP 9). Como reforço, `kotlin-stdlib`/`coroutines`/
+  `serialization` foram fixados nas versões do projeto via
+  `resolutionStrategy.force` no `build.gradle.kts` raiz — necessário
+  porque o compilador Kotlin 2.2 também não lê metadata 2.3.
+
 ## [0.9.0] — 2026-12-05 — Etapa 9: Busca e lugares
 
 ### Adicionado

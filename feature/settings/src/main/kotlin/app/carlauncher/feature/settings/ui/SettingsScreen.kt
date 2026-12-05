@@ -4,7 +4,6 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -94,25 +93,7 @@ fun SettingsScreen(
                     onSimSpeed = viewModel::onSimulatedSpeedChange,
                 )
             }
-            item {
-                RoutingSection(
-                    routing = state.routing,
-                    onAvoidTolls = { viewModel.onRoutingPrefsChange(avoidTolls = it) },
-                    onAvoidUnpaved = { viewModel.onRoutingPrefsChange(avoidUnpaved = it) },
-                )
-            }
-            item {
-                PassengerModeSection(
-                    enabled = state.passengerMode,
-                    onChange = viewModel::onPassengerModeChange,
-                )
-            }
-            item {
-                AppearanceSection(
-                    current = state.themeMode,
-                    onSelect = viewModel::onThemeModeChange,
-                )
-            }
+            preferenceSections(state = state, viewModel = viewModel)
             item {
                 TripsSection(
                     trips = state.trips,
@@ -374,7 +355,7 @@ private fun <T> LocationDropdown(
  * toda requisicao ao motor offline — evitar pedagio e evitar terra.
  */
 @Composable
-private fun RoutingSection(
+internal fun RoutingSection(
     routing: RoutingSettings,
     onAvoidTolls: (Boolean) -> Unit,
     onAvoidUnpaved: (Boolean) -> Unit,
@@ -407,42 +388,6 @@ private fun RoutingSection(
                 modifier = Modifier.weight(1f).padding(end = 8.dp),
             )
             Switch(checked = routing.avoidUnpaved, onCheckedChange = onAvoidUnpaved)
-        }
-    }
-}
-
-/**
- * Secao de busca (Etapa 9, tarefa 9.6): modo passageiro mantem o
- * teclado bloqueado mesmo com o veiculo parado — para o passageiro
- * digitar o destino enquanto o motorista dirige.
- */
-@Composable
-private fun PassengerModeSection(
-    enabled: Boolean,
-    onChange: (Boolean) -> Unit,
-) {
-    CarCard {
-        Text(
-            text = stringResource(R.string.settings_search),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                Text(
-                    text = stringResource(R.string.settings_passenger_mode),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Text(
-                    text = stringResource(R.string.settings_passenger_mode_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Switch(checked = enabled, onCheckedChange = onChange)
         }
     }
 }

@@ -61,6 +61,7 @@ private val ROUTE_COLORS = listOf("#1565C0", "#EF6C00", "#2E7D32")
 fun RoutePlanScreen(
     darkTheme: Boolean,
     onBack: () -> Unit,
+    onNavigate: () -> Unit,
     viewModel: RoutePlanViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -72,6 +73,7 @@ fun RoutePlanScreen(
                 uiState = uiState,
                 viewModel = viewModel,
                 onBack = onBack,
+                onNavigate = onNavigate,
             )
         }
         else -> {
@@ -86,6 +88,7 @@ private fun RoutePlanContent(
     uiState: RoutePlanUiState,
     viewModel: RoutePlanViewModel,
     onBack: () -> Unit,
+    onNavigate: () -> Unit,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -156,7 +159,7 @@ private fun RoutePlanContent(
                 uiState = uiState,
                 onCalculate = viewModel::calculate,
                 onSelectRoute = viewModel::selectRoute,
-                onStart = { viewModel.startNavigation()?.let { onBack() } },
+                onStart = { viewModel.startNavigation()?.let { onNavigate() } },
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
         }

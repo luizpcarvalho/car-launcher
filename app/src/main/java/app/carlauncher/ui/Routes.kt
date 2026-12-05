@@ -3,7 +3,7 @@ package app.carlauncher.ui
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 
-/** Rotas do app: "home", "settings", "player", "map"/"maps", "route" e "search" (Etapas 7–9). */
+/** Rotas do app: "home", "settings", "player", "map"/"maps", "route", "search" e "navigate" (Etapas 7–10). */
 object Routes {
     const val HOME = "home"
     const val SETTINGS = "settings"
@@ -11,6 +11,7 @@ object Routes {
     const val MAP = "map"
     const val MAPS = "maps"
     const val ROUTE_PLAN = "route-plan"
+    const val NAVIGATE = "navigate"
 
     /** Busca de destinos; `lat`/`lon` opcionais abrem com reverse geocoding (9.5). */
     const val SEARCH = "search?lat={lat}&lon={lon}"

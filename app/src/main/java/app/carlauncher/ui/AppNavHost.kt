@@ -10,6 +10,9 @@ import app.carlauncher.feature.map.ui.MapPackScreen
 import app.carlauncher.feature.map.ui.MapScreen
 import app.carlauncher.feature.map.ui.MapScreenActions
 import app.carlauncher.feature.media.ui.PlayerScreen
+import app.carlauncher.feature.navigation.ui.NavigationResumeHost
+import app.carlauncher.feature.navigation.ui.NavigationScreen
+import app.carlauncher.feature.navigation.ui.NavigationScreenActions
 import app.carlauncher.feature.routing.ui.RoutePlanScreen
 import app.carlauncher.feature.search.ui.SearchScreen
 import app.carlauncher.feature.settings.ui.SettingsScreen
@@ -66,6 +69,16 @@ fun AppNavHost(darkTheme: Boolean?) {
             RoutePlanScreen(
                 darkTheme = isDark,
                 onBack = { navController.popBackStack() },
+                onNavigate = { navController.navigate(Routes.NAVIGATE) },
+            )
+        }
+        composable(Routes.NAVIGATE) {
+            NavigationScreen(
+                darkTheme = isDark,
+                actions =
+                    NavigationScreenActions(
+                        onBack = { navController.popBackStack() },
+                    ),
             )
         }
         composable(Routes.MAPS) {
@@ -74,4 +87,7 @@ fun AppNavHost(darkTheme: Boolean?) {
             )
         }
     }
+
+    // Etapa 10 (10.10): oferece retomada de sessao de navegacao na HOME.
+    NavigationResumeHost(onNavigate = { navController.navigate(Routes.NAVIGATE) })
 }

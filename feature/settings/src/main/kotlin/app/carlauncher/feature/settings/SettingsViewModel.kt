@@ -44,12 +44,19 @@ data class RoutingSettings(
     val avoidUnpaved: Boolean = false,
 )
 
-/** Fatia de preferencias simples (localizacao + tema + roteamento + busca). */
+/** Preferencias de navegacao expostas na secao de Configuracoes (Etapa 10). */
+data class NavigationSettings(
+    val voiceEnabled: Boolean = true,
+    val speedWarning: Boolean = true,
+)
+
+/** Fatia de preferencias simples (localizacao + tema + roteamento + busca + navegacao). */
 private data class PrefsSlice(
     val location: LocationSettings,
     val themeMode: AppThemeMode,
     val routing: RoutingSettings,
     val passengerMode: Boolean,
+    val navigation: NavigationSettings,
 )
 
 data class SettingsUiState(
@@ -61,6 +68,7 @@ data class SettingsUiState(
     val routing: RoutingSettings = RoutingSettings(),
     /** Modo passageiro: teclado de busca bloqueado mesmo em movimento (Etapa 9). */
     val passengerMode: Boolean = false,
+    val navigation: NavigationSettings = NavigationSettings(),
 )
 
 @HiltViewModel
@@ -69,7 +77,7 @@ class SettingsViewModel
     constructor(
         @ApplicationContext private val context: Context,
         private val repository: LauncherRepository,
-        private val prefs: SettingsPreferenceStores,
+        internal val prefs: SettingsPreferenceStores,
         private val tripRepository: TripRepository,
     ) : ViewModel() {
         private val allApps = MutableStateFlow<List<LauncherApp>>(emptyList())
@@ -89,14 +97,20 @@ class SettingsViewModel
                 RoutingSettings(tolls, unpaved)
             }
 
+        private val navigationSlice =
+            combine(prefs.navigation.voiceEnabled, prefs.navigation.speedWarningEnabled) { voice, warning ->
+                NavigationSettings(voice, warning)
+            }
+
         private val prefsSlice =
             combine(
-                combine(locationSettings, prefs.appearance.themeMode, routingSlice) { loc, theme, routing ->
-                    Triple(loc, theme, routing)
-                },
+                locationSettings,
+                prefs.appearance.themeMode,
+                routingSlice,
                 prefs.search.passengerMode,
-            ) { prefs, passenger ->
-                PrefsSlice(prefs.first, prefs.second, prefs.third, passenger)
+                navigationSlice,
+            ) { location, theme, routing, passenger, navigation ->
+                PrefsSlice(location, theme, routing, passenger, navigation)
             }
 
         val uiState: StateFlow<SettingsUiState> =
@@ -114,6 +128,7 @@ class SettingsViewModel
                     themeMode = prefs.themeMode,
                     routing = prefs.routing,
                     passengerMode = prefs.passengerMode,
+                    navigation = prefs.navigation,
                     trips = trips,
                     hiddenApps =
                         hidden.map { entity ->

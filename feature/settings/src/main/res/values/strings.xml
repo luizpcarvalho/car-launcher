@@ -16,6 +16,9 @@
     <string name="settings_search">Busca</string>
     <string name="settings_passenger_mode">Modo passageiro</string>
     <string name="settings_passenger_mode_hint">Bloqueia o teclado de busca mesmo em movimento</string>
+    <string name="settings_navigation">Navegação</string>
+    <string name="settings_nav_voice">Voz de navegação</string>
+    <string name="settings_nav_speed_warning">Alerta de limite de velocidade</string>
     <string name="location_permission_granted">Permissão de localização concedida</string>
     <string name="location_permission_missing">Permissão de localização não concedida</string>
     <string name="location_permission_request">Permitir</string>

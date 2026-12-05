@@ -13,7 +13,7 @@ internal const val SELECTED_POINT_SIZE_PX = 28
 internal const val HEADING_BUCKET_DEG = 10
 
 /** Seta do puck apontando para cima; a rotacao e aplicada no bitmap. */
-internal fun createPuckBitmap(darkTheme: Boolean): Bitmap {
+fun createPuckBitmap(darkTheme: Boolean): Bitmap {
     val size = PUCK_SIZE_PX
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
@@ -43,7 +43,7 @@ internal fun createPuckBitmap(darkTheme: Boolean): Bitmap {
     return bitmap
 }
 
-internal fun rotateBitmap(
+fun rotateBitmap(
     source: Bitmap,
     degrees: Float,
 ): Bitmap {
@@ -52,7 +52,7 @@ internal fun rotateBitmap(
     return Bitmap.createBitmap(source, 0, 0, source.width, source.height, matrix, true)
 }
 
-internal fun createSelectedPointBitmap(): Bitmap {
+fun createSelectedPointBitmap(): Bitmap {
     val size = SELECTED_POINT_SIZE_PX
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
@@ -77,7 +77,7 @@ internal fun createSelectedPointBitmap(): Bitmap {
 }
 
 /** Icone do puck por faixa de [HEADING_BUCKET_DEG] graus (cache). */
-internal fun puckIconFor(
+fun puckIconFor(
     bearingDeg: Double?,
     puckBitmap: Bitmap,
     puckIcons: MutableMap<Int, Icon>,

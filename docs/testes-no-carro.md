@@ -146,6 +146,30 @@
 - [ ] Acima de ~10 km/h o teclado bloqueia com aviso; modo passageiro
       mantém bloqueado mesmo parado e o contrário também
 
+#### Navegação turn-by-turn (Etapa 10)
+- [ ] "Iniciar navegação" no planejamento abre a tela de navegação;
+      banner de manobra, ETA/hora de chegada, distância e limites
+      aparecem; rota total + restante desenhadas no mapa
+- [ ] Voz pt-BR fala as instruções na hora certa e **abaixa a música**
+      (audio focus) restaurando depois; botão de mudo funciona;
+      sem voz pt-BR instalada o app avisa no logcat
+- [ ] Simulador (botão na barra inferior): navegação 1×–10× percorre
+      a rota inteira com manobras e chegada; sem GPS real necessário
+- [ ] Saída de rota: desviar da rota dispara "Recalculando rota…" e a
+      navegação continua sem loop de recálculo
+- [ ] Limite de velocidade aparece quando a rota tem anotação; excesso
+      deixa a velocidade vermelha (opção em Configurações → Navegação,
+      se exposta)
+- [ ] Desligar/largar o carro e voltar: HOME oferece "Retomar
+      navegação?" com o nome do destino; aceitar continua de onde parou,
+      descartar apaga o snapshot
+- [ ] Notificação de navegação persistente mantém o serviço vivo com o
+      app em segundo plano (verificar que não é morto pela ROM)
+- [ ] **Teste real (🧑):** três trajetos — urbano, rodovia e estrada
+      de terra — com logcat salvo e revisão de manobras/voz/recálculo
+- [ ] Variedade offline: nenhuma requisição de rede durante a
+      navegação (variante `offline` não tem `INTERNET`)
+
 #### Dados offline (Etapa 6)
 - [ ] `tools/data-pipeline/install_to_device.sh` copia o pacote para
       `/sdcard/Android/data/app.carlauncher/files/maps/brasil/` (~10 GB —

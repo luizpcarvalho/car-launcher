@@ -2,6 +2,7 @@ package app.carlauncher.feature.settings
 
 import app.carlauncher.core.data.prefs.AppearancePreferences
 import app.carlauncher.core.data.prefs.LocationPreferences
+import app.carlauncher.core.data.prefs.NavigationPreferences
 import app.carlauncher.core.data.prefs.RoutingPreferences
 import app.carlauncher.core.data.prefs.SearchPreferences
 import javax.inject.Inject
@@ -19,4 +20,5 @@ class SettingsPreferenceStores
         val routing: RoutingPreferences,
         val appearance: AppearancePreferences,
         val search: SearchPreferences,
+        val navigation: NavigationPreferences,
     )

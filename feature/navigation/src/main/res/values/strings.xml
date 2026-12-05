@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_title">Navegação</string>
+    <string name="nav_back">Voltar</string>
+    <string name="nav_end">Encerrar</string>
+    <string name="nav_calculating">Calculando rota…</string>
+    <string name="nav_rerouting">Recalculando rota…</string>
+    <string name="nav_arrived">Você chegou ao destino</string>
+    <string name="nav_error">Não foi possível navegar</string>
+    <string name="nav_time_remaining">Tempo restante</string>
+    <string name="nav_distance_remaining">Distância restante</string>
+    <string name="nav_arrival_time">Chegada prevista</string>
+    <string name="nav_eta_at">Chegada às %1$s</string>
+    <string name="nav_speed_limit">Limite</string>
+    <string name="nav_voice_mute">Silenciar voz</string>
+    <string name="nav_voice_unmute">Ativar voz</string>
+    <string name="nav_overview">Visão geral da rota</string>
+    <string name="nav_simulation">Simulação</string>
+    <string name="nav_simulation_stop">Parar simulação</string>
+    <string name="nav_notification_title">Navegação em andamento</string>
+    <string name="nav_notification_text">Toque para abrir o Car Launcher</string>
+    <string name="nav_notification_stop">Encerrar</string>
+    <string name="nav_channel_name">Navegação</string>
+    <string name="nav_resume_title">Retomar navegação?</string>
+    <string name="nav_resume_message">Existe uma navegação em andamento para %1$s. Deseja retomar?</string>
+    <string name="nav_resume_accept">Retomar</string>
+    <string name="nav_resume_decline">Descartar</string>
+    <string name="nav_no_route">Nenhuma rota encontrada</string>
+    <string name="nav_maneuver_depart">Partida</string>
+    <string name="nav_maneuver_arrive">Chegada</string>
+    <string name="nav_maneuver_roundabout">Rotatória</string>
+    <string name="nav_maneuver_continue">Continue</string>
+    <string name="nav_maneuver_merge">Incorporação</string>
+    <string name="nav_maneuver_fork">Bivio</string>
+    <string name="nav_maneuver_ramp">Rampa</string>
+    <string name="nav_maneuver_end_of_road">Fim da rua</string>
+</resources>

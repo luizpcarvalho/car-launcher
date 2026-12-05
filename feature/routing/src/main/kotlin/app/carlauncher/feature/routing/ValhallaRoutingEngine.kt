@@ -2,8 +2,10 @@ package app.carlauncher.feature.routing
 
 import android.content.Context
 import app.carlauncher.core.data.prefs.RoutingPreferences
+import app.carlauncher.core.model.LatLon
 import app.carlauncher.core.model.MapPackRepository
 import app.carlauncher.core.model.Route
+import app.carlauncher.core.model.RouteOptions
 import app.carlauncher.core.model.RouteRequest
 import app.carlauncher.core.model.RoutingEngine
 import app.carlauncher.core.model.RoutingException
@@ -90,6 +92,41 @@ class ValhallaRoutingEngine
                 Result.failure(RoutingException(RoutingFailure.Unknown("memoria insuficiente"), e))
             } catch (e: Exception) {
                 Timber.w(e, "falha inesperada no roteador")
+                Result.failure(RoutingException(RoutingFailure.Unknown(e.message), e))
+            }
+
+        /**
+         * Rota em formato OSRM (Etapa 10): resposta bruta em bytes para o
+         * `createRouteFromOsrmRoute` do Ferrostar. Aceita N waypoints
+         * (origem + vias + destino).
+         */
+        @Suppress("TooGenericExceptionCaught")
+        suspend fun routeOsrm(
+            locations: List<LatLon>,
+            options: RouteOptions,
+        ): Result<ByteArray> =
+            try {
+                val json = ValhallaRequestFactory.buildOsrm(locations, options)
+                val raw =
+                    withContext(Dispatchers.Default) {
+                        withTimeout(ROUTE_TIMEOUT_MS) {
+                            ensureActor().routeRaw(json)
+                        }
+                    }
+                Result.success(raw.toByteArray(Charsets.UTF_8))
+            } catch (e: TimeoutCancellationException) {
+                Result.failure(RoutingException(RoutingFailure.Timeout, e))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: RoutingException) {
+                Result.failure(e)
+            } catch (e: ValhallaException) {
+                Result.failure(RoutingException(e.toFailure(), e))
+            } catch (e: OutOfMemoryError) {
+                Timber.e(e, "OOM no calculo de rota OSRM")
+                Result.failure(RoutingException(RoutingFailure.Unknown("memoria insuficiente"), e))
+            } catch (e: Exception) {
+                Timber.w(e, "falha inesperada no roteador OSRM")
                 Result.failure(RoutingException(RoutingFailure.Unknown(e.message), e))
             }
 

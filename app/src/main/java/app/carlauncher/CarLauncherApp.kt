@@ -1,8 +1,13 @@
 package app.carlauncher
 
 import android.app.Application
+import app.carlauncher.core.model.RoutingEngine
 import app.carlauncher.safety.CrashGuard
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -11,11 +16,20 @@ class CarLauncherApp : Application() {
     @Inject
     lateinit var crashGuard: CrashGuard
 
+    @Inject
+    lateinit var routingEngine: RoutingEngine
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     override fun onCreate() {
         super.onCreate()
         crashGuard.install()
         if (BuildConfig.DEBUG) {
             Timber.plant(Timber.DebugTree())
         }
+        // Pre-aquecimento do roteador offline (Etapa 8, tarefa 8.7):
+        // carrega os tiles do Valhalla em segundo plano; sem pacote ou
+        // falha, warmup apenas registra — nunca derruba o app.
+        appScope.launch { routingEngine.warmup() }
     }
 }

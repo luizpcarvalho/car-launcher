@@ -35,6 +35,8 @@ data class Route(
     val durationSeconds: Double,
     /** Estimativa de pedágios em centavos de BRL, quando o motor informa. */
     val tollEstimateCents: Long? = null,
+    /** Algum trecho da rota passa por pedágio (o motor não informa custo). */
+    val hasToll: Boolean = false,
     /** Limite de velocidade por trecho de geometria, quando disponivel (Etapa 10). */
     val speedLimitsKmh: List<Double?> = emptyList(),
 )

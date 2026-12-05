@@ -9,6 +9,7 @@ import app.carlauncher.core.common.geo.GpxWriter
 import app.carlauncher.core.data.entity.TripEntity
 import app.carlauncher.core.data.prefs.AppearancePreferences
 import app.carlauncher.core.data.prefs.LocationPreferences
+import app.carlauncher.core.data.prefs.RoutingPreferences
 import app.carlauncher.core.data.trips.TripRepository
 import app.carlauncher.core.model.AppSortMode
 import app.carlauncher.core.model.AppThemeMode
@@ -43,12 +44,19 @@ data class LocationSettings(
     val simulatedSpeedMps: Float = 10f,
 )
 
+/** Preferencias de roteamento expostas na secao de Configuracoes (Etapa 8). */
+data class RoutingSettings(
+    val avoidTolls: Boolean = false,
+    val avoidUnpaved: Boolean = false,
+)
+
 data class SettingsUiState(
     val sortMode: AppSortMode = AppSortMode.ALPHABETICAL,
     val hiddenApps: List<HiddenAppItem> = emptyList(),
     val location: LocationSettings = LocationSettings(),
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val trips: List<TripEntity> = emptyList(),
+    val routing: RoutingSettings = RoutingSettings(),
 )
 
 @HiltViewModel
@@ -58,6 +66,7 @@ class SettingsViewModel
         @ApplicationContext private val context: Context,
         private val repository: LauncherRepository,
         private val locationPreferences: LocationPreferences,
+        private val routingPreferences: RoutingPreferences,
         private val appearancePreferences: AppearancePreferences,
         private val tripRepository: TripRepository,
     ) : ViewModel() {
@@ -73,9 +82,14 @@ class SettingsViewModel
                 LocationSettings(mode, path, replaySpeed, simSpeed)
             }
 
-        private val appearanceSlice =
-            combine(locationSettings, appearancePreferences.themeMode) { location, theme ->
-                Pair(location, theme)
+        private val routingSlice =
+            combine(routingPreferences.avoidTolls, routingPreferences.avoidUnpaved) { tolls, unpaved ->
+                RoutingSettings(tolls, unpaved)
+            }
+
+        private val prefsSlice =
+            combine(locationSettings, appearancePreferences.themeMode, routingSlice) { loc, theme, routing ->
+                Triple(loc, theme, routing)
             }
 
         val uiState: StateFlow<SettingsUiState> =
@@ -83,14 +97,15 @@ class SettingsViewModel
                 repository.hiddenApps,
                 allApps,
                 repository.sortMode,
-                appearanceSlice,
+                prefsSlice,
                 tripRepository.trips,
-            ) { hidden, apps, mode, appearance, trips ->
+            ) { hidden, apps, mode, prefs, trips ->
                 val byKey = apps.associateBy { it.key }
                 SettingsUiState(
                     sortMode = mode,
-                    location = appearance.first,
-                    themeMode = appearance.second,
+                    location = prefs.first,
+                    themeMode = prefs.second,
+                    routing = prefs.third,
                     trips = trips,
                     hiddenApps =
                         hidden.map { entity ->
@@ -135,6 +150,16 @@ class SettingsViewModel
 
         fun onSimulatedSpeedChange(speedMps: Float) {
             viewModelScope.launch { locationPreferences.setSimulatedSpeedMps(speedMps) }
+        }
+
+        fun onRoutingPrefsChange(
+            avoidTolls: Boolean? = null,
+            avoidUnpaved: Boolean? = null,
+        ) {
+            viewModelScope.launch {
+                avoidTolls?.let { routingPreferences.setAvoidTolls(it) }
+                avoidUnpaved?.let { routingPreferences.setAvoidUnpaved(it) }
+            }
         }
 
         fun onThemeModeChange(mode: AppThemeMode) {

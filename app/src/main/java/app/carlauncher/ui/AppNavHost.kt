@@ -9,6 +9,7 @@ import app.carlauncher.feature.launcher.ui.LauncherScreen
 import app.carlauncher.feature.map.ui.MapPackScreen
 import app.carlauncher.feature.map.ui.MapScreen
 import app.carlauncher.feature.media.ui.PlayerScreen
+import app.carlauncher.feature.routing.ui.RoutePlanScreen
 import app.carlauncher.feature.settings.ui.SettingsScreen
 
 @Composable
@@ -38,6 +39,13 @@ fun AppNavHost(darkTheme: Boolean?) {
                 darkTheme = isDark,
                 onBack = { navController.popBackStack() },
                 onOpenMaps = { navController.navigate(Routes.MAPS) },
+                onOpenRoutePlan = { navController.navigate(Routes.ROUTE_PLAN) },
+            )
+        }
+        composable(Routes.ROUTE_PLAN) {
+            RoutePlanScreen(
+                darkTheme = isDark,
+                onBack = { navController.popBackStack() },
             )
         }
         composable(Routes.MAPS) {

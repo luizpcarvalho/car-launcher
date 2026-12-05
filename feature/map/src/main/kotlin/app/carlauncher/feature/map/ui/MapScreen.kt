@@ -11,6 +11,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Navigation
+import androidx.compose.material.icons.filled.Route
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -75,6 +76,7 @@ fun MapScreen(
     darkTheme: Boolean,
     onBack: () -> Unit,
     onOpenMaps: () -> Unit,
+    onOpenRoutePlan: () -> Unit,
     viewModel: MapViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -86,6 +88,7 @@ fun MapScreen(
                 uiState = uiState,
                 viewModel = viewModel,
                 onBack = onBack,
+                onOpenRoutePlan = onOpenRoutePlan,
             )
         }
         else -> {
@@ -104,6 +107,7 @@ private fun MapReadyContent(
     uiState: MapUiState,
     viewModel: MapViewModel,
     onBack: () -> Unit,
+    onOpenRoutePlan: () -> Unit,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -149,9 +153,13 @@ private fun MapReadyContent(
 
         MapOverlay(
             uiState = uiState,
-            onBack = onBack,
-            onRecenter = viewModel::recenter,
-            onToggleMode = viewModel::toggleCameraMode,
+            actions =
+                MapOverlayActions(
+                    onBack = onBack,
+                    onRecenter = viewModel::recenter,
+                    onToggleMode = viewModel::toggleCameraMode,
+                    onOpenRoutePlan = onOpenRoutePlan,
+                ),
             modifier = Modifier.align(Alignment.TopStart),
         )
     }
@@ -307,12 +315,18 @@ private fun setupMapListeners(
     }
 }
 
+/** Callbacks da barra de overlay do mapa (agrupados p/ detekt). */
+private data class MapOverlayActions(
+    val onBack: () -> Unit,
+    val onRecenter: () -> Unit,
+    val onToggleMode: () -> Unit,
+    val onOpenRoutePlan: () -> Unit,
+)
+
 @Composable
 private fun MapOverlay(
     uiState: MapUiState,
-    onBack: () -> Unit,
-    onRecenter: () -> Unit,
-    onToggleMode: () -> Unit,
+    actions: MapOverlayActions,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -321,14 +335,14 @@ private fun MapOverlay(
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            CarIconButton(onClick = onBack) {
+            CarIconButton(onClick = actions.onBack) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.map_back),
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }
-            CarIconButton(onClick = onRecenter) {
+            CarIconButton(onClick = actions.onRecenter) {
                 Icon(
                     imageVector = Icons.Default.MyLocation,
                     contentDescription = stringResource(R.string.map_recenter),
@@ -340,10 +354,17 @@ private fun MapOverlay(
                         },
                 )
             }
-            CarIconButton(onClick = onToggleMode) {
+            CarIconButton(onClick = actions.onToggleMode) {
                 Icon(
                     imageVector = Icons.Default.Navigation,
                     contentDescription = stringResource(R.string.map_camera_mode),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            CarIconButton(onClick = actions.onOpenRoutePlan) {
+                Icon(
+                    imageVector = Icons.Default.Route,
+                    contentDescription = stringResource(R.string.map_route_plan),
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }

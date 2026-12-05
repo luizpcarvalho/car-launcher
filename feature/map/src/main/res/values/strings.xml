@@ -4,6 +4,7 @@
     <string name="map_back">Voltar</string>
     <string name="map_recenter">Centralizar no veiculo</string>
     <string name="map_camera_mode">Alternar modo da camera</string>
+    <string name="map_route_plan">Planejar rota</string>
     <string name="map_pack_missing">Nenhum pacote de mapas instalado. Importe os mapas offline na tela Mapas.</string>
     <string name="map_gps_ok">GPS ok</string>
     <string name="map_gps_acquiring">Obtendo posicao…</string>

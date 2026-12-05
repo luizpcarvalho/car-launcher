@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.DropdownMenuItem
@@ -20,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -39,9 +39,9 @@ import app.carlauncher.core.model.AppSortMode
 import app.carlauncher.core.model.LocationSourceMode
 import app.carlauncher.core.ui.components.CarCard
 import app.carlauncher.core.ui.components.CarIconButton
-import app.carlauncher.feature.settings.HiddenAppItem
 import app.carlauncher.feature.settings.LocationSettings
 import app.carlauncher.feature.settings.R
+import app.carlauncher.feature.settings.RoutingSettings
 import app.carlauncher.feature.settings.SettingsViewModel
 
 /**
@@ -94,6 +94,13 @@ fun SettingsScreen(
                 )
             }
             item {
+                RoutingSection(
+                    routing = state.routing,
+                    onAvoidTolls = { viewModel.onRoutingPrefsChange(avoidTolls = it) },
+                    onAvoidUnpaved = { viewModel.onRoutingPrefsChange(avoidUnpaved = it) },
+                )
+            }
+            item {
                 AppearanceSection(
                     current = state.themeMode,
                     onSelect = viewModel::onThemeModeChange,
@@ -106,30 +113,15 @@ fun SettingsScreen(
                     fileNameFor = viewModel::gpxFileName,
                 )
             }
-            item {
-                Text(
-                    text = stringResource(R.string.settings_hidden_apps),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-            }
-            if (state.hiddenApps.isEmpty()) {
-                item {
-                    Text(
-                        text = stringResource(R.string.settings_no_hidden_apps),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            } else {
-                items(state.hiddenApps, key = { it.appKey }) { item ->
-                    HiddenAppRow(item = item, onUnhide = { viewModel.unhide(item.appKey) })
-                }
-            }
+            hiddenAppsSection(
+                hiddenApps = state.hiddenApps,
+                onUnhide = viewModel::unhide,
+            )
         }
     }
 }
 
+/** Itens da lista de apps ocultos ficam em HiddenApps.kt (limite de funcoes/arquivo). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SortModeSection(
@@ -188,27 +180,6 @@ private fun sortLabel(mode: AppSortMode): String =
             AppSortMode.RECENT -> R.string.sort_recent
         },
     )
-
-@Composable
-private fun HiddenAppRow(
-    item: HiddenAppItem,
-    onUnhide: () -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(
-            text = item.label,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f).padding(end = 8.dp),
-        )
-        OutlinedButton(onClick = onUnhide) {
-            Text(stringResource(R.string.settings_unhide))
-        }
-    }
-}
 
 private val REPLAY_SPEED_OPTIONS = listOf(1f, 2f, 5f, 10f)
 private val SIM_SPEED_OPTIONS = listOf(5f, 10f, 15f, 20f) // m/s -> km/h na UI
@@ -387,6 +358,48 @@ private fun <T> LocationDropdown(
                     },
                 )
             }
+        }
+    }
+}
+
+/**
+ * Secao de roteamento (Etapa 8, tarefa 8.3): preferências aplicadas a
+ * toda requisicao ao motor offline — evitar pedagio e evitar terra.
+ */
+@Composable
+private fun RoutingSection(
+    routing: RoutingSettings,
+    onAvoidTolls: (Boolean) -> Unit,
+    onAvoidUnpaved: (Boolean) -> Unit,
+) {
+    CarCard {
+        Text(
+            text = stringResource(R.string.settings_routing),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = stringResource(R.string.settings_avoid_tolls),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+            )
+            Switch(checked = routing.avoidTolls, onCheckedChange = onAvoidTolls)
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = stringResource(R.string.settings_avoid_unpaved),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+            )
+            Switch(checked = routing.avoidUnpaved, onCheckedChange = onAvoidUnpaved)
         }
     }
 }

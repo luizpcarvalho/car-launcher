@@ -10,6 +10,9 @@
     <string name="sort_most_used">Mais usados</string>
     <string name="sort_recent">Recentes</string>
     <string name="settings_location">Localização</string>
+    <string name="settings_routing">Roteamento</string>
+    <string name="settings_avoid_tolls">Evitar pedágio</string>
+    <string name="settings_avoid_unpaved">Evitar estrada de terra</string>
     <string name="location_permission_granted">Permissão de localização concedida</string>
     <string name="location_permission_missing">Permissão de localização não concedida</string>
     <string name="location_permission_request">Permitir</string>

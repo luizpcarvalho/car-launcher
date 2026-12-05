@@ -111,6 +111,24 @@
 - [ ] `places.db` busca (Etapa 8+) usa a mesma ordenação do
       `verify_pack.py` (place/ → bm25 → importance)
 
+#### Roteamento offline (Etapa 8)
+- [ ] Engine Valhalla inicializa sem crash (~5–10 s na primeira vez) e
+      `isReady()` confirma; logcat limpo
+- [ ] Botão de rota no mapa abre `RoutePlanScreen`; sem pacote mostra
+      `RoutePlanMissingPack` + atalho para "Mapas"
+- [ ] Toque longo define origem/destino (ou GPS como origem); alternar
+      alvo por toque
+- [ ] Rota de teste BH→Contagem: tempo ≤ 3 s na unidade, até 3
+      alternativas exibidas com tempo/distância/pedágio corretos
+- [ ] Rotas douradas de validação: distância confere com referência
+      ±5% e tempo ±15% em vias urbanas; sem rota/fora de cobertura mostra
+      mensagem clara em vez de crash
+- [ ] Chaves "Evitar pedágio"/"Evitar estrada de terra" em Configurações
+      alteram as rotas; `hasToll` aparece no cartão quando há pedágio
+- [ ] Memória: app + Valhalla estável em uso prolongado (mapear 10+ min,
+      calcular várias rotas) — sem OOM nem crescimento contínuo
+- [ ] "Iniciar navegação" grava a rota escolhida para a Etapa 10
+
 #### Dados offline (Etapa 6)
 - [ ] `tools/data-pipeline/install_to_device.sh` copia o pacote para
       `/sdcard/Android/data/app.carlauncher/files/maps/brasil/` (~10 GB —

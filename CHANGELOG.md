@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.8.0] — 2026-12-05 — Etapa 8: Roteamento offline
+
+### Adicionado
+- `ValhallaRoutingEngine : RoutingEngine` via `valhalla-mobile` 0.6.6
+  (Valhalla 3.9.2 — mesma versão dos tiles do pacote, ADR 0005): ator
+  nativo criado uma única vez fora da thread principal, `warmup()` em
+  segundo plano e `isReady()` (8.1/8.7).
+- `ValhallaRequestFactory`: JSON manual via `routeRaw` — `costing:auto`,
+  `alternates` ≤ 2 (3 rotas no total), `language:pt-BR`, `units:km`,
+  `shape_format:polyline6`, `directions_type:instructions` (8.2).
+- Opções do usuário em Configurações → Roteamento: **evitar pedágio**
+  (`use_tolls:0.0`) e **evitar estrada de terra** (`exclude_unpaved`,
+  opção real do Valhalla 3.9.2 ausente do modelo Kotlin gerado) —
+  `RoutingPreferences` em DataStore (8.3).
+- `RouteResponseParser` + `PolylineCodec` (core:common, polyline6):
+  geometria, manobras com índices por perna, totais por rota,
+  `hasToll`, ids estáveis `alt-N`; alternativas com erro são
+  descartadas (8.4).
+- `RoutingFailure`/`RoutingException` em `core:model`: pacote ausente,
+  motor não pronto, sem rota, fora de cobertura, timeout (60 s),
+  OOM e desconhecido — mensagens pt-BR na UI (8.5).
+- `RoutePlanScreen` (rota `route-plan`, entrada pelo botão de rota no
+  mapa): toque longo define origem/destino (alternável), até 3
+  alternativas em cores distintas com tempo/distância/pedágio,
+  câmera enquadrando a rota e "Iniciar navegação" gravando a escolha
+  em `PlannedRouteStore` para a Etapa 10 (8.6).
+- Pré-aquecimento do motor no `Application.onCreate` (8.7).
+
+### Corrigido
+- `importFromDirectory` agora copia recursivamente — `fonts/` e
+  `sprites/` do pacote estavam sendo ignorados na importação SAF,
+  o que corromperia a verificação de checksums (bug da Etapa 7).
+
 ## [0.7.0] — 2026-12-05 — Etapa 7: Mapa offline
 
 ### Adicionado

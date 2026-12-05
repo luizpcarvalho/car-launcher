@@ -164,12 +164,20 @@ class MapPackRepositoryImpl
                         return@withContext MapPackState.Corrupt("pasta de origem inexistente")
                     }
                     packDir.mkdirs()
-                    val files = sourceDir.listFiles()?.filter { it.isFile } ?: emptyList()
+                    // Recursivo: o pacote tem subdiretorios (fonts/, sprites/)
+                    // listados no manifest — copia preservando o caminho relativo.
+                    val files =
+                        sourceDir
+                            .walkTopDown()
+                            .filter { it.isFile }
+                            .toList()
                     val total = files.sumOf { it.length() }.coerceAtLeast(1)
                     var done = 0L
                     for (file in files) {
                         val size = file.length()
-                        val target = packDir.resolve(file.name)
+                        val relative = file.relativeTo(sourceDir).path
+                        val target = packDir.resolve(relative)
+                        target.parentFile?.mkdirs()
                         target.delete()
                         if (!file.renameTo(target)) {
                             file.copyTo(target, overwrite = true)

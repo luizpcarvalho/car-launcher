@@ -36,6 +36,10 @@ RUN git clone --depth 1 --recurse-submodules \
         --branch ${VALHALLA_VERSION} \
         https://github.com/valhalla/valhalla.git
 
+# Patches locais sobre o upstream 3.9.2 (ver patches/ e ADR 0004).
+COPY patches/ /tmp/valhalla-patches/
+RUN git -C /src/valhalla apply /tmp/valhalla-patches/*.patch
+
 WORKDIR /src/valhalla
 RUN mkdir build && cd build \
     && cmake .. -DCMAKE_BUILD_TYPE=Release \
@@ -55,7 +59,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 # evita chutar sonames com sufixo t64). gcc/g++/python3-dev sao necessarios
 # para compilar o pyosmium (pip install osmium nao tem wheel).
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        ca-certificates curl unzip bzip2 xz-utils \
+        ca-certificates curl unzip bzip2 xz-utils git \
         osmium-tool libsqlite3-0 python3 python3-pip python3-dev \
         gcc g++ \
         libprotobuf-dev \

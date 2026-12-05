@@ -13,32 +13,53 @@ echo "== Extraindo ${PMTILES_FILE} do build Protomaps ${PMTILES_DATE} =="
 # pmtiles extract faz range requests no arquivo remoto; a saida e um
 # PMTiles novo so com o bbox pedido. Fonte: build diaria Protomaps
 # (esquema compativel com os estilos basemaps — ver ADR 0004).
-pmtiles extract "${PMTILES_URL}" "${PACK_DIR}/${PMTILES_FILE}" ${BBOX_ARG}
-
-echo "== Baixando glyphs (fontstacks usados pelos estilos Protomaps) =="
-GLYPH_BASE="https://protomaps.github.io/basemaps-assets/fonts"
-FONTSTACKS=("Noto%20Sans%20Regular" "Noto%20Sans%20Bold" "Noto%20Sans%20Italic")
-for fs in "${FONTSTACKS[@]}"; do
-    mkdir -p "work/style/fonts/${fs}"
-    for range in $(seq 0 255); do
-        printf -v r "%03d" "$range"
-        curl -fsSL -o "work/style/fonts/${fs}/${r}.pbf" \
-            "${GLYPH_BASE}/${fs}/${r}.pbf" || {
-            echo "aviso: glyph ${fs}/${r}.pbf ausente — seguindo" >&2
-        }
+# Sem resume: erros HTTP/2 transitorios (PROTOCOL_ERROR) abortam o stream,
+# entao tentamos ate 3 vezes. Se o arquivo ja existe (extract concluido),
+# pula — permite rodar so a parte de assets sem re-baixar 6 GB.
+if [[ -f "${PACK_DIR}/${PMTILES_FILE}" ]]; then
+    echo "== ${PMTILES_FILE} ja existe — pulando extract =="
+else
+    for attempt in 1 2 3; do
+        if pmtiles extract "${PMTILES_URL}" "${PACK_DIR}/${PMTILES_FILE}" ${BBOX_ARG}; then
+            break
+        fi
+        [[ $attempt -lt 3 ]] || { echo "ERRO: pmtiles extract falhou 3x" >&2; exit 1; }
+        echo "tentativa ${attempt} falhou — repetindo em 10s" >&2
+        sleep 10
     done
-    # Copia para o pacote somente os ranges realmente baixados.
-    mkdir -p "${PACK_DIR}/fonts/${fs}"
-    cp work/style/fonts/${fs}/*.pbf "${PACK_DIR}/fonts/${fs}/" 2>/dev/null || true
+fi
+
+echo "== Baixando glyphs + sprites (basemaps-assets, sparse checkout) =="
+# Os glyphs do Protomaps sao arquivos por faixa de glifos (ex.: 0-255.pbf,
+# 1024-1279.pbf), nao por codepoint — por isso o download e via sparse
+# checkout do repo basemaps-assets. Sprites: variantes light/dark por
+# estilo (@1x/@2x/@3x quando existir).
+ASSETS_DIR="work/basemaps-assets"
+if [[ ! -d "$ASSETS_DIR/.git" ]]; then
+    git clone --depth 1 --filter=blob:none --sparse \
+        https://github.com/protomaps/basemaps-assets "$ASSETS_DIR"
+fi
+(
+    cd "$ASSETS_DIR"
+    git sparse-checkout set fonts "sprites/v4"
+)
+
+# Fontstacks existentes no basemaps-assets (nao ha "Bold" — "Medium" faz
+# o papel de semibold nos estilos Protomaps).
+FONTSTACKS=("Noto Sans Regular" "Noto Sans Medium" "Noto Sans Italic")
+for fs in "${FONTSTACKS[@]}"; do
+    src="$ASSETS_DIR/fonts/$fs"
+    [[ -d "$src" ]] || { echo "aviso: fontstack '$fs' ausente no repo" >&2; continue; }
+    mkdir -p "${PACK_DIR}/fonts/$fs"
+    cp "$src"/*.pbf "${PACK_DIR}/fonts/$fs/"
 done
 
-echo "== Baixando sprites =="
-# Sprites do basemap Protomaps (v4) — JSON + PNG @1x/@2x/@3x.
-for scale in "" "@2x" "@3x"; do
-    curl -fsSL -o "${PACK_DIR}/sprites/sprite${scale}.json" \
-        "https://protomaps.github.io/basemaps-assets/sprites/v4/sprite${scale}.json"
-    curl -fsSL -o "${PACK_DIR}/sprites/sprite${scale}.png" \
-        "https://protomaps.github.io/basemaps-assets/sprites/v4/sprite${scale}.png"
+# Sprites por variante de estilo.
+for variant in light dark; do
+    mkdir -p "${PACK_DIR}/sprites"
+    for f in "$ASSETS_DIR"/sprites/v4/${variant}.*; do
+        [[ -e "$f" ]] && cp "$f" "${PACK_DIR}/sprites/"
+    done
 done
 
 echo "== Copiando estilos com placeholders =="

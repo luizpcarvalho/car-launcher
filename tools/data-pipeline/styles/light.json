@@ -9,6 +9,6 @@
     }
   },
   "glyphs": "{{GLYPHS_URL}}/{fontstack}/{range}.pbf",
-  "sprite": "{{SPRITE_URL}}/sprite",
+  "sprite": "{{SPRITE_URL}}/light",
   "layers": []
 }

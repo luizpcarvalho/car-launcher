@@ -39,7 +39,11 @@ json.dump(cfg, open(p, "w"), indent=2)
 PY
 
 echo "== Compilando tiles (lento: varias horas para o Brasil) =="
+# STAGE_ARGS permite retomar de um estágio (ex.: STAGE_ARGS="-s enhance"
+# após crash na etapa enhance — os tiles dos estágios anteriores ficam
+# em work/valhalla-tiles).
 valhalla_build_tiles \
+    ${STAGE_ARGS:-} \
     -c work/valhalla-config/valhalla.json \
     "$PBF"
 

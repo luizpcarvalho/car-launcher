@@ -1,0 +1,25 @@
+From: car-launcher pipeline
+Subject: [PATCH] mjolnir: guard against empty turn-lane mask vector
+
+UpdateTurnLanes() chama .back()/.front() em enhanced_tls sem verificar
+se esta vazio. TurnLanes::lanemasks() retorna vetor vazio quando a
+string de turn:lanes e malformada/vazia — observado como SIGSEGV
+deterministico no estagio "enhance" do build_tiles do extract do
+Brasil (valhalla 3.9.2 e master). Desliga turnlanes na aresta afetada,
+mesmo fallback usado quando nao ha tipos de conversao.
+
+--- a/src/mjolnir/graphenhancer.cc
++++ b/src/mjolnir/graphenhancer.cc
+@@ -316,6 +316,12 @@ void UpdateTurnLanes(const OSMData& osmdata,
+     std::string turnlane_tags = osmdata.name_offset_map.name(index);
+     std::string str = TurnLanes::GetTurnLaneString(turnlane_tags);
+     std::vector<uint16_t> enhanced_tls = TurnLanes::lanemasks(str);
++
++    if (enhanced_tls.empty()) {
++      // string de turn:lanes malformada — sem mascara para enhance
++      directededge.set_turnlanes(false);
++      return;
++    }
+ 
+     bool bUpdated = false;
+     // handle [left, none, none, right] --> [left, straight, straight, right]

@@ -5,6 +5,8 @@ import app.carlauncher.core.data.CarDatabase
 import app.carlauncher.core.data.dao.AppUsageDao
 import app.carlauncher.core.data.dao.FavoriteAppDao
 import app.carlauncher.core.data.dao.HiddenAppDao
+import app.carlauncher.core.data.dao.RecentPlaceDao
+import app.carlauncher.core.data.dao.SavedPlaceDao
 import app.carlauncher.core.data.dao.TripDao
 import app.carlauncher.core.data.mappack.MapPackRepositoryImpl
 import app.carlauncher.core.model.MapPackRepository
@@ -35,6 +37,12 @@ object DataModule {
 
     @Provides
     fun provideTripDao(database: CarDatabase): TripDao = database.tripDao()
+
+    @Provides
+    fun provideSavedPlaceDao(database: CarDatabase): SavedPlaceDao = database.savedPlaceDao()
+
+    @Provides
+    fun provideRecentPlaceDao(database: CarDatabase): RecentPlaceDao = database.recentPlaceDao()
 
     @Provides
     @Singleton

@@ -129,6 +129,23 @@
       calcular várias rotas) — sem OOM nem crescimento contínuo
 - [ ] "Iniciar navegação" grava a rota escolhida para a Etapa 10
 
+#### Busca offline (Etapa 9)
+- [ ] Ícone de busca na barra de status abre a tela; sem pacote mostra
+      resultados vazios sem crash
+- [ ] Golden queries: as 20 consultas de `golden_queries.json` aparecem
+      entre os 3 primeiros (medir no aparelho)
+- [ ] "av brasil", "avenida brasil" e "Av. Brasíl" produzem resultados
+      equivalentes; "br 040" acha a rodovia
+- [ ] Busca ≤ 300 ms no banco completo na unidade (medir com logcat)
+- [ ] Endereço com número inexistente resolve para a rua com aviso
+      "posição aproximada"
+- [ ] Toque longo no mapa → botão "Buscar aqui" mostra o nome do lugar
+      (reverse); "Ir" leva ao planejamento de rota com destino preenchido
+- [ ] Favorito "Casa"/"Trabalho" salva e aparece no topo; recentes
+      registram destinos usados; remoção funciona
+- [ ] Acima de ~10 km/h o teclado bloqueia com aviso; modo passageiro
+      mantém bloqueado mesmo parado e o contrário também
+
 #### Dados offline (Etapa 6)
 - [ ] `tools/data-pipeline/install_to_device.sh` copia o pacote para
       `/sdcard/Android/data/app.carlauncher/files/maps/brasil/` (~10 GB —

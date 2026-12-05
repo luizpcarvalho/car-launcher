@@ -7,9 +7,6 @@ import androidx.lifecycle.viewModelScope
 import app.carlauncher.core.common.geo.GpxTrackPoint
 import app.carlauncher.core.common.geo.GpxWriter
 import app.carlauncher.core.data.entity.TripEntity
-import app.carlauncher.core.data.prefs.AppearancePreferences
-import app.carlauncher.core.data.prefs.LocationPreferences
-import app.carlauncher.core.data.prefs.RoutingPreferences
 import app.carlauncher.core.data.trips.TripRepository
 import app.carlauncher.core.model.AppSortMode
 import app.carlauncher.core.model.AppThemeMode
@@ -25,9 +22,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import javax.inject.Inject
 
 /** App oculto exibido na tela de Configuracoes (com rotulo quando ainda instalado). */
@@ -50,6 +44,14 @@ data class RoutingSettings(
     val avoidUnpaved: Boolean = false,
 )
 
+/** Fatia de preferencias simples (localizacao + tema + roteamento + busca). */
+private data class PrefsSlice(
+    val location: LocationSettings,
+    val themeMode: AppThemeMode,
+    val routing: RoutingSettings,
+    val passengerMode: Boolean,
+)
+
 data class SettingsUiState(
     val sortMode: AppSortMode = AppSortMode.ALPHABETICAL,
     val hiddenApps: List<HiddenAppItem> = emptyList(),
@@ -57,6 +59,8 @@ data class SettingsUiState(
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val trips: List<TripEntity> = emptyList(),
     val routing: RoutingSettings = RoutingSettings(),
+    /** Modo passageiro: teclado de busca bloqueado mesmo em movimento (Etapa 9). */
+    val passengerMode: Boolean = false,
 )
 
 @HiltViewModel
@@ -65,31 +69,34 @@ class SettingsViewModel
     constructor(
         @ApplicationContext private val context: Context,
         private val repository: LauncherRepository,
-        private val locationPreferences: LocationPreferences,
-        private val routingPreferences: RoutingPreferences,
-        private val appearancePreferences: AppearancePreferences,
+        private val prefs: SettingsPreferenceStores,
         private val tripRepository: TripRepository,
     ) : ViewModel() {
         private val allApps = MutableStateFlow<List<LauncherApp>>(emptyList())
 
         private val locationSettings =
             combine(
-                locationPreferences.sourceMode,
-                locationPreferences.replayGpxPath,
-                locationPreferences.replaySpeedMultiplier,
-                locationPreferences.simulatedSpeedMps,
+                prefs.location.sourceMode,
+                prefs.location.replayGpxPath,
+                prefs.location.replaySpeedMultiplier,
+                prefs.location.simulatedSpeedMps,
             ) { mode, path, replaySpeed, simSpeed ->
                 LocationSettings(mode, path, replaySpeed, simSpeed)
             }
 
         private val routingSlice =
-            combine(routingPreferences.avoidTolls, routingPreferences.avoidUnpaved) { tolls, unpaved ->
+            combine(prefs.routing.avoidTolls, prefs.routing.avoidUnpaved) { tolls, unpaved ->
                 RoutingSettings(tolls, unpaved)
             }
 
         private val prefsSlice =
-            combine(locationSettings, appearancePreferences.themeMode, routingSlice) { loc, theme, routing ->
-                Triple(loc, theme, routing)
+            combine(
+                combine(locationSettings, prefs.appearance.themeMode, routingSlice) { loc, theme, routing ->
+                    Triple(loc, theme, routing)
+                },
+                prefs.search.passengerMode,
+            ) { prefs, passenger ->
+                PrefsSlice(prefs.first, prefs.second, prefs.third, passenger)
             }
 
         val uiState: StateFlow<SettingsUiState> =
@@ -103,9 +110,10 @@ class SettingsViewModel
                 val byKey = apps.associateBy { it.key }
                 SettingsUiState(
                     sortMode = mode,
-                    location = prefs.first,
-                    themeMode = prefs.second,
-                    routing = prefs.third,
+                    location = prefs.location,
+                    themeMode = prefs.themeMode,
+                    routing = prefs.routing,
+                    passengerMode = prefs.passengerMode,
                     trips = trips,
                     hiddenApps =
                         hidden.map { entity ->
@@ -136,20 +144,20 @@ class SettingsViewModel
         }
 
         fun onLocationModeChange(mode: LocationSourceMode) {
-            viewModelScope.launch { locationPreferences.setSourceMode(mode) }
+            viewModelScope.launch { prefs.location.setSourceMode(mode) }
         }
 
         /** `uri` e a string `content://` retornada pelo seletor SAF. */
         fun onReplayGpxSelected(uri: String?) {
-            viewModelScope.launch { locationPreferences.setReplayGpxPath(uri) }
+            viewModelScope.launch { prefs.location.setReplayGpxPath(uri) }
         }
 
         fun onReplaySpeedChange(multiplier: Float) {
-            viewModelScope.launch { locationPreferences.setReplaySpeedMultiplier(multiplier) }
+            viewModelScope.launch { prefs.location.setReplaySpeedMultiplier(multiplier) }
         }
 
         fun onSimulatedSpeedChange(speedMps: Float) {
-            viewModelScope.launch { locationPreferences.setSimulatedSpeedMps(speedMps) }
+            viewModelScope.launch { prefs.location.setSimulatedSpeedMps(speedMps) }
         }
 
         fun onRoutingPrefsChange(
@@ -157,13 +165,17 @@ class SettingsViewModel
             avoidUnpaved: Boolean? = null,
         ) {
             viewModelScope.launch {
-                avoidTolls?.let { routingPreferences.setAvoidTolls(it) }
-                avoidUnpaved?.let { routingPreferences.setAvoidUnpaved(it) }
+                avoidTolls?.let { prefs.routing.setAvoidTolls(it) }
+                avoidUnpaved?.let { prefs.routing.setAvoidUnpaved(it) }
             }
         }
 
+        fun onPassengerModeChange(enabled: Boolean) {
+            viewModelScope.launch { prefs.search.setPassengerMode(enabled) }
+        }
+
         fun onThemeModeChange(mode: AppThemeMode) {
-            viewModelScope.launch { appearancePreferences.setThemeMode(mode) }
+            viewModelScope.launch { prefs.appearance.setThemeMode(mode) }
         }
 
         /**
@@ -195,13 +207,5 @@ class SettingsViewModel
                     }
                 }.onFailure { Timber.w(it, "Falha ao exportar viagem $tripId") }
             }
-        }
-
-        /** Nome do arquivo GPX sugerido no seletor SAF ("viagem-2024-…gpx"). */
-        fun gpxFileName(trip: TripEntity): String {
-            val stamp =
-                SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US)
-                    .format(Date(trip.startTimeMs))
-            return "viagem-$stamp.gpx"
         }
     }

@@ -1,0 +1,22 @@
+package app.carlauncher.feature.settings
+
+import app.carlauncher.core.data.prefs.AppearancePreferences
+import app.carlauncher.core.data.prefs.LocationPreferences
+import app.carlauncher.core.data.prefs.RoutingPreferences
+import app.carlauncher.core.data.prefs.SearchPreferences
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * Reune os DataStores de preferencias usados pela tela de Configuracoes
+ * (agrupados para manter a lista de injecao do ViewModel enxuta).
+ */
+@Singleton
+class SettingsPreferenceStores
+    @Inject
+    constructor(
+        val location: LocationPreferences,
+        val routing: RoutingPreferences,
+        val appearance: AppearancePreferences,
+        val search: SearchPreferences,
+    )

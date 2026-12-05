@@ -1,5 +1,42 @@
 # Changelog
 
+## [0.9.0] — 2026-12-05 — Etapa 9: Busca e lugares
+
+### Adicionado
+- `QueryNormalizer` + `SearchQuery` (core:common, JVM puro): mesma
+  normalização do indexador (`build_places_db.py`) — minúsculas, sem
+  acentos, abreviações pt-BR expandidas — mais detecção de número de
+  casa e referência rodoviária ("br 050" → `BR-50`) e montagem do MATCH
+  FTS5 com prefixos `tok* AND tok*` (9.2).
+- `SearchRanker` + `SearchCandidate` (core:common): ranking por
+  correspondência textual (bm25 normalizado), proximidade da posição
+  atual, importância e tipo; deduplicação de ruas em trechos (~2 km)
+  (9.3).
+- `FtsPlaceSearch : PlaceSearch` (`feature:search`): abre `places.db`
+  **somente leitura** do pacote, mesma ordenação de referência do
+  `verify_pack.py` (place/ → bm25 → importance), fallback sem número de
+  casa marcando `isApproximate` ("posição aproximada", 9.4) e
+  `reverse(point)` com caixas progressivas (~2/15/100 km) priorizando
+  endereço > rua > lugar > poi (9.5).
+- `SearchScreen` (rota `search`, entrada pelo ícone de busca na barra de
+  status e pelo botão "Buscar aqui" no mapa com o ponto do toque longo):
+  sugestões com debounce de 250 ms, resultados agrupados por tipo
+  (cidades, ruas/rodovias, lugares, endereços), cartão de reverse
+  geocoding, ação "Ir" → `PendingDestinationStore` → `route-plan` (9.6/9.7).
+- Favoritos nomeados (Casa, Trabalho etc., com diálogo de rótulo) e
+  recentes em Room — `saved_places`/`recent_places`, migração v2→v3
+  (9.6).
+- Bloqueio de teclado acima de ~10 km/h e opção "Modo passageiro" em
+  Configurações → Busca que mantém o teclado bloqueado mesmo parado
+  (9.6).
+
+### Notas
+- O `places.db` guarda nomes já normalizados (minúsculos, sem acentos) —
+  a UI exibe o nome como indexado.
+- `MapScreenActions`/`SearchResultsActions`/`RouteStores`/
+  `SettingsPreferenceStores`/`SearchDataSource` são agregadores criados
+  para respeitar os limites de parâmetros/funções do detekt.
+
 ## [0.8.0] — 2026-12-05 — Etapa 8: Roteamento offline
 
 ### Adicionado

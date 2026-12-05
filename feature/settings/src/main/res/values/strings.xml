@@ -13,6 +13,9 @@
     <string name="settings_routing">Roteamento</string>
     <string name="settings_avoid_tolls">Evitar pedágio</string>
     <string name="settings_avoid_unpaved">Evitar estrada de terra</string>
+    <string name="settings_search">Busca</string>
+    <string name="settings_passenger_mode">Modo passageiro</string>
+    <string name="settings_passenger_mode_hint">Bloqueia o teclado de busca mesmo em movimento</string>
     <string name="location_permission_granted">Permissão de localização concedida</string>
     <string name="location_permission_missing">Permissão de localização não concedida</string>
     <string name="location_permission_request">Permitir</string>

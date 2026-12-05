@@ -68,6 +68,7 @@ fun LauncherScreen(
     onOpenSettings: () -> Unit,
     onOpenPlayer: () -> Unit,
     onOpenMap: () -> Unit = {},
+    onOpenSearch: () -> Unit = {},
     viewModel: LauncherViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -76,7 +77,11 @@ fun LauncherScreen(
     BackHandler { /* voltar fica no launcher ate o dashboard existir (Etapa 5) */ }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        StatusBar(onOpenSettings = onOpenSettings, onOpenMap = onOpenMap)
+        StatusBar(
+            onOpenSettings = onOpenSettings,
+            onOpenMap = onOpenMap,
+            onOpenSearch = onOpenSearch,
+        )
         // Dashboard da Etapa 5: fileira de cards (midia, GPS, relogio,
         // viagem, clima e medidores) logo abaixo da barra de status.
         DashboardCardsSection(onOpenPlayer = onOpenPlayer)

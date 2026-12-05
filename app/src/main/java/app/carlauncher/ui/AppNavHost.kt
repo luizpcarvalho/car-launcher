@@ -8,8 +8,10 @@ import androidx.navigation.compose.rememberNavController
 import app.carlauncher.feature.launcher.ui.LauncherScreen
 import app.carlauncher.feature.map.ui.MapPackScreen
 import app.carlauncher.feature.map.ui.MapScreen
+import app.carlauncher.feature.map.ui.MapScreenActions
 import app.carlauncher.feature.media.ui.PlayerScreen
 import app.carlauncher.feature.routing.ui.RoutePlanScreen
+import app.carlauncher.feature.search.ui.SearchScreen
 import app.carlauncher.feature.settings.ui.SettingsScreen
 
 @Composable
@@ -22,6 +24,7 @@ fun AppNavHost(darkTheme: Boolean?) {
                 onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                 onOpenPlayer = { navController.navigate(Routes.PLAYER) },
                 onOpenMap = { navController.navigate(Routes.MAP) },
+                onOpenSearch = { navController.navigate(Routes.search()) },
             )
         }
         composable(Routes.SETTINGS) {
@@ -37,9 +40,26 @@ fun AppNavHost(darkTheme: Boolean?) {
         composable(Routes.MAP) {
             MapScreen(
                 darkTheme = isDark,
+                actions =
+                    MapScreenActions(
+                        onBack = { navController.popBackStack() },
+                        onOpenMaps = { navController.navigate(Routes.MAPS) },
+                        onOpenRoutePlan = { navController.navigate(Routes.ROUTE_PLAN) },
+                        onOpenSearch = { point ->
+                            navController.navigate(
+                                Routes.search(point?.lat, point?.lon),
+                            )
+                        },
+                    ),
+            )
+        }
+        composable(
+            route = Routes.SEARCH,
+            arguments = Routes.SEARCH_ARGUMENTS,
+        ) {
+            SearchScreen(
                 onBack = { navController.popBackStack() },
-                onOpenMaps = { navController.navigate(Routes.MAPS) },
-                onOpenRoutePlan = { navController.navigate(Routes.ROUTE_PLAN) },
+                onGoToRoutePlan = { navController.navigate(Routes.ROUTE_PLAN) },
             )
         }
         composable(Routes.ROUTE_PLAN) {

@@ -53,6 +53,8 @@ data class RoutePlanUiState(
     val engineReady: Boolean = false,
     val avoidTolls: Boolean = false,
     val avoidUnpaved: Boolean = false,
+    /** Rotulo do destino quando veio da busca (Etapa 9). */
+    val destinationLabel: String? = null,
 ) {
     val canCalculate: Boolean
         get() = origin != null && destination != null && phase != RoutePlanPhase.Calculating
@@ -67,12 +69,22 @@ class RoutePlanViewModel
         private val mapPackRepository: MapPackRepository,
         private val mapStyleProvider: MapStyleProvider,
         private val lastLocationStore: LastLocationStore,
-        private val plannedRouteStore: PlannedRouteStore,
+        private val routeStores: RouteStores,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(RoutePlanUiState())
         val uiState: StateFlow<RoutePlanUiState> = _uiState.asStateFlow()
 
         init {
+            // Destino pre-selecionado pela busca (Etapa 9, tarefa 9.7).
+            routeStores.pendingDestination.pending.value?.let { pending ->
+                _uiState.update {
+                    it.copy(
+                        destination = pending.position,
+                        destinationLabel = pending.label,
+                    )
+                }
+                routeStores.pendingDestination.clear()
+            }
             viewModelScope.launch {
                 mapPackRepository.state.collect { pack ->
                     _uiState.update { it.copy(packState = pack) }
@@ -171,7 +183,7 @@ class RoutePlanViewModel
             val selected =
                 _uiState.value.routes.firstOrNull { it.id == _uiState.value.selectedRouteId }
                     ?: return null
-            plannedRouteStore.set(selected)
+            routeStores.planned.set(selected)
             return selected
         }
     }

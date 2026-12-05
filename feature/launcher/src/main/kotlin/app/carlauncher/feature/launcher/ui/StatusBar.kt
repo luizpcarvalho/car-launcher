@@ -18,6 +18,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeDown
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.WifiOff
@@ -50,6 +51,7 @@ private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 fun StatusBar(
     onOpenSettings: () -> Unit,
     onOpenMap: () -> Unit = {},
+    onOpenSearch: () -> Unit = {},
 ) {
     val context = LocalContext.current
     Row(
@@ -64,6 +66,13 @@ fun StatusBar(
         WifiStatus(context)
         BluetoothStatus(context)
         VolumeControls(context)
+        CarIconButton(onClick = onOpenSearch) {
+            Icon(
+                imageVector = Icons.Default.Search,
+                contentDescription = stringResource(R.string.status_open_search),
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
+        }
         CarIconButton(onClick = onOpenMap) {
             Icon(
                 imageVector = Icons.Default.Map,

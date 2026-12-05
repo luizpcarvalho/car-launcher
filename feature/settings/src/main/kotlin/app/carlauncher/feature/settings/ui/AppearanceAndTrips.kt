@@ -164,4 +164,12 @@ private fun TripRow(
     }
 }
 
+/** Nome do arquivo GPX sugerido no seletor SAF ("viagem-AAAA-MM-DD-HHmm.gpx"). */
+internal fun gpxFileNameFor(trip: TripEntity): String {
+    val stamp =
+        SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US)
+            .format(Date(trip.startTimeMs))
+    return "viagem-$stamp.gpx"
+}
+
 private const val MAX_TRIPS_SHOWN = 10

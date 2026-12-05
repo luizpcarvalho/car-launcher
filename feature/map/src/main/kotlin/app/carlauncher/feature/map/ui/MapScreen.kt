@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.Route
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -67,6 +68,14 @@ private const val BRAZIL_CENTER_LON = -51.9253
 private const val SELECTED_SOURCE = "selected-point"
 private const val SELECTED_LAYER = "selected-point-layer"
 
+/** Callbacks de navegacao da tela de mapa (agrupados p/ detekt). */
+data class MapScreenActions(
+    val onBack: () -> Unit,
+    val onOpenMaps: () -> Unit,
+    val onOpenRoutePlan: () -> Unit,
+    val onOpenSearch: (LatLon?) -> Unit,
+)
+
 /**
  * Tela de mapa offline (Etapa 7, tarefa 7.3/7.6): `MapView` do MapLibre
  * com estilo PMTiles local, puck suavizado e camera seguindo o veiculo.
@@ -74,9 +83,7 @@ private const val SELECTED_LAYER = "selected-point-layer"
 @Composable
 fun MapScreen(
     darkTheme: Boolean,
-    onBack: () -> Unit,
-    onOpenMaps: () -> Unit,
-    onOpenRoutePlan: () -> Unit,
+    actions: MapScreenActions,
     viewModel: MapViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -87,15 +94,14 @@ fun MapScreen(
                 darkTheme = darkTheme,
                 uiState = uiState,
                 viewModel = viewModel,
-                onBack = onBack,
-                onOpenRoutePlan = onOpenRoutePlan,
+                actions = actions,
             )
         }
         else -> {
             MapPackMissingContent(
                 packState = pack,
-                onBack = onBack,
-                onOpenMaps = onOpenMaps,
+                onBack = actions.onBack,
+                onOpenMaps = actions.onOpenMaps,
             )
         }
     }
@@ -106,8 +112,7 @@ private fun MapReadyContent(
     darkTheme: Boolean,
     uiState: MapUiState,
     viewModel: MapViewModel,
-    onBack: () -> Unit,
-    onOpenRoutePlan: () -> Unit,
+    actions: MapScreenActions,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -155,10 +160,11 @@ private fun MapReadyContent(
             uiState = uiState,
             actions =
                 MapOverlayActions(
-                    onBack = onBack,
+                    onBack = actions.onBack,
                     onRecenter = viewModel::recenter,
                     onToggleMode = viewModel::toggleCameraMode,
-                    onOpenRoutePlan = onOpenRoutePlan,
+                    onOpenRoutePlan = actions.onOpenRoutePlan,
+                    onOpenSearch = { actions.onOpenSearch(uiState.selectedPoint) },
                 ),
             modifier = Modifier.align(Alignment.TopStart),
         )
@@ -321,6 +327,7 @@ private data class MapOverlayActions(
     val onRecenter: () -> Unit,
     val onToggleMode: () -> Unit,
     val onOpenRoutePlan: () -> Unit,
+    val onOpenSearch: () -> Unit,
 )
 
 @Composable
@@ -365,6 +372,13 @@ private fun MapOverlay(
                 Icon(
                     imageVector = Icons.Default.Route,
                     contentDescription = stringResource(R.string.map_route_plan),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            CarIconButton(onClick = actions.onOpenSearch) {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = stringResource(R.string.map_search_here),
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }

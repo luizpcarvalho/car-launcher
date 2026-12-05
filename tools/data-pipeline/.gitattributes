@@ -6,3 +6,4 @@ Makefile    text eol=lf
 pipeline.env text eol=lf
 Dockerfile  text eol=lf
 *.py        text eol=lf
+*.patch      text eol=lf

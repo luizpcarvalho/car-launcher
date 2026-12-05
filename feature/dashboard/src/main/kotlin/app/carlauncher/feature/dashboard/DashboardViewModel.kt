@@ -8,6 +8,7 @@ import app.carlauncher.core.model.DashboardCardId
 import app.carlauncher.core.model.GeoFix
 import app.carlauncher.core.model.GnssLocationSource
 import app.carlauncher.core.model.GpsStatus
+import app.carlauncher.core.model.LatLon
 import app.carlauncher.feature.dashboard.data.SensorCapabilities
 import app.carlauncher.feature.dashboard.data.SensorRepository
 import app.carlauncher.feature.dashboard.data.TripRecorder
@@ -52,6 +53,8 @@ class DashboardViewModel
             val speedKmh: Float?,
             val altitudeM: Double?,
             val hasFix: Boolean,
+            val position: LatLon?,
+            val bearingDeg: Float?,
             val nowMs: Long,
         )
 
@@ -68,6 +71,8 @@ class DashboardViewModel
                     speedKmh = fix?.speedMps?.let { (it * 3.6f * 10).roundToInt() / 10f },
                     altitudeM = fix?.altitudeM,
                     hasFix = fix != null,
+                    position = fix?.position,
+                    bearingDeg = fix?.bearingDeg,
                     nowMs = now,
                 )
             }
@@ -107,6 +112,8 @@ class DashboardViewModel
                     hasFix = loc.hasFix,
                     gpsStatus = loc.status,
                     satellites = loc.satellites,
+                    position = loc.position,
+                    bearingDeg = loc.bearingDeg,
                     nowMs = loc.nowMs,
                     headingDeg = heading,
                     tilt = tilt,

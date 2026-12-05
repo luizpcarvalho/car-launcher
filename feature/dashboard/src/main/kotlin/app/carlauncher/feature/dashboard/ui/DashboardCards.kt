@@ -31,6 +31,9 @@ import app.carlauncher.feature.dashboard.DashboardUiState
 import app.carlauncher.feature.dashboard.DashboardViewModel
 import app.carlauncher.feature.dashboard.R
 import app.carlauncher.feature.media.ui.MediaCard
+import app.carlauncher.feature.navigation.ui.MiniMapCallbacks
+import app.carlauncher.feature.navigation.ui.MiniMapCard
+import app.carlauncher.feature.navigation.ui.MiniMapTarget
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -38,6 +41,13 @@ import java.util.Locale
 
 private val CARD_WIDTH = 230.dp
 private val CARD_HEIGHT = 132.dp
+
+/** Callbacks de navegacao da fileira de cards (agrupados p/ detekt). */
+data class DashboardCardsActions(
+    val onOpenPlayer: () -> Unit,
+    val onOpenMap: () -> Unit,
+    val onOpenNavigate: () -> Unit,
+)
 
 /**
  * Fileira horizontal de cards do dashboard (Etapa 5, tarefas 5.1/5.2/5.8):
@@ -47,7 +57,8 @@ private val CARD_HEIGHT = 132.dp
  */
 @Composable
 fun DashboardCardsSection(
-    onOpenPlayer: () -> Unit,
+    darkTheme: Boolean,
+    actions: DashboardCardsActions,
     modifier: Modifier = Modifier,
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
@@ -86,7 +97,8 @@ fun DashboardCardsSection(
             DashboardCardSlot(
                 card = card,
                 state = state,
-                onOpenPlayer = onOpenPlayer,
+                darkTheme = darkTheme,
+                actions = actions,
                 modifier = Modifier.width(CARD_WIDTH).height(CARD_HEIGHT),
             )
         }
@@ -124,13 +136,30 @@ private val GAUGE_CARDS =
 private fun DashboardCardSlot(
     card: DashboardCardId,
     state: DashboardUiState,
-    onOpenPlayer: () -> Unit,
+    darkTheme: Boolean,
+    actions: DashboardCardsActions,
     modifier: Modifier = Modifier,
 ) {
     when (card) {
         DashboardCardId.MEDIA ->
             MediaCard(
-                onOpenPlayer = onOpenPlayer,
+                onOpenPlayer = actions.onOpenPlayer,
+                modifier = modifier,
+            )
+        // Etapa 11 (11.1): mini-mapa com posicao e rota ativa.
+        DashboardCardId.MINIMAP ->
+            MiniMapCard(
+                darkTheme = darkTheme,
+                target =
+                    MiniMapTarget(
+                        position = state.position,
+                        bearingDeg = state.bearingDeg,
+                    ),
+                callbacks =
+                    MiniMapCallbacks(
+                        onOpenMap = actions.onOpenMap,
+                        onOpenNavigate = actions.onOpenNavigate,
+                    ),
                 modifier = modifier,
             )
         else ->
@@ -157,7 +186,9 @@ private fun CardContent(
         DashboardCardId.INCLINOMETER -> InclinometerContent(state.tilt)
         DashboardCardId.GFORCE -> GForceContent(state.gForce)
         DashboardCardId.ALTITUDE -> AltitudeContent(state.altitudeM)
-        DashboardCardId.MEDIA -> Unit // tratado a parte
+        DashboardCardId.MEDIA,
+        DashboardCardId.MINIMAP,
+        -> Unit // tratados a parte
     }
 }
 
@@ -174,6 +205,7 @@ internal fun cardTitle(card: DashboardCardId): String =
             DashboardCardId.INCLINOMETER -> R.string.card_inclinometer
             DashboardCardId.GFORCE -> R.string.card_gforce
             DashboardCardId.ALTITUDE -> R.string.card_altitude
+            DashboardCardId.MINIMAP -> R.string.card_minimap
         },
     )
 

@@ -4,6 +4,7 @@ import app.carlauncher.core.data.entity.TripEntity
 import app.carlauncher.core.data.prefs.WeatherSnapshot
 import app.carlauncher.core.model.DashboardCardId
 import app.carlauncher.core.model.GpsStatus
+import app.carlauncher.core.model.LatLon
 import app.carlauncher.feature.dashboard.data.SensorCapabilities
 import app.carlauncher.feature.dashboard.data.Tilt
 
@@ -14,6 +15,9 @@ data class DashboardUiState(
     val hasFix: Boolean = false,
     val gpsStatus: GpsStatus = GpsStatus.PermissionMissing,
     val satellites: Int = 0,
+    // Posicao para o mini-mapa (Etapa 11, tarefa 11.1)
+    val position: LatLon? = null,
+    val bearingDeg: Float? = null,
     // Relogio (ticker de 1 s)
     val nowMs: Long = System.currentTimeMillis(),
     // Medidores

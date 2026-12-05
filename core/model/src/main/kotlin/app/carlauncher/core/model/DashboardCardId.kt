@@ -11,4 +11,5 @@ enum class DashboardCardId {
     INCLINOMETER,
     GFORCE,
     ALTITUDE,
+    MINIMAP,
 }

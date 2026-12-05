@@ -34,4 +34,9 @@
     <string name="nav_maneuver_fork">Bivio</string>
     <string name="nav_maneuver_ramp">Rampa</string>
     <string name="nav_maneuver_end_of_road">Fim da rua</string>
+    <string name="nav_minimap_no_pack">Mapa indisponível</string>
+    <string name="nav_media_play">Reproduzir</string>
+    <string name="nav_media_pause">Pausar</string>
+    <string name="nav_media_next">Próxima</string>
+    <string name="nav_media_previous">Anterior</string>
 </resources>

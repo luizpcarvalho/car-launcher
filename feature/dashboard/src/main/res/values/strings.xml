@@ -10,6 +10,7 @@
     <string name="card_inclinometer">Inclinômetro</string>
     <string name="card_gforce">Força G</string>
     <string name="card_altitude">Altitude</string>
+    <string name="card_minimap">Mapa</string>
 
     <!-- Editor de cards -->
     <string name="card_editor_title">Personalizar cards</string>

@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.11.0] — 2026-12-06 — Etapa 11: Integracao dashboard + mapa
+
+### Adicionado
+- **Mini-mapa** como card do dashboard (`DashboardCardId.MINIMAP`,
+  configuravel no editor de cards): `MapView` pequeno sem gestos com
+  posicao, puck rotacionado e rota ativa; toque abre a navegacao quando
+  ha sessao ativa, senao o mapa em tela cheia (11.1).
+- **Faixa de midia na navegacao** (`NavMediaStrip`): faixa atual +
+  controles anterior/play-pausa/proxima sobre o mapa (11.2).
+- Dashboard durante a navegacao mostra proxima manobra, ETA/distancia
+  e limite de velocidade na faixa inferior do mini-mapa (11.3).
+- `DashboardUiState` passa a carregar `position`/`bearingDeg` do ultimo
+  fix para o mini-mapa.
+
+### Decisoes
+- Widgets flutuantes (`SYSTEM_ALERT_WINDOW`, 11.4) **adiados** — ADR
+  `0007`; widgets de terceiros (11.5) seguem fora de escopo.
+
+
 ## [0.10.0] — 2026-12-06 — Etapa 10: Navegação turn-by-turn (Marco M2)
 
 ### Adicionado

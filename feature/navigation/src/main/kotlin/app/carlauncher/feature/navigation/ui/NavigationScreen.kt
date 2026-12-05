@@ -6,15 +6,18 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -22,12 +25,8 @@ import app.carlauncher.core.model.LatLon
 import app.carlauncher.feature.map.style.DarkPalette
 import app.carlauncher.feature.map.style.LightPalette
 import app.carlauncher.feature.map.style.addBasemapLayers
-import app.carlauncher.feature.map.ui.createPuckBitmap
-import app.carlauncher.feature.map.ui.puckIconFor
 import app.carlauncher.feature.map.ui.rememberMapViewWithLifecycle
 import app.carlauncher.feature.navigation.NavigationUiState
-import org.maplibre.android.annotations.Icon
-import org.maplibre.android.annotations.IconFactory
 import org.maplibre.android.annotations.Marker
 import org.maplibre.android.annotations.MarkerOptions
 import org.maplibre.android.camera.CameraPosition
@@ -126,22 +125,76 @@ private fun NavigationMapContent(
     val lifecycleOwner = LocalLifecycleOwner.current
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     val mapView = rememberMapViewWithLifecycle(context, lifecycleOwner)
-    val puckBitmap = remember(darkTheme) { createPuckBitmap(darkTheme) }
-    val puckIcons = remember { mutableMapOf<Int, Icon>() }
-    val iconFactory = remember { IconFactory.getInstance(context) }
+    val puck = rememberPuckAssets(darkTheme)
+
+    NavigationMapEffects(
+        params =
+            NavigationMapEffectsParams(
+                map = map,
+                mapView = mapView,
+                darkTheme = darkTheme,
+                navState = navState,
+                viewModel = viewModel,
+                puck = puck,
+            ),
+        onMapReady = { map = it },
+    )
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        AndroidView(
+            modifier = Modifier.fillMaxSize(),
+            factory = { mapView },
+        )
+        NavigationOverlay(
+            navState = navState,
+            overlayState = inputs.overlayState,
+            viewModel = viewModel,
+            onBack = {
+                viewModel.stop()
+                actions.onBack()
+            },
+            onOverview = { overviewRoute(map, navState.routeGeometry) },
+        )
+        // Etapa 11 (11.2): faixa compacta de midia sobre o mapa.
+        NavMediaStrip(
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(start = 12.dp, end = 12.dp, bottom = 84.dp),
+        )
+    }
+}
+
+/** Parametros dos efeitos de mapa da navegacao (agrupados p/ detekt). */
+private data class NavigationMapEffectsParams(
+    val map: MapLibreMap?,
+    val mapView: org.maplibre.android.maps.MapView,
+    val darkTheme: Boolean,
+    val navState: NavigationUiState,
+    val viewModel: NavigationViewModel,
+    val puck: PuckAssets,
+)
+
+/** Efeitos do mapa de navegacao: estilo, rotas, camera e puck (10.9/11.2). */
+@Composable
+private fun NavigationMapEffects(
+    params: NavigationMapEffectsParams,
+    onMapReady: (MapLibreMap) -> Unit,
+) {
+    val map = params.map
     var puckMarker by remember { mutableStateOf<Marker?>(null) }
 
-    LaunchedEffect(mapView) {
-        mapView.getMapAsync { mapLibreMap ->
-            map = mapLibreMap
-            applyNavStyle(mapLibreMap, viewModel, darkTheme)
+    LaunchedEffect(params.mapView) {
+        params.mapView.getMapAsync { mapLibreMap ->
+            applyNavStyle(mapLibreMap, params.viewModel, params.darkTheme)
+            onMapReady(mapLibreMap)
         }
     }
-    LaunchedEffect(darkTheme, map) {
-        map?.let { applyNavStyle(it, viewModel, darkTheme) }
+    LaunchedEffect(params.darkTheme, map) {
+        map?.let { applyNavStyle(it, params.viewModel, params.darkTheme) }
     }
-    LaunchedEffect(map, navState.routeGeometry, navState.remainingGeometry) {
-        updateRouteSources(map, navState)
+    LaunchedEffect(map, params.navState.routeGeometry, params.navState.remainingGeometry) {
+        updateRouteSources(map, params.navState)
     }
     LaunchedEffect(map) {
         val mapLibreMap = map ?: return@LaunchedEffect
@@ -149,12 +202,12 @@ private fun NavigationMapContent(
             mapLibreMap.addMarker(
                 MarkerOptions()
                     .position(LatLng(BRAZIL_CENTER_LAT, BRAZIL_CENTER_LON))
-                    .icon(iconFactory.fromBitmap(puckBitmap)),
+                    .icon(params.puck.iconFactory.fromBitmap(params.puck.bitmap)),
             )
     }
     LaunchedEffect(map) {
         val mapLibreMap = map ?: return@LaunchedEffect
-        viewModel.cameraTarget.collect { target ->
+        params.viewModel.cameraTarget.collect { target ->
             target?.let {
                 mapLibreMap.moveCamera(
                     CameraUpdateFactory.newCameraPosition(
@@ -172,31 +225,14 @@ private fun NavigationMapContent(
     }
     LaunchedEffect(map) {
         val mapLibreMap = map ?: return@LaunchedEffect
-        viewModel.puckPose.collect { pose ->
+        params.viewModel.puckPose.collect { pose ->
             pose?.let {
                 puckMarker?.let { marker ->
                     marker.setPosition(LatLng(it.lat, it.lon))
-                    marker.setIcon(puckIconFor(it.bearingDeg, puckBitmap, puckIcons, iconFactory))
+                    marker.setIcon(params.puck.iconFor(it.bearingDeg))
                 }
             }
         }
-    }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        AndroidView(
-            modifier = Modifier.fillMaxSize(),
-            factory = { mapView },
-        )
-        NavigationOverlay(
-            navState = navState,
-            overlayState = inputs.overlayState,
-            viewModel = viewModel,
-            onBack = {
-                viewModel.stop()
-                actions.onBack()
-            },
-            onOverview = { overviewRoute(map, navState.routeGeometry) },
-        )
     }
 }
 

@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import app.carlauncher.feature.launcher.ui.LauncherActions
 import app.carlauncher.feature.launcher.ui.LauncherScreen
 import app.carlauncher.feature.map.ui.MapPackScreen
 import app.carlauncher.feature.map.ui.MapScreen
@@ -24,10 +25,15 @@ fun AppNavHost(darkTheme: Boolean?) {
     NavHost(navController = navController, startDestination = Routes.HOME) {
         composable(Routes.HOME) {
             LauncherScreen(
-                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                onOpenPlayer = { navController.navigate(Routes.PLAYER) },
-                onOpenMap = { navController.navigate(Routes.MAP) },
-                onOpenSearch = { navController.navigate(Routes.search()) },
+                darkTheme = isDark,
+                actions =
+                    LauncherActions(
+                        onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                        onOpenPlayer = { navController.navigate(Routes.PLAYER) },
+                        onOpenMap = { navController.navigate(Routes.MAP) },
+                        onOpenNavigate = { navController.navigate(Routes.NAVIGATE) },
+                        onOpenSearch = { navController.navigate(Routes.search()) },
+                    ),
             )
         }
         composable(Routes.SETTINGS) {

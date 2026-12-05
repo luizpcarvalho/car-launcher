@@ -170,6 +170,18 @@
 - [ ] Variedade offline: nenhuma requisição de rede durante a
       navegação (variante `offline` não tem `INTERNET`)
 
+#### Integracao dashboard + mapa (Etapa 11)
+- [ ] Mini-mapa no dashboard mostra posicao/puck e rota ativa durante
+      a navegacao; toque abre a navegacao (sessao ativa) ou o mapa
+- [ ] Mini-mapa nao degrada a fluidez do dashboard nem vaza memoria
+      apos 20 alternancias HOME ↔ mapa/navegacao
+- [ ] Faixa de midia aparece sobre o mapa de navegacao com faixa atual
+      e controles (anterior/play/pausa/proxima) funcionando
+- [ ] Dashboard durante a navegacao mostra proxima manobra, tempo
+      restante e limite de velocidade no mini-mapa
+- [ ] Gestos do mini-mapa estao desativados (toque unico abre tela
+      cheia; sem scroll/zoom acidental)
+
 #### Dados offline (Etapa 6)
 - [ ] `tools/data-pipeline/install_to_device.sh` copia o pacote para
       `/sdcard/Android/data/app.carlauncher/files/maps/brasil/` (~10 GB —

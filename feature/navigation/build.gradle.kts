@@ -40,6 +40,7 @@ dependencies {
     api(project(":core:ui"))
     api(project(":feature:routing"))
     api(project(":feature:map"))
+    implementation(project(":feature:media"))
 
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.ui)

@@ -37,6 +37,7 @@ dependencies {
     api(project(":core:location"))
     api(project(":core:data"))
     implementation(project(":feature:media"))
+    implementation(project(":feature:navigation"))
 
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.ui)

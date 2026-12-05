@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.carlauncher.core.model.AppSortMode
 import app.carlauncher.core.model.LauncherApp
 import app.carlauncher.core.ui.components.CarIconButton
+import app.carlauncher.feature.dashboard.ui.DashboardCardsActions
 import app.carlauncher.feature.dashboard.ui.DashboardCardsSection
 import app.carlauncher.feature.launcher.LauncherUiState
 import app.carlauncher.feature.launcher.LauncherViewModel
@@ -63,12 +64,11 @@ import app.carlauncher.feature.launcher.R
  *
  * O botao voltar do sistema NAO sai do launcher (tarefa 2.7).
  */
+
 @Composable
 fun LauncherScreen(
-    onOpenSettings: () -> Unit,
-    onOpenPlayer: () -> Unit,
-    onOpenMap: () -> Unit = {},
-    onOpenSearch: () -> Unit = {},
+    darkTheme: Boolean,
+    actions: LauncherActions,
     viewModel: LauncherViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -78,13 +78,21 @@ fun LauncherScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         StatusBar(
-            onOpenSettings = onOpenSettings,
-            onOpenMap = onOpenMap,
-            onOpenSearch = onOpenSearch,
+            onOpenSettings = actions.onOpenSettings,
+            onOpenMap = actions.onOpenMap,
+            onOpenSearch = actions.onOpenSearch,
         )
         // Dashboard da Etapa 5: fileira de cards (midia, GPS, relogio,
         // viagem, clima e medidores) logo abaixo da barra de status.
-        DashboardCardsSection(onOpenPlayer = onOpenPlayer)
+        DashboardCardsSection(
+            darkTheme = darkTheme,
+            actions =
+                DashboardCardsActions(
+                    onOpenPlayer = actions.onOpenPlayer,
+                    onOpenMap = actions.onOpenMap,
+                    onOpenNavigate = actions.onOpenNavigate,
+                ),
+        )
         SearchBar(
             query = state.query,
             onQueryChange = viewModel::onQueryChange,

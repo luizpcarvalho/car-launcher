@@ -246,7 +246,9 @@ def main() -> int:
 
     print(f"Indexando {pbf_path} -> {db_path} ...", flush=True)
     handler = PlacesHandler()
-    locations = osmium.NodeLocationsForWays()
+    locations = osmium.NodeLocationsForWays(
+        osmium.index.create_map("sparse_mem_map"),
+    )
     reader = osmium.io.Reader(pbf_path)
     osmium.apply(reader, locations, handler)
     reader.close()

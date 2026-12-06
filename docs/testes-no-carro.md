@@ -101,6 +101,16 @@
 
 ### GPS / Mapa / Navegação
 
+#### TomTom SDK (branch feat/tomtom-sdk)
+- [ ] **CRÍTICO 🧑:** unidade TS18 é Android 10 (API 29). O renderer do
+      TomTom (Unity) derruba o processo em emulador API 29
+      (`SIGKILL` ~2 ms após init do Unity); em API 35/36 funciona.
+      Verificar se o mapa TomTom abre na TS18 — se morrer, a migração
+      está bloqueada nesta unidade (fallback: branch MapLibre)
+- [ ] Mapa TomTom renderiza com `TomTomSdk` inicializado (log
+      `TomTomInitializer: TomTomSdk inicializado`), sem internet
+- [ ] Voz de instruções em pt-BR (validar Gate 0.7)
+
 #### Mapa offline (Etapa 7)
 - [ ] Botão de mapa na barra de status abre a tela de mapa; sem pacote
       instalado mostra aviso + atalho para "Mapas"

@@ -1,6 +1,6 @@
 package app.carlauncher.feature.search
 
-import android.database.sqlite.SQLiteDatabase
+import android.content.Context
 import app.carlauncher.core.common.search.QueryNormalizer
 import app.carlauncher.core.common.search.SearchCandidate
 import app.carlauncher.core.common.search.SearchRanker
@@ -9,8 +9,10 @@ import app.carlauncher.core.model.MapPackRepository
 import app.carlauncher.core.model.Place
 import app.carlauncher.core.model.PlaceKind
 import app.carlauncher.core.model.PlaceSearch
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import net.sqlcipher.database.SQLiteDatabase
 import timber.log.Timber
 import java.io.File
 import java.util.Locale
@@ -30,6 +32,7 @@ import javax.inject.Singleton
 class FtsPlaceSearch
     @Inject
     constructor(
+        @ApplicationContext private val context: Context,
         private val mapPackRepository: MapPackRepository,
     ) : PlaceSearch {
         private val dbFile: File
@@ -42,8 +45,15 @@ class FtsPlaceSearch
                 return@lazy null
             }
             runCatching {
+                // O SQLite do sistema nao tem FTS5 em varios alvos
+                // (API 29 do emulador); o SQLCipher traz um build
+                // completo. loadLibs e idempotente.
+                SQLiteDatabase.loadLibs(context)
+                // passphrase null = banco sem criptografia (places.db e
+                // so um SQLite comum; o SQLCipher entra pelo FTS5).
                 SQLiteDatabase.openDatabase(
                     file.path,
+                    null as String?,
                     null,
                     SQLiteDatabase.OPEN_READONLY,
                 )

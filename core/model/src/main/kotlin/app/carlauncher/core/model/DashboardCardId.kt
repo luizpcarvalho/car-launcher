@@ -5,11 +5,6 @@ enum class DashboardCardId {
     MEDIA,
     SPEED,
     CLOCK,
-    TRIP,
     WEATHER,
-    COMPASS,
-    INCLINOMETER,
-    GFORCE,
-    ALTITUDE,
     MINIMAP,
 }

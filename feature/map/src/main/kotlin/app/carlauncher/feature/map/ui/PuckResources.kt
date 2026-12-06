@@ -2,15 +2,11 @@ package app.carlauncher.feature.map.ui
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
-import org.maplibre.android.annotations.Icon
-import org.maplibre.android.annotations.IconFactory
 
 internal const val PUCK_SIZE_PX = 96
 internal const val SELECTED_POINT_SIZE_PX = 28
-internal const val HEADING_BUCKET_DEG = 10
 
 /** Seta do puck apontando para cima; a rotacao e aplicada no bitmap. */
 fun createPuckBitmap(darkTheme: Boolean): Bitmap {
@@ -43,15 +39,6 @@ fun createPuckBitmap(darkTheme: Boolean): Bitmap {
     return bitmap
 }
 
-fun rotateBitmap(
-    source: Bitmap,
-    degrees: Float,
-): Bitmap {
-    if (degrees % 360f == 0f) return source
-    val matrix = Matrix().apply { postRotate(degrees, source.width / 2f, source.height / 2f) }
-    return Bitmap.createBitmap(source, 0, 0, source.width, source.height, matrix, true)
-}
-
 fun createSelectedPointBitmap(): Bitmap {
     val size = SELECTED_POINT_SIZE_PX
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -74,17 +61,4 @@ fun createSelectedPointBitmap(): Bitmap {
         },
     )
     return bitmap
-}
-
-/** Icone do puck por faixa de [HEADING_BUCKET_DEG] graus (cache). */
-fun puckIconFor(
-    bearingDeg: Double?,
-    puckBitmap: Bitmap,
-    puckIcons: MutableMap<Int, Icon>,
-    iconFactory: IconFactory,
-): Icon {
-    val bucket = ((bearingDeg ?: 0.0).toInt() / HEADING_BUCKET_DEG) * HEADING_BUCKET_DEG
-    return puckIcons.getOrPut(bucket) {
-        iconFactory.fromBitmap(rotateBitmap(puckBitmap, bucket.toFloat()))
-    }
 }

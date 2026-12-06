@@ -1,9 +1,11 @@
 package app.carlauncher.feature.navigation
 
+import android.content.Context
 import app.carlauncher.core.data.prefs.RoutingPreferences
 import app.carlauncher.core.model.LatLon
 import app.carlauncher.feature.routing.ValhallaRoutingEngine
 import com.stadiamaps.ferrostar.core.CustomRouteProvider
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import timber.log.Timber
@@ -30,6 +32,7 @@ import javax.inject.Singleton
 class ValhallaOsrmRouteProvider
     @Inject
     constructor(
+        @ApplicationContext private val context: Context,
         private val engine: ValhallaRoutingEngine,
         private val routingPreferences: RoutingPreferences,
     ) : CustomRouteProvider {
@@ -56,21 +59,47 @@ class ValhallaOsrmRouteProvider
                         }
                 }
             val json = bytes.toString(Charsets.UTF_8)
-            val route =
+            // createRouteFromOsrmRoute espera UM objeto Route (um elemento
+            // de routes[]), nao o envelope OSRM inteiro — passar o corpo
+            // completo falhava com "missing field `duration`" porque o
+            // serde procura o campo na raiz do documento.
+            val routePayloads =
                 try {
-                    createRouteFromOsrmRoute(
-                        bytes,
-                        waypoints,
-                        OSRM_POLYLINE_PRECISION,
-                    )
+                    val routesArray = org.json.JSONObject(json).getJSONArray("routes")
+                    (0 until routesArray.length()).map { index ->
+                        routesArray
+                            .getJSONObject(index)
+                            .toString()
+                            .toByteArray(Charsets.UTF_8)
+                    }
                 } catch (e: Exception) {
                     throw RouteProviderException(
-                        "resposta OSRM invalida: ${e.message}",
+                        "resposta OSRM sem routes[]: ${e.message}",
                         e,
                     )
                 }
-            NavigationInstructionInjector.enrich(json, route)
-            return listOf(route)
+            val routes =
+                routePayloads.map { payload ->
+                    try {
+                        createRouteFromOsrmRoute(
+                            payload,
+                            waypoints,
+                            OSRM_POLYLINE_PRECISION,
+                        )
+                    } catch (e: Exception) {
+                        // Diagnostico: guarda a resposta bruta para inspecao
+                        // (o parse OSRM do Ferrostar rejeita campos ausentes
+                        // que o serializer do Valhalla omite).
+                        val dump = java.io.File(context.filesDir, "last-osrm-response.json")
+                        runCatching { dump.writeText(json) }
+                        throw RouteProviderException(
+                            "resposta OSRM invalida: ${e.message}",
+                            e,
+                        )
+                    }
+                }
+            routes.forEach { NavigationInstructionInjector.enrich(json, it) }
+            return routes
         }
     }
 

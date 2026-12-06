@@ -3,14 +3,14 @@ package app.carlauncher.feature.dashboard
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.carlauncher.core.data.prefs.DashboardPreferences
+import app.carlauncher.core.data.routing.QuickRouteStore
 import app.carlauncher.core.data.trips.TripRepository
 import app.carlauncher.core.model.DashboardCardId
 import app.carlauncher.core.model.GeoFix
 import app.carlauncher.core.model.GnssLocationSource
 import app.carlauncher.core.model.GpsStatus
 import app.carlauncher.core.model.LatLon
-import app.carlauncher.feature.dashboard.data.SensorCapabilities
-import app.carlauncher.feature.dashboard.data.SensorRepository
+import app.carlauncher.core.model.QuickRouteUiState
 import app.carlauncher.feature.dashboard.data.TripRecorder
 import app.carlauncher.feature.dashboard.data.WeatherRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -35,15 +35,17 @@ class DashboardViewModel
     constructor(
         private val locationSource: GnssLocationSource,
         private val dashboardPreferences: DashboardPreferences,
-        private val sensorRepository: SensorRepository,
         private val weatherRepository: WeatherRepository,
         private val tripRecorder: TripRecorder,
         private val tripRepository: TripRepository,
+        private val quickRouteStore: QuickRouteStore,
     ) : ViewModel() {
         private val latestFix = MutableStateFlow<GeoFix?>(null)
         private val nowMs = MutableStateFlow(System.currentTimeMillis())
+
+        /** Rota rapida vinda da busca do mini-mapa (singleton compartilhado). */
+        val quickRoute: StateFlow<QuickRouteUiState> = quickRouteStore.uiState
         private var active = false
-        private var declinationPending = false
         private var tickerJob: Job? = null
         private var weatherJob: Job? = null
 
@@ -51,7 +53,6 @@ class DashboardViewModel
             val status: GpsStatus,
             val satellites: Int,
             val speedKmh: Float?,
-            val altitudeM: Double?,
             val hasFix: Boolean,
             val position: LatLon?,
             val bearingDeg: Float?,
@@ -69,20 +70,12 @@ class DashboardViewModel
                     status = status,
                     satellites = sats,
                     speedKmh = fix?.speedMps?.let { (it * 3.6f * 10).roundToInt() / 10f },
-                    altitudeM = fix?.altitudeM,
                     hasFix = fix != null,
                     position = fix?.position,
                     bearingDeg = fix?.bearingDeg,
                     nowMs = now,
                 )
             }
-
-        private val sensorSlice =
-            combine(
-                sensorRepository.headingDeg,
-                sensorRepository.tilt,
-                sensorRepository.gForce,
-            ) { heading, tilt, g -> Triple(heading, tilt, g) }
 
         private val tripWeatherSlice =
             combine(tripRepository.trips, weatherRepository.snapshot) { trips, weather ->
@@ -98,27 +91,20 @@ class DashboardViewModel
         val uiState: StateFlow<DashboardUiState> =
             combine(
                 locationSlice,
-                sensorSlice,
                 tripRecorder.state,
                 tripWeatherSlice,
                 cardsSlice,
-            ) { loc, sensors, trip, extras, cards ->
+            ) { loc, trip, extras, cards ->
                 val (lastTrip, weather) = extras
                 val (visibleCards, weatherAvailable) = cards
-                val (heading, tilt, gForce) = sensors
                 DashboardUiState(
                     speedKmh = loc.speedKmh,
-                    altitudeM = loc.altitudeM,
                     hasFix = loc.hasFix,
                     gpsStatus = loc.status,
                     satellites = loc.satellites,
                     position = loc.position,
                     bearingDeg = loc.bearingDeg,
                     nowMs = loc.nowMs,
-                    headingDeg = heading,
-                    tilt = tilt,
-                    gForce = gForce,
-                    sensorCapabilities = sensorRepository.capabilities,
                     isRecording = trip.isRecording,
                     tripDistanceM = trip.distanceM,
                     lastTrip = lastTrip,
@@ -136,16 +122,6 @@ class DashboardViewModel
             viewModelScope.launch {
                 locationSource.fixes.collect { fix ->
                     latestFix.value = fix
-                    if (declinationPending) {
-                        declinationPending = false
-                        sensorRepository.updateDeclination(
-                            sensorRepository.declinationFor(
-                                fix.lat,
-                                fix.lon,
-                                fix.altitudeM ?: 0.0,
-                            ),
-                        )
-                    }
                 }
             }
         }
@@ -156,16 +132,13 @@ class DashboardViewModel
             this.active = active
             if (active) {
                 locationSource.start()
-                declinationPending = true
-                sensorRepository.start()
+
                 tripRecorder.start()
                 startTicker()
                 startWeatherLoop()
             } else {
                 locationSource.stop()
-                sensorRepository.stop()
                 tripRecorder.stop()
-                declinationPending = false
                 tickerJob?.cancel()
                 weatherJob?.cancel()
                 tickerJob = null
@@ -194,6 +167,13 @@ class DashboardViewModel
             viewModelScope.launch { dashboardPreferences.resetToDefault() }
         }
 
+        /** "Iniciar" do card de rota rapida: grava a rota p/ a navegacao. */
+        fun startQuickNavigation(): Boolean = quickRouteStore.startNavigation() != null
+
+        fun dismissQuickRoute() {
+            quickRouteStore.dismiss()
+        }
+
         private fun startTicker() {
             tickerJob =
                 viewModelScope.launch {
@@ -217,23 +197,5 @@ class DashboardViewModel
                         }
                     }
                 }
-        }
-
-        companion object {
-            /** Cards de mostrador que dependem de sensor presente no hardware. */
-            fun gaugeCardsFor(caps: SensorCapabilities?): Set<DashboardCardId> {
-                if (caps == null) return emptySet()
-                val set = mutableSetOf<DashboardCardId>()
-                if (caps.hasRotationVector) {
-                    set += DashboardCardId.COMPASS
-                    set += DashboardCardId.INCLINOMETER
-                }
-                if (caps.hasLinearAcceleration || caps.hasAccelerometer) {
-                    set += DashboardCardId.GFORCE
-                }
-                // Altitude vem do GPS (fix.altitudeM), sempre elegivel.
-                set += DashboardCardId.ALTITUDE
-                return set
-            }
         }
     }

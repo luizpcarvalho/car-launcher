@@ -54,10 +54,11 @@ for fs in "${FONTSTACKS[@]}"; do
     cp "$src"/*.pbf "${PACK_DIR}/fonts/$fs/"
 done
 
-# Sprites por variante de estilo.
+# Sprites por variante de estilo — inclui @2x/@3x (o glob `${variant}.*`
+# nao casa `light@2x.json`, por isso usamos `${variant}*`).
 for variant in light dark; do
     mkdir -p "${PACK_DIR}/sprites"
-    for f in "$ASSETS_DIR"/sprites/v4/${variant}.*; do
+    for f in "$ASSETS_DIR"/sprites/v4/${variant}*; do
         [[ -e "$f" ]] && cp "$f" "${PACK_DIR}/sprites/"
     done
 done

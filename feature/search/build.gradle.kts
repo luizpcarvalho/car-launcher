@@ -47,6 +47,8 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.sqlcipher)
+    implementation(libs.androidx.sqlite)
     implementation(libs.timber)
 
     ksp(libs.hilt.compiler)

@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
+import org.maplibre.android.MapLibre
 import org.maplibre.android.maps.MapView
 
 /**
@@ -20,6 +21,9 @@ fun rememberMapViewWithLifecycle(
 ): MapView {
     val mapView =
         remember {
+            // MapLibre 13 exige getInstance() antes de criar qualquer MapView
+            // (offline: sem api key — tiles vem de pmtiles://file://).
+            MapLibre.getInstance(context)
             MapView(context).also { it.onCreate(null) }
         }
     DisposableEffect(lifecycleOwner, mapView) {

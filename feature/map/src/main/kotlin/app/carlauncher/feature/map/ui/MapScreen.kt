@@ -32,11 +32,13 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import app.carlauncher.core.common.navigation.NavigationUiState
 import app.carlauncher.core.model.GpsStatus
 import app.carlauncher.core.model.LatLon
 import app.carlauncher.core.model.MapPackState
+import app.carlauncher.core.model.QuickRouteUiState
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.map.MapUiState
 import app.carlauncher.feature.map.MapViewModel
@@ -55,22 +57,27 @@ import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.CircleLayer
+import org.maplibre.android.style.layers.LineLayer
+import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.FeatureCollection
 
 private const val FRAME_MS = 33L
-private const val BRAZIL_CENTER_LAT = -14.2350
-private const val BRAZIL_CENTER_LON = -51.9253
 private const val SELECTED_SOURCE = "selected-point"
 private const val SELECTED_LAYER = "selected-point-layer"
+private const val PLANNED_ROUTE_LAYER = "planned-route-layer"
+private const val PLANNED_ROUTE_COLOR = "#1e88e5"
+private const val NAV_ROUTE_LAYER = "nav-route-layer"
+private const val NAV_ROUTE_COLOR = "#eceff1"
+private const val NAV_REMAINING_LAYER = "nav-remaining-layer"
+private const val NAV_REMAINING_COLOR = "#ff7043"
 
 /** Callbacks de navegacao da tela de mapa (agrupados p/ detekt). */
 data class MapScreenActions(
     val onBack: () -> Unit,
     val onOpenMaps: () -> Unit,
     val onOpenRoutePlan: () -> Unit,
-    val onOpenSearch: (LatLon?) -> Unit,
 )
 
 /**
@@ -81,7 +88,7 @@ data class MapScreenActions(
 fun MapScreen(
     darkTheme: Boolean,
     actions: MapScreenActions,
-    viewModel: MapViewModel = viewModel(),
+    viewModel: MapViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -114,37 +121,45 @@ private fun MapReadyContent(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
+    var styleReady by remember { mutableStateOf(false) }
+    var searchOpen by remember { mutableStateOf(false) }
+    val quickRoute by viewModel.quickRoute.collectAsStateWithLifecycle()
+    val navState by viewModel.navState.collectAsStateWithLifecycle()
     val puckBitmap = remember(darkTheme) { createPuckBitmap(darkTheme) }
     val selectedIcon = remember { createSelectedPointBitmap() }
-    val puckIcons = remember { mutableMapOf<Int, Icon>() }
     val mapView = rememberMapViewWithLifecycle(context, lifecycleOwner)
     val iconFactory = remember { IconFactory.getInstance(context) }
 
     LaunchedEffect(mapView) {
         mapView.getMapAsync { mapLibreMap ->
             map = mapLibreMap
-            applyStyle(mapLibreMap, viewModel, darkTheme)
+            applyStyle(mapLibreMap, viewModel, darkTheme, puckBitmap) { styleReady = true }
             setupMapListeners(mapLibreMap, viewModel)
         }
     }
 
     // Recarrega o estilo quando o tema claro/escuro muda (7.6).
     LaunchedEffect(darkTheme, map) {
-        map?.let { applyStyle(it, viewModel, darkTheme) }
+        map?.let { applyStyle(it, viewModel, darkTheme, puckBitmap) { styleReady = true } }
     }
 
     CameraAndPuckLoop(
         map = map,
+        styleReady = styleReady,
         viewModel = viewModel,
-        puckBitmap = puckBitmap,
-        puckIcons = puckIcons,
-        iconFactory = iconFactory,
     )
 
     SelectedPointMarker(
         map = map,
         point = uiState.selectedPoint,
         icon = iconFactory.fromBitmap(selectedIcon),
+    )
+
+    RouteLineEffects(
+        map = map,
+        styleReady = styleReady,
+        quickRoute = quickRoute,
+        navState = navState,
     )
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -155,37 +170,71 @@ private fun MapReadyContent(
 
         MapOverlay(
             uiState = uiState,
+            searchExpanded = searchOpen,
             actions =
                 MapOverlayActions(
                     onBack = actions.onBack,
                     onRecenter = viewModel::recenter,
                     onToggleMode = viewModel::toggleCameraMode,
                     onOpenRoutePlan = actions.onOpenRoutePlan,
-                    onOpenSearch = { actions.onOpenSearch(uiState.selectedPoint) },
+                    onToggleSearch = { searchOpen = !searchOpen },
                 ),
             modifier = Modifier.align(Alignment.TopStart),
         )
+
+        MapQuickRouteOverlays(
+            inputs =
+                QuickRouteOverlayInputs(
+                    searchOpen = searchOpen,
+                    quickRoute = quickRoute,
+                    navState = navState,
+                    near = uiState.puckPose?.let { LatLon(it.lat, it.lon) },
+                    onCloseSearch = { searchOpen = false },
+                    onStartRoute = {
+                        // "Iniciar" liga a navegacao no lugar: o pedido e
+                        // consumido pelo hospedeiro em AppNavHost.
+                        if (viewModel.startQuickNavigation()) {
+                            viewModel.dismissQuickRoute()
+                        }
+                    },
+                    onDismissRoute = viewModel::dismissQuickRoute,
+                    onStopNavigation = viewModel::stopNavigation,
+                ),
+        )
     }
+}
+
+/** Efeitos das linhas de rota (planejada azul + navegacao ativa). */
+@Composable
+private fun RouteLineEffects(
+    map: MapLibreMap?,
+    styleReady: Boolean,
+    quickRoute: QuickRouteUiState,
+    navState: NavigationUiState,
+) {
+    PlannedRouteEffect(
+        map = map,
+        styleReady = styleReady,
+        quickRoute = quickRoute,
+        navActive = navState.phase.isActive(),
+    )
+    NavRouteEffect(
+        map = map,
+        styleReady = styleReady,
+        navState = navState,
+    )
 }
 
 /** Camera seguindo o veiculo + puck a ~30 fps (7.4/7.5). */
 @Composable
 private fun CameraAndPuckLoop(
     map: MapLibreMap?,
+    styleReady: Boolean,
     viewModel: MapViewModel,
-    puckBitmap: Bitmap,
-    puckIcons: MutableMap<Int, Icon>,
-    iconFactory: IconFactory,
 ) {
-    var puckMarker by remember { mutableStateOf<Marker?>(null) }
-    LaunchedEffect(map) {
+    LaunchedEffect(map, styleReady) {
         val mapLibreMap = map ?: return@LaunchedEffect
-        puckMarker =
-            mapLibreMap.addMarker(
-                MarkerOptions()
-                    .position(LatLng(BRAZIL_CENTER_LAT, BRAZIL_CENTER_LON))
-                    .icon(iconFactory.fromBitmap(puckBitmap)),
-            )
+        if (!styleReady) return@LaunchedEffect
         while (true) {
             delay(FRAME_MS)
             viewModel.cameraTarget()?.let { target ->
@@ -201,11 +250,11 @@ private fun CameraAndPuckLoop(
                     ),
                 )
             }
+            // Puck como SymbolLayer do estilo: Marker e descartado a
+            // cada setStyle (troca de tema, recarga de geometria) e a
+            // seta nunca aparecia no emulador.
             viewModel.uiState.value.puckPose?.let { pose ->
-                puckMarker?.let { marker ->
-                    marker.setPosition(LatLng(pose.lat, pose.lon))
-                    marker.setIcon(puckIconFor(pose.bearingDeg, puckBitmap, puckIcons, iconFactory))
-                }
+                updatePuck(mapLibreMap, LatLon(pose.lat, pose.lon), pose.bearingDeg)
             }
         }
     }
@@ -246,9 +295,12 @@ private fun applyStyle(
     map: MapLibreMap,
     viewModel: MapViewModel,
     darkTheme: Boolean,
+    puckBitmap: Bitmap,
+    onStyleReady: () -> Unit,
 ) {
     val json = viewModel.styleJson(darkTheme) ?: return
     map.setStyle(Style.Builder().fromJson(json)) { style ->
+        onStyleReady()
         style.addSource(
             GeoJsonSource(
                 SELECTED_SOURCE,
@@ -257,7 +309,49 @@ private fun applyStyle(
                 ),
             ),
         )
+        style.addSource(
+            GeoJsonSource(
+                PLANNED_ROUTE_SOURCE,
+                FeatureCollection.fromFeatures(emptyList()),
+            ),
+        )
+        style.addSource(
+            GeoJsonSource(NAV_ROUTE_SOURCE, FeatureCollection.fromFeatures(emptyList())),
+        )
+        style.addSource(
+            GeoJsonSource(
+                NAV_REMAINING_SOURCE,
+                FeatureCollection.fromFeatures(emptyList()),
+            ),
+        )
         style.addBasemapLayers(if (darkTheme) DarkPalette else LightPalette)
+        // Linhas de rota por cima do basemap: layers adicionadas depois
+        // renderizam acima — estradas do basemap cobriam a rota.
+        style.addLayer(
+            LineLayer(PLANNED_ROUTE_LAYER, PLANNED_ROUTE_SOURCE).withProperties(
+                PropertyFactory.lineWidth(6f),
+                PropertyFactory.lineColor(PLANNED_ROUTE_COLOR),
+                PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+                PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
+            ),
+        )
+        style.addLayer(
+            LineLayer(NAV_ROUTE_LAYER, NAV_ROUTE_SOURCE).withProperties(
+                PropertyFactory.lineWidth(4f),
+                PropertyFactory.lineColor(NAV_ROUTE_COLOR),
+                PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+                PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
+            ),
+        )
+        style.addLayer(
+            LineLayer(NAV_REMAINING_LAYER, NAV_REMAINING_SOURCE).withProperties(
+                PropertyFactory.lineWidth(5f),
+                PropertyFactory.lineColor(NAV_REMAINING_COLOR),
+                PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+                PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
+            ),
+        )
+        style.addPuckLayer(puckBitmap)
         style.addLayer(
             CircleLayer(SELECTED_LAYER, SELECTED_SOURCE).withProperties(
                 PropertyFactory.circleRadius(10f),
@@ -294,12 +388,13 @@ private data class MapOverlayActions(
     val onRecenter: () -> Unit,
     val onToggleMode: () -> Unit,
     val onOpenRoutePlan: () -> Unit,
-    val onOpenSearch: () -> Unit,
+    val onToggleSearch: () -> Unit,
 )
 
 @Composable
 private fun MapOverlay(
     uiState: MapUiState,
+    searchExpanded: Boolean,
     actions: MapOverlayActions,
     modifier: Modifier = Modifier,
 ) {
@@ -342,11 +437,16 @@ private fun MapOverlay(
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }
-            CarIconButton(onClick = actions.onOpenSearch) {
+            CarIconButton(onClick = actions.onToggleSearch) {
                 Icon(
                     imageVector = Icons.Default.Search,
-                    contentDescription = stringResource(R.string.map_search_here),
-                    tint = MaterialTheme.colorScheme.onSurface,
+                    contentDescription = stringResource(R.string.map_search_toggle),
+                    tint =
+                        if (searchExpanded) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
                 )
             }
             val speed = uiState.puckPose?.speedMps

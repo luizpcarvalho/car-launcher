@@ -7,11 +7,17 @@ import app.carlauncher.core.common.map.CameraMode
 import app.carlauncher.core.common.map.CameraPolicy
 import app.carlauncher.core.common.map.PuckAnimator
 import app.carlauncher.core.common.map.PuckPose
+import app.carlauncher.core.common.navigation.NavigationGateway
+import app.carlauncher.core.common.navigation.NavigationUiState
+import app.carlauncher.core.data.location.LastLocationStore
+import app.carlauncher.core.data.routing.PlannedRouteStore
+import app.carlauncher.core.data.routing.QuickRouteStore
 import app.carlauncher.core.model.GpsStatus
 import app.carlauncher.core.model.LatLon
 import app.carlauncher.core.model.LocationSource
 import app.carlauncher.core.model.MapPackRepository
 import app.carlauncher.core.model.MapPackState
+import app.carlauncher.core.model.QuickRouteUiState
 import app.carlauncher.feature.map.style.MapStyleProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
@@ -46,12 +52,17 @@ data class CameraTarget(
 )
 
 @HiltViewModel
+@Suppress("LongParameterList", "TooManyFunctions") // deps de mapa/rota/nav
 class MapViewModel
     @Inject
     constructor(
         private val locationSource: LocationSource,
         mapPackRepository: MapPackRepository,
         private val mapStyleProvider: MapStyleProvider,
+        private val lastLocationStore: LastLocationStore,
+        private val quickRouteStore: QuickRouteStore,
+        private val navigationGateway: NavigationGateway,
+        private val plannedRouteStore: PlannedRouteStore,
     ) : ViewModel() {
         private val animator = PuckAnimator()
         private var lastInteractionMs = 0L
@@ -59,6 +70,15 @@ class MapViewModel
 
         private val _uiState = MutableStateFlow(MapUiState())
         val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
+
+        /** Rota rapida compartilhada com a home (singleton do core:data). */
+        val quickRoute: StateFlow<QuickRouteUiState> = quickRouteStore.uiState
+
+        /**
+         * Navegacao turn-by-turn ativa (overlay "no lugar", sem trocar de
+         * tela) — vem do [NavigationGateway] em `core:common`.
+         */
+        val navState: StateFlow<NavigationUiState> = navigationGateway.uiState
 
         init {
             viewModelScope.launch {
@@ -69,6 +89,14 @@ class MapViewModel
             viewModelScope.launch {
                 locationSource.status.collect { status ->
                     _uiState.update { it.copy(gpsStatus = status) }
+                }
+            }
+            // Semeia o puck com o ultimo fix conhecido: sem isso a camera
+            // inicial do mapa abre no zoom-out mundial enquanto o GPS
+            // adquire o primeiro fix.
+            viewModelScope.launch {
+                lastLocationStore.lastKnown()?.let { fix ->
+                    if (animator.pose() == null) animator.onFix(fix)
                 }
             }
             viewModelScope.launch {
@@ -120,6 +148,19 @@ class MapViewModel
 
         fun clearSelection() {
             _uiState.update { it.copy(selectedPoint = null) }
+        }
+
+        /** "Iniciar" do card de rota rapida: grava a rota p/ a navegacao. */
+        fun startQuickNavigation(): Boolean = quickRouteStore.startNavigation() != null
+
+        fun dismissQuickRoute() {
+            quickRouteStore.dismiss()
+        }
+
+        /** Encerra a navegacao overlay (botao parar do banner). */
+        fun stopNavigation() {
+            navigationGateway.stopNavigation()
+            plannedRouteStore.clear()
         }
 
         /**

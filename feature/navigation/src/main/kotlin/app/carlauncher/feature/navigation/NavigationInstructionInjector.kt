@@ -14,8 +14,12 @@ import uniffi.ferrostar.VisualInstruction
 import uniffi.ferrostar.VisualInstructionContent
 import java.util.UUID
 
-/** Precisao polyline do formato OSRM (padrao da especificacao). */
-const val OSRM_POLYLINE_PRECISION = 5u
+/**
+ * Precisao polyline da geometria OSRM emitida pelo Valhalla: 6 (nao o 5
+ * classico do OSRM) — decodificar com 5 escala as coordenadas por 10 e
+ * o parse falha com "latitude out of bounds".
+ */
+const val OSRM_POLYLINE_PRECISION = 6u
 
 // Receptor nao-constante: o const-eval do Kotlin 2.2 falha em toUShort(Int).
 private val ZERO_USHORT: UShort = intArrayOf(0)[0].toUShort()

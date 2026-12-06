@@ -2,6 +2,8 @@ package app.carlauncher.feature.navigation
 
 import app.carlauncher.core.common.navigation.NavManeuverDirection
 import app.carlauncher.core.common.navigation.NavManeuverKind
+import app.carlauncher.core.common.navigation.NavigationPhase
+import app.carlauncher.core.common.navigation.NavigationUiState
 import app.carlauncher.core.model.LatLon
 import com.stadiamaps.ferrostar.core.NavigationState
 import org.json.JSONObject

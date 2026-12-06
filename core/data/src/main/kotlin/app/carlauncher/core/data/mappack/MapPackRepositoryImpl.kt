@@ -31,6 +31,7 @@ private const val HEALTH_CHECK_FIRST_DELAY_MS = 60_000L
 private const val HEALTH_CHECK_INTERVAL_MS = 6L * 60 * 60 * 1_000
 private const val SPACE_MARGIN_NUM = 6L
 private const val SPACE_MARGIN_DEN = 5L
+private const val VERIFIED_MARKER_NAME = "map-pack-verified"
 
 /**
  * Repositorio do pacote de mapas offline (Etapa 7, tarefa 7.1): le
@@ -44,7 +45,7 @@ private const val SPACE_MARGIN_DEN = 5L
 class MapPackRepositoryImpl
     @Inject
     constructor(
-        @ApplicationContext context: Context,
+        @ApplicationContext private val context: Context,
     ) : MapPackRepository {
         override val packDir: File =
             File(context.getExternalFilesDir(null), PACK_DIR_NAME)
@@ -56,13 +57,38 @@ class MapPackRepositoryImpl
         override val state: StateFlow<MapPackState> = _state.asStateFlow()
 
         init {
-            scope.launch { refreshFromDisk() }
-            // Checksums em segundo plano na primeira carga (tarefa 7.1).
-            scope.launch { verify() }
+            scope.launch { bootCheck() }
             // Etapa 12 (12.4): checagem leve periodica de integridade —
             // existencia + tamanho de cada arquivo (sem hash), detecta
             // pack truncado/corrompido por midia removida.
             scope.launch { scheduleHealthChecks() }
+        }
+
+        /**
+         * Checagem de inicializacao: o pack ja esta no disco, entao o estado
+         * vai direto para [MapPackState.Ready] — o mapa nao pode ficar
+         * "indisponivel" enquanto hashes de GB rodam (pior caso: ~1 min de
+         * SHA-256 a cada boot na head unit).
+         *
+         * O SHA-256 completo so roda quando o manifest muda (arquivo de
+         * marca com o hash do manifest) ou nunca rodou; falhas rebaixam o
+         * estado para [MapPackState.Corrupt]. A verificacao com progresso
+         * ([MapPackState.Verifying]) fica reservada a importacao/tela de
+         * mapas.
+         */
+        private suspend fun bootCheck() {
+            val manifest = readManifest()
+            if (manifest == null) {
+                refreshFromDisk()
+                return
+            }
+            _state.value = MapPackState.Ready(manifest)
+            val manifestHash = sha256(packDir.resolve(MANIFEST_NAME)) {}
+            val marker = File(context.filesDir, VERIFIED_MARKER_NAME)
+            if (marker.isFile && marker.readText().trim() == manifestHash) return
+            if (verifyInternal(reportProgress = false) is MapPackState.Ready) {
+                runCatching { marker.writeText(manifestHash) }
+            }
         }
 
         private suspend fun scheduleHealthChecks() {
@@ -129,29 +155,41 @@ class MapPackRepositoryImpl
         override suspend fun verify(): MapPackState =
             verifyMutex.withLock {
                 withContext(Dispatchers.IO) {
-                    verifyLocked()
+                    verifyInternal(reportProgress = true)
                 }
             }
 
-        private suspend fun verifyLocked(): MapPackState {
-            val manifest = readManifest()
-            val result =
-                if (manifest == null) {
-                    MapPackState.Missing
-                } else {
-                    verifyFiles(manifest)
+        /**
+         * Verificacao SHA-256 completa. Com [reportProgress] o estado emite
+         * [MapPackState.Verifying] (importacao/tela de mapas); sem ele —
+         * checagem silenciosa do boot — o estado so muda em caso de falha.
+         */
+        private suspend fun verifyInternal(reportProgress: Boolean): MapPackState =
+            verifyMutex.withLock {
+                withContext(Dispatchers.IO) {
+                    val manifest = readManifest()
+                    val result =
+                        if (manifest == null) {
+                            MapPackState.Missing
+                        } else {
+                            verifyFiles(manifest, reportProgress)
+                        }
+                    _state.value = result
+                    result
                 }
-            _state.value = result
-            return result
-        }
+            }
 
-        private suspend fun verifyFiles(manifest: MapPackManifest): MapPackState {
+        private suspend fun verifyFiles(
+            manifest: MapPackManifest,
+            reportProgress: Boolean,
+        ): MapPackState {
             val totalBytes = manifest.files.sumOf { it.sizeBytes }.coerceAtLeast(1)
             var doneBytes = 0L
             var lastReport = -PROGRESS_STEP_BYTES
             for (entry in manifest.files) {
                 val failure =
                     verifyEntry(entry) { hashed ->
+                        if (!reportProgress) return@verifyEntry
                         val now = doneBytes + hashed
                         if (now - lastReport >= PROGRESS_STEP_BYTES || now >= totalBytes) {
                             lastReport = now

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import app.carlauncher.core.data.prefs.WallpaperPreferences
 import app.carlauncher.core.data.wallpaper.WallpaperStore
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /** Estado do papel de parede para o backdrop (Etapa 13, 13.2). */
@@ -41,16 +43,17 @@ class WallpaperViewModel
 
         init {
             viewModelScope.launch {
-                bitmap.value = store.bitmap()
+                bitmap.value = withContext(Dispatchers.IO) { store.bitmap() }
                 // Recarrega quando o arquivo muda (importacao/remocao em
                 // Configuracoes) — polling leve de 2 s so em foreground.
-                var lastModified = store.file.lastModified()
+                // lastModified/decodificacao sao I/O de disco: fora da main.
+                var lastModified = withContext(Dispatchers.IO) { store.file.lastModified() }
                 while (true) {
                     delay(POLL_MS)
-                    val modified = store.file.lastModified()
+                    val modified = withContext(Dispatchers.IO) { store.file.lastModified() }
                     if (modified != lastModified) {
                         lastModified = modified
-                        bitmap.value = store.bitmap()
+                        bitmap.value = withContext(Dispatchers.IO) { store.bitmap() }
                     }
                 }
             }

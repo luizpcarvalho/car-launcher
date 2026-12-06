@@ -1,4 +1,4 @@
-package app.carlauncher.feature.routing
+package app.carlauncher.core.data.routing
 
 import app.carlauncher.core.model.Route
 import kotlinx.coroutines.flow.MutableStateFlow

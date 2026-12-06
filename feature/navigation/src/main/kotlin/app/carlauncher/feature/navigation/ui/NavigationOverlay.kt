@@ -27,10 +27,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.carlauncher.core.common.navigation.NavigationPhase
+import app.carlauncher.core.common.navigation.NavigationUiState
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.core.ui.components.CarPrimaryButton
-import app.carlauncher.feature.navigation.NavigationPhase
-import app.carlauncher.feature.navigation.NavigationUiState
+import app.carlauncher.core.ui.components.ManeuverIcon
 import app.carlauncher.feature.navigation.R
 import kotlin.math.roundToInt
 
@@ -222,10 +223,11 @@ private fun NavSpeedCluster(
             )
         }
         navState.currentSpeedKmh?.let { speed ->
+            val speedLimit = navState.speedLimitKmh
             val overLimit =
                 speedWarningEnabled &&
-                    navState.speedLimitKmh != null &&
-                    speed > navState.speedLimitKmh
+                    speedLimit != null &&
+                    speed > speedLimit
             Text(
                 text = "${speed.roundToInt()} km/h",
                 style = MaterialTheme.typography.titleMedium,

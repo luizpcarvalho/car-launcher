@@ -22,8 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import app.carlauncher.core.model.MapPackState
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.core.ui.components.CarPrimaryButton
@@ -37,7 +37,7 @@ import app.carlauncher.feature.map.R
 @Composable
 fun MapPackScreen(
     onBack: () -> Unit,
-    viewModel: MapPackViewModel = viewModel(),
+    viewModel: MapPackViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 

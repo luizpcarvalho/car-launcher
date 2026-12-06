@@ -2,12 +2,12 @@ package app.carlauncher.feature.dashboard.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.carlauncher.core.model.DashboardCardId
 import app.carlauncher.core.ui.components.CarIconButton
+import app.carlauncher.core.ui.components.QuickRouteCard
 import app.carlauncher.feature.dashboard.DashboardUiState
 import app.carlauncher.feature.dashboard.DashboardViewModel
 import app.carlauncher.feature.dashboard.R
@@ -39,30 +40,39 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val CARD_WIDTH = 230.dp
-private val CARD_HEIGHT = 132.dp
+/** Fracao da largura ocupada pelo card grande (mini-mapa/midia) — ~3/4. */
+private const val LARGE_CARD_WEIGHT = 0.72f
 
-/** Callbacks de navegacao da fileira de cards (agrupados p/ detekt). */
+/** Peso da midia na coluna direita: o dobro dos demais cards. */
+private const val MEDIA_CARD_WEIGHT = 2f
+
+/** Callbacks de navegacao dos cards do dashboard (agrupados p/ detekt). */
 data class DashboardCardsActions(
     val onOpenPlayer: () -> Unit,
     val onOpenMap: () -> Unit,
     val onOpenNavigate: () -> Unit,
+    val onToggleApps: () -> Unit,
 )
 
 /**
- * Fileira horizontal de cards do dashboard (Etapa 5, tarefas 5.1/5.2/5.8):
- * GPS, sensores e clima so rodam enquanto a tela esta visivel
- * (`ON_START`/`ON_STOP` da activity). Cards de mostrador so aparecem se o
- * sensor existir no hardware (tarefa 5.3).
+ * Home estilo Android Auto (apos teste no emulador): o mini-mapa ocupa
+ * ~3/4 da area util a esquerda; a direita empilha a midia no topo e os
+ * demais cards visiveis em tamanhos iguais abaixo dela. O editor de cards
+ * fica no botao de engrenagem no canto superior direito.
+ *
+ * GPS e clima so rodam enquanto a tela esta visivel (`ON_START`/`ON_STOP`
+ * da activity). Cards de mostrador so aparecem se o sensor existir no
+ * hardware (tarefa 5.3).
  */
 @Composable
-fun DashboardCardsSection(
+fun DashboardHomeSection(
     darkTheme: Boolean,
     actions: DashboardCardsActions,
     modifier: Modifier = Modifier,
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val quickRoute by viewModel.quickRoute.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer =
@@ -80,41 +90,44 @@ fun DashboardCardsSection(
     val visible =
         state.visibleCards
             .filter { card -> card != DashboardCardId.WEATHER || state.weatherAvailable }
-            .filter { card ->
-                DashboardViewModel.gaugeCardsFor(state.sensorCapabilities).let { gauges ->
-                    card !in GAUGE_CARDS || card in gauges
-                }
-            }
     if (visible.isEmpty()) return
 
     var editorOpen by remember { mutableStateOf(false) }
-    LazyRow(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(visible, key = { it }) { card ->
-            DashboardCardSlot(
-                card = card,
-                state = state,
-                darkTheme = darkTheme,
-                actions = actions,
-                modifier = Modifier.width(CARD_WIDTH).height(CARD_HEIGHT),
-            )
-        }
-        item {
-            Box(
-                modifier = Modifier.width(56.dp).height(CARD_HEIGHT),
-                contentAlignment = Alignment.Center,
-            ) {
-                CarIconButton(onClick = { editorOpen = true }) {
-                    Text(
-                        text = "⚙",
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                }
+    Box(modifier = modifier.fillMaxSize()) {
+        DashboardCardRow(
+            visible = visible,
+            state = state,
+            darkTheme = darkTheme,
+            actions = actions,
+        )
+        Box(
+            modifier =
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(4.dp),
+        ) {
+            CarIconButton(onClick = { editorOpen = true }) {
+                Text(
+                    text = "⚙",
+                    style = MaterialTheme.typography.titleMedium,
+                )
             }
         }
+        // Rota rapida vinda da busca do mini-mapa: resumo sobre a home.
+        // "Iniciar" liga a navegacao no lugar (overlay), sem trocar de tela.
+        QuickRouteCard(
+            state = quickRoute,
+            onStart = {
+                if (viewModel.startQuickNavigation()) {
+                    viewModel.dismissQuickRoute()
+                }
+            },
+            onDismiss = viewModel::dismissQuickRoute,
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(12.dp),
+        )
     }
     if (editorOpen) {
         CardEditorDialog(
@@ -124,13 +137,87 @@ fun DashboardCardsSection(
     }
 }
 
-private val GAUGE_CARDS =
-    setOf(
-        DashboardCardId.COMPASS,
-        DashboardCardId.INCLINOMETER,
-        DashboardCardId.GFORCE,
-        DashboardCardId.ALTITUDE,
-    )
+/** Fileira card grande (~3/4) + coluna empilhada com os demais cards. */
+@Composable
+private fun DashboardCardRow(
+    visible: List<DashboardCardId>,
+    state: DashboardUiState,
+    darkTheme: Boolean,
+    actions: DashboardCardsActions,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        val (large, stacked) = partitionCards(visible)
+        if (stacked.isEmpty()) {
+            DashboardCardSlot(
+                card = large,
+                state = state,
+                darkTheme = darkTheme,
+                actions = actions,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            DashboardCardSlot(
+                card = large,
+                state = state,
+                darkTheme = darkTheme,
+                actions = actions,
+                modifier =
+                    Modifier
+                        .weight(LARGE_CARD_WEIGHT)
+                        .fillMaxHeight(),
+            )
+            Column(
+                modifier =
+                    Modifier
+                        .weight(1f - LARGE_CARD_WEIGHT)
+                        .fillMaxHeight(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                stacked.forEach { card ->
+                    DashboardCardSlot(
+                        card = card,
+                        state = state,
+                        darkTheme = darkTheme,
+                        actions = actions,
+                        modifier =
+                            Modifier
+                                .weight(
+                                    // Midia ocupa o dobro: "dois cards" de altura.
+                                    if (card == DashboardCardId.MEDIA) MEDIA_CARD_WEIGHT else 1f,
+                                ).fillMaxWidth(),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Card dominante: mini-mapa tem prioridade; sem ele, a midia assume o
+ * lugar grande. Os demais mantem a ordem de [visibleCards] com a midia
+ * primeiro na coluna (se ainda nao for o grande).
+ */
+private fun partitionCards(visible: List<DashboardCardId>): Pair<DashboardCardId, List<DashboardCardId>> {
+    val large =
+        visible.firstOrNull { it == DashboardCardId.MINIMAP }
+            ?: visible.firstOrNull { it == DashboardCardId.MEDIA }
+            ?: visible.first()
+    val rest = visible.filter { it != large }
+    val stacked =
+        rest.sortedBy { card ->
+            when (card) {
+                DashboardCardId.MEDIA -> 0
+                else -> 1
+            }
+        }
+    return large to stacked
+}
 
 @Composable
 private fun DashboardCardSlot(
@@ -162,6 +249,31 @@ private fun DashboardCardSlot(
                     ),
                 modifier = modifier,
             )
+        DashboardCardId.CLOCK ->
+            // Data/hora dividida em dois cards lado a lado: o segundo e o
+            // botao de apps (a barra inferior foi removida — ocupava
+            // espaco demais, pedido do usuario).
+            Row(
+                modifier = modifier,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                DashboardCard(
+                    title = cardTitle(card),
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                ) {
+                    ClockContent(state.nowMs)
+                }
+                AppsCard(
+                    onClick = actions.onToggleApps,
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                )
+            }
         else ->
             DashboardCard(
                 title = cardTitle(card),
@@ -180,12 +292,7 @@ private fun CardContent(
     when (card) {
         DashboardCardId.SPEED -> SpeedContent(state)
         DashboardCardId.CLOCK -> ClockContent(state.nowMs)
-        DashboardCardId.TRIP -> TripContent(state)
         DashboardCardId.WEATHER -> WeatherContent(state)
-        DashboardCardId.COMPASS -> CompassContent(state.headingDeg)
-        DashboardCardId.INCLINOMETER -> InclinometerContent(state.tilt)
-        DashboardCardId.GFORCE -> GForceContent(state.gForce)
-        DashboardCardId.ALTITUDE -> AltitudeContent(state.altitudeM)
         DashboardCardId.MEDIA,
         DashboardCardId.MINIMAP,
         -> Unit // tratados a parte
@@ -199,12 +306,7 @@ internal fun cardTitle(card: DashboardCardId): String =
             DashboardCardId.MEDIA -> R.string.card_media
             DashboardCardId.SPEED -> R.string.card_speed
             DashboardCardId.CLOCK -> R.string.card_clock
-            DashboardCardId.TRIP -> R.string.card_trip
             DashboardCardId.WEATHER -> R.string.card_weather
-            DashboardCardId.COMPASS -> R.string.card_compass
-            DashboardCardId.INCLINOMETER -> R.string.card_inclinometer
-            DashboardCardId.GFORCE -> R.string.card_gforce
-            DashboardCardId.ALTITUDE -> R.string.card_altitude
             DashboardCardId.MINIMAP -> R.string.card_minimap
         },
     )

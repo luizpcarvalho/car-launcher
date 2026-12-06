@@ -4,9 +4,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import app.carlauncher.core.common.navigation.NavigationPhase
 import app.carlauncher.core.model.LocationSource
 import app.carlauncher.feature.navigation.NavigationController
-import app.carlauncher.feature.navigation.NavigationPhase
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

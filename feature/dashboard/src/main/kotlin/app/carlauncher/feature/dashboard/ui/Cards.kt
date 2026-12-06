@@ -1,19 +1,25 @@
 package app.carlauncher.feature.dashboard.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import app.carlauncher.core.model.GpsStatus
 import app.carlauncher.core.ui.components.CarCard
 import app.carlauncher.feature.dashboard.DashboardUiState
 import app.carlauncher.feature.dashboard.R
-import app.carlauncher.feature.dashboard.data.TripRecorder
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -38,10 +44,13 @@ internal fun DashboardCard(
 
 @Composable
 internal fun SpeedContent(state: DashboardUiState) {
-    Column {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Text(
             text = state.speedKmh?.let { "$it km/h" } ?: "—",
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
         )
         Text(
             text =
@@ -65,70 +74,43 @@ internal fun SpeedContent(state: DashboardUiState) {
     }
 }
 
+/** Card-botao que abre a pagina de apps (substitui a barra inferior). */
 @Composable
-internal fun ClockContent(nowMs: Long) {
-    val time = Instant.ofEpochMilli(nowMs).atZone(ZoneId.systemDefault())
-    Column {
-        Text(
-            text = formatClock(nowMs),
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Text(
-            text = formatDate(nowMs),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-internal fun TripContent(state: DashboardUiState) {
-    Column {
-        if (state.isRecording) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("●", color = MaterialTheme.colorScheme.error)
-                Text(
-                    text = " ${stringResource(R.string.trip_recording)}",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-            Text(
-                text = TripRecorder.formatDistance(state.tripDistanceM),
-                style = MaterialTheme.typography.headlineSmall,
+internal fun AppsCard(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    CarCard(modifier = modifier, onClick = onClick) {
+        Box(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Apps,
+                contentDescription = stringResource(R.string.card_apps),
+                modifier = Modifier.size(44.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-        } else {
-            val last = state.lastTrip
-            if (last != null) {
-                Text(
-                    text = TripRecorder.formatDistance(last.distanceM),
-                    style = MaterialTheme.typography.headlineSmall,
-                )
-                Text(
-                    text =
-                        stringResource(
-                            R.string.trip_last_summary,
-                            formatTripDate(last.startTimeMs),
-                            last.pointCount,
-                        ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            } else {
-                Text(
-                    text = stringResource(R.string.trip_idle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
     }
 }
 
-private fun formatTripDate(epochMs: Long): String {
-    val time = Instant.ofEpochMilli(epochMs).atZone(ZoneId.systemDefault())
-    return DateTimeFormatter.ofPattern("d/M HH:mm", Locale("pt", "BR")).format(time)
+@Composable
+internal fun ClockContent(nowMs: Long) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = formatClock(nowMs),
+            style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
+        )
+        Text(
+            text = formatDate(nowMs),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 @Composable

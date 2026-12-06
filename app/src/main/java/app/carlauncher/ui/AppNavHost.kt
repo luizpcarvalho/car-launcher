@@ -14,6 +14,7 @@ import app.carlauncher.feature.map.ui.MapPackScreen
 import app.carlauncher.feature.map.ui.MapScreen
 import app.carlauncher.feature.map.ui.MapScreenActions
 import app.carlauncher.feature.media.ui.PlayerScreen
+import app.carlauncher.feature.navigation.ui.NavigationAutoStartHost
 import app.carlauncher.feature.navigation.ui.NavigationResumeHost
 import app.carlauncher.feature.navigation.ui.NavigationScreen
 import app.carlauncher.feature.navigation.ui.NavigationScreenActions
@@ -54,11 +55,6 @@ fun AppNavHost(darkTheme: Boolean?) {
                             onBack = { navController.popBackStack() },
                             onOpenMaps = { navController.navigate(Routes.MAPS) },
                             onOpenRoutePlan = { navController.navigate(Routes.ROUTE_PLAN) },
-                            onOpenSearch = { point ->
-                                navController.navigate(
-                                    Routes.search(point?.lat, point?.lon),
-                                )
-                            },
                         ),
                 )
             }
@@ -97,6 +93,9 @@ fun AppNavHost(darkTheme: Boolean?) {
 
     // Etapa 10 (10.10): oferece retomada de sessao de navegacao na HOME.
     NavigationResumeHost(onNavigate = { navController.navigate(Routes.NAVIGATE) })
+    // Inicio de navegacao "no lugar": pedidos vindos dos mapas nao trocam
+    // de tela — a orientacao aparece como overlay onde o usuario estiver.
+    NavigationAutoStartHost()
 }
 
 private fun androidx.navigation.NavGraphBuilder.homeRoute(

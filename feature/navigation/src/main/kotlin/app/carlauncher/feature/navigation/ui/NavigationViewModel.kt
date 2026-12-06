@@ -6,13 +6,13 @@ import app.carlauncher.core.common.map.CameraMode
 import app.carlauncher.core.common.map.CameraPolicy
 import app.carlauncher.core.common.map.PuckAnimator
 import app.carlauncher.core.common.map.PuckPose
+import app.carlauncher.core.common.navigation.NavigationPhase
+import app.carlauncher.core.common.navigation.NavigationUiState
 import app.carlauncher.core.data.prefs.NavigationPreferences
+import app.carlauncher.core.data.routing.PlannedRouteStore
 import app.carlauncher.core.model.GeoFix
 import app.carlauncher.feature.map.style.MapStyleProvider
 import app.carlauncher.feature.navigation.NavigationController
-import app.carlauncher.feature.navigation.NavigationPhase
-import app.carlauncher.feature.navigation.NavigationUiState
-import app.carlauncher.feature.routing.PlannedRouteStore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

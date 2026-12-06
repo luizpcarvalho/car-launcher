@@ -15,10 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import app.carlauncher.core.model.LatLon
 import app.carlauncher.core.model.MapPackState
 import app.carlauncher.core.model.Route
@@ -62,7 +62,7 @@ fun RoutePlanScreen(
     darkTheme: Boolean,
     onBack: () -> Unit,
     onNavigate: () -> Unit,
-    viewModel: RoutePlanViewModel = viewModel(),
+    viewModel: RoutePlanViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -133,15 +133,11 @@ private fun RoutePlanContent(
         style?.let { updateRouteData(it, uiState) }
     }
 
-    // Enquadra a rota selecionada quando o calculo termina.
-    LaunchedEffect(uiState.phase, uiState.selectedRouteId) {
-        if (uiState.phase == RoutePlanPhase.Ready) {
-            val selected =
-                uiState.routes.firstOrNull { it.id == uiState.selectedRouteId }
-                    ?: uiState.routes.firstOrNull()
-            selected?.let { route -> map?.fitRoute(route) }
-        }
-    }
+    RouteCameraEffects(
+        map = map,
+        style = style,
+        uiState = uiState,
+    )
 
     Box(modifier = Modifier.fillMaxSize()) {
         AndroidView(modifier = Modifier.fillMaxSize(), factory = { mapView })
@@ -162,6 +158,49 @@ private fun RoutePlanContent(
                 onStart = { viewModel.startNavigation()?.let { onNavigate() } },
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
+        }
+    }
+}
+
+/** Efeitos de camera: enquadrar a rota pronta e posicao inicial. */
+@Composable
+private fun RouteCameraEffects(
+    map: MapLibreMap?,
+    style: Style?,
+    uiState: RoutePlanUiState,
+) {
+    // Enquadra a rota selecionada quando o calculo termina.
+    LaunchedEffect(uiState.phase, uiState.selectedRouteId) {
+        if (uiState.phase == RoutePlanPhase.Ready) {
+            val selected =
+                uiState.routes.firstOrNull { it.id == uiState.selectedRouteId }
+                    ?: uiState.routes.firstOrNull()
+            selected?.let { route -> map?.fitRoute(route) }
+        }
+    }
+
+    // Camera inicial: sem rota calculada o mapa abria no zoom-out
+    // mundial — centraliza em origem/destino (ou no ponto unico).
+    LaunchedEffect(style, uiState.origin, uiState.destination, uiState.routes.isEmpty()) {
+        val mapLibreMap = map ?: return@LaunchedEffect
+        if (style == null || uiState.routes.isNotEmpty()) return@LaunchedEffect
+        val points = listOfNotNull(uiState.origin, uiState.destination)
+        when (points.size) {
+            0 -> Unit
+            1 ->
+                mapLibreMap.moveCamera(
+                    CameraUpdateFactory.newLatLngZoom(
+                        LatLng(points[0].lat, points[0].lon),
+                        13.0,
+                    ),
+                )
+            else -> {
+                val bounds = LatLngBounds.Builder()
+                points.forEach { bounds.include(LatLng(it.lat, it.lon)) }
+                mapLibreMap.moveCamera(
+                    CameraUpdateFactory.newLatLngBounds(bounds.build(), 120),
+                )
+            }
         }
     }
 }

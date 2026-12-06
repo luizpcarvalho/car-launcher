@@ -4,13 +4,9 @@
     <string name="card_media">Mídia</string>
     <string name="card_speed">Velocidade</string>
     <string name="card_clock">Hora</string>
-    <string name="card_trip">Viagem</string>
     <string name="card_weather">Clima</string>
-    <string name="card_compass">Bússola</string>
-    <string name="card_inclinometer">Inclinômetro</string>
-    <string name="card_gforce">Força G</string>
-    <string name="card_altitude">Altitude</string>
     <string name="card_minimap">Mapa</string>
+    <string name="card_apps">Apps</string>
 
     <!-- Editor de cards -->
     <string name="card_editor_title">Personalizar cards</string>
@@ -27,9 +23,6 @@
     <string name="gps_ok">GPS ativo</string>
 
     <!-- Viagem -->
-    <string name="trip_recording">Gravando viagem</string>
-    <string name="trip_idle">Nenhuma viagem gravada</string>
-    <string name="trip_last_summary">%1$s • %2$d pontos</string>
 
     <!-- Clima -->
     <string name="weather_updated_at">Atualizado %1$s</string>

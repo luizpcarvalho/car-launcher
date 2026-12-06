@@ -2,8 +2,9 @@ package app.carlauncher.feature.navigation
 
 import android.content.Context
 import android.speech.tts.TextToSpeech
-import app.carlauncher.core.common.navigation.NavManeuverDirection
-import app.carlauncher.core.common.navigation.NavManeuverKind
+import app.carlauncher.core.common.navigation.NavigationGateway
+import app.carlauncher.core.common.navigation.NavigationPhase
+import app.carlauncher.core.common.navigation.NavigationUiState
 import app.carlauncher.core.data.prefs.NavigationPreferences
 import app.carlauncher.core.model.LatLon
 import app.carlauncher.core.model.LocationSource
@@ -44,39 +45,6 @@ import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Fase da sessao de navegacao exposta a UI. */
-enum class NavigationPhase {
-    IDLE,
-    CALCULATING,
-    NAVIGATING,
-    REROUTING,
-    ARRIVED,
-    ERROR,
-}
-
-/** Estado de navegacao consumido pela UI (Etapa 10, tarefa 10.9). */
-data class NavigationUiState(
-    val phase: NavigationPhase = NavigationPhase.IDLE,
-    val bannerText: String? = null,
-    val maneuverKind: NavManeuverKind? = null,
-    val maneuverDirection: NavManeuverDirection? = null,
-    val distanceToManeuverM: Double? = null,
-    val distanceRemainingM: Double? = null,
-    val durationRemainingS: Double? = null,
-    val speedLimitKmh: Double? = null,
-    val currentSpeedKmh: Double? = null,
-    val isSimulating: Boolean = false,
-    val routeGeometry: List<LatLon> = emptyList(),
-    val remainingGeometry: List<LatLon> = emptyList(),
-    val userPosition: LatLon? = null,
-    val userBearingDeg: Float? = null,
-    val errorMessage: String? = null,
-) {
-    companion object {
-        val Idle = NavigationUiState()
-    }
-}
-
 /** Oferta de retomada de sessao apos reinicio (tarefa 10.10). */
 data class NavigationResumePrompt(
     val destinationLabel: String,
@@ -103,7 +71,7 @@ class NavigationController
         private val notificationBuilder: LauncherNotificationBuilder,
         private val locationSource: LocationSource,
         private val navigationPreferences: NavigationPreferences,
-    ) {
+    ) : NavigationGateway {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         private val resumeWindowSeconds = AtomicReference(NavigationPreferences.DEFAULT_RESUME_WINDOW_SECONDS.toLong())
         private val activeRoute = AtomicReference<Route?>(null)
@@ -188,7 +156,7 @@ class NavigationController
             )
 
         private val _uiState = MutableStateFlow(NavigationUiState.Idle)
-        val uiState: StateFlow<NavigationUiState> = _uiState.asStateFlow()
+        override val uiState: StateFlow<NavigationUiState> = _uiState.asStateFlow()
 
         private val _resumePrompt = MutableStateFlow<NavigationResumePrompt?>(null)
         val resumePrompt: StateFlow<NavigationResumePrompt?> = _resumePrompt.asStateFlow()
@@ -266,7 +234,7 @@ class NavigationController
                 }
         }
 
-        fun stopNavigation() {
+        override fun stopNavigation() {
             runCatching { core.stopNavigation() }
             runCatching { ttsObserver.stopAndClearQueue() }
             runCatching { ttsObserver.shutdown() }

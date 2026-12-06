@@ -25,4 +25,9 @@
     <string name="maps_corrupt">Pacote corrompido: %1$s</string>
     <string name="maps_manifest_info">%1$s · OSM de %2$s · %3$d arquivos</string>
     <string name="maps_open">Abrir gerenciador de mapas</string>
+    <string name="inline_search_hint">Buscar local…</string>
+    <string name="inline_search_close">Fechar busca</string>
+    <string name="inline_search_start_route">Iniciar rota</string>
+    <string name="map_search_toggle">Buscar local</string>
+    <string name="map_nav_stop">Encerrar navegação</string>
 </resources>

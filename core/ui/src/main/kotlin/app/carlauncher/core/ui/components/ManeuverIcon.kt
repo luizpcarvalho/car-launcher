@@ -1,4 +1,4 @@
-package app.carlauncher.feature.navigation.ui
+package app.carlauncher.core.ui.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_route_calculating">Calculando rota para %1$s…</string>
+    <string name="quick_route_start">Iniciar</string>
+    <string name="quick_route_dismiss">Fechar</string>
+    <string name="quick_route_error">Não foi possível calcular a rota</string>
+</resources>

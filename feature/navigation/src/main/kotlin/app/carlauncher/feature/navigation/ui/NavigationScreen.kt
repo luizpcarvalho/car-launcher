@@ -21,14 +21,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.carlauncher.core.common.navigation.NavigationUiState
 import app.carlauncher.core.model.LatLon
 import app.carlauncher.feature.map.style.DarkPalette
 import app.carlauncher.feature.map.style.LightPalette
 import app.carlauncher.feature.map.style.addBasemapLayers
+import app.carlauncher.feature.map.ui.addPuckLayer
 import app.carlauncher.feature.map.ui.rememberMapViewWithLifecycle
-import app.carlauncher.feature.navigation.NavigationUiState
-import org.maplibre.android.annotations.Marker
-import org.maplibre.android.annotations.MarkerOptions
+import app.carlauncher.feature.map.ui.updatePuck
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
@@ -45,8 +45,6 @@ import org.maplibre.geojson.Point
 
 private const val ROUTE_SOURCE = "nav-route"
 private const val REMAINING_SOURCE = "nav-remaining"
-private const val BRAZIL_CENTER_LAT = -14.2350
-private const val BRAZIL_CENTER_LON = -51.9253
 private const val ROUTE_CASING_COLOR = "#263238"
 private const val ROUTE_LINE_COLOR = "#eceff1"
 private const val REMAINING_CASING_COLOR = "#3e2723"
@@ -182,28 +180,35 @@ private fun NavigationMapEffects(
     onMapReady: (MapLibreMap) -> Unit,
 ) {
     val map = params.map
-    var puckMarker by remember { mutableStateOf<Marker?>(null) }
+    var styleReady by remember { mutableStateOf(false) }
 
     LaunchedEffect(params.mapView) {
         params.mapView.getMapAsync { mapLibreMap ->
-            applyNavStyle(mapLibreMap, params.viewModel, params.darkTheme)
+            applyNavStyle(mapLibreMap, params.viewModel, params.darkTheme, params.puck.bitmap) {
+                styleReady = true
+            }
             onMapReady(mapLibreMap)
         }
     }
     LaunchedEffect(params.darkTheme, map) {
-        map?.let { applyNavStyle(it, params.viewModel, params.darkTheme) }
+        map?.let {
+            applyNavStyle(it, params.viewModel, params.darkTheme, params.puck.bitmap) {
+                styleReady = true
+            }
+        }
     }
     LaunchedEffect(map, params.navState.routeGeometry, params.navState.remainingGeometry) {
         updateRouteSources(map, params.navState)
     }
-    LaunchedEffect(map) {
+    // Puck como SymbolLayer do estilo: Marker e descartado a cada
+    // setStyle — que acontece na troca de tema e na recarga de estilo —
+    // e a seta nunca aparecia.
+    LaunchedEffect(map, styleReady) {
         val mapLibreMap = map ?: return@LaunchedEffect
-        puckMarker =
-            mapLibreMap.addMarker(
-                MarkerOptions()
-                    .position(LatLng(BRAZIL_CENTER_LAT, BRAZIL_CENTER_LON))
-                    .icon(params.puck.iconFactory.fromBitmap(params.puck.bitmap)),
-            )
+        if (!styleReady) return@LaunchedEffect
+        params.viewModel.puckPose.collect { pose ->
+            pose?.let { updatePuck(mapLibreMap, LatLon(it.lat, it.lon), it.bearingDeg) }
+        }
     }
     LaunchedEffect(map) {
         val mapLibreMap = map ?: return@LaunchedEffect
@@ -220,17 +225,6 @@ private fun NavigationMapEffects(
                             .build(),
                     ),
                 )
-            }
-        }
-    }
-    LaunchedEffect(map) {
-        val mapLibreMap = map ?: return@LaunchedEffect
-        params.viewModel.puckPose.collect { pose ->
-            pose?.let {
-                puckMarker?.let { marker ->
-                    marker.setPosition(LatLng(it.lat, it.lon))
-                    marker.setIcon(params.puck.iconFor(it.bearingDeg))
-                }
             }
         }
     }
@@ -255,11 +249,17 @@ private fun applyNavStyle(
     map: MapLibreMap,
     viewModel: NavigationViewModel,
     darkTheme: Boolean,
+    puckBitmap: android.graphics.Bitmap,
+    onStyleReady: () -> Unit,
 ) {
     val json = viewModel.styleJson(darkTheme) ?: return
     map.setStyle(Style.Builder().fromJson(json)) { style ->
+        onStyleReady()
         style.addSource(GeoJsonSource(ROUTE_SOURCE, FeatureCollection.fromFeatures(emptyList())))
         style.addSource(GeoJsonSource(REMAINING_SOURCE, FeatureCollection.fromFeatures(emptyList())))
+        style.addBasemapLayers(if (darkTheme) DarkPalette else LightPalette)
+        // Linhas de rota por cima do basemap: layers adicionadas depois
+        // renderizam acima — estradas do basemap cobriam a rota.
         style.addLayer(
             LineLayer("nav-route-casing", ROUTE_SOURCE).withProperties(
                 PropertyFactory.lineWidth(9f),
@@ -292,7 +292,8 @@ private fun applyNavStyle(
                 PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
             ),
         )
-        style.addBasemapLayers(if (darkTheme) DarkPalette else LightPalette)
+        // Puck por ultimo: sempre acima das linhas de rota e do basemap.
+        style.addPuckLayer(puckBitmap)
     }
 }
 

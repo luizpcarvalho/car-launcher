@@ -5,13 +5,10 @@ import app.carlauncher.core.data.prefs.WeatherSnapshot
 import app.carlauncher.core.model.DashboardCardId
 import app.carlauncher.core.model.GpsStatus
 import app.carlauncher.core.model.LatLon
-import app.carlauncher.feature.dashboard.data.SensorCapabilities
-import app.carlauncher.feature.dashboard.data.Tilt
 
 data class DashboardUiState(
     // GPS / velocidade
     val speedKmh: Float? = null,
-    val altitudeM: Double? = null,
     val hasFix: Boolean = false,
     val gpsStatus: GpsStatus = GpsStatus.PermissionMissing,
     val satellites: Int = 0,
@@ -20,11 +17,6 @@ data class DashboardUiState(
     val bearingDeg: Float? = null,
     // Relogio (ticker de 1 s)
     val nowMs: Long = System.currentTimeMillis(),
-    // Medidores
-    val headingDeg: Float? = null,
-    val tilt: Tilt? = null,
-    val gForce: Float? = null,
-    val sensorCapabilities: SensorCapabilities? = null,
     // Viagem
     val isRecording: Boolean = false,
     val tripDistanceM: Double = 0.0,

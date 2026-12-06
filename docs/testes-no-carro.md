@@ -39,6 +39,10 @@
       realçam ao toque e o play/pause alterna o ícone play↔pause
 - [ ] Com saída de áudio via Bluetooth (A2DP), os controles do card
       continuam comandando a faixa normalmente
+- [ ] Parear o celular via Bluetooth e tocar música NELE sem abrir
+      nenhum player na head unit → card deve mostrar artista/música
+      automaticamente via AVRCP (sessão remota exposta pelo media
+      center do sistema); anotar se a sessão aparece ou não
 - [ ] Barra de progresso acompanha e não pula ao pausar/retomar
 - [ ] Toque no card abre o player; toque na capa abre o app de origem
 - [ ] Com 2 apps tocando, o card alterna para o que está tocando

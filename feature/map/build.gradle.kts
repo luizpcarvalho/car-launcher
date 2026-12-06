@@ -50,6 +50,8 @@ dependencies {
     implementation(libs.maplibre.android.sdk)
     implementation(libs.tomtom.sdk.init)
     implementation(libs.tomtom.maps.compose.premium)
+    // Mapa onboard de exemplo (assets/sample-map/{map,keystore}.zip no APK).
+    implementation(libs.tomtom.datamanagement.nds.sample.map)
     implementation(libs.androidx.documentfile)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)

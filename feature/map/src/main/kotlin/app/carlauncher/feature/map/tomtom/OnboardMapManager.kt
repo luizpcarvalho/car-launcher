@@ -65,7 +65,11 @@ object OnboardMapManager {
     fun start() {
         if (updater != null || !TomTomInitializer.initialized) return
         runCatching {
-            val u = TomTomSdk.getOfflineRegionStore().obtainRegionUpdater()
+            val store = TomTomSdk.getOfflineRegionStore()
+            // O NdsStore nasce com updates desabilitadas — sem isso nenhuma
+            // regiao baixa (nem os metadados iniciais do mapa).
+            store.setUpdatesEnabled(true)
+            val u = store.obtainRegionUpdater()
             u.addRegionInfoUpdateListener(listener)
             updater = u
         }.onFailure {
@@ -163,6 +167,7 @@ object OnboardMapManager {
                             if (status.error == null) {
                                 operations.remove(id)
                             } else {
+                                Timber.w("OnboardMapManager: operacao falhou em $id: ${status.error}")
                                 operations[id] =
                                     Operation(
                                         downloading = false,

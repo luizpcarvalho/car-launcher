@@ -269,6 +269,7 @@ dependencies {
 
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.timber)
+    implementation(libs.tomtom.sdk.init)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 

@@ -39,5 +39,8 @@ class CarLauncherApp : Application() {
         // carrega os tiles do Valhalla em segundo plano; sem pacote ou
         // falha, warmup apenas registra — nunca derruba o app.
         appScope.launch { routingEngine.warmup() }
+        // TomTom SDK (branch feat/tomtom-sdk): init em background, telemetria
+        // off; sem API key ou falha, apenas registra — nunca derruba o app.
+        appScope.launch { app.carlauncher.tomtom.TomTomInitializer.init(this@CarLauncherApp) }
     }
 }

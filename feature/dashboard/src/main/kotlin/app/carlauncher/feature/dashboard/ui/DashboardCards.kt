@@ -51,7 +51,7 @@ data class DashboardCardsActions(
     val onOpenPlayer: () -> Unit,
     val onOpenMap: () -> Unit,
     val onOpenNavigate: () -> Unit,
-    val onToggleApps: () -> Unit,
+    val onOpenAppsDrawer: () -> Unit,
 )
 
 /**
@@ -251,8 +251,7 @@ private fun DashboardCardSlot(
             )
         DashboardCardId.CLOCK ->
             // Data/hora dividida em dois cards lado a lado: o segundo e o
-            // botao de apps (a barra inferior foi removida — ocupava
-            // espaco demais, pedido do usuario).
+            // botao de apps, que abre a gaveta do launcher da unidade.
             Row(
                 modifier = modifier,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -267,7 +266,7 @@ private fun DashboardCardSlot(
                     ClockContent(state.nowMs)
                 }
                 AppsCard(
-                    onClick = actions.onToggleApps,
+                    onClick = actions.onOpenAppsDrawer,
                     modifier =
                         Modifier
                             .weight(1f)

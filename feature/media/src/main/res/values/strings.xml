@@ -14,6 +14,7 @@
     <string name="media_open_player">Abrir player</string>
     <string name="media_unknown_artist">Artista desconhecido</string>
     <string name="media_unknown_title">Faixa desconhecida</string>
+    <string name="media_desconhecido">Desconhecido</string>
     <string name="media_seek">Posição na faixa</string>
     <string name="player_title">Player</string>
     <string name="player_back">Voltar</string>

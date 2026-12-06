@@ -74,7 +74,7 @@ internal fun SpeedContent(state: DashboardUiState) {
     }
 }
 
-/** Card-botao que abre a pagina de apps (substitui a barra inferior). */
+/** Card-botao que abre a gaveta de apps do launcher da unidade. */
 @Composable
 internal fun AppsCard(
     onClick: () -> Unit,

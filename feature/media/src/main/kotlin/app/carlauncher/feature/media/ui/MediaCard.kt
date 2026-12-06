@@ -74,8 +74,18 @@ fun MediaCard(
     when (val current = state) {
         MediaUiState.PermissionMissing ->
             CarCard(modifier = modifier) { MediaPermissionContent(viewModel) }
-        MediaUiState.Empty ->
-            CarCard(modifier = modifier) { MediaEmptyContent() }
+        MediaUiState.Empty -> {
+            // Card ocioso: mesma estrutura do card ativo (arte, texto e
+            // controles), com "Desconhecido" ate uma sessao ser detectada.
+            // Os botoes sao inertes — o transporte ignora sem controller.
+            val unknown = stringResource(R.string.media_desconhecido)
+            ActiveMediaCard(
+                info = remember(unknown) { idleMediaInfo(unknown) },
+                viewModel = viewModel,
+                onOpenPlayer = onOpenPlayer,
+                modifier = modifier,
+            )
+        }
         is MediaUiState.Active ->
             ActiveMediaCard(
                 info = current.info,
@@ -149,6 +159,28 @@ private fun ActiveMediaCard(
         CardTransportControls(info = info, viewModel = viewModel)
     }
 }
+
+/** Foto inerte do card ocioso: mesma estrutura do ativo, sem sessao. */
+private fun idleMediaInfo(unknown: String): MediaInfo =
+    MediaInfo(
+        packageName = "",
+        appLabel = "",
+        title = unknown,
+        artist = unknown,
+        album = null,
+        durationMs = 0,
+        positionMs = 0,
+        positionUpdatedAtElapsedMs = 0,
+        playbackSpeed = 1f,
+        isPlaying = false,
+        supportedActions =
+            setOf(
+                MediaAction.PLAY_PAUSE,
+                MediaAction.NEXT,
+                MediaAction.PREVIOUS,
+            ),
+        cover = null,
+    )
 
 /** Duracao do realce pos-clique dos botoes de transporte (ms). */
 private const val TRANSPORT_FLASH_MS = 220L

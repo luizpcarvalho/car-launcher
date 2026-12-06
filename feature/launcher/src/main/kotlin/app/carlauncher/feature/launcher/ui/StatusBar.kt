@@ -12,19 +12,18 @@ import android.net.NetworkRequest
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeDown
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -38,41 +37,30 @@ import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.launcher.R
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
-
-private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 /**
- * Barra de status propria do launcher (tarefa 2.6): hora 24h, Wi-Fi e
- * Bluetooth quando existirem/permissoes permitirem, e controle de volume.
+ * Barra de status propria do launcher, ancorada na base da home
+ * (abaixo de todos os cards): Wi-Fi/Bluetooth e volume a esquerda;
+ * mapa e configuracoes a direita.
  */
 @Composable
 fun StatusBar(
     onOpenSettings: () -> Unit,
     onOpenMap: () -> Unit = {},
-    onOpenSearch: () -> Unit = {},
 ) {
     val context = LocalContext.current
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        StatusClock()
-        Spacer(Modifier.weight(1f))
         WifiStatus(context)
         BluetoothStatus(context)
         VolumeControls(context)
-        CarIconButton(onClick = onOpenSearch) {
-            Icon(
-                imageVector = Icons.Default.Search,
-                contentDescription = stringResource(R.string.status_open_search),
-                tint = MaterialTheme.colorScheme.onSurface,
-            )
-        }
+        Spacer(Modifier.weight(1f))
         CarIconButton(onClick = onOpenMap) {
             Icon(
                 imageVector = Icons.Default.Map,
@@ -88,23 +76,6 @@ fun StatusBar(
             )
         }
     }
-}
-
-@Composable
-private fun StatusClock() {
-    val time by
-        produceState(initialValue = "") {
-            while (true) {
-                value = LocalTime.now().format(timeFormatter)
-                delay(1_000)
-            }
-        }
-    Text(
-        text = time,
-        style = MaterialTheme.typography.titleLarge,
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.padding(start = 8.dp),
-    )
 }
 
 @Composable

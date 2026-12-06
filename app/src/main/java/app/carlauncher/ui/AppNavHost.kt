@@ -33,6 +33,7 @@ fun AppNavHost(darkTheme: Boolean?) {
                 SettingsScreen(
                     onBack = { navController.popBackStack() },
                     onOpenAbout = { navController.navigate(Routes.ABOUT) },
+                    onOpenMaps = { navController.navigate(Routes.MAPS) },
                 )
             }
             composable(Routes.ABOUT) {

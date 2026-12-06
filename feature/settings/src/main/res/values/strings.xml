@@ -75,6 +75,8 @@
     <string name="settings_no_trips">Nenhuma viagem gravada ainda.</string>
     <string name="trip_row_summary">%1$s — %2$s • %3$d pontos</string>
     <string name="trip_export_gpx">Exportar GPX</string>
+    <string name="settings_maps">Mapas offline</string>
+    <string name="settings_maps_hint">Baixar e gerenciar regiões de mapa</string>
     <string name="settings_about">Sobre</string>
     <string name="settings_about_hint">Versão, pacote de mapas e licenças</string>
 </resources>

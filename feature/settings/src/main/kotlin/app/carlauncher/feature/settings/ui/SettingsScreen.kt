@@ -53,6 +53,7 @@ import app.carlauncher.feature.settings.SettingsViewModel
 fun SettingsScreen(
     onBack: () -> Unit,
     onOpenAbout: () -> Unit = {},
+    onOpenMaps: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -114,24 +115,12 @@ fun SettingsScreen(
                 onUnhide = viewModel::unhide,
             )
             item {
+                MapsSection(onOpenMaps)
+            }
+            item {
                 AboutSection(onOpenAbout)
             }
         }
-    }
-}
-
-/** Atalho para a tela "Sobre" (Etapa 14, tarefa 14.3). */
-@Composable
-private fun AboutSection(onOpenAbout: () -> Unit) {
-    CarCard(onClick = onOpenAbout) {
-        Text(
-            text = stringResource(R.string.settings_about),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text(
-            text = stringResource(R.string.settings_about_hint),
-            style = MaterialTheme.typography.bodyMedium,
-        )
     }
 }
 

@@ -12,6 +12,8 @@ android {
 
     defaultConfig {
         minSdk = 26
+        // Variante do TomTom SDK (complete/extended) — mesma estrategia do app.
+        missingDimensionStrategy("tomtom-sdk-version", "complete")
     }
 
     buildFeatures {
@@ -46,6 +48,8 @@ dependencies {
     api(libs.androidx.activity.compose)
 
     implementation(libs.maplibre.android.sdk)
+    implementation(libs.tomtom.sdk.init)
+    implementation(libs.tomtom.maps.compose.premium)
     implementation(libs.androidx.documentfile)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)

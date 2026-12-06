@@ -23,6 +23,15 @@ val keystoreProps =
         null
     }
 
+// API key do TomTom Maps & Navigation SDK — vem de local.properties
+// (gitignored), nunca commitada. Vazia => BuildConfig com string vazia.
+val localPropsFile = rootProject.file("local.properties")
+val localProps =
+    Properties().apply {
+        if (localPropsFile.exists()) localPropsFile.inputStream().use { load(it) }
+    }
+val tomtomApiKey = localProps.getProperty("tomtomApiKey", "")
+
 android {
     namespace = appId
     compileSdk = 36
@@ -33,6 +42,14 @@ android {
         targetSdk = 36
         versionCode = 14
         versionName = "0.14.0"
+        // TomTom SDK: ABIs suportadas e NDK exigido (docs.tomtom.com v2.7.2)
+        ndk {
+            abiFilters += listOf("arm64-v8a", "x86_64")
+        }
+        ndkVersion = "26.1.10909125"
+        // Flavor do SDK TomTom (complete = turno guiado completo; extended
+        // exige credenciais Artifactory — ver docs.tomtom.com project-setup)
+        missingDimensionStrategy("tomtom-sdk-version", "complete")
     }
 
     flavorDimensions += "distribution"
@@ -51,8 +68,10 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            buildConfigField("String", "TOMTOM_API_KEY", "\"$tomtomApiKey\"")
         }
         release {
+            buildConfigField("String", "TOMTOM_API_KEY", "\"$tomtomApiKey\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

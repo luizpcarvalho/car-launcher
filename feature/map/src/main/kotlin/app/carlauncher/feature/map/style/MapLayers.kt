@@ -22,17 +22,20 @@ private val NAME_PT =
         Expression.literal(""),
     )
 
-private fun kindIs(kinds: List<String>): Expression =
-    Expression.`in`(
-        Expression.get("kind"),
-        Expression.literal(kinds),
+// `Expression.in` com literal de array derruba o setFilter nativo do
+// MapLibre 13.8 (SIGSEGV em Layer::setFilter) — `any` de `eq` e equivalente.
+@Suppress("SpreadOperator") // Expression.any so aceita vararg
+private fun fieldIs(
+    field: String,
+    values: List<String>,
+): Expression =
+    Expression.any(
+        *values.map { Expression.eq(Expression.get(field), it) }.toTypedArray(),
     )
 
-private fun kindDetailIs(details: List<String>): Expression =
-    Expression.`in`(
-        Expression.get("kind_detail"),
-        Expression.literal(details),
-    )
+private fun kindIs(kinds: List<String>): Expression = fieldIs("kind", kinds)
+
+private fun kindDetailIs(details: List<String>): Expression = fieldIs("kind_detail", details)
 
 private fun kindIs(vararg kinds: String): Expression = kindIs(kinds.toList())
 

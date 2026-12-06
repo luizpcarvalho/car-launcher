@@ -1,124 +1,95 @@
 package app.carlauncher.feature.map
 
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import androidx.documentfile.provider.DocumentFile
-import app.carlauncher.core.model.MapPackRepository
-import app.carlauncher.core.model.MapPackState
+import app.carlauncher.feature.map.tomtom.OnboardMapManager
+import app.carlauncher.feature.map.tomtom.TomTomInitializer
+import com.tomtom.sdk.datamanagement.nds.region.Region
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.io.File
 import javax.inject.Inject
 
-private const val IMPORT_DIR = "map-pack-import"
-
-/** Estado da tela "Mapas" (Etapa 7, tarefa 7.1c). */
+/** Estado da tela "Mapas" — navegador de regioes onboard do TomTom. */
 data class MapPackUiState(
-    val packState: MapPackState = MapPackState.Missing,
-    /** Copia SAF -> cacheDir em andamento (antes do import do repositorio). */
-    val copying: Boolean = false,
-    val copyProgress: Float = 0f,
+    /** SDK pronto e arvore de regioes carregada. */
+    val ready: Boolean = false,
+    val roots: List<OnboardMapManager.RegionNode> = emptyList(),
+    /** Pilha de navegacao: ultimo elemento e a pasta atual. */
+    val path: List<OnboardMapManager.RegionNode> = emptyList(),
+    val operations: Map<Region.Id, OnboardMapManager.Operation> = emptyMap(),
     val error: String? = null,
 )
 
 @HiltViewModel
 class MapPackViewModel
     @Inject
-    constructor(
-        @ApplicationContext private val context: Context,
-        private val mapPackRepository: MapPackRepository,
-    ) : androidx.lifecycle.ViewModel() {
+    constructor() : androidx.lifecycle.ViewModel() {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
         private val _uiState = MutableStateFlow(MapPackUiState())
         val uiState: StateFlow<MapPackUiState> = _uiState.asStateFlow()
 
-        private val importDir = File(context.cacheDir, IMPORT_DIR)
-
         init {
+            // O init do SDK roda no appScope (background); aqui aguardamos
+            // ficar READY e entao conectamos o RegionUpdater (idempotente).
             scope.launch {
-                mapPackRepository.state.collect { pack ->
-                    _uiState.value = _uiState.value.copy(packState = pack)
-                }
+                while (!TomTomInitializer.initialized) delay(500)
+                OnboardMapManager.start()
             }
-        }
-
-        /** Uri retornada pelo `OpenDocumentTree`; null se o usuario cancelou. */
-        fun onTreePicked(treeUri: Uri?) {
-            if (treeUri == null) return
             scope.launch {
-                runCatching { importFromTree(treeUri) }
-                    .onFailure { e ->
-                        _uiState.value =
-                            _uiState.value.copy(
-                                copying = false,
-                                error = e.message ?: "falha na importacao",
-                            )
-                    }
-            }
-        }
-
-        private suspend fun importFromTree(treeUri: Uri) {
-            _uiState.value = _uiState.value.copy(copying = true, error = null)
-            val tree = DocumentFile.fromTreeUri(context, treeUri) ?: error("pasta invalida")
-            // Permissao persistida para releituras futuras.
-            context.contentResolver.takePersistableUriPermission(
-                treeUri,
-                Intent.FLAG_GRANT_READ_URI_PERMISSION,
-            )
-            copyTree(tree, importDir)
-            _uiState.value = _uiState.value.copy(copying = false)
-            mapPackRepository.importFromDirectory(importDir)
-            // Limpa o staging: o repositorio ja moveu os arquivos.
-            importDir.deleteRecursively()
-        }
-
-        private suspend fun copyTree(
-            source: DocumentFile,
-            targetDir: File,
-        ) {
-            withContext(Dispatchers.IO) {
-                val files = collectFiles(source)
-                val total = files.sumOf { it.length() }.coerceAtLeast(1)
-                var done = 0L
-                var lastReport = -PROGRESS_STEP
-                files.forEach { file ->
-                    val out = File(targetDir, file.name ?: return@forEach)
-                    out.parentFile?.mkdirs()
-                    context.contentResolver.openInputStream(file.uri)?.use { input ->
-                        out.outputStream().use { output -> input.copyTo(output) }
-                    } ?: error("nao foi possivel ler ${file.name}")
-                    done += file.length()
-                    if (done - lastReport >= PROGRESS_STEP) {
-                        lastReport = done
-                        _uiState.value =
-                            _uiState.value.copy(copyProgress = done.toFloat() / total)
-                    }
+                OnboardMapManager.state.collect { s ->
+                    _uiState.value =
+                        _uiState.value.copy(
+                            ready = s.ready,
+                            roots = s.roots,
+                            operations = s.operations,
+                            error = s.error,
+                        )
                 }
             }
         }
 
-        private fun collectFiles(dir: DocumentFile): List<DocumentFile> =
-            buildList {
-                dir.listFiles().forEach { child ->
-                    if (child.isDirectory) addAll(collectFiles(child)) else add(child)
-                }
-            }
+        /** Nos filhos da pasta atual (ou raizes no nivel inicial). */
+        fun currentChildren(): List<OnboardMapManager.RegionNode> =
+            _uiState.value.path
+                .lastOrNull()
+                ?.children ?: _uiState.value.roots
 
-        fun verify() {
-            scope.launch { mapPackRepository.verify() }
+        fun currentPath(): List<OnboardMapManager.RegionNode> = _uiState.value.path
+
+        fun open(node: OnboardMapManager.RegionNode) {
+            if (node.children.isEmpty()) return
+            _uiState.value = _uiState.value.copy(path = _uiState.value.path + node)
         }
 
-        private companion object {
-            const val PROGRESS_STEP = 64L shl 20
+        fun navigateUp() {
+            _uiState.value =
+                _uiState.value.copy(path = _uiState.value.path.dropLast(1))
+        }
+
+        fun download(node: OnboardMapManager.RegionNode) {
+            OnboardMapManager.download(OnboardMapManager.leafIds(node))
+        }
+
+        fun delete(node: OnboardMapManager.RegionNode) {
+            OnboardMapManager.delete(OnboardMapManager.leafIds(node))
+        }
+
+        /** Baixa/remove todas as folhas da pasta atual. */
+        fun downloadCurrent() = downloadAll(currentChildren())
+
+        fun deleteCurrent() = deleteAll(currentChildren())
+
+        private fun downloadAll(nodes: List<OnboardMapManager.RegionNode>) {
+            OnboardMapManager.download(nodes.flatMap(OnboardMapManager::leafIds))
+        }
+
+        private fun deleteAll(nodes: List<OnboardMapManager.RegionNode>) {
+            OnboardMapManager.delete(nodes.flatMap(OnboardMapManager::leafIds))
         }
     }

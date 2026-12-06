@@ -14,7 +14,21 @@
     <string name="map_gps_disabled">GPS desligado</string>
 
     <string name="maps_title">Mapas offline</string>
-    <string name="maps_status_label">Pacote de mapas</string>
+    <string name="maps_sdk_loading">Carregando regioes de mapa…</string>
+    <string name="maps_sdk_error">Falha ao carregar mapas do TomTom: %1$s</string>
+    <string name="maps_region_download">Baixar</string>
+    <string name="maps_region_delete">Remover</string>
+    <string name="maps_region_download_all">Baixar tudo nesta pasta</string>
+    <string name="maps_region_delete_all">Remover tudo nesta pasta</string>
+    <string name="maps_state_not_installed">Nao instalado</string>
+    <string name="maps_state_installed">Instalado</string>
+    <string name="maps_state_partial">Parcialmente instalado</string>
+    <string name="maps_state_inconsistent">Inconsistente</string>
+    <string name="maps_downloading">Baixando… %1$d%%</string>
+    <string name="maps_removing">Removendo…</string>
+    <string name="maps_operation_failed">Operacao falhou</string>
+    <string name="maps_empty_level">Nada neste nivel</string>
+    <string name="maps_status_label">Regioes de mapa (TomTom)</string>
     <string name="maps_status_missing">Nao instalado</string>
     <string name="maps_status_ready">Instalado e verificado</string>
     <string name="maps_import">Importar pasta de mapas</string>

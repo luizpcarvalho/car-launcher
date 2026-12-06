@@ -5,14 +5,16 @@ import com.tomtom.sdk.common.configuration.buildSdkConfiguration
 import com.tomtom.sdk.init.TomTomSdk
 import com.tomtom.sdk.telemetry.UserConsent
 import timber.log.Timber
+import java.io.File
 
 /**
  * Inicializacao unica do TomTom Maps & Navigation SDK (branch feat/tomtom-sdk,
  * plano docs/specs/task-tomtom-sdk-plan.md).
  *
  * - Telemetria sempre desligada ([UserConsent.TelemetryOff]) — RNF-05.
- * - Sem `regionStorePath` nesta fase: configuracao online-only. O fallback
- *   onboard (Sprint 1) passa a usar o overload com `regionStorePath`.
+ * - `regionStorePath` em filesDir: habilita os mapas onboard do SDK
+ *   (download de regioes via [OnboardMapManager], Sprint 1 task 1.1).
+ *   O SDK opera online-first com fallback offline.
  * - A API key e passada pelo app (`BuildConfig.TOMTOM_API_KEY`, de
  *   local.properties); vazia => init pulado e status DISABLED.
  *
@@ -46,6 +48,8 @@ object TomTomInitializer {
                             buildSdkConfiguration(
                                 context = context.applicationContext,
                                 apiKey = apiKey,
+                                regionStorePath =
+                                    File(context.filesDir, "tomtom-regionstore"),
                                 telemetryUserConsent = { UserConsent.TelemetryOff },
                             )
                         TomTomSdk.initialize(context.applicationContext, configuration)

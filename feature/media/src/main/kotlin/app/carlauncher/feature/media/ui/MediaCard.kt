@@ -1,11 +1,21 @@
 package app.carlauncher.feature.media.ui
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -17,8 +27,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -34,6 +52,9 @@ import app.carlauncher.feature.media.MediaInfo
 import app.carlauncher.feature.media.MediaUiState
 import app.carlauncher.feature.media.MediaViewModel
 import app.carlauncher.feature.media.R
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Card compacto de midia (Etapa 3, tarefa 3.6): faixa atual, capa e
@@ -100,7 +121,6 @@ private fun ActiveMediaCard(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            MediaControls(info = info, viewModel = viewModel)
         }
         if (info.durationMs > 0) {
             LinearProgressIndicator(
@@ -111,6 +131,136 @@ private fun ActiveMediaCard(
                         .padding(top = 8.dp),
             )
         }
+        CardTransportControls(info = info, viewModel = viewModel)
+    }
+}
+
+/** Duracao do realce pos-clique dos botoes de transporte (ms). */
+private const val TRANSPORT_FLASH_MS = 220L
+
+/** Aparencia do botao de transporte (agrupada p/ detekt). */
+private data class TransportButtonStyle(
+    val size: Dp,
+    val iconSize: Dp,
+    val filled: Boolean,
+) {
+    companion object {
+        val Skip = TransportButtonStyle(size = 56.dp, iconSize = 30.dp, filled = false)
+        val Prominent = TransportButtonStyle(size = 64.dp, iconSize = 36.dp, filled = true)
+    }
+}
+
+/**
+ * Controles de transporte na base do card, estilo Android Auto:
+ * anterior / play-pause (destaque) / proxima, centralizados. Cada botao
+ * so aparece se a sessao anunciar a acao (tarefa 3.4).
+ */
+@Composable
+private fun CardTransportControls(
+    info: MediaInfo,
+    viewModel: MediaViewModel,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(40.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (info.hasAction(MediaAction.PREVIOUS)) {
+            TransportButton(
+                imageVector = Icons.Default.SkipPrevious,
+                contentDescription = stringResource(R.string.media_previous),
+                onClick = viewModel::previous,
+            )
+        }
+        if (info.hasAction(MediaAction.PLAY_PAUSE)) {
+            TransportButton(
+                imageVector =
+                    if (info.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                contentDescription =
+                    stringResource(
+                        if (info.isPlaying) R.string.media_pause else R.string.media_play,
+                    ),
+                onClick = viewModel::playPause,
+                style = TransportButtonStyle.Prominent,
+            )
+        }
+        if (info.hasAction(MediaAction.NEXT)) {
+            TransportButton(
+                imageVector = Icons.Default.SkipNext,
+                contentDescription = stringResource(R.string.media_next),
+                onClick = viewModel::next,
+            )
+        }
+    }
+}
+
+/**
+ * Botao circular de transporte. Realca (fundo + icone na cor primaria e
+ * leve encolhimento) enquanto pressionado e por [TRANSPORT_FLASH_MS] apos
+ * o clique, dando feedback visivel de que a acao foi registrada.
+ */
+@Composable
+private fun TransportButton(
+    imageVector: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+    style: TransportButtonStyle = TransportButtonStyle.Skip,
+) {
+    var flash by remember { mutableStateOf(false) }
+    var flashJob by remember { mutableStateOf<Job?>(null) }
+    val scope = rememberCoroutineScope()
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed || flash) 0.88f else 1f,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "transportScale",
+    )
+    val highlighted = pressed || flash
+    Box(
+        modifier =
+            Modifier
+                .size(style.size)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }.clip(CircleShape)
+                .background(
+                    when {
+                        style.filled -> MaterialTheme.colorScheme.primary
+                        highlighted -> MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+                        else -> Color.Transparent
+                    },
+                ).clickable(
+                    interactionSource = interactionSource,
+                    indication = LocalIndication.current,
+                    onClick = {
+                        flashJob?.cancel()
+                        flashJob =
+                            scope.launch {
+                                flash = true
+                                delay(TRANSPORT_FLASH_MS)
+                                flash = false
+                            }
+                        onClick()
+                    },
+                ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = imageVector,
+            contentDescription = contentDescription,
+            tint =
+                when {
+                    style.filled -> MaterialTheme.colorScheme.onPrimary
+                    highlighted -> MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            modifier = Modifier.size(style.iconSize),
+        )
     }
 }
 

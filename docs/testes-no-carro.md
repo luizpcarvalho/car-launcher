@@ -102,11 +102,10 @@
 ### GPS / Mapa / Navegação
 
 #### TomTom SDK (branch feat/tomtom-sdk)
-- [ ] **CRÍTICO 🧑:** unidade TS18 é Android 10 (API 29). O renderer do
-      TomTom (Unity) derruba o processo em emulador API 29
-      (`SIGKILL` ~2 ms após init do Unity); em API 35/36 funciona.
-      Verificar se o mapa TomTom abre na TS18 — se morrer, a migração
-      está bloqueada nesta unidade (fallback: branch MapLibre)
+- [x] **CRÍTICO 🧑:** mapa TomTom renderiza na TS18 (Android 10 / API 29,
+      PowerVR GE8322, Vulkan 1.1.114, arm64) — validado em 2026-12-06;
+      performance suficiente. O kill em emulador API 29 era limitação do
+      gfxstream (sem Vulkan hardware em imagens ≤29), não do aparelho
 - [ ] Mapa TomTom renderiza com `TomTomSdk` inicializado (log
       `TomTomInitializer: TomTomSdk inicializado`), sem internet
 - [ ] Voz de instruções em pt-BR (validar Gate 0.7)

@@ -11,6 +11,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -93,13 +94,27 @@ private fun ActiveMediaCard(
     modifier: Modifier = Modifier,
 ) {
     val positionMs = rememberPlaybackPositionMs(info)
-    CarCard(onClick = onOpenPlayer, modifier = modifier) {
+    CarCard(
+        onClick = onOpenPlayer,
+        // Controles na borda inferior: padding de baixo minimo libera
+        // espaco vertical para capa, titulo e artista.
+        contentPadding =
+            PaddingValues(
+                start = 16.dp,
+                top = 12.dp,
+                end = 16.dp,
+                bottom = 2.dp,
+            ),
+        modifier = modifier,
+    ) {
+        // weight(1f) empurra progresso + controles para a borda inferior,
+        // deixando o maximo de altura para capa/titulo/artista.
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            MediaCover(info = info, size = 72.dp)
+            MediaCover(info = info, size = 96.dp)
             Column(
                 modifier = Modifier.weight(1f),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -164,7 +179,7 @@ private fun CardTransportControls(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(top = 8.dp),
+                .padding(top = 4.dp, bottom = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(40.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -41,6 +41,11 @@ class CarLauncherApp : Application() {
         appScope.launch { routingEngine.warmup() }
         // TomTom SDK (branch feat/tomtom-sdk): init em background, telemetria
         // off; sem API key ou falha, apenas registra — nunca derruba o app.
-        appScope.launch { app.carlauncher.tomtom.TomTomInitializer.init(this@CarLauncherApp) }
+        appScope.launch {
+            app.carlauncher.feature.map.tomtom.TomTomInitializer.init(
+                this@CarLauncherApp,
+                BuildConfig.TOMTOM_API_KEY,
+            )
+        }
     }
 }

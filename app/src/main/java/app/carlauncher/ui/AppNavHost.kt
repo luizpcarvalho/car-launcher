@@ -11,8 +11,6 @@ import androidx.navigation.compose.rememberNavController
 import app.carlauncher.feature.launcher.ui.LauncherActions
 import app.carlauncher.feature.launcher.ui.LauncherScreen
 import app.carlauncher.feature.map.ui.MapPackScreen
-import app.carlauncher.feature.map.ui.MapScreen
-import app.carlauncher.feature.map.ui.MapScreenActions
 import app.carlauncher.feature.media.ui.PlayerScreen
 import app.carlauncher.feature.navigation.ui.NavigationAutoStartHost
 import app.carlauncher.feature.navigation.ui.NavigationResumeHost
@@ -48,15 +46,10 @@ fun AppNavHost(darkTheme: Boolean?) {
                 )
             }
             composable(Routes.MAP) {
-                MapScreen(
-                    darkTheme = isDark,
-                    actions =
-                        MapScreenActions(
-                            onBack = { navController.popBackStack() },
-                            onOpenMaps = { navController.navigate(Routes.MAPS) },
-                            onOpenRoutePlan = { navController.navigate(Routes.ROUTE_PLAN) },
-                        ),
-                )
+                // SPIKE temporario (feat/tomtom-sdk, Task 0.4): mapa TomTom
+                // no lugar do MapLibre. Reverter para MapScreen apos avaliacao.
+                app.carlauncher.feature.map.ui
+                    .TomTomMapScreen()
             }
             composable(
                 route = Routes.SEARCH,

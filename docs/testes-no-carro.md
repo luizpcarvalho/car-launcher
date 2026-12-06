@@ -35,6 +35,10 @@
       em debug o pacote é `app.carlauncher.debug` — o card mostra o comando exato)
 - [ ] Tocar música em app local e via Bluetooth → card mostra título/artista/capa
 - [ ] Play/pause/próxima/anterior funcionam nos dois casos
+- [ ] Controles na base do card (anterior / play-pause / próxima):
+      realçam ao toque e o play/pause alterna o ícone play↔pause
+- [ ] Com saída de áudio via Bluetooth (A2DP), os controles do card
+      continuam comandando a faixa normalmente
 - [ ] Barra de progresso acompanha e não pula ao pausar/retomar
 - [ ] Toque no card abre o player; toque na capa abre o app de origem
 - [ ] Com 2 apps tocando, o card alterna para o que está tocando

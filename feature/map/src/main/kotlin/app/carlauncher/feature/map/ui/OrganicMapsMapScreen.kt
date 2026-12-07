@@ -457,7 +457,7 @@ private class OrganicMapsUiState {
     // direto por countryId do countries.json para validar o downloader.
     fun downloadWorld() = downloadRegion("World")
 
-    fun downloadBrazilRN() = downloadRegion("Brazil_Rio_Grande_do_Norte")
+    fun downloadBrazilRN() = downloadRegion("Brazil_Rio Grande do Norte")
 
     fun useAsOrigin(place: MapObject) {
         origin = place

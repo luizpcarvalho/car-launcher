@@ -87,7 +87,7 @@ fun OrganicMapsSearchBar(modifier: Modifier = Modifier) {
                 results = results,
                 searching = searching,
                 onSelect = { place ->
-                    OrganicMapsRoute.selectResult(place)
+                    OrganicMapsRoute.selectDestination(place)
                     query = ""
                     expanded = false
                 },

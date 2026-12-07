@@ -1,0 +1,100 @@
+package app.carlauncher.feature.map.organicmaps
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.carlauncher.feature.map.R
+import app.carlauncher.feature.map.organicmaps.OrganicMapsRoute.OmNavInfo
+import java.util.Locale
+import kotlin.math.roundToInt
+
+/**
+ * Faixa de turno-a-turno da navegacao Organic Maps, compartilhada pelos
+ * hosts. Mostra o icone de manobra nativo do SDK ([OmNavInfo.direction]),
+ * a proxima rua, distancia ate a manobra, distancia/tempo restantes e
+ * limite de velocidade. Vazia quando nao ha navegacao OM ativa.
+ */
+@Composable
+fun OrganicMapsNavStrip(modifier: Modifier = Modifier) {
+    val info by OrganicMapsRoute.navInfo.collectAsStateWithLifecycle()
+    val current = info ?: return
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+        shape = MaterialTheme.shapes.medium,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = 8.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
+        ) {
+            Icon(
+                painter = painterResource(current.direction.turnRes),
+                contentDescription = null,
+                modifier = Modifier.size(32.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
+                Text(
+                    text = current.nextStreet.ifEmpty { stringResource(R.string.om_nav_next_turn) },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = summaryText(current),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            current.speedLimitKmh?.let { limit ->
+                Text(
+                    text = stringResource(R.string.om_nav_speed_limit, limit),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                )
+            }
+            TextButton(onClick = OrganicMapsRoute::clearRoute) {
+                Text(stringResource(R.string.om_route_end))
+            }
+        }
+    }
+}
+
+private fun summaryText(info: OmNavInfo): String =
+    listOfNotNull(
+        info.distToTurnLabel,
+        info.distToTargetLabel,
+        info.timeS?.let { formatOmNavDuration(it) },
+    ).joinToString(" · ")
+
+private fun formatOmNavDuration(seconds: Int): String {
+    val totalMinutes = (seconds / 60.0).roundToInt()
+    val hours = totalMinutes / 60
+    val minutes = totalMinutes % 60
+    return if (hours > 0) {
+        String.format(Locale.US, "%dh%02d", hours, minutes)
+    } else {
+        String.format(Locale.US, "%d min", minutes)
+    }
+}

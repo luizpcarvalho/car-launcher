@@ -30,6 +30,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.carlauncher.core.model.LatLon
 import app.carlauncher.core.ui.components.CarIconButton
+import app.carlauncher.feature.map.organicmaps.OrganicMapsNavStrip
 import app.carlauncher.feature.map.organicmaps.OrganicMapsRoute
 import app.carlauncher.feature.map.organicmaps.OrganicMapsRouteBar
 import app.carlauncher.feature.map.organicmaps.OrganicMapsRuntime
@@ -207,6 +208,8 @@ private fun OrganicMapsMiniMapView(
             }
         }
         Column(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+            // Turno-a-turno do OM (quando ha navegacao OM ativa); some sozinho.
+            OrganicMapsNavStrip(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
             OrganicMapsRouteBar(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
             MiniMapInfoStrip(
                 navState = inputs.navState,

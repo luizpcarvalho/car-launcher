@@ -47,10 +47,8 @@ fun AppNavHost(darkTheme: Boolean?) {
                 )
             }
             composable(Routes.MAP) {
-                // SPIKE (feat/organic-maps): mapa Organic Maps all-in-one no
-                // lugar do TomTom/MapLibre. Reverter apos comparacao.
                 app.carlauncher.feature.map.ui
-                    .OrganicMapsMapScreen()
+                    .OrganicMapsMapScreen(onBack = { navController.popBackStack() })
             }
             composable(
                 route = Routes.SEARCH,

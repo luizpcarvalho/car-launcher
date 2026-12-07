@@ -59,4 +59,12 @@
     <string name="om_route_failed_no_gps">Aguardando sinal de GPS para traçar a rota</string>
     <string name="om_route_failed_maps">Faltam mapas para traçar a rota: %1$s</string>
     <string name="om_route_failed_generic">Não foi possível traçar a rota</string>
+    <string name="om_nav_next_turn">Próxima manobra</string>
+    <string name="om_nav_speed_limit">%1$d km/h</string>
+    <string name="om_map_back">Voltar</string>
+    <string name="om_map_loading">Carregando mapa offline…</string>
+    <string name="om_map_init_error">Falha ao inicializar o mapa: %1$s</string>
+    <string name="om_map_unsupported">GPU sem suporte ao renderer do Organic Maps</string>
+    <string name="om_map_tapped_place">Lugar: %1$s</string>
+    <string name="om_map_set_destination">Definir como destino</string>
 </resources>

@@ -1,16 +1,24 @@
 package app.carlauncher.feature.map.organicmaps
 
 import android.content.Context
+import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.OrganicMaps
 import app.organicmaps.sdk.Router
 import app.organicmaps.sdk.bookmarks.data.MapObject
+import app.organicmaps.sdk.routing.CarDirection
 import app.organicmaps.sdk.routing.RoutingController
+import app.organicmaps.sdk.routing.RoutingInfo
 import app.organicmaps.sdk.search.SearchEngine
 import app.organicmaps.sdk.search.SearchListener
 import app.organicmaps.sdk.search.SearchResult
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import timber.log.Timber
 
 /**
@@ -30,6 +38,8 @@ import timber.log.Timber
  * - o destino vem da busca ([selectResult]) ou de um lugar tocado no
  *   mapa ([selectDestination]).
  */
+private const val NAV_INFO_POLL_MS = 1_000L
+
 object OrganicMapsRoute {
     /** Lugar escolhivel como destino de rota. */
     data class Place(
@@ -37,6 +47,17 @@ object OrganicMapsRoute {
         val subtitle: String,
         val lat: Double,
         val lon: Double,
+    )
+
+    /** Info de turno-a-turno durante a navegacao OM (polling de RoutingInfo). */
+    data class OmNavInfo(
+        val direction: CarDirection,
+        val nextStreet: String,
+        val distToTurnLabel: String?,
+        val distToTargetLabel: String?,
+        val timeS: Int?,
+        val speedLimitKmh: Int?,
+        val exitNum: Int?,
     )
 
     /** Estado da rota planejada/navegada, derivado dos callbacks nativos. */
@@ -74,6 +95,16 @@ object OrganicMapsRoute {
     private val mutableDestination = MutableStateFlow<Place?>(null)
     val destination: StateFlow<Place?> = mutableDestination.asStateFlow()
 
+    private val mutableNavInfo = MutableStateFlow<OmNavInfo?>(null)
+
+    /** Manobra/ETA atual da navegacao OM; `null` fora de navegacao. */
+    val navInfo: StateFlow<OmNavInfo?> = mutableNavInfo.asStateFlow()
+
+    // O SDK nao tem listener de "route following info": o app oficial faz
+    // polling de Framework.nativeGetRouteFollowingInfo. Fazemos o mesmo,
+    // so enquanto isNavigating().
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
     @Volatile
     private var attached = false
 
@@ -104,7 +135,35 @@ object OrganicMapsRoute {
             attach(routingContainer)
             addNavigationStateListener(navigationListener)
         }
+        scope.launch { navInfoLoop() }
         Timber.d("OM route coordinator attached")
+    }
+
+    private suspend fun navInfoLoop() {
+        while (true) {
+            val routing = RoutingController.get()
+            mutableNavInfo.value =
+                if (routing.isNavigating()) {
+                    Framework.nativeGetRouteFollowingInfo()?.toOmNavInfo()
+                } else {
+                    null
+                }
+            delay(NAV_INFO_POLL_MS)
+        }
+    }
+
+    private fun RoutingInfo.toOmNavInfo(): OmNavInfo {
+        val context = appContext
+        return OmNavInfo(
+            direction = carDirection,
+            nextStreet = nextStreet.orEmpty(),
+            distToTurnLabel = context?.let { distToTurn.toString(it) },
+            distToTargetLabel = context?.let { distToTarget.toString(it) },
+            timeS = totalTimeInSeconds.takeIf { it > 0 },
+            speedLimitKmh =
+                if (speedLimitMps > 0) (speedLimitMps * 3.6).toInt() else null,
+            exitNum = exitNum.takeIf { it > 0 },
+        )
     }
 
     /** Busca offline de lugares; resultados chegam em [results]. */
@@ -143,11 +202,6 @@ object OrganicMapsRoute {
         activeRequest = 0L
         mutableSearching.value = false
         mutableResults.value = emptyList()
-    }
-
-    /** Resultado de busca vira destino; a origem e sempre a seta. */
-    fun selectResult(place: Place) {
-        selectDestination(place)
     }
 
     /** Lugar vindo do place page do mapa (toque no mapa). */

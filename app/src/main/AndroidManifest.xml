@@ -12,10 +12,7 @@
     <!-- Status Bluetooth da barra de status (tarefa 2.6); permissao opcional:
          sem ela o icone simplesmente nao aparece. -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-    <!-- Etapa 10: servico em primeiro plano de navegacao (Ferrostar) e
-         notificacao de andamento. As permissoes de localizacao ja existem. -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- Notificacao de andamento da midia (Etapa 3). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Etapa 12 (12.1/12.2): restaurar o HOME e auto-start no boot. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />

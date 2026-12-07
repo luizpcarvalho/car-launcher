@@ -9,14 +9,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import app.carlauncher.core.data.dao.AppUsageDao
 import app.carlauncher.core.data.dao.FavoriteAppDao
 import app.carlauncher.core.data.dao.HiddenAppDao
-import app.carlauncher.core.data.dao.RecentPlaceDao
-import app.carlauncher.core.data.dao.SavedPlaceDao
 import app.carlauncher.core.data.dao.TripDao
 import app.carlauncher.core.data.entity.AppUsageEntity
 import app.carlauncher.core.data.entity.FavoriteAppEntity
 import app.carlauncher.core.data.entity.HiddenAppEntity
-import app.carlauncher.core.data.entity.RecentPlaceEntity
-import app.carlauncher.core.data.entity.SavedPlaceEntity
 import app.carlauncher.core.data.entity.TrackPointEntity
 import app.carlauncher.core.data.entity.TripEntity
 
@@ -27,10 +23,8 @@ import app.carlauncher.core.data.entity.TripEntity
         AppUsageEntity::class,
         TripEntity::class,
         TrackPointEntity::class,
-        SavedPlaceEntity::class,
-        RecentPlaceEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class CarDatabase : RoomDatabase() {
@@ -41,10 +35,6 @@ abstract class CarDatabase : RoomDatabase() {
     abstract fun appUsageDao(): AppUsageDao
 
     abstract fun tripDao(): TripDao
-
-    abstract fun savedPlaceDao(): SavedPlaceDao
-
-    abstract fun recentPlaceDao(): RecentPlaceDao
 
     companion object {
         /** v1 -> v2: cria `trips` e `track_points` (Etapa 5, tarefa 5.4). */
@@ -109,6 +99,15 @@ abstract class CarDatabase : RoomDatabase() {
                 }
             }
 
+        /** v3 -> v4: remove `saved_places`/`recent_places` (busca agora e do Organic Maps). */
+        private val MIGRATION_3_4 =
+            object : Migration(3, 4) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("DROP TABLE IF EXISTS `saved_places`")
+                    db.execSQL("DROP TABLE IF EXISTS `recent_places`")
+                }
+            }
+
         @Volatile
         private var instance: CarDatabase? = null
 
@@ -120,7 +119,7 @@ abstract class CarDatabase : RoomDatabase() {
                             context.applicationContext,
                             CarDatabase::class.java,
                             "car_launcher.db",
-                        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                         .build()
                         .also { instance = it }
             }

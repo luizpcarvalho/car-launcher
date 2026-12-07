@@ -10,14 +10,13 @@ import app.carlauncher.feature.settings.onAutoStartChange
 import app.carlauncher.feature.settings.onFontScaleChange
 import app.carlauncher.feature.settings.onIconPackSelect
 import app.carlauncher.feature.settings.onIconSizeChange
-import app.carlauncher.feature.settings.onNavigationPrefsChange
 import app.carlauncher.feature.settings.onUnitsChange
 import app.carlauncher.feature.settings.onWallpaperDimChange
 import app.carlauncher.feature.settings.onWallpaperPicked
 import app.carlauncher.feature.settings.onWallpaperRemoved
 
 /**
- * Secoes de preferencias (roteamento, navegacao, passageiro, aparencia)
+ * Secoes de preferencias (autostart, aparencia)
  * agrupadas para manter [SettingsScreen] dentro do limite de linhas do
  * detekt (Etapa 10).
  */
@@ -28,33 +27,12 @@ internal fun LazyListScope.preferenceSections(
     viewModel: SettingsViewModel,
 ) {
     item {
-        RoutingSection(
-            routing = state.routing,
-            onAvoidTolls = { viewModel.onRoutingPrefsChange(avoidTolls = it) },
-            onAvoidUnpaved = { viewModel.onRoutingPrefsChange(avoidUnpaved = it) },
-        )
-    }
-    item {
-        NavigationSection(
-            navigation = state.navigation,
-            onChange = { voice, warning, volume ->
-                viewModel.onNavigationPrefsChange(voice, warning, volume)
-            },
-        )
-    }
-    item {
         AutoStartSection(
             autoStart = state.autoStart,
             apps = apps,
             onChange = { enabled, delay, pkg ->
                 viewModel.onAutoStartChange(enabled, delay, pkg)
             },
-        )
-    }
-    item {
-        PassengerModeSection(
-            enabled = state.passengerMode,
-            onChange = viewModel::onPassengerModeChange,
         )
     }
     item {

@@ -12,8 +12,6 @@ android {
 
     defaultConfig {
         minSdk = 26
-        // Variante do TomTom SDK (complete/extended) — mesma estrategia do app.
-        missingDimensionStrategy("tomtom-sdk-version", "complete")
     }
 
     buildFeatures {
@@ -47,16 +45,11 @@ dependencies {
     api(libs.androidx.lifecycle.viewmodel.compose)
     api(libs.androidx.activity.compose)
 
-    implementation(libs.maplibre.android.sdk)
-    implementation(libs.tomtom.sdk.init)
-    implementation(libs.tomtom.maps.compose.premium)
     // Mapa onboard de exemplo (assets/sample-map/{map,keystore}.zip no APK).
-    implementation(libs.tomtom.datamanagement.nds.sample.map)
     // SPIKE feat/organic-maps: engine Organic Maps all-in-one (mapa, busca,
     // download de regiao, rota). AAR de terceiros — SDK oficial nao publicado.
     api(libs.organicmaps.sdk)
     api(libs.organicmaps.sdk.location.core)
-    implementation(libs.androidx.documentfile)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
     implementation(libs.kotlinx.coroutines.android)

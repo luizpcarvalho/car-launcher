@@ -25,7 +25,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.carlauncher.AboutUiState
 import app.carlauncher.AboutViewModel
 import app.carlauncher.R
-import app.carlauncher.core.model.MapPackState
 import app.carlauncher.core.ui.components.CarCard
 import app.carlauncher.core.ui.components.CarIconButton
 
@@ -64,9 +63,6 @@ fun AboutScreen(
                 AboutVersionCard(state)
             }
             item {
-                AboutMapPackCard(state.mapPack)
-            }
-            item {
                 AboutLicensesCard()
             }
         }
@@ -79,34 +75,6 @@ private fun AboutVersionCard(state: AboutUiState) {
         Text(
             text = stringResource(R.string.about_version, state.versionName, state.versionCode),
             style = MaterialTheme.typography.titleMedium,
-        )
-    }
-}
-
-@Composable
-private fun AboutMapPackCard(mapPack: MapPackState) {
-    val description =
-        when (mapPack) {
-            is MapPackState.Ready ->
-                stringResource(
-                    R.string.about_map_pack_ready,
-                    mapPack.manifest.regionName,
-                    mapPack.manifest.osmExtractDate,
-                )
-            MapPackState.Missing -> stringResource(R.string.about_map_pack_missing)
-            is MapPackState.Importing -> stringResource(R.string.about_map_pack_working)
-            is MapPackState.Verifying -> stringResource(R.string.about_map_pack_working)
-            is MapPackState.Corrupt -> stringResource(R.string.about_map_pack_corrupt)
-        }
-    CarCard {
-        Text(
-            text = stringResource(R.string.about_map_pack_title),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text(
-            text = description,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(top = 4.dp),
         )
     }
 }
@@ -133,14 +101,10 @@ private fun AboutLicensesCard() {
     }
 }
 
-/** Atribuicoes exigidas pela regra 11 (OSM/ODbL, Protomaps, MapLibre, Valhalla, Ferrostar, fontes). */
+/** Atribuicoes exigidas pela regra 11 (OSM/ODbL, Organic Maps, fontes). */
 private val LICENSES =
     listOf(
         "OpenStreetMap" to "Dados © OpenStreetMap contributors — ODbL 1.0 (openstreetmap.org/copyright)",
-        "Protomaps" to "Estilos basemap derivados — MIT (github.com/protomaps/basemaps)",
-        "MapLibre GL" to "MapLibre Native — BSD-2-Clause (maplibre.org)",
-        "Valhalla" to "Motor de rotas — MIT (github.com/valhalla/valhalla)",
-        "Ferrostar" to "Motor de navegação — MIT (github.com/stadiamaps/ferrostar)",
+        "Organic Maps" to "Mapa, busca e roteamento offline — MIT (github.com/organicmaps/organicmaps)",
         "Noto Sans" to "Fonte de glifos do mapa — SIL Open Font License 1.1",
-        "valhalla-mobile" to "Binding Android do Valhalla — MIT (github.com/rallista/valhalla-mobile)",
     )

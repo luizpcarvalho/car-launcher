@@ -15,8 +15,6 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // TomTom Maps & Navigation SDK (docs.tomtom.com/navigation/android)
-        maven { url = uri("https://repositories.tomtom.com/artifactory/maven") }
     }
 }
 
@@ -33,8 +31,6 @@ include(
     ":feature:dashboard",
     ":feature:media",
     ":feature:map",
-    ":feature:routing",
-    ":feature:search",
     ":feature:navigation",
     ":feature:settings",
 )

@@ -1,5 +1,6 @@
 package app.carlauncher.feature.navigation.ui
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,8 +27,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.carlauncher.core.location.ui.hasLocationPermission
 import app.carlauncher.core.model.LatLon
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.map.organicmaps.OrganicMapsNavStrip
@@ -47,16 +48,28 @@ import app.organicmaps.sdk.MapStyle
 /** Zoom inicial do mini-mapa Organic Maps (nivel de quadra). */
 private const val OM_MINI_ZOOM = 15
 
+/** Posicao e rumo exibidos pelo mini-mapa. */
+data class MiniMapTarget(
+    val position: LatLon?,
+    val bearingDeg: Float?,
+)
+
+/** Callbacks de abertura do mini-mapa (agrupados p/ detekt). */
+data class MiniMapCallbacks(
+    val onOpenMap: () -> Unit,
+    val onOpenNavigate: () -> Unit,
+)
+
 /**
  * Mini-mapa do dashboard com o engine Organic Maps (feat/organic-maps):
  * `MapView` nativo pequeno com gestos, centralizado na posicao atual.
  * Um unico `MapView` por card — ao abrir o mapa em tela cheia este
  * composable sai da arvore e o MapView e liberado.
  *
- * Mesma ergonomia do [MiniMapCard]: botao de tela cheia no canto abre a
- * navegacao quando ha sessao ativa, senao o mapa cheio. A faixa de
- * navegacao (manobra/ETA) e reutilizada — a linha de rota ainda nao e
- * desenhada sobre o mapa Organic Maps (integracao pendente).
+ * Busca de destino, planejamento de rota e turno-a-turno sao os do
+ * [OrganicMapsRoute] — o mesmo estado aparece no mapa em tela cheia.
+ * O botao de tela cheia abre a navegacao quando ha sessao OM ativa,
+ * senao o mapa cheio.
  */
 @Composable
 fun OrganicMapsMiniMapCard(
@@ -64,10 +77,9 @@ fun OrganicMapsMiniMapCard(
     target: MiniMapTarget,
     callbacks: MiniMapCallbacks,
     modifier: Modifier = Modifier,
-    viewModel: MiniMapViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
-    val navState by viewModel.navState.collectAsStateWithLifecycle()
+    val routeState by OrganicMapsRoute.routeState.collectAsStateWithLifecycle()
     val ready by OrganicMapsRuntime.ready.collectAsState()
     val initError by OrganicMapsRuntime.error.collectAsState()
 
@@ -105,14 +117,12 @@ fun OrganicMapsMiniMapCard(
                             darkTheme = darkTheme,
                             position = target.position,
                             onOpenFullscreen = {
-                                if (navState.phase.isActive()) {
+                                if (routeState is OrganicMapsRoute.RouteState.Navigating) {
                                     callbacks.onOpenNavigate()
                                 } else {
                                     callbacks.onOpenMap()
                                 }
                             },
-                            onStopNavigation = viewModel::stopNavigation,
-                            navState = navState,
                         ),
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -126,10 +136,11 @@ private data class OrganicMapsMiniMapInputs(
     val darkTheme: Boolean,
     val position: LatLon?,
     val onOpenFullscreen: () -> Unit,
-    val onStopNavigation: () -> Unit,
-    val navState: app.carlauncher.core.common.navigation.NavigationUiState,
 )
 
+// A checagem de permissao e feita em runtime via hasLocationPermission —
+// o lint nao rastreia o helper entre modulos.
+@SuppressLint("MissingPermission")
 @Composable
 private fun OrganicMapsMiniMapView(
     inputs: OrganicMapsMiniMapInputs,
@@ -164,7 +175,11 @@ private fun OrganicMapsMiniMapView(
     // Localizacao do vehicle: o helper e compartilhado com a tela cheia.
     // start() pede updates ao provider; o modo Follow persistido faz o
     // engine seguir o puck. Para ao sair da arvore.
-    LaunchedEffect(Unit) { sdk.locationHelper.start() }
+    LaunchedEffect(Unit) {
+        if (hasLocationPermission(context)) {
+            sdk.locationHelper.start()
+        }
+    }
     DisposableEffect(Unit) {
         onDispose { sdk.locationHelper.stop() }
     }
@@ -199,7 +214,7 @@ private fun OrganicMapsMiniMapView(
                     .fillMaxWidth()
                     .padding(start = 8.dp, top = 8.dp, end = 56.dp),
         )
-        // Botao de tela cheia no canto superior direito (mesmo do MiniMapCard).
+        // Botao de tela cheia no canto superior direito.
         Surface(
             modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
             shape = MaterialTheme.shapes.small,
@@ -220,10 +235,6 @@ private fun OrganicMapsMiniMapView(
             OrganicMapsTappedPlaceBar(
                 place = tappedPlace,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            )
-            MiniMapInfoStrip(
-                navState = inputs.navState,
-                onStop = inputs.onStopNavigation,
             )
         }
     }

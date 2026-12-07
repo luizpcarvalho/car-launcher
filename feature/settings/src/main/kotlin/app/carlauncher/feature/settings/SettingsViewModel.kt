@@ -44,20 +44,6 @@ data class LocationSettings(
     val simulatedSpeedMps: Float = 10f,
 )
 
-/** Preferencias de roteamento expostas na secao de Configuracoes (Etapa 8). */
-data class RoutingSettings(
-    val avoidTolls: Boolean = false,
-    val avoidUnpaved: Boolean = false,
-)
-
-/** Preferencias de navegacao expostas na secao de Configuracoes (Etapa 10). */
-data class NavigationSettings(
-    val voiceEnabled: Boolean = true,
-    val speedWarning: Boolean = true,
-    /** Volume da voz em % (10–100; Etapa 12, tarefa 12.8). */
-    val voiceVolume: Int = 100,
-)
-
 /** Preferencias de inicio automatico (Etapa 12, tarefa 12.2). */
 data class AutoStartSettings(
     val enabled: Boolean = false,
@@ -77,13 +63,10 @@ data class PersonalizationSettings(
     val iconPackPackage: String = "",
 )
 
-/** Fatia de preferencias simples (localizacao + tema + roteamento + busca + navegacao). */
+/** Fatia de preferencias simples (localizacao + tema + autostart + personalizacao). */
 private data class PrefsSlice(
     val location: LocationSettings,
     val themeMode: AppThemeMode,
-    val routing: RoutingSettings,
-    val passengerMode: Boolean,
-    val navigation: NavigationSettings,
     val autoStart: AutoStartSettings,
     val personalization: PersonalizationSettings,
 )
@@ -94,10 +77,6 @@ data class SettingsUiState(
     val location: LocationSettings = LocationSettings(),
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val trips: List<TripEntity> = emptyList(),
-    val routing: RoutingSettings = RoutingSettings(),
-    /** Modo passageiro: teclado de busca bloqueado mesmo em movimento (Etapa 9). */
-    val passengerMode: Boolean = false,
-    val navigation: NavigationSettings = NavigationSettings(),
     val autoStart: AutoStartSettings = AutoStartSettings(),
     val personalization: PersonalizationSettings = PersonalizationSettings(),
 )
@@ -125,20 +104,6 @@ class SettingsViewModel
                 prefs.location.simulatedSpeedMps,
             ) { mode, path, replaySpeed, simSpeed ->
                 LocationSettings(mode, path, replaySpeed, simSpeed)
-            }
-
-        private val routingSlice =
-            combine(prefs.routing.avoidTolls, prefs.routing.avoidUnpaved) { tolls, unpaved ->
-                RoutingSettings(tolls, unpaved)
-            }
-
-        private val navigationSlice =
-            combine(
-                prefs.navigation.voiceEnabled,
-                prefs.navigation.speedWarningEnabled,
-                prefs.navigation.voiceVolumePercent,
-            ) { voice, warning, volume ->
-                NavigationSettings(voice, warning, volume)
             }
 
         private val autoStartSlice =
@@ -178,12 +143,10 @@ class SettingsViewModel
             combine(
                 locationSettings,
                 prefs.appearance.themeMode,
-                routingSlice,
-                combine(prefs.search.passengerMode, navigationSlice, autoStartSlice) { p, n, a -> Triple(p, n, a) },
+                autoStartSlice,
                 personalizationSlice,
-            ) { location, theme, routing, rest, personalization ->
-                val (passenger, navigation, autoStart) = rest
-                PrefsSlice(location, theme, routing, passenger, navigation, autoStart, personalization)
+            ) { location, theme, autoStart, personalization ->
+                PrefsSlice(location, theme, autoStart, personalization)
             }
 
         /** Apps lancaveis para o seletor de auto-start (Etapa 12). */
@@ -205,9 +168,6 @@ class SettingsViewModel
                     sortMode = mode,
                     location = prefs.location,
                     themeMode = prefs.themeMode,
-                    routing = prefs.routing,
-                    passengerMode = prefs.passengerMode,
-                    navigation = prefs.navigation,
                     autoStart = prefs.autoStart,
                     personalization = prefs.personalization,
                     trips = trips,
@@ -266,20 +226,6 @@ class SettingsViewModel
 
         fun onSimulatedSpeedChange(speedMps: Float) {
             viewModelScope.launch { prefs.location.setSimulatedSpeedMps(speedMps) }
-        }
-
-        fun onRoutingPrefsChange(
-            avoidTolls: Boolean? = null,
-            avoidUnpaved: Boolean? = null,
-        ) {
-            viewModelScope.launch {
-                avoidTolls?.let { prefs.routing.setAvoidTolls(it) }
-                avoidUnpaved?.let { prefs.routing.setAvoidUnpaved(it) }
-            }
-        }
-
-        fun onPassengerModeChange(enabled: Boolean) {
-            viewModelScope.launch { prefs.search.setPassengerMode(enabled) }
         }
 
         fun onThemeModeChange(mode: AppThemeMode) {

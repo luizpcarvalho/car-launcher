@@ -27,7 +27,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.carlauncher.core.model.DashboardCardId
 import app.carlauncher.core.ui.components.CarIconButton
-import app.carlauncher.core.ui.components.QuickRouteCard
 import app.carlauncher.feature.dashboard.DashboardUiState
 import app.carlauncher.feature.dashboard.DashboardViewModel
 import app.carlauncher.feature.dashboard.R
@@ -72,7 +71,6 @@ fun DashboardHomeSection(
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val quickRoute by viewModel.quickRoute.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer =
@@ -113,21 +111,6 @@ fun DashboardHomeSection(
                 )
             }
         }
-        // Rota rapida vinda da busca do mini-mapa: resumo sobre a home.
-        // "Iniciar" liga a navegacao no lugar (overlay), sem trocar de tela.
-        QuickRouteCard(
-            state = quickRoute,
-            onStart = {
-                if (viewModel.startQuickNavigation()) {
-                    viewModel.dismissQuickRoute()
-                }
-            },
-            onDismiss = viewModel::dismissQuickRoute,
-            modifier =
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(12.dp),
-        )
     }
     if (editorOpen) {
         CardEditorDialog(

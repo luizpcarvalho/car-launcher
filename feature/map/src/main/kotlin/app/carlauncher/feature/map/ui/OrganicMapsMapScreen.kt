@@ -1,5 +1,6 @@
 package app.carlauncher.feature.map.ui
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +29,7 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.LifecycleOwner
+import app.carlauncher.core.location.ui.hasLocationPermission
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.map.R
 import app.carlauncher.feature.map.organicmaps.OrganicMapsNavStrip
@@ -119,6 +121,9 @@ fun OrganicMapsMapScreen(
     }
 }
 
+// A checagem de permissao e feita em runtime via hasLocationPermission —
+// o lint nao rastreia o helper entre modulos.
+@SuppressLint("MissingPermission")
 @Composable
 private fun OrganicMapsView(
     lifecycleOwner: LifecycleOwner,
@@ -138,7 +143,12 @@ private fun OrganicMapsView(
 
     // Localizacao: o mini-mapa do card pode ter parado o helper ao sair
     // da arvore; aqui garantimos updates enquanto a tela cheia existe.
-    LaunchedEffect(Unit) { sdk.locationHelper.start() }
+    val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        if (hasLocationPermission(context)) {
+            sdk.locationHelper.start()
+        }
+    }
 
     // MapView com contrato de surface: so attacha quando o host atual e o
     // requester e a surface anterior ja foi destruida (engine tem surface

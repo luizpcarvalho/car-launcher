@@ -7,9 +7,6 @@ import app.carlauncher.core.data.prefs.DistanceUnit
 import app.carlauncher.core.data.prefs.IconPackPreferences
 import app.carlauncher.core.data.prefs.LauncherPreferences
 import app.carlauncher.core.data.prefs.LocationPreferences
-import app.carlauncher.core.data.prefs.NavigationPreferences
-import app.carlauncher.core.data.prefs.RoutingPreferences
-import app.carlauncher.core.data.prefs.SearchPreferences
 import app.carlauncher.core.data.prefs.SpeedUnit
 import app.carlauncher.core.data.prefs.UnitsPreferences
 import app.carlauncher.core.data.prefs.WallpaperPreferences
@@ -31,7 +28,7 @@ import javax.inject.Singleton
 @Singleton
 class SettingsBackup
     @Inject
-    // 11 DataStores de preferencias — agrupar em holder nao agregaria.
+    // DataStores de preferencias — agrupar em holder nao agregaria.
     @Suppress("LongParameterList")
     constructor(
         private val appearance: AppearancePreferences,
@@ -40,9 +37,6 @@ class SettingsBackup
         private val iconPack: IconPackPreferences,
         private val launcher: LauncherPreferences,
         private val location: LocationPreferences,
-        private val navigation: NavigationPreferences,
-        private val routing: RoutingPreferences,
-        private val search: SearchPreferences,
         private val units: UnitsPreferences,
         private val wallpaper: WallpaperPreferences,
     ) {
@@ -84,21 +78,7 @@ class SettingsBackup
                         .put("replayGpxPath", location.replayGpxPath.first() ?: JSONObject.NULL)
                         .put("replaySpeedMultiplier", location.replaySpeedMultiplier.first().toDouble())
                         .put("simulatedSpeedMps", location.simulatedSpeedMps.first().toDouble()),
-                ).put(
-                    "navigation",
-                    JSONObject()
-                        .put("voiceEnabled", navigation.voiceEnabled.first())
-                        .put("speedWarningEnabled", navigation.speedWarningEnabled.first())
-                        .put("voiceVolumePercent", navigation.voiceVolumePercent.first())
-                        .put("resumeWindowSeconds", navigation.resumeWindowSeconds.first())
-                        .put("simulationWarpFactor", navigation.simulationWarpFactor.first()),
-                ).put(
-                    "routing",
-                    JSONObject()
-                        .put("avoidTolls", routing.avoidTolls.first())
-                        .put("avoidUnpaved", routing.avoidUnpaved.first()),
-                ).put("search", JSONObject().put("passengerMode", search.passengerMode.first()))
-                .toString(2)
+                ).toString(2)
         }
 
         /**
@@ -181,22 +161,6 @@ class SettingsBackup
                     .optDouble("simulatedSpeedMps", Double.NaN)
                     .takeIf { !it.isNaN() }
                     ?.let { location.setSimulatedSpeedMps(it.toFloat()) }
-            }
-            root.optJSONObject("navigation")?.let { n ->
-                navigation.setVoiceEnabled(n.optBoolean("voiceEnabled", true))
-                navigation.setSpeedWarningEnabled(n.optBoolean("speedWarningEnabled", true))
-                n
-                    .optInt("voiceVolumePercent", NavigationPreferences.DEFAULT_VOICE_VOLUME)
-                    .let { navigation.setVoiceVolumePercent(it) }
-                navigation.setResumeWindowSeconds(n.optInt("resumeWindowSeconds", 12 * 3600))
-                navigation.setSimulationWarpFactor(n.optInt("simulationWarpFactor", 1))
-            }
-            root.optJSONObject("routing")?.let { r ->
-                routing.setAvoidTolls(r.optBoolean("avoidTolls", false))
-                routing.setAvoidUnpaved(r.optBoolean("avoidUnpaved", false))
-            }
-            root.optJSONObject("search")?.let {
-                search.setPassengerMode(it.optBoolean("passengerMode", false))
             }
         }
 

@@ -3,14 +3,12 @@ package app.carlauncher.feature.dashboard
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.carlauncher.core.data.prefs.DashboardPreferences
-import app.carlauncher.core.data.routing.QuickRouteStore
 import app.carlauncher.core.data.trips.TripRepository
 import app.carlauncher.core.model.DashboardCardId
 import app.carlauncher.core.model.GeoFix
 import app.carlauncher.core.model.GnssLocationSource
 import app.carlauncher.core.model.GpsStatus
 import app.carlauncher.core.model.LatLon
-import app.carlauncher.core.model.QuickRouteUiState
 import app.carlauncher.feature.dashboard.data.TripRecorder
 import app.carlauncher.feature.dashboard.data.WeatherRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -38,13 +36,10 @@ class DashboardViewModel
         private val weatherRepository: WeatherRepository,
         private val tripRecorder: TripRecorder,
         private val tripRepository: TripRepository,
-        private val quickRouteStore: QuickRouteStore,
     ) : ViewModel() {
         private val latestFix = MutableStateFlow<GeoFix?>(null)
         private val nowMs = MutableStateFlow(System.currentTimeMillis())
 
-        /** Rota rapida vinda da busca do mini-mapa (singleton compartilhado). */
-        val quickRoute: StateFlow<QuickRouteUiState> = quickRouteStore.uiState
         private var active = false
         private var tickerJob: Job? = null
         private var weatherJob: Job? = null
@@ -165,13 +160,6 @@ class DashboardViewModel
         /** Restaura cards e ordem padrao (Etapa 13, 13.5). */
         fun resetCards() {
             viewModelScope.launch { dashboardPreferences.resetToDefault() }
-        }
-
-        /** "Iniciar" do card de rota rapida: grava a rota p/ a navegacao. */
-        fun startQuickNavigation(): Boolean = quickRouteStore.startNavigation() != null
-
-        fun dismissQuickRoute() {
-            quickRouteStore.dismiss()
         }
 
         private fun startTicker() {

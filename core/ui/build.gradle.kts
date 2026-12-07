@@ -10,8 +10,6 @@ android {
 
     defaultConfig {
         minSdk = 26
-        // Variante do TomTom SDK (complete/extended) — repassada via feature:map.
-        missingDimensionStrategy("tomtom-sdk-version", "complete")
     }
 
     buildFeatures {

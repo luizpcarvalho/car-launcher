@@ -1,5 +1,35 @@
 # Changelog
 
+## [Unreleased] — branch `feat/organic-maps`
+
+### Removido
+- **Stack de mapas anterior (Etapas 7–10):** TomTom (dados NDS, busca
+  offline), MapLibre (`MapScreen`, `style/`), Valhalla (roteamento,
+  pipeline `places.db`), Ferrostar (navegação turn-by-turn, TTS,
+  serviço em foreground, retomada de sessão) e `feature:search` /
+  `feature:routing`.
+- `MapPackScreen`/`MapPackRepository`, `MapViewModel`, preferências
+  `NavigationPreferences`/`RoutingPreferences`/`SearchPreferences`,
+  `QuickRoute`/`QuickRouteCard` e entidades `SavedPlace`/`RecentPlace`
+  (`CarDatabase` v4, migração `MIGRATION_3_4`).
+- ~19 arquivos scratch de investigação (manifests PMTiles/MBTiles,
+  dumps `ui*.xml`, `tree.json`).
+
+### Adicionado
+- **Organic Maps SDK como único motor de mapas** (ADR 0009): mapa,
+  busca offline, rota e navegação turn-by-turn via
+  `OrganicMapsRuntime`/`OrganicMapsRoute`, regiões offline
+  (`OrganicMapsRegions`), `OrganicMapsMapScreen`,
+  `OrganicMapsRegionsScreen` e `OrganicMapsMiniMapCard`.
+- `ScreenPowerReceiver` mantém GPS/sensores ligados durante a
+  navegação consultando `OrganicMapsRoute.routeState`.
+- Tela "Sobre" cita Organic Maps (MIT) e OSM (ODbL).
+
+### Notas
+- APK offline debug cai de ~551 MB para ~86 MB.
+- Perda conhecida: TTS de manobras e serviço em foreground de
+  navegação (não existem no SDK OM 0.3.1) — reavaliar no carro.
+
 ## [0.14.0] — 2026-12-07 — Etapa 14: Release e campo
 
 ### Adicionado

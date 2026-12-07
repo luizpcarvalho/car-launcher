@@ -1,6 +1,8 @@
 package app.carlauncher.feature.map.organicmaps
 
+import android.annotation.SuppressLint
 import android.content.Context
+import app.carlauncher.core.location.ui.hasLocationPermission
 import app.organicmaps.sdk.downloader.CountryItem
 import app.organicmaps.sdk.downloader.MapManager
 import kotlinx.coroutines.CoroutineScope
@@ -76,6 +78,8 @@ object OrganicMapsRegions {
     @Volatile
     private var currentParentId: String? = null
 
+    // Permissao verificada em runtime via hasLocationPermission.
+    @SuppressLint("MissingPermission")
     @Synchronized
     fun attach(context: Context) {
         if (attached) return
@@ -84,7 +88,9 @@ object OrganicMapsRegions {
         // LocationHelper ativo para a secao "Perto de voce" e para a
         // ordenacao por proximidade do catalogo.
         runCatching {
-            OrganicMapsRuntime.get(context).locationHelper.start()
+            if (hasLocationPermission(context)) {
+                OrganicMapsRuntime.get(context).locationHelper.start()
+            }
         }
         MapManager.nativeSubscribe(storageCallback)
         scope.launch { refresh() }

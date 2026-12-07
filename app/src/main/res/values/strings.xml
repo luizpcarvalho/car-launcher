@@ -8,10 +8,5 @@
     <string name="about_title">Sobre</string>
     <string name="about_back">Voltar</string>
     <string name="about_version">Versão %1$s (build %2$d)</string>
-    <string name="about_map_pack_title">Pacote de mapas offline</string>
-    <string name="about_map_pack_ready">%1$s — dados OSM de %2$s</string>
-    <string name="about_map_pack_missing">Não instalado — importe em Configurações → Mapas</string>
-    <string name="about_map_pack_working">Operação em andamento…</string>
-    <string name="about_map_pack_corrupt">Pacote corrompido — reinstale em Configurações → Mapas</string>
     <string name="about_licenses_title">Atribuições e licenças</string>
 </resources>

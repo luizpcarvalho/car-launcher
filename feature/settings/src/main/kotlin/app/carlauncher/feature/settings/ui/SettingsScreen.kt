@@ -19,7 +19,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -41,7 +40,6 @@ import app.carlauncher.core.ui.components.CarCard
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.settings.LocationSettings
 import app.carlauncher.feature.settings.R
-import app.carlauncher.feature.settings.RoutingSettings
 import app.carlauncher.feature.settings.SettingsViewModel
 
 /**
@@ -361,48 +359,6 @@ private fun <T> LocationDropdown(
                     },
                 )
             }
-        }
-    }
-}
-
-/**
- * Secao de roteamento (Etapa 8, tarefa 8.3): preferências aplicadas a
- * toda requisicao ao motor offline — evitar pedagio e evitar terra.
- */
-@Composable
-internal fun RoutingSection(
-    routing: RoutingSettings,
-    onAvoidTolls: (Boolean) -> Unit,
-    onAvoidUnpaved: (Boolean) -> Unit,
-) {
-    CarCard {
-        Text(
-            text = stringResource(R.string.settings_routing),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = stringResource(R.string.settings_avoid_tolls),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f).padding(end = 8.dp),
-            )
-            Switch(checked = routing.avoidTolls, onCheckedChange = onAvoidTolls)
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = stringResource(R.string.settings_avoid_unpaved),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f).padding(end = 8.dp),
-            )
-            Switch(checked = routing.avoidUnpaved, onCheckedChange = onAvoidUnpaved)
         }
     }
 }

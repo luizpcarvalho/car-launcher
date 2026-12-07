@@ -12,8 +12,6 @@ android {
 
     defaultConfig {
         minSdk = 26
-        // Variante do TomTom SDK (complete/extended) — repassada via feature:map.
-        missingDimensionStrategy("tomtom-sdk-version", "complete")
     }
 
     buildFeatures {
@@ -40,9 +38,7 @@ dependencies {
     api(project(":core:location"))
     api(project(":core:data"))
     api(project(":core:ui"))
-    api(project(":feature:routing"))
     api(project(":feature:map"))
-    implementation(project(":feature:media"))
 
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.ui)
@@ -52,9 +48,6 @@ dependencies {
     api(libs.androidx.lifecycle.runtime.compose)
     api(libs.androidx.lifecycle.viewmodel.compose)
 
-    implementation(libs.ferrostar.core)
-    implementation(libs.maplibre.android.sdk)
-    implementation(libs.okhttp)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
     implementation(libs.kotlinx.coroutines.android)

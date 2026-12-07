@@ -25,8 +25,8 @@
    foi testado em emulador.
 10. **O launcher nunca pode travar a unidade.** Mudanças em ciclo de vida,
     Activity HOME ou serviços exigem teste de recuperação.
-11. **Licenças:** tela "Sobre" deve citar OSM (ODbL), Protomaps, MapLibre,
-    Valhalla, Ferrostar (se usado) e fontes, cada uma com sua licença.
+11. **Licenças:** tela "Sobre" deve citar OSM (ODbL), Organic Maps e
+    fontes, cada uma com sua licença.
 12. **Segurança ao dirigir:** alvos de toque ≥ 56 dp, alto contraste, teclado de
     busca bloqueado acima de ~10 km/h (opção "modo passageiro").
 13. **Decisões em ADR curto** (`docs/adr/NNNN-titulo.md`).

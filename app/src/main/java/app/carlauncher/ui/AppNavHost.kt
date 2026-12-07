@@ -10,14 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import app.carlauncher.feature.launcher.ui.LauncherActions
 import app.carlauncher.feature.launcher.ui.LauncherScreen
-import app.carlauncher.feature.map.ui.MapPackScreen
 import app.carlauncher.feature.media.ui.PlayerScreen
-import app.carlauncher.feature.navigation.ui.NavigationAutoStartHost
-import app.carlauncher.feature.navigation.ui.NavigationResumeHost
-import app.carlauncher.feature.navigation.ui.NavigationScreen
-import app.carlauncher.feature.navigation.ui.NavigationScreenActions
-import app.carlauncher.feature.routing.ui.RoutePlanScreen
-import app.carlauncher.feature.search.ui.SearchScreen
 import app.carlauncher.feature.settings.ui.SettingsScreen
 
 @Composable
@@ -33,7 +26,7 @@ fun AppNavHost(darkTheme: Boolean?) {
                 SettingsScreen(
                     onBack = { navController.popBackStack() },
                     onOpenAbout = { navController.navigate(Routes.ABOUT) },
-                    onOpenMaps = { navController.navigate(Routes.MAPS) },
+                    onOpenMaps = { navController.navigate(Routes.OM_REGIONS) },
                 )
             }
             composable(Routes.ABOUT) {
@@ -57,44 +50,8 @@ fun AppNavHost(darkTheme: Boolean?) {
                 app.carlauncher.feature.map.ui
                     .OrganicMapsRegionsScreen(onBack = { navController.popBackStack() })
             }
-            composable(
-                route = Routes.SEARCH,
-                arguments = Routes.SEARCH_ARGUMENTS,
-            ) {
-                SearchScreen(
-                    onBack = { navController.popBackStack() },
-                    onGoToRoutePlan = { navController.navigate(Routes.ROUTE_PLAN) },
-                )
-            }
-            composable(Routes.ROUTE_PLAN) {
-                RoutePlanScreen(
-                    darkTheme = isDark,
-                    onBack = { navController.popBackStack() },
-                    onNavigate = { navController.navigate(Routes.NAVIGATE) },
-                )
-            }
-            composable(Routes.NAVIGATE) {
-                NavigationScreen(
-                    darkTheme = isDark,
-                    actions =
-                        NavigationScreenActions(
-                            onBack = { navController.popBackStack() },
-                        ),
-                )
-            }
-            composable(Routes.MAPS) {
-                MapPackScreen(
-                    onBack = { navController.popBackStack() },
-                )
-            }
         }
     }
-
-    // Etapa 10 (10.10): oferece retomada de sessao de navegacao na HOME.
-    NavigationResumeHost(onNavigate = { navController.navigate(Routes.NAVIGATE) })
-    // Inicio de navegacao "no lugar": pedidos vindos dos mapas nao trocam
-    // de tela — a orientacao aparece como overlay onde o usuario estiver.
-    NavigationAutoStartHost()
 }
 
 private fun androidx.navigation.NavGraphBuilder.homeRoute(
@@ -109,8 +66,9 @@ private fun androidx.navigation.NavGraphBuilder.homeRoute(
                     onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                     onOpenPlayer = { navController.navigate(Routes.PLAYER) },
                     onOpenMap = { navController.navigate(Routes.MAP) },
-                    onOpenNavigate = { navController.navigate(Routes.NAVIGATE) },
-                    onOpenSearch = { navController.navigate(Routes.search()) },
+                    // Busca e navegacao vivem dentro do mapa Organic Maps.
+                    onOpenNavigate = { navController.navigate(Routes.MAP) },
+                    onOpenSearch = { navController.navigate(Routes.MAP) },
                 ),
         )
     }

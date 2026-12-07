@@ -33,27 +33,28 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.LifecycleOwner
+import app.carlauncher.feature.map.organicmaps.OrganicMapsRoute
+import app.carlauncher.feature.map.organicmaps.OrganicMapsRouteBar
 import app.carlauncher.feature.map.organicmaps.OrganicMapsRuntime
+import app.carlauncher.feature.map.organicmaps.OrganicMapsSearchBar
 import app.carlauncher.feature.map.organicmaps.OrganicMapsSurface
 import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.MapRenderingListener
 import app.organicmaps.sdk.MapStyle
 import app.organicmaps.sdk.PlacePageActivationListener
-import app.organicmaps.sdk.Router
 import app.organicmaps.sdk.bookmarks.data.MapObject
 import app.organicmaps.sdk.downloader.MapManager
-import app.organicmaps.sdk.routing.RoutingController
 import app.organicmaps.sdk.search.MapSearchListener
 import app.organicmaps.sdk.search.SearchEngine
-import app.organicmaps.sdk.search.SearchListener
-import app.organicmaps.sdk.search.SearchResult
 import app.organicmaps.sdk.widget.placepage.PlacePageData
 import app.organicmaps.sdk.Map as OMMap
 
 /**
- * SPIKE (feat/organic-maps): mapa Organic Maps SDK all-in-one — render,
- * busca offline, download de regiao e rota veicular, tudo do mesmo engine.
- * UI minima em Compose sobre o MapView nativo (SurfaceView).
+ * Tela cheia do Organic Maps (feat/organic-maps): mapa, busca de destino
+ * e rota compartilham o coordenador process-wide [OrganicMapsRoute] —
+ * o mesmo estado do card do dashboard (rota planejada na home continua
+ * aqui e vice-versa). A secao de download de regioes e ferramenta de
+ * spike/dev.
  */
 @Composable
 fun OrganicMapsMapScreen() {
@@ -63,7 +64,10 @@ fun OrganicMapsMapScreen() {
     val ready by OrganicMapsRuntime.ready.collectAsState()
     val initError by OrganicMapsRuntime.error.collectAsState()
 
-    LaunchedEffect(Unit) { OrganicMapsRuntime.initialize(context) }
+    LaunchedEffect(Unit) {
+        OrganicMapsRuntime.initialize(context)
+        OrganicMapsRoute.attach(context)
+    }
 
     val ui = remember { OrganicMapsUiState() }
 
@@ -161,70 +165,26 @@ private fun OrganicMapsPanel(
                     .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            PlaceSearchSection(context = context, ui = ui)
-            RouteSection(ui = ui)
+            // Busca de destino + rota: estado compartilhado com o card.
+            OrganicMapsSearchBar(modifier = Modifier.fillMaxWidth())
+            OrganicMapsRouteBar(modifier = Modifier.fillMaxWidth())
+            TappedPlaceSection(ui = ui)
             RegionDownloadSection(context = context, ui = ui)
         }
     }
 }
 
+/** Lugar aberto pelo toque no mapa (place page): vira destino de rota. */
 @Composable
-private fun PlaceSearchSection(
-    context: Context,
-    ui: OrganicMapsUiState,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Buscar lugar", style = MaterialTheme.typography.titleSmall)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
-                value = ui.placeQuery,
-                onValueChange = { ui.placeQuery = it },
-                modifier = Modifier.weight(1f),
-                singleLine = true,
-                placeholder = { Text("Endereço ou POI") },
-            )
-            Button(onClick = { ui.searchPlaces(context) }) { Text("Buscar") }
-        }
-        ui.status?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-        if (ui.placeResults.isNotEmpty()) {
-            LazyColumn(modifier = Modifier.heightIn(max = 140.dp)) {
-                items(ui.placeResults) { (index, result) ->
-                    TextButton(
-                        onClick = { SearchEngine.INSTANCE.showResult(index) },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(
-                            result.getTitle(context),
-                            modifier = Modifier.fillMaxWidth(),
-                            maxLines = 1,
-                        )
-                    }
-                }
-            }
-        }
-
-        ui.selectedPlace?.let { place ->
-            Text(
-                "Selecionado: ${place.title ?: place.name}",
-                style = MaterialTheme.typography.bodySmall,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { ui.useAsOrigin(place) }) { Text("Origem") }
-                Button(onClick = { ui.useAsDestination(place) }) { Text("Destino") }
-            }
-        }
-    }
-}
-
-@Composable
-private fun RouteSection(ui: OrganicMapsUiState) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(
-            onClick = { ui.buildRoute() },
-            enabled = ui.origin != null && ui.destination != null,
-        ) { Text("Traçar rota") }
-        if (ui.routeBuilt) {
-            Button(onClick = { ui.startNavigation() }) { Text("Navegar") }
+private fun TappedPlaceSection(ui: OrganicMapsUiState) {
+    val place = ui.selectedPlace ?: return
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            "Lugar: ${place.title}",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Button(onClick = { OrganicMapsRoute.selectDestination(place) }) {
+            Text("Definir como destino")
         }
     }
 }
@@ -270,7 +230,11 @@ private fun RegionDownloadSection(
     }
 }
 
-/** Registra listeners de busca, lugar, roteamento e storage do SDK. */
+/**
+ * Registra os listeners de lugar (toque no mapa), busca de regioes e
+ * storage do SDK. Busca de lugares e rota NAO sao registrados aqui:
+ * pertencem ao [OrganicMapsRoute], attachado no `LaunchedEffect` da tela.
+ */
 @Composable
 private fun OrganicMapsListeners(
     sdk: app.organicmaps.sdk.OrganicMaps,
@@ -278,40 +242,28 @@ private fun OrganicMapsListeners(
 ) {
     DisposableEffect(sdk) {
         val engine = SearchEngine.INSTANCE
-        val routing = RoutingController.get()
 
-        engine.addListener(ui.searchListener)
         engine.addMapListener(ui.mapSearchListener)
         Framework.nativePlacePageActivationListener(ui.placePageListener)
-        routing.attach(ui.routingContainer)
         ui.storageSlot = MapManager.nativeSubscribe(ui.storageCallback)
 
         onDispose {
-            engine.removeListener(ui.searchListener)
             engine.removeMapListener(ui.mapSearchListener)
-            engine.cancel()
             Framework.nativeRemovePlacePageActivationListener(ui.placePageListener)
-            routing.detach()
             MapManager.nativeUnsubscribe(ui.storageSlot)
             ui.storageSlot = -1
         }
     }
 }
 
-/** Estado mutavel da tela spike; callbacks nativos escrevem direto nele. */
+/** Estado mutavel da tela; callbacks nativos escrevem direto nele. */
 private class OrganicMapsUiState {
-    var placeQuery by mutableStateOf("")
     var regionQuery by mutableStateOf("")
     var status by mutableStateOf<String?>(null)
-    var placeResults by mutableStateOf<List<Pair<Int, SearchResult>>>(emptyList())
     var regionResults by mutableStateOf<List<MapSearchListener.Result>>(emptyList())
     var selectedPlace by mutableStateOf<MapObject?>(null)
-    var origin by mutableStateOf<MapObject?>(null)
-    var destination by mutableStateOf<MapObject?>(null)
-    var routeBuilt by mutableStateOf(false)
     var storageSlot by mutableStateOf(-1)
 
-    private var placeRequest = -1L
     private var regionRequest = -1L
 
     val renderingListener =
@@ -326,26 +278,6 @@ private class OrganicMapsUiState {
     val unsupportedGraphics =
         OMMap.CallbackUnsupported {
             status = "GPU sem suporte ao renderer do Organic Maps"
-        }
-
-    val searchListener =
-        object : SearchListener {
-            override fun onResultsUpdate(
-                results: Array<SearchResult>,
-                timestamp: Long,
-            ) {
-                if (timestamp != placeRequest) return
-                placeResults =
-                    results.mapIndexedNotNull { index, result ->
-                        if (result.type == SearchResult.TYPE_RESULT) index to result else null
-                    }
-            }
-
-            override fun onResultsEnd(timestamp: Long) {
-                if (timestamp == placeRequest) {
-                    status = "${placeResults.size} resultado(s)"
-                }
-            }
         }
 
     val mapSearchListener =
@@ -370,36 +302,6 @@ private class OrganicMapsUiState {
             }
         }
 
-    val routingContainer =
-        object : RoutingController.Container {
-            override fun onBuiltRoute() {
-                routeBuilt = true
-                status = "Rota traçada"
-            }
-
-            override fun onCommonBuildError(
-                errorCode: Int,
-                missingMaps: Array<String>,
-            ) {
-                routeBuilt = false
-                status =
-                    if (missingMaps.isNotEmpty()) {
-                        "Faltam mapas: ${missingMaps.joinToString()}"
-                    } else {
-                        "Falha ao traçar rota ($errorCode)"
-                    }
-            }
-
-            override fun onPlanningCancelled() {
-                routeBuilt = false
-            }
-
-            override fun onStartRouteBuilding() {
-                routeBuilt = false
-                status = "Traçando rota..."
-            }
-        }
-
     val storageCallback =
         object : MapManager.StorageCallback {
             override fun onStatusChanged(data: List<MapManager.StorageCallbackData>) {
@@ -416,15 +318,6 @@ private class OrganicMapsUiState {
                 }
             }
         }
-
-    fun searchPlaces(context: Context) {
-        placeResults = emptyList()
-        placeRequest = System.nanoTime()
-        status = "Buscando..."
-        if (!SearchEngine.INSTANCE.search(context, placeQuery, false, placeRequest, false, 0.0, 0.0)) {
-            status = "Busca não iniciada"
-        }
-    }
 
     fun searchRegions(context: Context) {
         regionResults = emptyList()
@@ -447,27 +340,4 @@ private class OrganicMapsUiState {
     fun downloadWorld() = downloadRegion("World")
 
     fun downloadBrazilRN() = downloadRegion("Brazil_Rio Grande do Norte")
-
-    fun useAsOrigin(place: MapObject) {
-        origin = place
-        routeBuilt = false
-    }
-
-    fun useAsDestination(place: MapObject) {
-        destination = place
-        routeBuilt = false
-    }
-
-    fun buildRoute() {
-        val from = origin
-        val to = destination
-        if (from == null || to == null) return
-        routeBuilt = false
-        status = "Preparando rota..."
-        RoutingController.get().prepare(from, to, Router.Vehicle)
-    }
-
-    fun startNavigation() {
-        RoutingController.get().start()
-    }
 }

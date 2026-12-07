@@ -1,0 +1,305 @@
+package app.carlauncher.feature.map.organicmaps
+
+import android.content.Context
+import app.organicmaps.sdk.OrganicMaps
+import app.organicmaps.sdk.Router
+import app.organicmaps.sdk.bookmarks.data.MapObject
+import app.organicmaps.sdk.routing.RoutingController
+import app.organicmaps.sdk.search.SearchEngine
+import app.organicmaps.sdk.search.SearchListener
+import app.organicmaps.sdk.search.SearchResult
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import timber.log.Timber
+
+/**
+ * Coordenador process-wide de busca e rota do Organic Maps.
+ *
+ * `SearchEngine` e `RoutingController` sao singletons do SDK: os hosts
+ * (card do dashboard, tela cheia) nao podem cada um ter container e
+ * listener proprios sem se atropelarem. Este objeto registra UM listener
+ * de busca e UM [RoutingController.Container] +
+ * [RoutingController.NavigationStateListener] na primeira chamada de
+ * [attach] e os traduz em [StateFlow]s observados pela UI.
+ *
+ * Regras de produto:
+ * - a origem da rota e SEMPRE a seta de localizacao
+ *   ([LocationHelper.getMyPosition], tipo `MY_POSITION` — o engine
+ *   mantem o ponto grudado no puck);
+ * - o destino vem da busca ([selectResult]) ou de um lugar tocado no
+ *   mapa ([selectDestination]).
+ */
+object OrganicMapsRoute {
+    /** Lugar escolhivel como destino de rota. */
+    data class Place(
+        val title: String,
+        val subtitle: String,
+        val lat: Double,
+        val lon: Double,
+    )
+
+    /** Estado da rota planejada/navegada, derivado dos callbacks nativos. */
+    sealed interface RouteState {
+        data object Idle : RouteState
+
+        data object Building : RouteState
+
+        data class Ready(
+            val destination: String,
+            val distanceLabel: String?,
+            val timeS: Int?,
+        ) : RouteState
+
+        data object Navigating : RouteState
+
+        data class Failed(
+            val reason: Reason,
+            val errorCode: Int = 0,
+            val missingMaps: List<String> = emptyList(),
+        ) : RouteState {
+            enum class Reason { NO_GPS, BUILD_ERROR, MISSING_MAPS }
+        }
+    }
+
+    private val mutableResults = MutableStateFlow<List<Place>>(emptyList())
+    val results: StateFlow<List<Place>> = mutableResults.asStateFlow()
+
+    private val mutableSearching = MutableStateFlow(false)
+    val searching: StateFlow<Boolean> = mutableSearching.asStateFlow()
+
+    private val mutableRouteState = MutableStateFlow<RouteState>(RouteState.Idle)
+    val routeState: StateFlow<RouteState> = mutableRouteState.asStateFlow()
+
+    private val mutableDestination = MutableStateFlow<Place?>(null)
+    val destination: StateFlow<Place?> = mutableDestination.asStateFlow()
+
+    @Volatile
+    private var attached = false
+
+    @Volatile
+    private var appContext: Context? = null
+
+    @Volatile
+    private var sdk: OrganicMaps? = null
+
+    // Identificador do request de busca ativo; callbacks de requests
+    // antigos (timestamp diferente) sao ignorados.
+    @Volatile
+    private var activeRequest = 0L
+
+    /**
+     * Registra os listeners process-wide. Idempotente — chamado por cada
+     * host ao entrar na arvore; o ultimo `attach` do RoutingController
+     * venceria, entao nunca destacamos.
+     */
+    @Synchronized
+    fun attach(context: Context) {
+        if (attached) return
+        attached = true
+        appContext = context.applicationContext
+        sdk = OrganicMapsRuntime.get(context)
+        SearchEngine.INSTANCE.addListener(searchListener)
+        RoutingController.get().apply {
+            attach(routingContainer)
+            addNavigationStateListener(navigationListener)
+        }
+        Timber.d("OM route coordinator attached")
+    }
+
+    /** Busca offline de lugares; resultados chegam em [results]. */
+    fun search(
+        context: Context,
+        query: String,
+    ) {
+        val q = query.trim()
+        if (q.isEmpty()) {
+            clearSearch()
+            return
+        }
+        val location = sdk?.locationHelper?.savedLocation
+        val timestamp = System.nanoTime()
+        activeRequest = timestamp
+        mutableSearching.value = true
+        val started =
+            SearchEngine.INSTANCE.search(
+                context,
+                q,
+                false,
+                timestamp,
+                location != null,
+                location?.latitude ?: 0.0,
+                location?.longitude ?: 0.0,
+            )
+        if (!started) {
+            activeRequest = 0L
+            mutableSearching.value = false
+            mutableResults.value = emptyList()
+        }
+    }
+
+    /** Invalida requests pendentes e limpa a lista de resultados. */
+    fun clearSearch() {
+        activeRequest = 0L
+        mutableSearching.value = false
+        mutableResults.value = emptyList()
+    }
+
+    /** Resultado de busca vira destino; a origem e sempre a seta. */
+    fun selectResult(place: Place) {
+        selectDestination(place)
+    }
+
+    /** Lugar vindo do place page do mapa (toque no mapa). */
+    fun selectDestination(mapObject: MapObject) {
+        selectDestination(
+            Place(
+                title = mapObject.title.orEmpty(),
+                subtitle = mapObject.subtitle.orEmpty(),
+                lat = mapObject.lat,
+                lon = mapObject.lon,
+            ),
+        )
+    }
+
+    /**
+     * Planeja rota veicular de "minha posicao" (seta) ate [place].
+     * Constroi assincronamente; o resultado chega via [routeState].
+     */
+    fun selectDestination(place: Place) {
+        val om = sdk ?: return
+        val origin = myPosition(om)
+        if (origin == null) {
+            Timber.w("OM route: sem fix de GPS para origem")
+            mutableRouteState.value =
+                RouteState.Failed(RouteState.Failed.Reason.NO_GPS)
+            return
+        }
+        val destination =
+            MapObject.createMapObject(
+                MapObject.POI,
+                place.title,
+                place.subtitle,
+                place.lat,
+                place.lon,
+            )
+        activeRequest = 0L
+        mutableResults.value = emptyList()
+        mutableDestination.value = place
+        mutableRouteState.value = RouteState.Building
+        RoutingController.get().prepare(origin, destination, Router.Vehicle)
+    }
+
+    /** Inicia a navegacao sobre a rota ja construida ([RouteState.Ready]). */
+    fun startNavigation() {
+        RoutingController.get().start()
+    }
+
+    /** Cancela planejamento ou navegacao e volta ao estado inicial. */
+    fun clearRoute() {
+        RoutingController.get().cancel()
+        mutableDestination.value = null
+        mutableRouteState.value = RouteState.Idle
+    }
+
+    // ------------------------------------------------------------------
+
+    /**
+     * Ponto de origem: o MapObject `MY_POSITION` do helper (segue o puck)
+     * ou, sem fix ativo, um MY_POSITION montado do ultimo local salvo.
+     */
+    private fun myPosition(sdk: OrganicMaps): MapObject? {
+        val helper = sdk.locationHelper
+        return helper.getMyPosition()
+            ?: helper.savedLocation?.let { location ->
+                MapObject.createMapObject(
+                    MapObject.MY_POSITION,
+                    "",
+                    "",
+                    location.latitude,
+                    location.longitude,
+                )
+            }
+    }
+
+    private val searchListener =
+        object : SearchListener {
+            override fun onResultsUpdate(
+                results: Array<SearchResult>,
+                timestamp: Long,
+            ) {
+                if (timestamp != activeRequest) return
+                mutableResults.value =
+                    results.mapNotNull { result ->
+                        if (result.type != SearchResult.TYPE_RESULT) return@mapNotNull null
+                        val context = appContext ?: return@mapNotNull null
+                        Place(
+                            title = result.getTitle(context),
+                            subtitle = result.description?.region.orEmpty(),
+                            lat = result.lat,
+                            lon = result.lon,
+                        )
+                    }
+            }
+
+            override fun onResultsEnd(timestamp: Long) {
+                if (timestamp == activeRequest) mutableSearching.value = false
+            }
+        }
+
+    private val routingContainer =
+        object : RoutingController.Container {
+            override fun onStartRouteBuilding() {
+                mutableRouteState.value = RouteState.Building
+            }
+
+            override fun onBuiltRoute() {
+                val info = RoutingController.get().cachedRoutingInfo
+                mutableRouteState.value =
+                    RouteState.Ready(
+                        destination = mutableDestination.value?.title.orEmpty(),
+                        distanceLabel =
+                            appContext?.let { info?.distToTarget?.toString(it) },
+                        timeS = info?.totalTimeInSeconds?.takeIf { it > 0 },
+                    )
+            }
+
+            override fun onCommonBuildError(
+                errorCode: Int,
+                missingMaps: Array<String>,
+            ) {
+                mutableRouteState.value =
+                    if (missingMaps.isNotEmpty()) {
+                        RouteState.Failed(
+                            RouteState.Failed.Reason.MISSING_MAPS,
+                            errorCode,
+                            missingMaps.toList(),
+                        )
+                    } else {
+                        RouteState.Failed(RouteState.Failed.Reason.BUILD_ERROR, errorCode)
+                    }
+            }
+
+            override fun onPlanningCancelled() {
+                // cancel() de uma rota nova dispara isto antes do novo
+                // prepare; so limpamos se nao ha planejamento em curso.
+                if (!RoutingController.get().isPlanning()) {
+                    mutableDestination.value = null
+                    mutableRouteState.value = RouteState.Idle
+                }
+            }
+        }
+
+    private val navigationListener =
+        RoutingController.NavigationStateListener { active ->
+            mutableRouteState.value =
+                when {
+                    active -> RouteState.Navigating
+                    RoutingController.get().isPlanning() -> RouteState.Building
+                    else -> {
+                        mutableDestination.value = null
+                        RouteState.Idle
+                    }
+                }
+        }
+}

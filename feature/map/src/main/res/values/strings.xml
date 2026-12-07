@@ -44,4 +44,19 @@
     <string name="inline_search_start_route">Iniciar rota</string>
     <string name="map_search_toggle">Buscar local</string>
     <string name="map_nav_stop">Encerrar navegação</string>
+
+    <!-- Organic Maps: busca de destino e rota (card + tela cheia) -->
+    <string name="om_search_open">Buscar local</string>
+    <string name="om_search_hint">Buscar destino…</string>
+    <string name="om_search_close">Fechar busca</string>
+    <string name="om_searching">Buscando…</string>
+    <string name="om_route_building">Traçando rota…</string>
+    <string name="om_route_ready">Rota pronta</string>
+    <string name="om_route_navigate">Navegar</string>
+    <string name="om_route_navigating">Navegação em andamento</string>
+    <string name="om_route_end">Encerrar</string>
+    <string name="om_route_clear">Limpar rota</string>
+    <string name="om_route_failed_no_gps">Aguardando sinal de GPS para traçar a rota</string>
+    <string name="om_route_failed_maps">Faltam mapas para traçar a rota: %1$s</string>
+    <string name="om_route_failed_generic">Não foi possível traçar a rota</string>
 </resources>

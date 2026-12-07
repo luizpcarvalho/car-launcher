@@ -1,7 +1,9 @@
 package app.carlauncher.feature.navigation.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -28,7 +30,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.carlauncher.core.model.LatLon
 import app.carlauncher.core.ui.components.CarIconButton
+import app.carlauncher.feature.map.organicmaps.OrganicMapsRoute
+import app.carlauncher.feature.map.organicmaps.OrganicMapsRouteBar
 import app.carlauncher.feature.map.organicmaps.OrganicMapsRuntime
+import app.carlauncher.feature.map.organicmaps.OrganicMapsSearchBar
 import app.carlauncher.feature.map.organicmaps.OrganicMapsSurface
 import app.carlauncher.feature.navigation.R
 import app.organicmaps.sdk.Framework
@@ -63,7 +68,10 @@ fun OrganicMapsMiniMapCard(
     val ready by OrganicMapsRuntime.ready.collectAsState()
     val initError by OrganicMapsRuntime.error.collectAsState()
 
-    LaunchedEffect(Unit) { OrganicMapsRuntime.initialize(context) }
+    LaunchedEffect(Unit) {
+        OrganicMapsRuntime.initialize(context)
+        OrganicMapsRoute.attach(context)
+    }
 
     Surface(modifier = modifier) {
         when {
@@ -175,6 +183,15 @@ private fun OrganicMapsMiniMapView(
                 )
             }
         }
+        // Busca de destino no topo; selecionar um resultado ja traca a
+        // rota com origem na seta de localizacao (ver OrganicMapsRoute).
+        OrganicMapsSearchBar(
+            modifier =
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .padding(start = 8.dp, top = 8.dp, end = 56.dp),
+        )
         // Botao de tela cheia no canto superior direito (mesmo do MiniMapCard).
         Surface(
             modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
@@ -189,11 +206,13 @@ private fun OrganicMapsMiniMapView(
                 )
             }
         }
-        MiniMapInfoStrip(
-            navState = inputs.navState,
-            onStop = inputs.onStopNavigation,
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
+        Column(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+            OrganicMapsRouteBar(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+            MiniMapInfoStrip(
+                navState = inputs.navState,
+                onStop = inputs.onStopNavigation,
+            )
+        }
     }
 }
 

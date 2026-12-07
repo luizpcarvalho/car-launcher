@@ -28,10 +28,15 @@ object OrganicMapsRuntime {
         sdk?.let { return it }
         val app = context.applicationContext
         val info =
-            app.packageManager.getPackageInfo(
-                app.packageName,
-                PackageManager.PackageInfoFlags.of(0),
-            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                app.packageManager.getPackageInfo(
+                    app.packageName,
+                    PackageManager.PackageInfoFlags.of(0),
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                app.packageManager.getPackageInfo(app.packageName, 0)
+            }
         val versionCode =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 info.longVersionCode

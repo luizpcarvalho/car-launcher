@@ -256,6 +256,11 @@ private fun RegionDownloadSection(
                 placeholder = { Text("Ex.: Brazil") },
             )
             Button(onClick = { ui.searchRegions(context) }) { Text("Buscar") }
+            // SPIKE: testes diretos do downloader.
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { ui.downloadWorld() }) { Text("World") }
+                TextButton(onClick = { ui.downloadBrazilRN() }) { Text("RN") }
+            }
         }
         if (ui.regionResults.isNotEmpty()) {
             LazyColumn(modifier = Modifier.heightIn(max = 120.dp)) {
@@ -447,6 +452,12 @@ private class OrganicMapsUiState {
                 "Sem espaço para download"
             }
     }
+
+    // SPIKE: bypass do searchMaps (catalogo pode exigir world map) — baixa
+    // direto por countryId do countries.json para validar o downloader.
+    fun downloadWorld() = downloadRegion("World")
+
+    fun downloadBrazilRN() = downloadRegion("Brazil_Rio_Grande_do_Norte")
 
     fun useAsOrigin(place: MapObject) {
         origin = place

@@ -24,19 +24,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.carlauncher.core.model.LatLon
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.map.organicmaps.OrganicMapsRuntime
+import app.carlauncher.feature.map.organicmaps.OrganicMapsSurface
 import app.carlauncher.feature.navigation.R
 import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.Map
-import app.organicmaps.sdk.MapController
 import app.organicmaps.sdk.MapRenderingListener
 import app.organicmaps.sdk.MapStyle
-import app.organicmaps.sdk.MapView
 
 /** Zoom inicial do mini-mapa Organic Maps (nivel de quadra). */
 private const val OM_MINI_ZOOM = 15
@@ -161,9 +159,10 @@ private fun OrganicMapsMiniMapView(
     }
 
     Box(modifier = modifier) {
-        OrganicMapsSurfaceView(
-            sdk = sdk,
+        OrganicMapsSurface(
             lifecycleOwner = lifecycleOwner,
+            hostId = "minimap",
+            renderingListener = rememberOmNoopRenderingListener(),
             onUnsupported = { unsupported = true },
             modifier = Modifier.fillMaxSize(),
         )
@@ -198,49 +197,14 @@ private fun OrganicMapsMiniMapView(
     }
 }
 
-/**
- * `MapView` + `MapController` do Organic Maps. O controller precisa ser
- * criado antes da view anexar a janela e registrado como lifecycle
- * observer; e removido no dispose.
- */
 @Composable
-private fun OrganicMapsSurfaceView(
-    sdk: app.organicmaps.sdk.OrganicMaps,
-    lifecycleOwner: androidx.lifecycle.LifecycleOwner,
-    onUnsupported: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val context = LocalContext.current
-    val controllerHolder = remember { arrayOfNulls<MapController>(1) }
+private fun rememberOmNoopRenderingListener(): MapRenderingListener =
+    remember {
+        object : MapRenderingListener {
+            override fun onRenderingCreated() = Unit
 
-    DisposableEffect(lifecycleOwner) {
-        onDispose {
-            controllerHolder[0]?.let { lifecycleOwner.lifecycle.removeObserver(it) }
-            controllerHolder[0] = null
+            override fun onRenderingRestored() = Unit
+
+            override fun onRenderingInitializationFinished() = Unit
         }
     }
-
-    AndroidView(
-        modifier = modifier,
-        factory = { ctx ->
-            val view = MapView(ctx)
-            val controller =
-                MapController(
-                    view,
-                    sdk.locationHelper,
-                    object : MapRenderingListener {
-                        override fun onRenderingCreated() = Unit
-
-                        override fun onRenderingRestored() = Unit
-
-                        override fun onRenderingInitializationFinished() = Unit
-                    },
-                    Map.CallbackUnsupported { onUnsupported() },
-                    false,
-                )
-            lifecycleOwner.lifecycle.addObserver(controller)
-            controllerHolder[0] = controller
-            view
-        },
-    )
-}

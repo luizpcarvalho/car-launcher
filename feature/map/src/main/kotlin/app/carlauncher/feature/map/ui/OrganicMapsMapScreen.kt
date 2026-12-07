@@ -32,11 +32,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.LifecycleOwner
 import app.carlauncher.feature.map.organicmaps.OrganicMapsRuntime
+import app.carlauncher.feature.map.organicmaps.OrganicMapsSurface
 import app.organicmaps.sdk.Framework
-import app.organicmaps.sdk.MapController
 import app.organicmaps.sdk.MapRenderingListener
 import app.organicmaps.sdk.MapStyle
 import app.organicmaps.sdk.PlacePageActivationListener
@@ -119,28 +118,14 @@ private fun OrganicMapsView(
     // da arvore; aqui garantimos updates enquanto a tela cheia existe.
     LaunchedEffect(Unit) { sdk.locationHelper.start() }
 
-    val controllerHolder = remember { arrayOfNulls<MapController>(1) }
-
-    AndroidView(
-        factory = { ctx ->
-            val view = app.organicmaps.sdk.MapView(ctx)
-            // MapController precisa existir antes da view ser anexada a janela.
-            val controller =
-                MapController(
-                    view,
-                    sdk.locationHelper,
-                    ui.renderingListener,
-                    ui.unsupportedGraphics,
-                    false,
-                )
-            lifecycleOwner.lifecycle.addObserver(controller)
-            controllerHolder[0] = controller
-            view
-        },
-        onRelease = {
-            controllerHolder[0]?.let { lifecycleOwner.lifecycle.removeObserver(it) }
-            controllerHolder[0] = null
-        },
+    // MapView com contrato de surface: so attacha quando o host atual e o
+    // requester e a surface anterior ja foi destruida (engine tem surface
+    // unica — evita a corrida card <-> tela cheia).
+    OrganicMapsSurface(
+        lifecycleOwner = lifecycleOwner,
+        hostId = "map",
+        renderingListener = ui.renderingListener,
+        onUnsupported = { ui.unsupportedGraphics.report() },
         modifier = Modifier.fillMaxSize(),
     )
 

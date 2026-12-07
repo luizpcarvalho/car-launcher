@@ -67,4 +67,20 @@
     <string name="om_map_unsupported">GPU sem suporte ao renderer do Organic Maps</string>
     <string name="om_map_tapped_place">Lugar: %1$s</string>
     <string name="om_map_set_destination">Definir como destino</string>
+
+    <!-- Organic Maps: regioes offline (download/exclusao) -->
+    <string name="om_regions_title">Regiões do mapa</string>
+    <string name="om_regions_open">Regiões do mapa</string>
+    <string name="om_regions_near_me">Perto de você</string>
+    <string name="om_regions_downloaded">Baixadas</string>
+    <string name="om_regions_available">Disponíveis</string>
+    <string name="om_regions_download">Baixar</string>
+    <string name="om_regions_update">Atualizar</string>
+    <string name="om_regions_retry">Tentar novamente</string>
+    <string name="om_regions_cancel">Cancelar</string>
+    <string name="om_regions_delete">Excluir</string>
+    <string name="om_regions_downloading">Baixando… %1$d%%</string>
+    <string name="om_regions_queued">Na fila…</string>
+    <string name="om_regions_failed">Falha no download</string>
+    <string name="om_regions_empty">Nada neste nível</string>
 </resources>

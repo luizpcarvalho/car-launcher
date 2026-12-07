@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -48,7 +49,10 @@ import app.organicmaps.sdk.Map as OMMap
  * rota e turno-a-turno durante a navegacao.
  */
 @Composable
-fun OrganicMapsMapScreen(onBack: () -> Unit) {
+fun OrganicMapsMapScreen(
+    onBack: () -> Unit,
+    onOpenRegions: () -> Unit = {},
+) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val sdk = remember { OrganicMapsRuntime.get(context) }
@@ -98,6 +102,17 @@ fun OrganicMapsMapScreen(onBack: () -> Unit) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = stringResource(R.string.om_map_back),
+                modifier = Modifier.size(24.dp),
+            )
+        }
+
+        CarIconButton(
+            onClick = onOpenRegions,
+            modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Default.Map,
+                contentDescription = stringResource(R.string.om_regions_open),
                 modifier = Modifier.size(24.dp),
             )
         }

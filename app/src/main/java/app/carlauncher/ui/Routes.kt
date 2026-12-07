@@ -11,6 +11,7 @@ object Routes {
     const val PLAYER = "player"
     const val MAP = "map"
     const val MAPS = "maps"
+    const val OM_REGIONS = "om-regions"
     const val ROUTE_PLAN = "route-plan"
     const val NAVIGATE = "navigate"
 

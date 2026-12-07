@@ -48,7 +48,14 @@ fun AppNavHost(darkTheme: Boolean?) {
             }
             composable(Routes.MAP) {
                 app.carlauncher.feature.map.ui
-                    .OrganicMapsMapScreen(onBack = { navController.popBackStack() })
+                    .OrganicMapsMapScreen(
+                        onBack = { navController.popBackStack() },
+                        onOpenRegions = { navController.navigate(Routes.OM_REGIONS) },
+                    )
+            }
+            composable(Routes.OM_REGIONS) {
+                app.carlauncher.feature.map.ui
+                    .OrganicMapsRegionsScreen(onBack = { navController.popBackStack() })
             }
             composable(
                 route = Routes.SEARCH,

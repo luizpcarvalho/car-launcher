@@ -47,10 +47,10 @@ fun AppNavHost(darkTheme: Boolean?) {
                 )
             }
             composable(Routes.MAP) {
-                // SPIKE temporario (feat/tomtom-sdk, Task 0.4): mapa TomTom
-                // no lugar do MapLibre. Reverter para MapScreen apos avaliacao.
+                // SPIKE (feat/organic-maps): mapa Organic Maps all-in-one no
+                // lugar do TomTom/MapLibre. Reverter apos comparacao.
                 app.carlauncher.feature.map.ui
-                    .TomTomMapScreen()
+                    .OrganicMapsMapScreen()
             }
             composable(
                 route = Routes.SEARCH,

@@ -19,6 +19,7 @@ turbine = "1.2.1"
 kotlinxDatetime = "0.7.1"
 maplibre = "13.8.0"
 tomtom = "2.7.2"
+organicmapsSdk = "0.3.1"
 valhallaMobile = "0.6.6"
 ferrostar = "0.59.0"
 okhttp = "4.12.0"
@@ -58,6 +59,10 @@ maplibre-android-sdk = { group = "org.maplibre.gl", name = "android-sdk", versio
 tomtom-sdk-init = { group = "com.tomtom.sdk", name = "init", version.ref = "tomtom" }
 tomtom-maps-compose-premium = { group = "com.tomtom.sdk.maps", name = "map-display-compose-premium", version.ref = "tomtom" }
 tomtom-datamanagement-nds-sample-map = { group = "com.tomtom.sdk.datamanagement.nds", name = "sample-map", version.ref = "tomtom" }
+# SPIKE feat/organic-maps: AAR reempacotado do SDK oficial (repo do plugin
+# Flutter offline_navigation); o SDK upstream ainda nao publicou no Maven Central.
+organicmaps-sdk = { group = "io.github.fred-apina", name = "organicmaps-sdk", version.ref = "organicmapsSdk" }
+organicmaps-sdk-location-core = { group = "io.github.fred-apina", name = "organicmaps-sdk-location-core", version.ref = "organicmapsSdk" }
 valhalla-mobile = { group = "io.github.rallista", name = "valhalla-mobile", version.ref = "valhallaMobile" }
 ferrostar-core = { group = "com.stadiamaps.ferrostar", name = "core", version.ref = "ferrostar" }
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }

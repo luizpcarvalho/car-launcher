@@ -47,5 +47,9 @@ class CarLauncherApp : Application() {
                 BuildConfig.TOMTOM_API_KEY,
             )
         }
+        // Organic Maps SDK (branch feat/organic-maps): init na main thread;
+        // falha apenas registra — nunca derruba o app.
+        app.carlauncher.feature.map.organicmaps.OrganicMapsRuntime
+            .initialize(this)
     }
 }

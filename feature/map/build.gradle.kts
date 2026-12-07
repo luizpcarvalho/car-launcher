@@ -52,6 +52,10 @@ dependencies {
     implementation(libs.tomtom.maps.compose.premium)
     // Mapa onboard de exemplo (assets/sample-map/{map,keystore}.zip no APK).
     implementation(libs.tomtom.datamanagement.nds.sample.map)
+    // SPIKE feat/organic-maps: engine Organic Maps all-in-one (mapa, busca,
+    // download de regiao, rota). AAR de terceiros — SDK oficial nao publicado.
+    implementation(libs.organicmaps.sdk)
+    implementation(libs.organicmaps.sdk.location.core)
     implementation(libs.androidx.documentfile)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)

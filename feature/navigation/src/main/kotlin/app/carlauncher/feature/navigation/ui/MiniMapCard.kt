@@ -148,7 +148,7 @@ fun MiniMapCard(
     )
 }
 
-private fun NavigationPhase.isActive(): Boolean =
+internal fun NavigationPhase.isActive(): Boolean =
     this == NavigationPhase.NAVIGATING ||
         this == NavigationPhase.REROUTING ||
         this == NavigationPhase.CALCULATING
@@ -376,7 +376,7 @@ private fun MiniMapCornerButtons(
 
 /** Faixa inferior do card: manobra, ETA e limite durante a navegacao (11.3). */
 @Composable
-private fun MiniMapInfoStrip(
+internal fun MiniMapInfoStrip(
     navState: NavigationUiState,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,

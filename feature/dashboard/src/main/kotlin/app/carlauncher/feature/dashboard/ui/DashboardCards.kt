@@ -33,8 +33,8 @@ import app.carlauncher.feature.dashboard.DashboardViewModel
 import app.carlauncher.feature.dashboard.R
 import app.carlauncher.feature.media.ui.MediaCard
 import app.carlauncher.feature.navigation.ui.MiniMapCallbacks
-import app.carlauncher.feature.navigation.ui.MiniMapCard
 import app.carlauncher.feature.navigation.ui.MiniMapTarget
+import app.carlauncher.feature.navigation.ui.OrganicMapsMiniMapCard
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -233,9 +233,10 @@ private fun DashboardCardSlot(
                 onOpenPlayer = actions.onOpenPlayer,
                 modifier = modifier,
             )
-        // Etapa 11 (11.1): mini-mapa com posicao e rota ativa.
+        // Mini-mapa com engine Organic Maps (feat/organic-maps): posicao,
+        // gestos e mapa offline; a linha de rota ainda nao e desenhada.
         DashboardCardId.MINIMAP ->
-            MiniMapCard(
+            OrganicMapsMiniMapCard(
                 darkTheme = darkTheme,
                 target =
                     MiniMapTarget(

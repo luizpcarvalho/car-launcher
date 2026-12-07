@@ -115,6 +115,10 @@ private fun OrganicMapsView(
         }
     }
 
+    // Localizacao: o mini-mapa do card pode ter parado o helper ao sair
+    // da arvore; aqui garantimos updates enquanto a tela cheia existe.
+    LaunchedEffect(Unit) { sdk.locationHelper.start() }
+
     val controllerHolder = remember { arrayOfNulls<MapController>(1) }
 
     AndroidView(

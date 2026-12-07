@@ -37,7 +37,8 @@ import kotlin.math.roundToInt
 fun OrganicMapsRouteBar(modifier: Modifier = Modifier) {
     val state by OrganicMapsRoute.routeState.collectAsStateWithLifecycle()
     val destination by OrganicMapsRoute.destination.collectAsStateWithLifecycle()
-    if (state is RouteState.Idle) return
+    // Navegacao e coberta pelo OrganicMapsNavStrip (manobra + ETA).
+    if (state is RouteState.Idle || state is RouteState.Navigating) return
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -70,10 +71,6 @@ fun OrganicMapsRouteBar(modifier: Modifier = Modifier) {
                 is RouteState.Ready ->
                     TextButton(onClick = OrganicMapsRoute::startNavigation) {
                         Text(stringResource(R.string.om_route_navigate))
-                    }
-                RouteState.Navigating ->
-                    TextButton(onClick = OrganicMapsRoute::clearRoute) {
-                        Text(stringResource(R.string.om_route_end))
                     }
                 else -> Unit
             }

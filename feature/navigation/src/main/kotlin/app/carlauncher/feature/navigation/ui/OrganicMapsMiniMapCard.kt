@@ -36,6 +36,8 @@ import app.carlauncher.feature.map.organicmaps.OrganicMapsRouteBar
 import app.carlauncher.feature.map.organicmaps.OrganicMapsRuntime
 import app.carlauncher.feature.map.organicmaps.OrganicMapsSearchBar
 import app.carlauncher.feature.map.organicmaps.OrganicMapsSurface
+import app.carlauncher.feature.map.organicmaps.OrganicMapsTappedPlaceBar
+import app.carlauncher.feature.map.organicmaps.rememberOrganicMapsPlaceTap
 import app.carlauncher.feature.navigation.R
 import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.Map
@@ -167,6 +169,10 @@ private fun OrganicMapsMiniMapView(
         onDispose { sdk.locationHelper.stop() }
     }
 
+    // Toque no mapa: sem rota inicia planejamento; com rota, oferece
+    // troca de destino na barra inferior.
+    val tappedPlace = rememberOrganicMapsPlaceTap()
+
     Box(modifier = modifier) {
         OrganicMapsSurface(
             lifecycleOwner = lifecycleOwner,
@@ -211,6 +217,10 @@ private fun OrganicMapsMiniMapView(
             // Turno-a-turno do OM (quando ha navegacao OM ativa); some sozinho.
             OrganicMapsNavStrip(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
             OrganicMapsRouteBar(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+            OrganicMapsTappedPlaceBar(
+                place = tappedPlace,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            )
             MiniMapInfoStrip(
                 navState = inputs.navState,
                 onStop = inputs.onStopNavigation,

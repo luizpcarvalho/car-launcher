@@ -3,20 +3,17 @@ package app.carlauncher.feature.map.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,12 +35,10 @@ import app.carlauncher.feature.map.organicmaps.OrganicMapsRouteBar
 import app.carlauncher.feature.map.organicmaps.OrganicMapsRuntime
 import app.carlauncher.feature.map.organicmaps.OrganicMapsSearchBar
 import app.carlauncher.feature.map.organicmaps.OrganicMapsSurface
-import app.organicmaps.sdk.Framework
+import app.carlauncher.feature.map.organicmaps.OrganicMapsTappedPlaceBar
+import app.carlauncher.feature.map.organicmaps.rememberOrganicMapsPlaceTap
 import app.organicmaps.sdk.MapRenderingListener
 import app.organicmaps.sdk.MapStyle
-import app.organicmaps.sdk.PlacePageActivationListener
-import app.organicmaps.sdk.bookmarks.data.MapObject
-import app.organicmaps.sdk.widget.placepage.PlacePageData
 import app.organicmaps.sdk.Map as OMMap
 
 /**
@@ -141,7 +136,9 @@ private fun OrganicMapsView(
         modifier = Modifier.fillMaxSize(),
     )
 
-    PlacePageListener(ui = ui)
+    // Toque no mapa: sem rota inicia planejamento; com rota, oferece
+    // troca de destino na barra inferior.
+    val tappedPlace = rememberOrganicMapsPlaceTap()
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -155,7 +152,7 @@ private fun OrganicMapsView(
             OrganicMapsSearchBar(modifier = Modifier.fillMaxWidth())
             OrganicMapsRouteBar(modifier = Modifier.fillMaxWidth())
             OrganicMapsNavStrip(modifier = Modifier.fillMaxWidth())
-            TappedPlaceSection(ui = ui)
+            OrganicMapsTappedPlaceBar(place = tappedPlace, modifier = Modifier.fillMaxWidth())
         }
         if (ui.unsupported) {
             Surface(
@@ -171,45 +168,8 @@ private fun OrganicMapsView(
     }
 }
 
-/** Lugar aberto pelo toque no mapa (place page): vira destino de rota. */
-@Composable
-private fun TappedPlaceSection(ui: OrganicMapsUiState) {
-    val place = ui.selectedPlace ?: return
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
-        shape = MaterialTheme.shapes.medium,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.om_map_tapped_place, place.title),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                modifier = Modifier.weight(1f),
-            )
-            Button(onClick = { OrganicMapsRoute.selectDestination(place) }) {
-                Text(stringResource(R.string.om_map_set_destination))
-            }
-        }
-    }
-}
-
-/** Listener do place page: toque no mapa abre um lugar virando destino. */
-@Composable
-private fun PlacePageListener(ui: OrganicMapsUiState) {
-    DisposableEffect(Unit) {
-        Framework.nativePlacePageActivationListener(ui.placePageListener)
-        onDispose { Framework.nativeRemovePlacePageActivationListener(ui.placePageListener) }
-    }
-}
-
 /** Estado mutavel da tela; callbacks nativos escrevem direto nele. */
 private class OrganicMapsUiState {
-    var selectedPlace by mutableStateOf<MapObject?>(null)
     var unsupported by mutableStateOf(false)
 
     val renderingListener =
@@ -219,16 +179,5 @@ private class OrganicMapsUiState {
             override fun onRenderingRestored() = Unit
 
             override fun onRenderingInitializationFinished() = Unit
-        }
-
-    val placePageListener =
-        object : PlacePageActivationListener {
-            override fun onPlacePageActivated(data: PlacePageData) {
-                selectedPlace = data as? MapObject
-            }
-
-            override fun onPlacePageDeactivated() {
-                selectedPlace = null
-            }
         }
 }

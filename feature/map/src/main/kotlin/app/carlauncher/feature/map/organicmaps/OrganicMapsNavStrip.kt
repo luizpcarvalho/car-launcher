@@ -33,7 +33,10 @@ import kotlin.math.roundToInt
 @Composable
 fun OrganicMapsNavStrip(modifier: Modifier = Modifier) {
     val info by OrganicMapsRoute.navInfo.collectAsStateWithLifecycle()
-    val current = info ?: return
+    val routeState by OrganicMapsRoute.routeState.collectAsStateWithLifecycle()
+    val current = info
+    // Sem RoutingInfo ainda (polling) ainda mostra o estado de navegacao.
+    if (current == null && routeState !is OrganicMapsRoute.RouteState.Navigating) return
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -44,29 +47,35 @@ fun OrganicMapsNavStrip(modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(start = 8.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
         ) {
-            Icon(
-                painter = painterResource(current.direction.turnRes),
-                contentDescription = null,
-                modifier = Modifier.size(32.dp),
-                tint = MaterialTheme.colorScheme.primary,
-            )
+            if (current != null) {
+                Icon(
+                    painter = painterResource(current.direction.turnRes),
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
             Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
                 Text(
-                    text = current.nextStreet.ifEmpty { stringResource(R.string.om_nav_next_turn) },
+                    text =
+                        current?.nextStreet?.ifEmpty { null }
+                            ?: stringResource(R.string.om_route_navigating),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    text = summaryText(current),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                current?.let {
+                    Text(
+                        text = summaryText(it),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
-            current.speedLimitKmh?.let { limit ->
+            current?.speedLimitKmh?.let { limit ->
                 Text(
                     text = stringResource(R.string.om_nav_speed_limit, limit),
                     style = MaterialTheme.typography.labelMedium,

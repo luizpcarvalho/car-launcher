@@ -76,7 +76,10 @@
     <string name="om_favorite_save_title">Salvar favorito</string>
     <string name="om_favorite_name_hint">Nome do favorito</string>
     <string name="om_favorite_save_confirm">Salvar</string>
+    <string name="om_favorite_cancel">Cancelar</string>
     <string name="om_favorite_delete">Excluir favorito</string>
+    <string name="om_favorite_rename">Renomear favorito</string>
+    <string name="om_favorite_rename_title">Renomear favorito</string>
 
     <!-- Organic Maps: regioes offline (download/exclusao) -->
     <string name="om_regions_title">Regiões do mapa</string>

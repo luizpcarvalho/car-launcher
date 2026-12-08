@@ -184,7 +184,7 @@ private fun SaveFavoriteDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.om_route_clear))
+                Text(stringResource(R.string.om_favorite_cancel))
             }
         },
     )

@@ -43,6 +43,22 @@ object PlaceFavoritesStore {
         }
     }
 
+    /** Renomeia o apelido do favorito [id]; endereco/coords intactos. */
+    suspend fun Context.rename(
+        id: String,
+        name: String,
+    ) {
+        placeFavoritesDataStore.edit { prefs ->
+            val current = prefs[FAVORITES_KEY]?.let(::decode) ?: emptyList()
+            prefs[FAVORITES_KEY] =
+                encode(
+                    current.map { place ->
+                        if (place.id == id) place.copy(name = name.trim()) else place
+                    },
+                )
+        }
+    }
+
     suspend fun Context.remove(id: String) {
         placeFavoritesDataStore.edit { prefs ->
             val current = prefs[FAVORITES_KEY]?.let(::decode) ?: emptyList()

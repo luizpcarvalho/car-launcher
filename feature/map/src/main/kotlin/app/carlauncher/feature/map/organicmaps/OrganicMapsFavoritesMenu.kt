@@ -12,11 +12,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.carlauncher.core.data.prefs.PlaceFavoritesStore.favorites
 import app.carlauncher.core.data.prefs.PlaceFavoritesStore.remove
+import app.carlauncher.core.data.prefs.PlaceFavoritesStore.rename
 import app.carlauncher.core.model.FavoritePlace
 import app.carlauncher.feature.map.R
 import kotlinx.coroutines.launch
@@ -117,6 +122,7 @@ private fun FavoriteRow(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var editing by remember { mutableStateOf(false) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
@@ -125,6 +131,14 @@ private fun FavoriteRow(
                 .clickable(onClick = onSelect)
                 .padding(start = 4.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
     ) {
+        IconButton(onClick = { editing = true }) {
+            Icon(
+                imageVector = Icons.Default.Edit,
+                contentDescription = stringResource(R.string.om_favorite_rename),
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
+        }
         IconButton(onClick = { scope.launch { context.remove(place.id) } }) {
             Icon(
                 imageVector = Icons.Default.Delete,
@@ -152,4 +166,54 @@ private fun FavoriteRow(
             }
         }
     }
+    if (editing) {
+        RenameFavoriteDialog(
+            place = place,
+            onDismiss = { editing = false },
+            onSave = { name ->
+                scope.launch { context.rename(place.id, name) }
+                editing = false
+            },
+        )
+    }
+}
+
+/** Dialogo de renomeacao; endereco exibido somente leitura. */
+@Composable
+private fun RenameFavoriteDialog(
+    place: FavoritePlace,
+    onDismiss: () -> Unit,
+    onSave: (String) -> Unit,
+) {
+    var name by remember { mutableStateOf(place.name) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.om_favorite_rename_title)) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(stringResource(R.string.om_favorite_name_hint)) },
+                supportingText = {
+                    if (place.address.isNotEmpty()) {
+                        Text(place.address)
+                    }
+                },
+                singleLine = true,
+            )
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onSave(name) },
+                enabled = name.isNotBlank(),
+            ) {
+                Text(stringResource(R.string.om_favorite_save_confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.om_favorite_cancel))
+            }
+        },
+    )
 }

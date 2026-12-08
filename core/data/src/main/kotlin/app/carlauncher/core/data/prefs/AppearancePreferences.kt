@@ -65,6 +65,10 @@ class AppearancePreferences
         val mapTheme: Flow<MapThemeMode> =
             with(MapThemeStore) { context.mode }
 
+        /** Rotacao do mapa conforme o rumo (delega para [MapThemeStore]). */
+        val mapHeadingFollow: Flow<Boolean> =
+            with(MapThemeStore) { context.headingFollow }
+
         suspend fun setThemeMode(mode: AppThemeMode) {
             context.appearancePreferencesDataStore.edit { it[THEME_MODE_KEY] = mode.name }
         }
@@ -87,6 +91,10 @@ class AppearancePreferences
 
         suspend fun setMapTheme(mode: MapThemeMode) {
             with(MapThemeStore) { context.setMode(mode) }
+        }
+
+        suspend fun setMapHeadingFollow(enabled: Boolean) {
+            with(MapThemeStore) { context.setHeadingFollow(enabled) }
         }
 
         private companion object {

@@ -75,6 +75,8 @@
     <string name="theme_auto_suncalc">Automático (sol)</string>
     <string name="settings_map_theme">Tema do mapa</string>
     <string name="map_theme_auto">Automático (segue o app)</string>
+    <string name="settings_map_rotation">Girar mapa com a direção</string>
+    <string name="settings_map_rotation_hint">Mapa segue o veículo e gira conforme o rumo, mesmo sem rota ativa.</string>
     <string name="settings_trips">Viagens gravadas</string>
     <string name="settings_no_trips">Nenhuma viagem gravada ainda.</string>
     <string name="trip_row_summary">%1$s — %2$s • %3$d pontos</string>

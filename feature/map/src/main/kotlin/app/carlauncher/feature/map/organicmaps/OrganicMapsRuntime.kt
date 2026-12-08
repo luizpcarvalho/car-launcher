@@ -253,11 +253,32 @@ object OrganicMapsRuntime {
     fun recenterOnVehicle() {
         runCatching {
             if (!Map.isEngineCreated()) return
-            var guard = 0
-            while (LocationState.getMode() != LocationState.FOLLOW_AND_ROTATE && guard++ < 5) {
-                LocationState.nativeSwitchToNextMode()
-            }
+            switchModeTo(LocationState.FOLLOW_AND_ROTATE)
         }.onFailure { Timber.w(it, "OM recenter falhou") }
+    }
+
+    /**
+     * Aplica a preferencia "girar mapa com o rumo" (Config -> Rotacao do
+     * mapa): ligado = [LocationState.FOLLOW_AND_ROTATE] (mapa gira com o
+     * puck mesmo sem rota); desligado = [LocationState.FOLLOW] (segue a
+     * posicao norte-cima). O SDK nao expoe setter de modo: avanca a
+     * maquina de estados do botao "my position" ate o modo desejado.
+     */
+    fun syncHeadingFollow(enabled: Boolean) {
+        runCatching {
+            if (!Map.isEngineCreated()) return
+            switchModeTo(
+                if (enabled) LocationState.FOLLOW_AND_ROTATE else LocationState.FOLLOW,
+            )
+        }.onFailure { Timber.w(it, "OM heading follow falhou") }
+    }
+
+    /** Avanca o ciclo de modos ate [target] (guarda contra ciclos longos). */
+    private fun switchModeTo(target: Int) {
+        var guard = 0
+        while (LocationState.getMode() != target && guard++ < 6) {
+            LocationState.nativeSwitchToNextMode()
+        }
     }
 
     private val initMutex = Mutex()

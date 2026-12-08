@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.carlauncher.core.data.prefs.MapThemeStore.headingFollow
 import app.carlauncher.core.data.prefs.MapThemeStore.mode
 import app.carlauncher.core.location.ui.hasLocationPermission
 import app.carlauncher.core.model.LatLon
@@ -168,6 +169,13 @@ private fun OrganicMapsMiniMapView(
             MapThemeMode.LIGHT -> false
             MapThemeMode.DARK -> true
         }
+
+    // Mesma preferencia da tela cheia: mapa gira com o rumo do puck.
+    val headingFollow by remember(context) { context.headingFollow }
+        .collectAsState(initial = true)
+    LaunchedEffect(headingFollow) {
+        OrganicMapsRuntime.syncHeadingFollow(headingFollow)
+    }
 
     // Estilo segue o tema do mapa; antes do engine existir apenas marca.
     LaunchedEffect(mapDark) {

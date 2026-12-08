@@ -47,6 +47,12 @@ internal fun LazyListScope.preferenceSections(
             onSelect = viewModel::onMapThemeChange,
         )
     }
+    item {
+        MapRotationSection(
+            enabled = state.mapHeadingFollow,
+            onToggle = viewModel::onMapHeadingFollowChange,
+        )
+    }
     personalizationSections(state, iconPacks, viewModel)
 }
 

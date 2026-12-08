@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.LifecycleOwner
+import app.carlauncher.core.data.prefs.MapThemeStore.headingFollow
 import app.carlauncher.core.data.prefs.MapThemeStore.mode
 import app.carlauncher.core.location.ui.hasLocationPermission
 import app.carlauncher.core.model.MapThemeMode
@@ -178,6 +179,15 @@ private fun OrganicMapsView(
             MapThemeMode.LIGHT -> false
             MapThemeMode.DARK -> true
         }
+
+    // Rotacao conforme o rumo (Config -> Girar mapa com a direcao):
+    // aplicado ao entrar na tela; um pan do usuario sobrepoe ate a
+    // proxima entrada (o SDK muda o LocationState sozinho).
+    val headingFollow by remember(context) { context.headingFollow }
+        .collectAsState(initial = true)
+    LaunchedEffect(headingFollow) {
+        OrganicMapsRuntime.syncHeadingFollow(headingFollow)
+    }
 
     // Estilo do mapa segue o tema configurado; antes do engine existir
     // apenas marca.

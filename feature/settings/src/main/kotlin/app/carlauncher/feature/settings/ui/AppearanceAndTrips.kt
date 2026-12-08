@@ -12,6 +12,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -153,6 +154,35 @@ private fun mapThemeLabelRes(mode: MapThemeMode): Int =
         MapThemeMode.LIGHT -> R.string.theme_light
         MapThemeMode.DARK -> R.string.theme_dark
     }
+
+/** Rotacao do mapa Organic Maps conforme o rumo do puck (norte-cima vs. direcao). */
+@Composable
+internal fun MapRotationSection(
+    enabled: Boolean,
+    onToggle: (Boolean) -> Unit,
+) {
+    CarCard {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = stringResource(R.string.settings_map_rotation),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Switch(checked = enabled, onCheckedChange = onToggle)
+        }
+        Text(
+            text = stringResource(R.string.settings_map_rotation_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+    }
+}
 
 /**
  * Lista de viagens gravadas + exportacao GPX via SAF

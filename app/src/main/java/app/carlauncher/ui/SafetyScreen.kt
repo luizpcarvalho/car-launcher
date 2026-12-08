@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,33 +26,36 @@ fun SafetyScreen(
     onOpenOriginalLauncher: () -> Unit,
     onRestartNormally: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(32.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        CarCard {
-            Text(
-                text = stringResource(R.string.safety_title),
-                style = MaterialTheme.typography.headlineMedium,
-            )
-            Text(
-                text = stringResource(R.string.safety_message),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-        }
-        CarPrimaryButton(
-            onClick = onOpenOriginalLauncher,
-            modifier = Modifier.padding(top = 24.dp),
+    // Fundo opaco: sem ele o conteudo renderiza sobre o papel de parede.
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(32.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(stringResource(R.string.safety_open_original))
-        }
-        CarSecondaryButton(
-            onClick = onRestartNormally,
-            modifier = Modifier.padding(top = 12.dp),
-        ) {
-            Text(stringResource(R.string.safety_restart))
+            CarCard {
+                Text(
+                    text = stringResource(R.string.safety_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                )
+                Text(
+                    text = stringResource(R.string.safety_message),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+            CarPrimaryButton(
+                onClick = onOpenOriginalLauncher,
+                modifier = Modifier.padding(top = 24.dp),
+            ) {
+                Text(stringResource(R.string.safety_open_original))
+            }
+            CarSecondaryButton(
+                onClick = onRestartNormally,
+                modifier = Modifier.padding(top = 12.dp),
+            ) {
+                Text(stringResource(R.string.safety_restart))
+            }
         }
     }
 }

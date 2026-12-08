@@ -140,7 +140,7 @@ private fun ActiveMediaCard(
                 Text(
                     text = info.artist ?: stringResource(R.string.media_unknown_artist),
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -304,7 +304,7 @@ private fun TransportButton(
                 when {
                     style.filled -> MaterialTheme.colorScheme.onPrimary
                     highlighted -> MaterialTheme.colorScheme.primary
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    else -> MaterialTheme.colorScheme.onSurface
                 },
             modifier = Modifier.size(style.iconSize),
         )

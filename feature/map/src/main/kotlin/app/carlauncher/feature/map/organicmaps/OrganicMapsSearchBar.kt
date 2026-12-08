@@ -18,6 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -116,7 +118,7 @@ private fun CollapsedSearchPill(onClick: () -> Unit) {
                 imageVector = Icons.Default.Search,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.onSurface,
             )
             Text(
                 text = stringResource(R.string.om_search_open),
@@ -127,6 +129,14 @@ private fun CollapsedSearchPill(onClick: () -> Unit) {
         }
     }
 }
+
+// Cores fixas do campo expandido: o TextField M3 e transparente por
+// padrao e o texto digitado ficava direto sobre o mapa. Fundo branco +
+// texto/icone/cursor escuros garantem contraste nos dois temas.
+private val SearchFieldBackground = Color(0xFFFFFFFF)
+private val SearchFieldContent = Color(0xFF191C1E)
+private val SearchFieldHint = Color(0xFF41474E)
+private val SearchFieldBorder = Color(0xFF71787F)
 
 @Composable
 private fun ExpandedSearchField(
@@ -144,6 +154,25 @@ private fun ExpandedSearchField(
                 .focusRequester(focusRequester),
         singleLine = true,
         placeholder = { Text(stringResource(R.string.om_search_hint)) },
+        colors =
+            OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = SearchFieldBackground,
+                unfocusedContainerColor = SearchFieldBackground,
+                disabledContainerColor = SearchFieldBackground,
+                focusedTextColor = SearchFieldContent,
+                unfocusedTextColor = SearchFieldContent,
+                disabledTextColor = SearchFieldContent,
+                cursorColor = SearchFieldContent,
+                focusedPlaceholderColor = SearchFieldHint,
+                unfocusedPlaceholderColor = SearchFieldHint,
+                focusedBorderColor = SearchFieldBorder,
+                unfocusedBorderColor = SearchFieldBorder,
+                disabledBorderColor = SearchFieldBorder,
+                focusedLeadingIconColor = SearchFieldContent,
+                unfocusedLeadingIconColor = SearchFieldContent,
+                focusedTrailingIconColor = SearchFieldContent,
+                unfocusedTrailingIconColor = SearchFieldContent,
+            ),
         leadingIcon = {
             Icon(
                 imageVector = Icons.Default.Search,
@@ -183,7 +212,7 @@ private fun SearchResultsDropdown(
                     Text(
                         text = stringResource(R.string.om_searching),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(12.dp),
                     )
                 }
@@ -221,7 +250,7 @@ private fun SearchResultRow(
             Text(
                 text = place.subtitle,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

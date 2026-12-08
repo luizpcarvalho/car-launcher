@@ -85,9 +85,7 @@ fun DashboardHomeSection(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    val visible =
-        state.visibleCards
-            .filter { card -> card != DashboardCardId.WEATHER || state.weatherAvailable }
+    val visible = state.visibleCards
     if (visible.isEmpty()) return
 
     var editorOpen by remember { mutableStateOf(false) }
@@ -241,7 +239,7 @@ private fun DashboardCardSlot(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 DashboardCard(
-                    title = cardTitle(card),
+                    title = null,
                     modifier =
                         Modifier
                             .weight(1f)
@@ -259,7 +257,13 @@ private fun DashboardCardSlot(
             }
         else ->
             DashboardCard(
-                title = cardTitle(card),
+                // Velocidade e relogio sao so o numero grande, sem rotulo.
+                title =
+                    if (card == DashboardCardId.SPEED || card == DashboardCardId.CLOCK) {
+                        null
+                    } else {
+                        cardTitle(card)
+                    },
                 modifier = modifier,
             ) {
                 CardContent(card = card, state = state)
@@ -275,7 +279,6 @@ private fun CardContent(
     when (card) {
         DashboardCardId.SPEED -> SpeedContent(state)
         DashboardCardId.CLOCK -> ClockContent(state.nowMs)
-        DashboardCardId.WEATHER -> WeatherContent(state)
         DashboardCardId.MEDIA,
         DashboardCardId.MINIMAP,
         -> Unit // tratados a parte
@@ -289,7 +292,6 @@ internal fun cardTitle(card: DashboardCardId): String =
             DashboardCardId.MEDIA -> R.string.card_media
             DashboardCardId.SPEED -> R.string.card_speed
             DashboardCardId.CLOCK -> R.string.card_clock
-            DashboardCardId.WEATHER -> R.string.card_weather
             DashboardCardId.MINIMAP -> R.string.card_minimap
         },
     )

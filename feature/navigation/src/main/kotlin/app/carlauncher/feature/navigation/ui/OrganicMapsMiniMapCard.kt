@@ -1,6 +1,7 @@
 package app.carlauncher.feature.navigation.ui
 
 import android.annotation.SuppressLint
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -95,7 +97,7 @@ fun OrganicMapsMiniMapCard(
                     Text(
                         text = stringResource(R.string.nav_minimap_no_pack),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }
@@ -105,7 +107,7 @@ fun OrganicMapsMiniMapCard(
                     Text(
                         text = stringResource(R.string.nav_minimap_loading),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }
@@ -201,7 +203,7 @@ private fun OrganicMapsMiniMapView(
                 Text(
                     text = stringResource(R.string.nav_minimap_no_pack),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
         }
@@ -214,18 +216,35 @@ private fun OrganicMapsMiniMapView(
                     .fillMaxWidth()
                     .padding(start = 8.dp, top = 8.dp, end = 56.dp),
         )
-        // Botao de tela cheia no canto superior direito.
-        Surface(
+        // Botoes no canto superior direito: recentralizar em cima,
+        // tela cheia logo abaixo.
+        Column(
             modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
-            shape = MaterialTheme.shapes.small,
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            CarIconButton(onClick = inputs.onOpenFullscreen) {
-                Icon(
-                    imageVector = Icons.Default.Fullscreen,
-                    contentDescription = stringResource(R.string.card_minimap_fullscreen),
-                    modifier = Modifier.size(20.dp),
-                )
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+            ) {
+                CarIconButton(onClick = { OrganicMapsRuntime.recenterOnVehicle() }) {
+                    Icon(
+                        imageVector = Icons.Default.MyLocation,
+                        contentDescription = stringResource(R.string.card_minimap_recenter),
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+            ) {
+                CarIconButton(onClick = inputs.onOpenFullscreen) {
+                    Icon(
+                        imageVector = Icons.Default.Fullscreen,
+                        contentDescription = stringResource(R.string.card_minimap_fullscreen),
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
         }
         Column(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {

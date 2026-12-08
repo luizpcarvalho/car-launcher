@@ -76,6 +76,7 @@ internal fun AccentColorSection(
         Text(
             text = stringResource(R.string.settings_accent_color),
             style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -182,7 +183,7 @@ private fun FreeColorDialog(
         )
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_accent_custom)) },
+        title = { Text(stringResource(R.string.settings_accent_custom), color = MaterialTheme.colorScheme.onSurface) },
         text = {
             Column {
                 Box(
@@ -220,7 +221,7 @@ private fun HslSlider(
     Text(
         text = "$label: ${value.toInt()}",
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaterialTheme.colorScheme.onSurface,
     )
     Slider(value = value, onValueChange = onChange, valueRange = range)
 }
@@ -235,6 +236,7 @@ internal fun FontScaleSection(
         Text(
             text = stringResource(R.string.settings_font_scale, (fontScale * 100).toInt()),
             style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Slider(
             value = fontScale,
@@ -255,6 +257,7 @@ internal fun IconSizeSection(
         Text(
             text = stringResource(R.string.settings_icon_size),
             style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -295,6 +298,7 @@ internal fun UnitsSection(
         Text(
             text = stringResource(R.string.settings_units),
             style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         var speedOpen by remember { mutableStateOf(false) }
         var distOpen by remember { mutableStateOf(false) }
@@ -340,19 +344,24 @@ private fun <T> UnitsDropdown(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    Text(
+        title,
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = modifier.padding(bottom = 4.dp),
+        color = MaterialTheme.colorScheme.onSurface,
+    )
     ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = onExpanded,
-        modifier = modifier,
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Text(title, style = MaterialTheme.typography.bodyMedium)
         OutlinedButton(onClick = { onExpanded(true) }, modifier = Modifier.fillMaxWidth()) {
             Text(label(selected))
         }
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { onExpanded(false) }) {
             options.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(label(option)) },
+                    text = { Text(label(option), color = MaterialTheme.colorScheme.onSurface) },
                     onClick = { onSelect(option) },
                 )
             }
@@ -384,6 +393,7 @@ internal fun WallpaperSection(
         Text(
             text = stringResource(R.string.settings_wallpaper),
             style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -406,7 +416,7 @@ internal fun WallpaperSection(
                         (personalization.wallpaperDim * 100).toInt(),
                     ),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(top = 4.dp),
             )
             Slider(
@@ -435,6 +445,7 @@ internal fun IconPackSection(
         Text(
             text = stringResource(R.string.settings_iconpack),
             style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         ExposedDropdownMenuBox(
             expanded = expanded,
@@ -446,7 +457,12 @@ internal fun IconPackSection(
             }
             ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 DropdownMenuItem(
-                    text = { Text(stringResource(R.string.settings_iconpack_default)) },
+                    text = {
+                        Text(
+                            stringResource(R.string.settings_iconpack_default),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    },
                     onClick = {
                         onSelect("")
                         expanded = false
@@ -454,7 +470,7 @@ internal fun IconPackSection(
                 )
                 candidates.forEach { pack ->
                     DropdownMenuItem(
-                        text = { Text(pack.label) },
+                        text = { Text(pack.label, color = MaterialTheme.colorScheme.onSurface) },
                         onClick = {
                             onSelect(pack.packageName)
                             expanded = false
@@ -481,11 +497,12 @@ internal fun BackupSection(viewModel: SettingsViewModel) {
         Text(
             text = stringResource(R.string.settings_backup),
             style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
             text = stringResource(R.string.settings_backup_hint),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = 4.dp),
         )
         Row(

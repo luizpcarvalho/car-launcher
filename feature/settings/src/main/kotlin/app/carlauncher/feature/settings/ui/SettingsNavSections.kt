@@ -17,10 +17,12 @@ internal fun MapsSection(onOpenMaps: () -> Unit) {
         Text(
             text = stringResource(R.string.settings_maps),
             style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
             text = stringResource(R.string.settings_maps_hint),
             style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
@@ -32,10 +34,12 @@ internal fun AboutSection(onOpenAbout: () -> Unit) {
         Text(
             text = stringResource(R.string.settings_about),
             style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
             text = stringResource(R.string.settings_about_hint),
             style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }

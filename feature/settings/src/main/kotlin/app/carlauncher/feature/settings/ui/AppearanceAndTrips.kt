@@ -54,6 +54,7 @@ internal fun AppearanceSection(
         Text(
             text = stringResource(R.string.settings_appearance),
             style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         ExposedDropdownMenuBox(
             expanded = expanded,
@@ -72,7 +73,12 @@ internal fun AppearanceSection(
             ) {
                 AppThemeMode.entries.forEach { mode ->
                     DropdownMenuItem(
-                        text = { Text(stringResource(themeModeLabelRes(mode))) },
+                        text = {
+                            Text(
+                                stringResource(themeModeLabelRes(mode)),
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        },
                         onClick = {
                             onSelect(mode)
                             expanded = false
@@ -115,12 +121,13 @@ internal fun TripsSection(
         Text(
             text = stringResource(R.string.settings_trips),
             style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         if (trips.isEmpty()) {
             Text(
                 text = stringResource(R.string.settings_no_trips),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(top = 8.dp),
             )
         } else {
@@ -157,6 +164,7 @@ private fun TripRow(
                 ),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f).padding(end = 8.dp),
+            color = MaterialTheme.colorScheme.onSurface,
         )
         OutlinedButton(onClick = onExport) {
             Text(stringResource(R.string.trip_export_gpx))

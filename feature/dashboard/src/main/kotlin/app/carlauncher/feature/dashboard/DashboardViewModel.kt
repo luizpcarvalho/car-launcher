@@ -10,7 +10,6 @@ import app.carlauncher.core.model.GnssLocationSource
 import app.carlauncher.core.model.GpsStatus
 import app.carlauncher.core.model.LatLon
 import app.carlauncher.feature.dashboard.data.TripRecorder
-import app.carlauncher.feature.dashboard.data.WeatherRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -18,14 +17,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.math.roundToInt
 
 private const val CLOCK_TICK_MS = 1_000L
-private const val WEATHER_REFRESH_MS = 30 * 60_000L
-private const val WEATHER_RETRY_MS = 60_000L
 
 @HiltViewModel
 class DashboardViewModel
@@ -33,7 +31,6 @@ class DashboardViewModel
     constructor(
         private val locationSource: GnssLocationSource,
         private val dashboardPreferences: DashboardPreferences,
-        private val weatherRepository: WeatherRepository,
         private val tripRecorder: TripRecorder,
         private val tripRepository: TripRepository,
     ) : ViewModel() {
@@ -42,7 +39,6 @@ class DashboardViewModel
 
         private var active = false
         private var tickerJob: Job? = null
-        private var weatherJob: Job? = null
 
         private data class LocationSlice(
             val status: GpsStatus,
@@ -72,26 +68,16 @@ class DashboardViewModel
                 )
             }
 
-        private val tripWeatherSlice =
-            combine(tripRepository.trips, weatherRepository.snapshot) { trips, weather ->
-                Pair(trips.firstOrNull(), weather)
-            }
-
-        private val cardsSlice =
-            combine(
-                dashboardPreferences.visibleCards,
-                MutableStateFlow(weatherRepository.available),
-            ) { cards, available -> Pair(cards, available) }
+        private val lastTripSlice =
+            tripRepository.trips.map { trips -> trips.firstOrNull() }
 
         val uiState: StateFlow<DashboardUiState> =
             combine(
                 locationSlice,
                 tripRecorder.state,
-                tripWeatherSlice,
-                cardsSlice,
-            ) { loc, trip, extras, cards ->
-                val (lastTrip, weather) = extras
-                val (visibleCards, weatherAvailable) = cards
+                lastTripSlice,
+                dashboardPreferences.visibleCards,
+            ) { loc, trip, lastTrip, visibleCards ->
                 DashboardUiState(
                     speedKmh = loc.speedKmh,
                     hasFix = loc.hasFix,
@@ -103,8 +89,6 @@ class DashboardViewModel
                     isRecording = trip.isRecording,
                     tripDistanceM = trip.distanceM,
                     lastTrip = lastTrip,
-                    weather = weather,
-                    weatherAvailable = weatherAvailable,
                     visibleCards = visibleCards,
                 )
             }.stateIn(
@@ -130,14 +114,11 @@ class DashboardViewModel
 
                 tripRecorder.start()
                 startTicker()
-                startWeatherLoop()
             } else {
                 locationSource.stop()
                 tripRecorder.stop()
                 tickerJob?.cancel()
-                weatherJob?.cancel()
                 tickerJob = null
-                weatherJob = null
             }
         }
 
@@ -168,21 +149,6 @@ class DashboardViewModel
                     while (true) {
                         delay(CLOCK_TICK_MS)
                         nowMs.value = System.currentTimeMillis()
-                    }
-                }
-        }
-
-        private fun startWeatherLoop() {
-            weatherJob =
-                viewModelScope.launch {
-                    while (true) {
-                        val fix = latestFix.value
-                        if (fix != null) {
-                            weatherRepository.refreshIfStale(fix.lat, fix.lon)
-                            delay(WEATHER_REFRESH_MS)
-                        } else {
-                            delay(WEATHER_RETRY_MS)
-                        }
                     }
                 }
         }

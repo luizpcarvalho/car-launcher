@@ -4,7 +4,6 @@
     <string name="card_media">Mídia</string>
     <string name="card_speed">Velocidade</string>
     <string name="card_clock">Hora</string>
-    <string name="card_weather">Clima</string>
     <string name="card_minimap">Mapa</string>
     <string name="card_apps">Apps</string>
 
@@ -23,19 +22,6 @@
     <string name="gps_ok">GPS ativo</string>
 
     <!-- Viagem -->
-
-    <!-- Clima -->
-    <string name="weather_updated_at">Atualizado %1$s</string>
-    <string name="weather_unavailable">Clima indisponível</string>
-    <string name="weather_clear">Céu limpo</string>
-    <string name="weather_cloudy">Nublado</string>
-    <string name="weather_fog">Nevoeiro</string>
-    <string name="weather_drizzle">Garoa</string>
-    <string name="weather_rain">Chuva</string>
-    <string name="weather_snow">Neve</string>
-    <string name="weather_shower">Pancadas</string>
-    <string name="weather_thunder">Trovoadas</string>
-    <string name="weather_unknown">—</string>
 
     <!-- Pontos cardeais (pt-BR) -->
     <string name="cardinal_n">N</string>

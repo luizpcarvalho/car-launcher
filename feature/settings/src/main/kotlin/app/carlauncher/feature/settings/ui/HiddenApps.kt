@@ -27,6 +27,7 @@ fun LazyListScope.hiddenAppsSection(
             text = stringResource(R.string.settings_hidden_apps),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(top = 8.dp),
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
     if (hiddenApps.isEmpty()) {
@@ -34,7 +35,7 @@ fun LazyListScope.hiddenAppsSection(
             Text(
                 text = stringResource(R.string.settings_no_hidden_apps),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
     } else {
@@ -58,6 +59,7 @@ private fun HiddenAppRow(
             text = item.label,
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.weight(1f).padding(end = 8.dp),
+            color = MaterialTheme.colorScheme.onSurface,
         )
         OutlinedButton(onClick = onUnhide) {
             Text(stringResource(R.string.settings_unhide))

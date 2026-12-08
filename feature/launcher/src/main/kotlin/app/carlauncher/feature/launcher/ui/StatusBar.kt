@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -49,31 +50,35 @@ fun StatusBar(
     onOpenMap: () -> Unit = {},
 ) {
     val context = LocalContext.current
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 8.dp, vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        WifiStatus(context)
-        BluetoothStatus(context)
-        VolumeControls(context)
-        Spacer(Modifier.weight(1f))
-        CarIconButton(onClick = onOpenMap) {
-            Icon(
-                imageVector = Icons.Default.Map,
-                contentDescription = stringResource(R.string.status_open_map),
-                tint = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-        CarIconButton(onClick = onOpenSettings) {
-            Icon(
-                imageVector = Icons.Default.Settings,
-                contentDescription = stringResource(R.string.status_open_settings),
-                tint = MaterialTheme.colorScheme.onSurface,
-            )
+    // Fundo opaco: sem ele os icones renderizam sobre o papel de parede e
+    // perdem contraste quando o tema claro usa cores escuras.
+    Surface(color = MaterialTheme.colorScheme.surface) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            WifiStatus(context)
+            BluetoothStatus(context)
+            VolumeControls(context)
+            Spacer(Modifier.weight(1f))
+            CarIconButton(onClick = onOpenMap) {
+                Icon(
+                    imageVector = Icons.Default.Map,
+                    contentDescription = stringResource(R.string.status_open_map),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            CarIconButton(onClick = onOpenSettings) {
+                Icon(
+                    imageVector = Icons.Default.Settings,
+                    contentDescription = stringResource(R.string.status_open_settings),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
+            }
         }
     }
 }
@@ -108,7 +113,7 @@ private fun WifiStatus(context: Context) {
             stringResource(
                 if (connected) R.string.status_wifi_on else R.string.status_wifi_off,
             ),
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        tint = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.padding(horizontal = 4.dp),
     )
 }
@@ -134,7 +139,7 @@ private fun BluetoothStatus(context: Context) {
         Icon(
             imageVector = Icons.Default.Bluetooth,
             contentDescription = stringResource(R.string.status_bluetooth_on),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
     }

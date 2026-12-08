@@ -38,6 +38,7 @@
     <string name="nav_minimap_loading">Carregando mapa…</string>
     <string name="card_minimap_search">Buscar local</string>
     <string name="card_minimap_fullscreen">Tela cheia</string>
+    <string name="card_minimap_recenter">Recentralizar no veículo</string>
     <string name="nav_media_play">Reproduzir</string>
     <string name="nav_media_pause">Pausar</string>
     <string name="nav_media_next">Próxima</string>

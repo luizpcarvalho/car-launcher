@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -97,26 +98,50 @@ fun OrganicMapsMapScreen(
             }
         }
 
-        CarIconButton(
-            onClick = onBack,
+        Surface(
+            shape = MaterialTheme.shapes.small,
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
             modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
         ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.om_map_back),
-                modifier = Modifier.size(24.dp),
-            )
+            CarIconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.om_map_back),
+                    modifier = Modifier.size(24.dp),
+                )
+            }
         }
 
-        CarIconButton(
-            onClick = onOpenRegions,
+        // Botoes no canto superior direito: recentralizar em cima,
+        // regioes do mapa logo abaixo.
+        Column(
             modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Icon(
-                imageVector = Icons.Default.Map,
-                contentDescription = stringResource(R.string.om_regions_open),
-                modifier = Modifier.size(24.dp),
-            )
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+            ) {
+                CarIconButton(onClick = { OrganicMapsRuntime.recenterOnVehicle() }) {
+                    Icon(
+                        imageVector = Icons.Default.MyLocation,
+                        contentDescription = stringResource(R.string.map_recenter),
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+            }
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+            ) {
+                CarIconButton(onClick = onOpenRegions) {
+                    Icon(
+                        imageVector = Icons.Default.Map,
+                        contentDescription = stringResource(R.string.om_regions_open),
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+            }
         }
     }
 }

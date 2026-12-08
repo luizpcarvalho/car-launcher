@@ -99,7 +99,7 @@ internal fun MediaCover(
             Icon(
                 imageVector = Icons.Default.MusicNote,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(size / 2),
             )
         }
@@ -117,7 +117,7 @@ internal fun MediaPermissionContent(viewModel: MediaViewModel) {
         Icon(
             imageVector = Icons.Default.MusicNote,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.size(40.dp),
         )
         Text(
@@ -127,7 +127,7 @@ internal fun MediaPermissionContent(viewModel: MediaViewModel) {
         Text(
             text = stringResource(R.string.media_permission_message),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(vertical = 8.dp),
         )
         CarPrimaryButton(
@@ -145,7 +145,7 @@ internal fun MediaPermissionContent(viewModel: MediaViewModel) {
         Text(
             text = stringResource(R.string.media_permission_adb_hint, viewModel.listenerAdbCommand()),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = 8.dp),
         )
     }
@@ -161,13 +161,13 @@ internal fun MediaEmptyContent() {
         Icon(
             imageVector = Icons.Default.MusicNote,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.size(32.dp).padding(end = 12.dp),
         )
         Text(
             text = stringResource(R.string.media_empty),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }

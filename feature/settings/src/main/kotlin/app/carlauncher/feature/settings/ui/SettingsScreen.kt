@@ -60,7 +60,7 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.settings_title)) },
+                title = { Text(stringResource(R.string.settings_title), color = MaterialTheme.colorScheme.onSurface) },
                 navigationIcon = {
                     CarIconButton(onClick = onBack) {
                         Icon(
@@ -142,6 +142,7 @@ private fun SortModeSection(
         Text(
             text = stringResource(R.string.settings_sort_order),
             style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         ExposedDropdownMenuBox(
             expanded = expanded,
@@ -160,7 +161,7 @@ private fun SortModeSection(
             ) {
                 AppSortMode.entries.forEach { mode ->
                     DropdownMenuItem(
-                        text = { Text(sortLabel(mode)) },
+                        text = { Text(sortLabel(mode), color = MaterialTheme.colorScheme.onSurface) },
                         onClick = {
                             onSelect(mode)
                             expanded = false
@@ -212,6 +213,7 @@ private fun LocationSection(
         Text(
             text = stringResource(R.string.settings_location),
             style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         LocationPermissionRow()
         LocationDropdown(
@@ -264,6 +266,7 @@ private fun LocationPermissionRow() {
                 ),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f).padding(end = 8.dp),
+            color = MaterialTheme.colorScheme.onSurface,
         )
         if (!permission.granted) {
             OutlinedButton(onClick = permission.request) {
@@ -306,7 +309,7 @@ private fun ReplayOptions(
                 stringResource(R.string.location_gpx_selected)
             },
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.padding(top = 4.dp),
     )
     LocationDropdown(
@@ -330,16 +333,17 @@ private fun <T> LocationDropdown(
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    Text(
+        text = title,
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = modifier.padding(bottom = 4.dp),
+        color = MaterialTheme.colorScheme.onSurface,
+    )
     ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = { expanded = it },
-        modifier = modifier,
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(bottom = 4.dp),
-        )
         OutlinedButton(
             onClick = { expanded = true },
             modifier = Modifier.fillMaxWidth(),
@@ -352,7 +356,7 @@ private fun <T> LocationDropdown(
         ) {
             spec.options.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(spec.label(option)) },
+                    text = { Text(spec.label(option), color = MaterialTheme.colorScheme.onSurface) },
                     onClick = {
                         spec.onSelect(option)
                         expanded = false

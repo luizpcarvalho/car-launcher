@@ -149,6 +149,7 @@ object OrganicMapsRoute {
         appContext = context.applicationContext
         sdk = OrganicMapsRuntime.get(context)
         SearchEngine.INSTANCE.addListener(searchListener)
+        OmTurnSpeaker.attach(context)
         RoutingController.get().apply {
             attach(routingContainer)
             addNavigationStateListener(navigationListener)
@@ -166,6 +167,9 @@ object OrganicMapsRoute {
                 } else {
                     null
                 }
+            // Anuncios de voz antes do check de chegada — mesma ordem do
+            // NavigationService oficial do OM, para nao perder o ultimo.
+            if (routing.isNavigating()) OmTurnSpeaker.announceTurnNotifications()
             // Chegada ao destino: o core marca a rota como RouteFinished
             // quando a posicao passa o checkpoint final; cancelamos para
             // encerrar a navegacao e avisamos o usuario.
@@ -277,6 +281,7 @@ object OrganicMapsRoute {
 
     /** Cancela planejamento ou navegacao e volta ao estado inicial. */
     fun clearRoute() {
+        OmTurnSpeaker.stop()
         RoutingController.get().cancel()
         mutableDestination.value = null
         mutableRouteState.value = RouteState.Idle
@@ -377,6 +382,7 @@ object OrganicMapsRoute {
                     active -> RouteState.Navigating
                     RoutingController.get().isPlanning() -> RouteState.Building
                     else -> {
+                        OmTurnSpeaker.stop()
                         mutableDestination.value = null
                         if (finishByArrival) {
                             finishByArrival = false

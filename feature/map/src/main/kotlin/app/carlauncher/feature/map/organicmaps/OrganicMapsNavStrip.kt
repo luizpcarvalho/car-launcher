@@ -5,7 +5,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.VolumeOff
+import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -34,6 +38,8 @@ import kotlin.math.roundToInt
 fun OrganicMapsNavStrip(modifier: Modifier = Modifier) {
     val info by OrganicMapsRoute.navInfo.collectAsStateWithLifecycle()
     val routeState by OrganicMapsRoute.routeState.collectAsStateWithLifecycle()
+    val voiceEnabled by OmTurnSpeaker.voiceEnabled.collectAsStateWithLifecycle()
+    val voiceState by OmTurnSpeaker.state.collectAsStateWithLifecycle()
     val current = info
     // Sem RoutingInfo ainda (polling) ainda mostra o estado de navegacao.
     if (current == null && routeState !is OrganicMapsRoute.RouteState.Navigating) return
@@ -81,6 +87,25 @@ fun OrganicMapsNavStrip(modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(horizontal = 8.dp),
+                )
+            }
+            IconButton(
+                onClick = OmTurnSpeaker::toggleVoice,
+                enabled = voiceState.isReady,
+            ) {
+                Icon(
+                    imageVector = if (voiceEnabled) Icons.Default.VolumeUp else Icons.Default.VolumeOff,
+                    contentDescription =
+                        stringResource(
+                            if (voiceEnabled) R.string.om_voice_on else R.string.om_voice_off,
+                        ),
+                    modifier = Modifier.size(22.dp),
+                    tint =
+                        if (voiceState.isReady) {
+                            MaterialTheme.colorScheme.onSurface
+                        } else {
+                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                        },
                 )
             }
             TextButton(onClick = OrganicMapsRoute::clearRoute) {

@@ -3,7 +3,12 @@ package app.carlauncher.feature.map.organicmaps
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -36,7 +41,7 @@ import app.organicmaps.sdk.widget.placepage.PlacePageData
  * @return lugar selecionado aguardando confirmacao, ou `null`.
  */
 @Composable
-fun rememberOrganicMapsPlaceTap(): MapObject? {
+fun rememberOrganicMapsPlaceTap(): OrganicMapsPlaceTap {
     var pending by remember { mutableStateOf<MapObject?>(null) }
     DisposableEffect(Unit) {
         val listener =
@@ -58,13 +63,22 @@ fun rememberOrganicMapsPlaceTap(): MapObject? {
         Framework.nativePlacePageActivationListener(listener)
         onDispose { Framework.nativeRemovePlacePageActivationListener(listener) }
     }
-    return pending
+    return OrganicMapsPlaceTap(place = pending) { pending = null }
+}
+
+/** Lugar pendente de confirmacao + acao de fechar o painel. */
+class OrganicMapsPlaceTap(
+    val place: MapObject?,
+    private val onDismiss: () -> Unit,
+) {
+    fun dismiss() = onDismiss()
 }
 
 /** Barra "Lugar: X — Definir como destino" para toque com rota ativa. */
 @Composable
 fun OrganicMapsTappedPlaceBar(
     place: MapObject?,
+    onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (place == null) return
@@ -87,6 +101,13 @@ fun OrganicMapsTappedPlaceBar(
             )
             Button(onClick = { OrganicMapsRoute.selectDestination(place) }) {
                 Text(stringResource(R.string.om_map_set_destination))
+            }
+            IconButton(onClick = onDismiss) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = stringResource(R.string.om_route_clear),
+                    modifier = Modifier.size(18.dp),
+                )
             }
         }
     }

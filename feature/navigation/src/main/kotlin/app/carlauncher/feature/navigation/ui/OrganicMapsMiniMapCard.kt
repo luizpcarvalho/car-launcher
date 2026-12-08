@@ -237,7 +237,8 @@ private fun OrganicMapsMiniMapView(
             OrganicMapsNavStrip(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
             OrganicMapsRouteBar(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
             OrganicMapsTappedPlaceBar(
-                place = tappedPlace,
+                place = tappedPlace.place,
+                onDismiss = tappedPlace::dismiss,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             )
         }

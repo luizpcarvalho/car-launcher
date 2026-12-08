@@ -225,7 +225,11 @@ private fun OrganicMapsView(
             OrganicMapsSearchBar(modifier = Modifier.fillMaxWidth())
             OrganicMapsRouteBar(modifier = Modifier.fillMaxWidth())
             OrganicMapsNavStrip(modifier = Modifier.fillMaxWidth())
-            OrganicMapsTappedPlaceBar(place = tappedPlace, modifier = Modifier.fillMaxWidth())
+            OrganicMapsTappedPlaceBar(
+                place = tappedPlace.place,
+                onDismiss = tappedPlace::dismiss,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
         if (ui.unsupported) {
             Surface(

@@ -65,6 +65,7 @@ object OmTurnSpeaker {
      */
     fun announceTurnNotifications() {
         val notifications = Framework.nativeGenerateNotifications(Config.TTS.getAnnounceStreets()) ?: return
+        Timber.d("OM TTS: %d anuncio(s) gerado(s)", notifications.size)
         if (notifications.isNotEmpty()) {
             TtsPlayer.INSTANCE.playTurnNotifications(notifications)
         }
@@ -97,6 +98,9 @@ object OmTurnSpeaker {
 
     private fun refreshState() {
         val state = TtsPlayer.getState()
+        if (mutableState.value != state) {
+            Timber.i("TTS state: %s -> %s", mutableState.value, state)
+        }
         mutableState.value = state
         mutableVoiceEnabled.value = state.isReady && TtsPlayer.isEnabled()
         if (state.isReady && !languagePicked) pickPortuguese()

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.carlauncher.core.common.geo.SunCalc
 import app.carlauncher.core.data.location.LastLocationStore
+import app.carlauncher.core.data.prefs.AppearanceCache
 import app.carlauncher.core.data.prefs.AppearancePreferences
 import app.carlauncher.core.model.AppThemeMode
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -15,6 +16,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
@@ -31,6 +34,7 @@ class ThemeViewModel
     constructor(
         appearancePreferences: AppearancePreferences,
         lastLocationStore: LastLocationStore,
+        private val appearanceCache: AppearanceCache,
     ) : ViewModel() {
         private val ticker =
             flow {
@@ -50,7 +54,7 @@ class ThemeViewModel
             appearancePreferences.accentArgb.stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),
-                initialValue = null,
+                initialValue = appearanceCache.accentArgb,
             )
 
         /** Escala da fonte global (Etapa 13, 13.4). */
@@ -58,7 +62,7 @@ class ThemeViewModel
             appearancePreferences.fontScale.stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),
-                initialValue = 1f,
+                initialValue = appearanceCache.fontScale ?: 1f,
             )
 
         val darkTheme: StateFlow<Boolean?> =
@@ -73,6 +77,21 @@ class ThemeViewModel
                 }.stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(5_000),
-                    initialValue = null,
+                    // Ultimo valor resolvido: evita flash de tema no
+                    // cold start enquanto o DataStore nao emite (Sprint 2.3).
+                    initialValue = appearanceCache.darkTheme,
                 )
+
+        init {
+            // Persiste os valores resolvidos para o proximo cold start.
+            darkTheme
+                .onEach { appearanceCache.darkTheme = it }
+                .launchIn(viewModelScope)
+            accentArgb
+                .onEach { appearanceCache.accentArgb = it }
+                .launchIn(viewModelScope)
+            fontScale
+                .onEach { appearanceCache.fontScale = it }
+                .launchIn(viewModelScope)
+        }
     }

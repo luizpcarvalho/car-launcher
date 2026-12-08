@@ -43,7 +43,9 @@ fun SettingsViewModel.onWallpaperDimChange(dim: Float) {
 fun SettingsViewModel.onWallpaperPicked(uriString: String?) {
     if (uriString == null) return
     viewModelScope.launch {
-        hasWallpaper.value = wallpaperStore.import(Uri.parse(uriString))
+        val ok = wallpaperStore.import(Uri.parse(uriString))
+        Timber.i("Wallpaper import: uri=%s ok=%s", uriString, ok)
+        hasWallpaper.value = ok
     }
 }
 

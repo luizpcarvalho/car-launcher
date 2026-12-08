@@ -3,10 +3,13 @@ package app.carlauncher.core.data.wallpaper
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import android.net.Uri
+import android.os.Build
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -29,33 +32,62 @@ class WallpaperStore
         suspend fun import(uri: Uri): Boolean =
             withContext(Dispatchers.IO) {
                 runCatching {
-                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                    context.contentResolver.openInputStream(uri)?.use { input ->
-                        BitmapFactory.decodeStream(input, null, bounds)
-                    } ?: return@runCatching false
-                    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching false
-
-                    var sample = 1
-                    val longest = maxOf(bounds.outWidth, bounds.outHeight)
-                    while (longest / (sample * 2) >= MAX_DIMENSION_PX) sample *= 2
-
-                    val opts =
-                        BitmapFactory.Options().apply {
-                            inSampleSize = sample
-                            inPreferredConfig = Bitmap.Config.RGB_565
-                        }
                     val bitmap =
-                        context.contentResolver.openInputStream(uri)?.use { input ->
-                            BitmapFactory.decodeStream(input, null, opts)
-                        } ?: return@runCatching false
-
+                        decodeSampled(uri)
+                            ?: decodeWithImageDecoder(uri)
+                            ?: run {
+                                Timber.w("Wallpaper: nenhum decoder aceitou %s", uri)
+                                return@runCatching false
+                            }
                     file.outputStream().use { out ->
                         bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)
                     }
                     bitmap.recycle()
+                    Timber.i("Wallpaper importado de %s", uri)
                     true
-                }.getOrDefault(false)
+                }.onFailure { Timber.w(it, "Wallpaper: import falhou para %s", uri) }
+                    .getOrDefault(false)
             }
+
+        /** BitmapFactory com downsampling; null se os bounds nao decodificam. */
+        private fun decodeSampled(uri: Uri): Bitmap? {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                BitmapFactory.decodeStream(input, null, bounds)
+            }
+            val valid = bounds.outWidth > 0 && bounds.outHeight > 0
+            if (!valid) return null
+
+            var sample = 1
+            val longest = maxOf(bounds.outWidth, bounds.outHeight)
+            while (longest / (sample * 2) >= MAX_DIMENSION_PX) sample *= 2
+
+            val opts =
+                BitmapFactory.Options().apply {
+                    inSampleSize = sample
+                    inPreferredConfig = Bitmap.Config.RGB_565
+                }
+            return context.contentResolver.openInputStream(uri)?.use { input ->
+                BitmapFactory.decodeStream(input, null, opts)
+            }
+        }
+
+        /**
+         * Fallback via [ImageDecoder] (API 28+): cobre formatos que o
+         * BitmapFactory nao abre, como HEIC/HEIF de galerias modernas.
+         */
+        private fun decodeWithImageDecoder(uri: Uri): Bitmap? {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
+            return runCatching {
+                val source = ImageDecoder.createSource(context.contentResolver, uri)
+                ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                    val longest = maxOf(info.size.width, info.size.height)
+                    var sample = 1
+                    while (longest / (sample * 2) >= MAX_DIMENSION_PX) sample *= 2
+                    decoder.setTargetSampleSize(sample)
+                }
+            }.getOrNull()
+        }
 
         fun clear() {
             file.delete()

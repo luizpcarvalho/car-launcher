@@ -3,6 +3,7 @@ package app.carlauncher.feature.map.organicmaps
 import android.annotation.SuppressLint
 import android.content.Context
 import app.carlauncher.core.location.ui.hasLocationPermission
+import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.downloader.CountryItem
 import app.organicmaps.sdk.downloader.MapManager
 import kotlinx.coroutines.CoroutineScope
@@ -11,10 +12,13 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 /**
  * Gerenciador process-wide de regiaoes offline do Organic Maps.
@@ -65,6 +69,15 @@ object OrganicMapsRegions {
     /** Pilha de nos abertos; vazio = primeiro nivel do catalogo. */
     val path: StateFlow<List<Node>> = mutablePath.asStateFlow()
 
+    private val mutableDataVersion = MutableStateFlow<String?>(null)
+
+    /** Versao dos dados de mapa do SDK (ex.: "14/07/2026"); null ate o engine subir. */
+    val dataVersion: StateFlow<String?> = mutableDataVersion.asStateFlow()
+
+    /** Codigo yyMMdd da versao corrente (ex.: 260714); preenchido com o engine. */
+    @Volatile
+    private var dataVersionCode: Long? = null
+
     @Volatile
     private var attached = false
 
@@ -94,6 +107,19 @@ object OrganicMapsRegions {
         }
         MapManager.nativeSubscribe(storageCallback)
         scope.launch { refresh() }
+        // A versao so existe depois do engine subir; quando chegar,
+        // recalcula a lista de instaladas restrita ao dir da versao.
+        scope.launch {
+            OrganicMapsRuntime.ready.first { it }
+            runCatching {
+                val date = Framework.getDataVersion()
+                dataVersionCode =
+                    SimpleDateFormat("yyMMdd", Locale.US).format(date).toLongOrNull()
+                mutableDataVersion.value =
+                    SimpleDateFormat("dd/MM/yyyy", Locale.US).format(date)
+            }.onFailure { Timber.w(it, "OM regions: data version indisponivel") }
+            refresh()
+        }
         Timber.d("OM regions manager attached")
     }
 
@@ -142,6 +168,14 @@ object OrganicMapsRegions {
         MapManager.nativeDelete(item.id)
     }
 
+    /** Enfileira a atualizacao de todo o catalogo (no raiz + filhos). */
+    fun updateAll() {
+        Timber.d("OM regions: updateAll")
+        runCatching {
+            MapManager.nativeGetRoot()?.let { MapManager.startUpdate(it) }
+        }.onFailure { Timber.w(it, "OM regions: updateAll falhou") }
+    }
+
     /** Recarrega a lista do no atual (apos mudancas externas de estado). */
     fun refresh() {
         val ctx = appContext ?: return
@@ -166,10 +200,18 @@ object OrganicMapsRegions {
             }.onFailure { Timber.w(it, "OM regions: nativeListItems falhou") }
             // Regioes instaladas nao aparecem na listagem do catalogo
             // (e root=null retorna o catalogo inteiro, nao so baixados).
-            // Descobrimos pelos .mwm em filesDir — o nome do arquivo e o
-            // countryId do catalogo. So no primeiro nivel.
+            // Descobrimos pelos .mwm no dir da versao corrente — o nome do
+            // arquivo e o countryId do catalogo. So no primeiro nivel.
+            // Varredura restrita a <filesDir>/<dataVersion>: .mwm de
+            // versoes antigas nao sao usados pelo engine e virariam
+            // regioes fantasma na lista.
             val catalogItems = raw.map { it.toRegionItem() }
-            val installed = if (currentParentId == null) installedItems(ctx) else emptyList()
+            val installed =
+                if (currentParentId == null) {
+                    installedItems(ctx, currentVersionDir())
+                } else {
+                    emptyList()
+                }
             Timber.d("OM regions: catalogo=${catalogItems.size} instaladas=${installed.size}")
             val items =
                 if (currentParentId == null) {
@@ -183,11 +225,27 @@ object OrganicMapsRegions {
         }
     }
 
-    /** Regioes ja baixadas, montadas a partir dos .mwm no filesDir. */
-    private suspend fun installedItems(ctx: Context): List<RegionItem> {
+    /**
+     * Diretorio de dados da versao corrente do catalogo
+     * (`<filesDir>/<yyMMdd>`). Chamado na main thread (regra do
+     * MapManager); null enquanto a versao nao foi lida do engine.
+     */
+    private fun currentVersionDir(): File? {
+        val code = dataVersionCode ?: return null
+        return runCatching {
+            File(MapManager.nativeGetLocalMapsDirectory(code))
+        }.getOrNull()
+    }
+
+    /** Regioes ja baixadas, montadas a partir dos .mwm no dir da versao. */
+    private suspend fun installedItems(
+        ctx: Context,
+        versionDir: File?,
+    ): List<RegionItem> {
         // Varredura de arquivos fora da main; nativeGetName exige a
         // thread original do storage, entao roda depois, na main.
-        val dir = ctx.getExternalFilesDir(null)
+        // Sem a versao ainda (engine subindo), cai na varredura total.
+        val dir = versionDir ?: ctx.getExternalFilesDir(null)
         val files =
             withContext(Dispatchers.IO) {
                 val walk = dir?.walkTopDown() ?: emptySequence<File>()

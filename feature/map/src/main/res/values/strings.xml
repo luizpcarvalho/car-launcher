@@ -83,4 +83,7 @@
     <string name="om_regions_queued">Na fila…</string>
     <string name="om_regions_failed">Falha no download</string>
     <string name="om_regions_empty">Nada neste nível</string>
+    <string name="om_regions_data_version">Dados do mapa: %1$s</string>
+    <string name="om_regions_updates_available">%1$d regiões com atualização</string>
+    <string name="om_regions_update_all">Atualizar tudo</string>
 </resources>

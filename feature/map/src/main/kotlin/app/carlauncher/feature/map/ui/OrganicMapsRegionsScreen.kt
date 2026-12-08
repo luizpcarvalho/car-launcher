@@ -57,6 +57,8 @@ fun OrganicMapsRegionsScreen(onBack: () -> Unit) {
 
     val items by OrganicMapsRegions.items.collectAsState()
     val path by OrganicMapsRegions.path.collectAsState()
+    val dataVersion by OrganicMapsRegions.dataVersion.collectAsState()
+    val updatableCount = items.count { it.status == RegionStatus.UPDATABLE }
 
     // Voltar primeiro sobe um nivel da arvore; no primeiro nivel sai.
     BackHandler {
@@ -98,6 +100,13 @@ fun OrganicMapsRegionsScreen(onBack: () -> Unit) {
                 }
             }
             HorizontalDivider()
+            if (dataVersion != null || updatableCount > 0) {
+                RegionSummaryBar(
+                    dataVersion = dataVersion,
+                    updatableCount = updatableCount,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
             if (items.isEmpty()) {
                 Text(
                     text = stringResource(R.string.om_regions_empty),
@@ -107,6 +116,46 @@ fun OrganicMapsRegionsScreen(onBack: () -> Unit) {
                 )
             } else {
                 RegionList(items = items)
+            }
+        }
+    }
+}
+
+/** Versao dos dados de mapa + atalho para atualizar todo o catalogo. */
+@Composable
+private fun RegionSummaryBar(
+    dataVersion: String?,
+    updatableCount: Int,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                dataVersion?.let {
+                    Text(
+                        text = stringResource(R.string.om_regions_data_version, it),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                if (updatableCount > 0) {
+                    Text(
+                        text = stringResource(R.string.om_regions_updates_available, updatableCount),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+            if (updatableCount > 0) {
+                TextButton(onClick = { OrganicMapsRegions.updateAll() }) {
+                    Text(stringResource(R.string.om_regions_update_all))
+                }
             }
         }
     }

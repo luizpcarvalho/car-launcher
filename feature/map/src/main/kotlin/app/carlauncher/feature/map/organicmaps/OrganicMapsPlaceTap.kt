@@ -74,7 +74,12 @@ class OrganicMapsPlaceTap(
     val place: MapObject?,
     private val onDismiss: () -> Unit,
 ) {
-    fun dismiss() = onDismiss()
+    fun dismiss() {
+        // Fecha o place page nativo: sem isso o lugar tocado continua
+        // "selecionado" no mapa mesmo com a barra escondida.
+        runCatching { Framework.nativeDeactivatePopup() }
+        onDismiss()
+    }
 }
 
 /**

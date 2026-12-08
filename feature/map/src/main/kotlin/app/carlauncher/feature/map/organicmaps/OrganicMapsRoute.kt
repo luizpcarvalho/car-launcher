@@ -252,6 +252,9 @@ object OrganicMapsRoute {
      */
     fun selectDestination(place: Place) {
         val om = sdk ?: return
+        // Fecha o place page do lugar tocado/buscado: ele ficaria
+        // "selecionado" no mapa durante todo o planejamento da rota.
+        runCatching { Framework.nativeDeactivatePopup() }
         val origin = myPosition(om)
         if (origin == null) {
             Timber.w("OM route: sem fix de GPS para origem")

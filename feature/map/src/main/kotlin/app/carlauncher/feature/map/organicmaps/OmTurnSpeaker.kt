@@ -64,15 +64,18 @@ object OmTurnSpeaker {
      * e nada e falado.
      */
     fun announceTurnNotifications() {
-        val notifications = Framework.nativeGenerateNotifications(Config.TTS.getAnnounceStreets())
-        if (notifications == null) {
-            Timber.d("OM TTS: sem anuncios (null)")
-            return
-        }
-        if (notifications.isNotEmpty()) {
-            Timber.i("OM TTS: %d anuncio(s): %s", notifications.size, notifications.contentToString())
-            TtsPlayer.INSTANCE.playTurnNotifications(notifications)
-        }
+        // Engine TTS quebrada nao pode derrubar o loop de navegacao.
+        runCatching {
+            val notifications = Framework.nativeGenerateNotifications(Config.TTS.getAnnounceStreets())
+            if (notifications == null) {
+                Timber.d("OM TTS: sem anuncios (null)")
+                return
+            }
+            if (notifications.isNotEmpty()) {
+                Timber.i("OM TTS: %d anuncio(s): %s", notifications.size, notifications.contentToString())
+                TtsPlayer.INSTANCE.playTurnNotifications(notifications)
+            }
+        }.onFailure { Timber.w(it, "OM TTS: anuncio falhou") }
     }
 
     /** Alterna a voz de navegacao (persistido em Config.TTS do OM). */

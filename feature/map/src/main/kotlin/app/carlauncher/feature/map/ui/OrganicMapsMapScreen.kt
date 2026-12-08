@@ -49,6 +49,7 @@ import app.carlauncher.feature.map.organicmaps.OrganicMapsSearchBar
 import app.carlauncher.feature.map.organicmaps.OrganicMapsSurface
 import app.carlauncher.feature.map.organicmaps.OrganicMapsTappedPlaceBar
 import app.carlauncher.feature.map.organicmaps.omOverlayContainerColor
+import app.carlauncher.feature.map.organicmaps.omOverlayContentColor
 import app.carlauncher.feature.map.organicmaps.rememberOrganicMapsPlaceTap
 import app.organicmaps.sdk.MapRenderingListener
 import app.organicmaps.sdk.MapStyle
@@ -135,6 +136,7 @@ fun OrganicMapsMapScreen(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.om_map_back),
                             modifier = Modifier.size(24.dp),
+                            tint = omOverlayContentColor(),
                         )
                     }
                 }
@@ -166,6 +168,7 @@ private fun BoxScope.MapCornerActions(onOpenRegions: () -> Unit) {
                     imageVector = Icons.Default.MyLocation,
                     contentDescription = stringResource(R.string.map_recenter),
                     modifier = Modifier.size(24.dp),
+                    tint = omOverlayContentColor(),
                 )
             }
         }
@@ -178,6 +181,7 @@ private fun BoxScope.MapCornerActions(onOpenRegions: () -> Unit) {
                     imageVector = Icons.Default.Map,
                     contentDescription = stringResource(R.string.om_regions_open),
                     modifier = Modifier.size(24.dp),
+                    tint = omOverlayContentColor(),
                 )
             }
         }

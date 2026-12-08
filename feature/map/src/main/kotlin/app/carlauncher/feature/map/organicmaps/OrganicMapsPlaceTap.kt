@@ -124,6 +124,7 @@ fun OrganicMapsTappedPlaceBar(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(R.string.om_route_clear),
                     modifier = Modifier.size(18.dp),
+                    tint = omOverlayContentColor(),
                 )
             }
         }

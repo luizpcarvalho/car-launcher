@@ -48,6 +48,7 @@ import app.carlauncher.feature.map.organicmaps.OrganicMapsSearchBar
 import app.carlauncher.feature.map.organicmaps.OrganicMapsSurface
 import app.carlauncher.feature.map.organicmaps.OrganicMapsTappedPlaceBar
 import app.carlauncher.feature.map.organicmaps.omOverlayContainerColor
+import app.carlauncher.feature.map.organicmaps.omOverlayContentColor
 import app.carlauncher.feature.map.organicmaps.rememberOrganicMapsPlaceTap
 import app.carlauncher.feature.navigation.R
 import app.organicmaps.sdk.Framework
@@ -288,6 +289,7 @@ private fun BoxScope.MiniMapCornerButtons(onOpenFullscreen: () -> Unit) {
                     imageVector = Icons.Default.MyLocation,
                     contentDescription = stringResource(R.string.card_minimap_recenter),
                     modifier = Modifier.size(20.dp),
+                    tint = omOverlayContentColor(),
                 )
             }
         }
@@ -300,6 +302,7 @@ private fun BoxScope.MiniMapCornerButtons(onOpenFullscreen: () -> Unit) {
                     imageVector = Icons.Default.Fullscreen,
                     contentDescription = stringResource(R.string.card_minimap_fullscreen),
                     modifier = Modifier.size(20.dp),
+                    tint = omOverlayContentColor(),
                 )
             }
         }

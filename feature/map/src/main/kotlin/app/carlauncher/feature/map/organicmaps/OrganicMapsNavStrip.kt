@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.VolumeOff
 import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,8 +39,6 @@ import kotlin.math.roundToInt
 fun OrganicMapsNavStrip(modifier: Modifier = Modifier) {
     val info by OrganicMapsRoute.navInfo.collectAsStateWithLifecycle()
     val routeState by OrganicMapsRoute.routeState.collectAsStateWithLifecycle()
-    val voiceEnabled by OmTurnSpeaker.voiceEnabled.collectAsStateWithLifecycle()
-    val voiceState by OmTurnSpeaker.state.collectAsStateWithLifecycle()
     val current = info
     // Sem RoutingInfo ainda (polling) ainda mostra o estado de navegacao.
     if (current == null && routeState !is OrganicMapsRoute.RouteState.Navigating) return
@@ -81,37 +80,51 @@ fun OrganicMapsNavStrip(modifier: Modifier = Modifier) {
                     )
                 }
             }
-            current?.speedLimitKmh?.let { limit ->
-                Text(
-                    text = stringResource(R.string.om_nav_speed_limit, limit),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = omOverlayContentColor(),
-                    modifier = Modifier.padding(horizontal = 8.dp),
-                )
-            }
-            IconButton(
-                onClick = OmTurnSpeaker::toggleVoice,
-                enabled = voiceState.isReady,
-            ) {
-                Icon(
-                    imageVector = if (voiceEnabled) Icons.Default.VolumeUp else Icons.Default.VolumeOff,
-                    contentDescription =
-                        stringResource(
-                            if (voiceEnabled) R.string.om_voice_on else R.string.om_voice_off,
-                        ),
-                    modifier = Modifier.size(22.dp),
-                    tint =
-                        if (voiceState.isReady) {
-                            omOverlayContentColor()
-                        } else {
-                            omOverlayContentColor().copy(alpha = 0.38f)
-                        },
-                )
-            }
-            TextButton(onClick = OrganicMapsRoute::clearRoute) {
-                Text(stringResource(R.string.om_route_end))
-            }
+            NavStripTrailing(speedLimitKmh = current?.speedLimitKmh)
         }
+    }
+}
+
+/** Limite de velocidade + toggle de voz + encerrar navegacao. */
+@Composable
+private fun NavStripTrailing(speedLimitKmh: Int?) {
+    val voiceEnabled by OmTurnSpeaker.voiceEnabled.collectAsStateWithLifecycle()
+    val voiceState by OmTurnSpeaker.state.collectAsStateWithLifecycle()
+    speedLimitKmh?.let { limit ->
+        Text(
+            text = stringResource(R.string.om_nav_speed_limit, limit),
+            style = MaterialTheme.typography.labelMedium,
+            color = omOverlayContentColor(),
+            modifier = Modifier.padding(horizontal = 8.dp),
+        )
+    }
+    IconButton(
+        onClick = OmTurnSpeaker::toggleVoice,
+        enabled = voiceState.isReady,
+    ) {
+        Icon(
+            imageVector = if (voiceEnabled) Icons.Default.VolumeUp else Icons.Default.VolumeOff,
+            contentDescription =
+                stringResource(
+                    if (voiceEnabled) R.string.om_voice_on else R.string.om_voice_off,
+                ),
+            modifier = Modifier.size(22.dp),
+            tint =
+                if (voiceState.isReady) {
+                    omOverlayContentColor()
+                } else {
+                    omOverlayContentColor().copy(alpha = 0.38f)
+                },
+        )
+    }
+    TextButton(
+        onClick = OrganicMapsRoute::clearRoute,
+        colors =
+            ButtonDefaults.textButtonColors(
+                contentColor = omOverlayContentColor(),
+            ),
+    ) {
+        Text(stringResource(R.string.om_route_end))
     }
 }
 

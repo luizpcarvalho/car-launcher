@@ -265,11 +265,11 @@ private fun DashboardCardSlot(
                     } else {
                         cardTitle(card)
                     },
-                // O card de velocidade ganha a arte de "luzes" de fundo;
-                // o veú escuro do CarCard mantem o numero legivel.
+                // O card de velocidade ganha arte de fundo; o veú
+                // escuro do CarCard mantem o numero legivel.
                 background =
                     if (card == DashboardCardId.SPEED) {
-                        painterResource(R.drawable.speed_lights)
+                        painterResource(R.drawable.metal)
                     } else {
                         null
                     },

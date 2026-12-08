@@ -73,6 +73,8 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Escuro</string>
     <string name="theme_auto_suncalc">Automático (sol)</string>
+    <string name="settings_map_theme">Tema do mapa</string>
+    <string name="map_theme_auto">Automático (segue o app)</string>
     <string name="settings_trips">Viagens gravadas</string>
     <string name="settings_no_trips">Nenhuma viagem gravada ainda.</string>
     <string name="trip_row_summary">%1$s — %2$s • %3$d pontos</string>

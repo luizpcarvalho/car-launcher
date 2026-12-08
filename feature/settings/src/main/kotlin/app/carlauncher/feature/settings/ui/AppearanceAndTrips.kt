@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.carlauncher.core.data.entity.TripEntity
 import app.carlauncher.core.model.AppThemeMode
+import app.carlauncher.core.model.MapThemeMode
 import app.carlauncher.core.ui.components.CarCard
 import app.carlauncher.feature.settings.R
 import java.text.SimpleDateFormat
@@ -96,6 +97,61 @@ private fun themeModeLabelRes(mode: AppThemeMode): Int =
         AppThemeMode.LIGHT -> R.string.theme_light
         AppThemeMode.DARK -> R.string.theme_dark
         AppThemeMode.AUTO_SUNCALC -> R.string.theme_auto_suncalc
+    }
+
+/** Tema do mapa Organic Maps (mini-mapa e tela cheia), independente do tema do app. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun MapThemeSection(
+    current: MapThemeMode,
+    onSelect: (MapThemeMode) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    CarCard {
+        Text(
+            text = stringResource(R.string.settings_map_theme),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        ExposedDropdownMenuBox(
+            expanded = expanded,
+            onExpandedChange = { expanded = it },
+            modifier = Modifier.padding(top = 8.dp),
+        ) {
+            OutlinedButton(
+                onClick = { expanded = true },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(mapThemeLabelRes(current)))
+            }
+            ExposedDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+            ) {
+                MapThemeMode.entries.forEach { mode ->
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                stringResource(mapThemeLabelRes(mode)),
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        },
+                        onClick = {
+                            onSelect(mode)
+                            expanded = false
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun mapThemeLabelRes(mode: MapThemeMode): Int =
+    when (mode) {
+        MapThemeMode.AUTO -> R.string.map_theme_auto
+        MapThemeMode.LIGHT -> R.string.theme_light
+        MapThemeMode.DARK -> R.string.theme_dark
     }
 
 /**

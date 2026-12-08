@@ -41,6 +41,12 @@ internal fun LazyListScope.preferenceSections(
             onSelect = viewModel::onThemeModeChange,
         )
     }
+    item {
+        MapThemeSection(
+            current = state.mapTheme,
+            onSelect = viewModel::onMapThemeChange,
+        )
+    }
     personalizationSections(state, iconPacks, viewModel)
 }
 

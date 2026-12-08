@@ -44,6 +44,7 @@ fun AppNavHost(darkTheme: Boolean?) {
                     .OrganicMapsMapScreen(
                         onBack = { navController.popBackStack() },
                         onOpenRegions = { navController.navigate(Routes.OM_REGIONS) },
+                        appDarkTheme = isDark,
                     )
             }
             composable(Routes.OM_REGIONS) {

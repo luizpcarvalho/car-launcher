@@ -30,7 +30,9 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.LifecycleOwner
+import app.carlauncher.core.data.prefs.MapThemeStore.mode
 import app.carlauncher.core.location.ui.hasLocationPermission
+import app.carlauncher.core.model.MapThemeMode
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.map.R
 import app.carlauncher.feature.map.organicmaps.OrganicMapsNavStrip
@@ -55,6 +57,7 @@ import app.organicmaps.sdk.Map as OMMap
 fun OrganicMapsMapScreen(
     onBack: () -> Unit,
     onOpenRegions: () -> Unit = {},
+    appDarkTheme: Boolean = false,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -94,6 +97,7 @@ fun OrganicMapsMapScreen(
                     lifecycleOwner = lifecycleOwner,
                     sdk = sdk,
                     ui = ui,
+                    appDarkTheme = appDarkTheme,
                 )
             }
         }
@@ -154,11 +158,23 @@ private fun OrganicMapsView(
     lifecycleOwner: LifecycleOwner,
     sdk: app.organicmaps.sdk.OrganicMaps,
     ui: OrganicMapsUiState,
+    appDarkTheme: Boolean,
 ) {
-    // Estilo do mapa segue o tema; antes do engine existir apenas marca.
-    val darkTheme = androidx.compose.foundation.isSystemInDarkTheme()
-    LaunchedEffect(darkTheme) {
-        val style = if (darkTheme) MapStyle.Dark else MapStyle.Clear
+    // Tema do mapa configuravel (Config -> Tema do mapa); AUTO segue o
+    // tema efetivo do app.
+    val context = LocalContext.current
+    val mapThemeMode by remember(context) { context.mode }.collectAsState(initial = MapThemeMode.AUTO)
+    val mapDark =
+        when (mapThemeMode) {
+            MapThemeMode.AUTO -> appDarkTheme
+            MapThemeMode.LIGHT -> false
+            MapThemeMode.DARK -> true
+        }
+
+    // Estilo do mapa segue o tema configurado; antes do engine existir
+    // apenas marca.
+    LaunchedEffect(mapDark) {
+        val style = if (mapDark) MapStyle.Dark else MapStyle.Clear
         if (OMMap.isEngineCreated()) {
             MapStyle.set(style)
         } else {
@@ -168,7 +184,6 @@ private fun OrganicMapsView(
 
     // Localizacao: o mini-mapa do card pode ter parado o helper ao sair
     // da arvore; aqui garantimos updates enquanto a tela cheia existe.
-    val context = LocalContext.current
     LaunchedEffect(Unit) {
         if (hasLocationPermission(context)) {
             sdk.locationHelper.start()

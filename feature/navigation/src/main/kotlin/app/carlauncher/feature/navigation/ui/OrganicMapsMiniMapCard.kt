@@ -30,8 +30,10 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.carlauncher.core.data.prefs.MapThemeStore.mode
 import app.carlauncher.core.location.ui.hasLocationPermission
 import app.carlauncher.core.model.LatLon
+import app.carlauncher.core.model.MapThemeMode
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.map.organicmaps.OrganicMapsNavStrip
 import app.carlauncher.feature.map.organicmaps.OrganicMapsRoute
@@ -156,9 +158,19 @@ private fun OrganicMapsMiniMapView(
     var unsupported by remember { mutableStateOf(false) }
     var centered by remember { mutableStateOf(false) }
 
-    // Estilo segue o tema; antes do engine existir apenas marca.
-    LaunchedEffect(darkTheme) {
-        val style = if (darkTheme) MapStyle.Dark else MapStyle.Clear
+    // Tema do mapa configuravel (Config -> Tema do mapa); AUTO segue o
+    // tema efetivo do app recebido em inputs.darkTheme.
+    val mapThemeMode by remember(context) { context.mode }.collectAsState(initial = MapThemeMode.AUTO)
+    val mapDark =
+        when (mapThemeMode) {
+            MapThemeMode.AUTO -> darkTheme
+            MapThemeMode.LIGHT -> false
+            MapThemeMode.DARK -> true
+        }
+
+    // Estilo segue o tema do mapa; antes do engine existir apenas marca.
+    LaunchedEffect(mapDark) {
+        val style = if (mapDark) MapStyle.Dark else MapStyle.Clear
         if (Map.isEngineCreated()) {
             MapStyle.set(style)
         } else {

@@ -17,6 +17,7 @@ import app.carlauncher.core.model.AppSortMode
 import app.carlauncher.core.model.AppThemeMode
 import app.carlauncher.core.model.LauncherApp
 import app.carlauncher.core.model.LocationSourceMode
+import app.carlauncher.core.model.MapThemeMode
 import app.carlauncher.feature.launcher.data.IconPackInfo
 import app.carlauncher.feature.launcher.data.LauncherRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -65,10 +66,11 @@ data class PersonalizationSettings(
     val iconPackPackage: String = "",
 )
 
-/** Fatia de preferencias simples (localizacao + tema + autostart + personalizacao). */
+/** Fatia de preferencias simples (localizacao + tema + tema do mapa + autostart + personalizacao). */
 private data class PrefsSlice(
     val location: LocationSettings,
     val themeMode: AppThemeMode,
+    val mapTheme: MapThemeMode,
     val autoStart: AutoStartSettings,
     val personalization: PersonalizationSettings,
 )
@@ -78,6 +80,7 @@ data class SettingsUiState(
     val hiddenApps: List<HiddenAppItem> = emptyList(),
     val location: LocationSettings = LocationSettings(),
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    val mapTheme: MapThemeMode = MapThemeMode.AUTO,
     val trips: List<TripEntity> = emptyList(),
     val autoStart: AutoStartSettings = AutoStartSettings(),
     val personalization: PersonalizationSettings = PersonalizationSettings(),
@@ -147,10 +150,11 @@ class SettingsViewModel
             combine(
                 locationSettings,
                 prefs.appearance.themeMode,
+                prefs.appearance.mapTheme,
                 autoStartSlice,
                 personalizationSlice,
-            ) { location, theme, autoStart, personalization ->
-                PrefsSlice(location, theme, autoStart, personalization)
+            ) { location, theme, mapTheme, autoStart, personalization ->
+                PrefsSlice(location, theme, mapTheme, autoStart, personalization)
             }
 
         /** Apps lancaveis para o seletor de auto-start (Etapa 12). */
@@ -172,6 +176,7 @@ class SettingsViewModel
                     sortMode = mode,
                     location = prefs.location,
                     themeMode = prefs.themeMode,
+                    mapTheme = prefs.mapTheme,
                     autoStart = prefs.autoStart,
                     personalization = prefs.personalization,
                     trips = trips,
@@ -234,6 +239,10 @@ class SettingsViewModel
 
         fun onThemeModeChange(mode: AppThemeMode) {
             viewModelScope.launch { prefs.appearance.setThemeMode(mode) }
+        }
+
+        fun onMapThemeChange(mode: MapThemeMode) {
+            viewModelScope.launch { prefs.appearance.setMapTheme(mode) }
         }
 
         /**

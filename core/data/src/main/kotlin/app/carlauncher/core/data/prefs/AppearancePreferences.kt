@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.carlauncher.core.model.AppThemeMode
+import app.carlauncher.core.model.MapThemeMode
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -57,6 +58,13 @@ class AppearancePreferences
                     ?: IconSize.NORMAL
             }
 
+        /**
+         * Tema do mapa OM (claro/escuro/automatico). Delega para
+         * [MapThemeStore] — fonte unica do DataStore `map_theme_preferences`.
+         */
+        val mapTheme: Flow<MapThemeMode> =
+            with(MapThemeStore) { context.mode }
+
         suspend fun setThemeMode(mode: AppThemeMode) {
             context.appearancePreferencesDataStore.edit { it[THEME_MODE_KEY] = mode.name }
         }
@@ -75,6 +83,10 @@ class AppearancePreferences
 
         suspend fun setIconSize(size: IconSize) {
             context.appearancePreferencesDataStore.edit { it[ICON_SIZE_KEY] = size.name }
+        }
+
+        suspend fun setMapTheme(mode: MapThemeMode) {
+            with(MapThemeStore) { context.setMode(mode) }
         }
 
         private companion object {

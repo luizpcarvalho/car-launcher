@@ -106,30 +106,44 @@ object OmTurnSpeaker {
      * Prefere pt-BR; sem ela, qualquer voz pt baixada; sem pt, mantem o
      * default do engine (o estado NEEDS_LANGUAGE/UNAVAILABLE ja reflete
      * a falta de voz utilizavel para a UI).
+     *
+     * PRECISA rodar na main thread: `refreshLanguages()` e `setLanguage()`
+     * chamam `nativeSetTurnNotificationsLocale`, que tem
+     * `CHECK(CalledOnOriginalThread())` no core OM — outra thread = abort.
+     *
+     * Atalho: aparelho em pt ja recebe pt-BR por default do TtsPlayer —
+     * pular o refreshLanguages evita ~50 setLanguage() binder na main.
      */
     private fun pickPortuguese() {
+        // Marca ANTES de refreshLanguages: o SDK dispara
+        // notifyStateChanged() durante a chamada, o que reentra neste
+        // metodo via stateListener — sem a marca era recursao infinita
+        // na main thread (ANR).
+        languagePicked = true
+        if (Locale.getDefault().language == "pt") return
         val languages =
             runCatching { TtsPlayer.INSTANCE.refreshLanguages() }
                 .getOrElse {
                     Timber.w(it, "refreshLanguages falhou")
                     return
                 }
-        val selected = TtsPlayer.getSelectedLanguage(languages)
-        if (selected?.locale?.language == "pt") {
-            languagePicked = true
-            return
-        }
+        val alreadyPt = TtsPlayer.getSelectedLanguage(languages)?.locale?.language == "pt"
         val portuguese =
-            languages.firstOrNull { it.downloaded && it.locale == Locale("pt", "BR") }
-                ?: languages.firstOrNull {
-                    it.downloaded && it.locale.language == "pt"
-                }
-        if (portuguese != null) {
-            TtsPlayer.INSTANCE.setLanguage(portuguese)
-            Timber.i("TTS: voz ${portuguese.name} (${portuguese.internalCode}) selecionada")
-        } else {
-            Timber.w("TTS: nenhuma voz pt-BR instalada no engine")
+            if (alreadyPt) {
+                null
+            } else {
+                languages.firstOrNull { it.downloaded && it.locale == Locale("pt", "BR") }
+                    ?: languages.firstOrNull {
+                        it.downloaded && it.locale.language == "pt"
+                    }
+            }
+        when {
+            alreadyPt -> Unit
+            portuguese != null -> {
+                TtsPlayer.INSTANCE.setLanguage(portuguese)
+                Timber.i("TTS: voz ${portuguese.name} (${portuguese.internalCode}) selecionada")
+            }
+            else -> Timber.w("TTS: nenhuma voz pt-BR instalada no engine")
         }
-        languagePicked = true
     }
 }

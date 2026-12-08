@@ -34,6 +34,16 @@ class FavoritePlacesJsonTest {
     }
 
     @Test
+    fun `decode pula item invalido e preserva os validos`() {
+        val json =
+            """[{"id":"ok","name":"Bom","lat":-23.5,"lon":-46.6},""" +
+                """{"id":1},""" +
+                """{"id":"ok2","name":"Bom2","lat":-23.5,"lon":-46.6}]"""
+        val decoded = FavoritePlacesJson.decode(json)
+        assertEquals(listOf("ok", "ok2"), decoded.map { it.id })
+    }
+
+    @Test
     fun `address ausente decodifica como vazio`() {
         val decoded =
             FavoritePlacesJson.decode(

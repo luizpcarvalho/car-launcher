@@ -25,19 +25,26 @@ object FavoritePlacesJson {
         return array.toString()
     }
 
-    /** JSON malformado ou entrada invalida devolve lista vazia. */
+    /**
+     * JSON malformado devolve lista vazia; um item invalido e pulado
+     * sem derrubar os demais (a lista gravada nao e reescrita na
+     * leitura, entao dados bons nunca se perdem por um item ruim).
+     */
     fun decode(json: String): List<FavoritePlace> =
-        runCatching {
-            val array = JSONArray(json)
-            (0 until array.length()).map { i ->
-                val o = array.getJSONObject(i)
-                FavoritePlace(
-                    id = o.getString("id"),
-                    name = o.getString("name"),
-                    address = o.optString("address"),
-                    lat = o.getDouble("lat"),
-                    lon = o.getDouble("lon"),
-                )
-            }
-        }.getOrDefault(emptyList())
+        runCatching { JSONArray(json) }
+            .getOrNull()
+            ?.let { array ->
+                (0 until array.length()).mapNotNull { i ->
+                    runCatching { decodeItem(array.getJSONObject(i)) }.getOrNull()
+                }
+            }.orEmpty()
+
+    private fun decodeItem(o: JSONObject): FavoritePlace =
+        FavoritePlace(
+            id = o.getString("id"),
+            name = o.getString("name"),
+            address = o.optString("address"),
+            lat = o.getDouble("lat"),
+            lon = o.getDouble("lon"),
+        )
 }

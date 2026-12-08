@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -64,16 +65,21 @@ class MediaRepository
         fun refresh() = registry.refresh()
 
         private suspend fun rebuild(sessions: List<MediaController>) {
-            if (!registry.hasNotificationAccess()) {
+            // Leituras binder (Settings.Secure, playbackState/metadata dos
+            // controllers) fora da main — Sprint 2.4.
+            val hasAccess = withContext(Dispatchers.IO) { registry.hasNotificationAccess() }
+            if (!hasAccess) {
                 _uiState.value = MediaUiState.PermissionMissing
                 return
             }
             val snapshots =
-                sessions.map { controller ->
-                    MediaSessionSnapshot(
-                        packageName = controller.packageName,
-                        playState = controller.playbackState.toMediaPlayState(),
-                    )
+                withContext(Dispatchers.IO) {
+                    sessions.map { controller ->
+                        MediaSessionSnapshot(
+                            packageName = controller.packageName,
+                            playState = controller.playbackState.toMediaPlayState(),
+                        )
+                    }
                 }
             val selected = MediaSessionSelector.selectActive(snapshots, lastActivePackage)
             val controller =
@@ -87,37 +93,40 @@ class MediaRepository
             _uiState.value = MediaUiState.Active(buildMediaInfo(controller))
         }
 
-        private suspend fun buildMediaInfo(controller: MediaController): MediaInfo {
-            val metadata = controller.metadata
-            val playback = controller.playbackState
-            val durationMs = metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
-            val nowElapsed = SystemClock.elapsedRealtime()
-            val isPlaying = playback.toMediaPlayState().isAdvancing
-            return MediaInfo(
-                packageName = controller.packageName,
-                appLabel = appLabel(controller.packageName),
-                title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE),
-                artist = metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST),
-                album = metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM),
-                durationMs = durationMs,
-                positionMs =
-                    playbackPositionMs(
-                        PlaybackPosition(
-                            positionMs = playback?.position ?: 0L,
-                            lastUpdateElapsedMs = playback?.lastPositionUpdateTime ?: nowElapsed,
-                            playbackSpeed = playback?.playbackSpeed ?: 1f,
-                            isPlaying = isPlaying,
-                            durationMs = durationMs,
+        private suspend fun buildMediaInfo(controller: MediaController): MediaInfo =
+            // metadata/playbackState/packageManager sao binder; album art
+            // pode decodificar imagem — tudo fora da main (Sprint 2.4).
+            withContext(Dispatchers.IO) {
+                val metadata = controller.metadata
+                val playback = controller.playbackState
+                val durationMs = metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
+                val nowElapsed = SystemClock.elapsedRealtime()
+                val isPlaying = playback.toMediaPlayState().isAdvancing
+                MediaInfo(
+                    packageName = controller.packageName,
+                    appLabel = appLabel(controller.packageName),
+                    title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE),
+                    artist = metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST),
+                    album = metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM),
+                    durationMs = durationMs,
+                    positionMs =
+                        playbackPositionMs(
+                            PlaybackPosition(
+                                positionMs = playback?.position ?: 0L,
+                                lastUpdateElapsedMs = playback?.lastPositionUpdateTime ?: nowElapsed,
+                                playbackSpeed = playback?.playbackSpeed ?: 1f,
+                                isPlaying = isPlaying,
+                                durationMs = durationMs,
+                            ),
+                            nowElapsedMs = nowElapsed,
                         ),
-                        nowElapsedMs = nowElapsed,
-                    ),
-                positionUpdatedAtElapsedMs = nowElapsed,
-                playbackSpeed = playback?.playbackSpeed ?: 1f,
-                isPlaying = isPlaying,
-                supportedActions = playback.toMediaActions(),
-                cover = albumArtLoader.load(metadata),
-            )
-        }
+                    positionUpdatedAtElapsedMs = nowElapsed,
+                    playbackSpeed = playback?.playbackSpeed ?: 1f,
+                    isPlaying = isPlaying,
+                    supportedActions = playback.toMediaActions(),
+                    cover = albumArtLoader.load(metadata),
+                )
+            }
 
         private fun appLabel(packageName: String): String =
             runCatching {

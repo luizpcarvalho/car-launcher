@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -28,7 +29,10 @@ import javax.inject.Singleton
  * `MediaController`, expondo [sessions] (lista atual) e [updates]
  * (qualquer mudanca de metadata/estado) para o [MediaRepository].
  *
- * Toda interacao com a API de midia acontece na thread principal.
+ * Leituras binder (`getActiveSessions`, `Settings.Secure`, registro do
+ * listener) rodam em `Dispatchers.IO` — sao chamadas de sistema_server
+ * que nao podem bloquear a main no startup (Sprint 2.4). Os callbacks de
+ * `MediaController` continuam chegando na thread principal.
  */
 @Singleton
 class MediaSessionRegistry
@@ -75,14 +79,18 @@ class MediaSessionRegistry
 
         /** Registra o listener de sessoes (uma vez) e dispara a primeira leitura. */
         fun start() {
-            ensureListener()
-            refresh()
+            scope.launch {
+                withContext(Dispatchers.IO) { ensureListener() }
+                refreshSessions()
+            }
         }
 
         /** Forca uma releitura das sessoes ativas. */
         fun refresh() {
-            ensureListener()
-            scope.launch { refreshSessions() }
+            scope.launch {
+                withContext(Dispatchers.IO) { ensureListener() }
+                refreshSessions()
+            }
         }
 
         /** true quando o usuario autorizou o listener de notificacoes (tarefa 3.7). */
@@ -115,15 +123,18 @@ class MediaSessionRegistry
 
         private suspend fun refreshSessions() {
             val msm = mediaSessionManager
-            if (msm == null || !hasNotificationAccess()) {
+            val hasAccess = withContext(Dispatchers.IO) { hasNotificationAccess() }
+            if (msm == null || !hasAccess) {
                 controllers.forEach(::detach)
                 _sessions.value = emptyList()
                 return
             }
             val active =
-                runCatching { msm.getActiveSessions(listenerComponent) }
-                    .onFailure { Timber.w(it, "getActiveSessions falhou") }
-                    .getOrDefault(emptyList())
+                withContext(Dispatchers.IO) {
+                    runCatching { msm.getActiveSessions(listenerComponent) }
+                        .onFailure { Timber.w(it, "getActiveSessions falhou") }
+                        .getOrDefault(emptyList())
+                }
             controllers.filter { it !in active }.forEach(::detach)
             active.forEach { controller ->
                 if (controllers.add(controller)) {

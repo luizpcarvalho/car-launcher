@@ -42,7 +42,7 @@ fun OrganicMapsRouteBar(modifier: Modifier = Modifier) {
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+        color = omOverlayContainerColor(0.92f),
         shape = MaterialTheme.shapes.medium,
     ) {
         Row(
@@ -53,7 +53,7 @@ fun OrganicMapsRouteBar(modifier: Modifier = Modifier) {
                 Text(
                     text = statusText(state, destination?.title),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = omOverlayContentColor(),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -61,7 +61,7 @@ fun OrganicMapsRouteBar(modifier: Modifier = Modifier) {
                     Text(
                         text = it,
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = omOverlayContentColor(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

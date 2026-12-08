@@ -46,7 +46,7 @@ fun OrganicMapsNavStrip(modifier: Modifier = Modifier) {
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+        color = omOverlayContainerColor(0.92f),
         shape = MaterialTheme.shapes.medium,
     ) {
         Row(
@@ -58,7 +58,7 @@ fun OrganicMapsNavStrip(modifier: Modifier = Modifier) {
                     painter = painterResource(current.direction.turnRes),
                     contentDescription = null,
                     modifier = Modifier.size(32.dp),
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = omOverlayContentColor(),
                 )
             }
             Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
@@ -67,7 +67,7 @@ fun OrganicMapsNavStrip(modifier: Modifier = Modifier) {
                         current?.nextStreet?.ifEmpty { null }
                             ?: stringResource(R.string.om_route_navigating),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = omOverlayContentColor(),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -75,7 +75,7 @@ fun OrganicMapsNavStrip(modifier: Modifier = Modifier) {
                     Text(
                         text = summaryText(it),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = omOverlayContentColor(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -85,7 +85,7 @@ fun OrganicMapsNavStrip(modifier: Modifier = Modifier) {
                 Text(
                     text = stringResource(R.string.om_nav_speed_limit, limit),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = omOverlayContentColor(),
                     modifier = Modifier.padding(horizontal = 8.dp),
                 )
             }
@@ -102,9 +102,9 @@ fun OrganicMapsNavStrip(modifier: Modifier = Modifier) {
                     modifier = Modifier.size(22.dp),
                     tint =
                         if (voiceState.isReady) {
-                            MaterialTheme.colorScheme.onSurface
+                            omOverlayContentColor()
                         } else {
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                            omOverlayContentColor().copy(alpha = 0.38f)
                         },
                 )
             }

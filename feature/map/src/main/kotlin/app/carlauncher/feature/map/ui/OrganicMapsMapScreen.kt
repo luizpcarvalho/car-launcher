@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,6 +39,7 @@ import app.carlauncher.core.location.ui.hasLocationPermission
 import app.carlauncher.core.model.MapThemeMode
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.map.R
+import app.carlauncher.feature.map.organicmaps.LocalOmMapDark
 import app.carlauncher.feature.map.organicmaps.OrganicMapsFavoritesMenu
 import app.carlauncher.feature.map.organicmaps.OrganicMapsNavStrip
 import app.carlauncher.feature.map.organicmaps.OrganicMapsRoute
@@ -46,6 +48,7 @@ import app.carlauncher.feature.map.organicmaps.OrganicMapsRuntime
 import app.carlauncher.feature.map.organicmaps.OrganicMapsSearchBar
 import app.carlauncher.feature.map.organicmaps.OrganicMapsSurface
 import app.carlauncher.feature.map.organicmaps.OrganicMapsTappedPlaceBar
+import app.carlauncher.feature.map.organicmaps.omOverlayContainerColor
 import app.carlauncher.feature.map.organicmaps.rememberOrganicMapsPlaceTap
 import app.organicmaps.sdk.MapRenderingListener
 import app.organicmaps.sdk.MapStyle
@@ -76,59 +79,72 @@ fun OrganicMapsMapScreen(
 
     val ui = remember { OrganicMapsUiState() }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        when {
-            initError != null -> {
-                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    Text(
-                        stringResource(R.string.om_map_init_error, initError.orEmpty()),
-                        modifier = Modifier.padding(24.dp),
+    // Tema efetivo do mapa (Config -> Tema do mapa; AUTO segue o app).
+    // Os overlays flutuantes leem via LocalOmMapDark para contrastar
+    // com o mapa, nao com o tema do launcher.
+    val mapThemeMode by remember(context) { context.mode }.collectAsState(initial = MapThemeMode.AUTO)
+    val mapDark =
+        when (mapThemeMode) {
+            MapThemeMode.AUTO -> appDarkTheme
+            MapThemeMode.LIGHT -> false
+            MapThemeMode.DARK -> true
+        }
+
+    CompositionLocalProvider(LocalOmMapDark provides mapDark) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            when {
+                initError != null -> {
+                    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                        Text(
+                            stringResource(R.string.om_map_init_error, initError.orEmpty()),
+                            modifier = Modifier.padding(24.dp),
+                        )
+                    }
+                }
+
+                !ready -> {
+                    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                        Text(
+                            stringResource(R.string.om_map_loading),
+                            modifier = Modifier.padding(24.dp),
+                        )
+                    }
+                }
+
+                else -> {
+                    OrganicMapsView(
+                        lifecycleOwner = lifecycleOwner,
+                        sdk = sdk,
+                        ui = ui,
+                        mapDark = mapDark,
                     )
                 }
             }
 
-            !ready -> {
-                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    Text(
-                        stringResource(R.string.om_map_loading),
-                        modifier = Modifier.padding(24.dp),
-                    )
+            // Voltar em cima; favoritos logo abaixo, mesmo comportamento
+            // do mini-mapa da home.
+            Column(
+                modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
+            ) {
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    color = omOverlayContainerColor(0.85f),
+                ) {
+                    CarIconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.om_map_back),
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
                 }
-            }
-
-            else -> {
-                OrganicMapsView(
-                    lifecycleOwner = lifecycleOwner,
-                    sdk = sdk,
-                    ui = ui,
-                    appDarkTheme = appDarkTheme,
+                OrganicMapsFavoritesMenu(
+                    modifier = Modifier.padding(top = 8.dp).fillMaxWidth(),
                 )
             }
-        }
 
-        // Voltar em cima; favoritos logo abaixo, mesmo comportamento
-        // do mini-mapa da home.
-        Column(
-            modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
-        ) {
-            Surface(
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-            ) {
-                CarIconButton(onClick = onBack) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.om_map_back),
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-            }
-            OrganicMapsFavoritesMenu(
-                modifier = Modifier.padding(top = 8.dp).fillMaxWidth(),
-            )
+            MapCornerActions(onOpenRegions = onOpenRegions)
         }
-
-        MapCornerActions(onOpenRegions = onOpenRegions)
     }
 }
 
@@ -143,7 +159,7 @@ private fun BoxScope.MapCornerActions(onOpenRegions: () -> Unit) {
     ) {
         Surface(
             shape = MaterialTheme.shapes.small,
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+            color = omOverlayContainerColor(0.85f),
         ) {
             CarIconButton(onClick = { OrganicMapsRuntime.recenterOnVehicle() }) {
                 Icon(
@@ -155,7 +171,7 @@ private fun BoxScope.MapCornerActions(onOpenRegions: () -> Unit) {
         }
         Surface(
             shape = MaterialTheme.shapes.small,
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+            color = omOverlayContainerColor(0.85f),
         ) {
             CarIconButton(onClick = onOpenRegions) {
                 Icon(
@@ -176,18 +192,9 @@ private fun OrganicMapsView(
     lifecycleOwner: LifecycleOwner,
     sdk: app.organicmaps.sdk.OrganicMaps,
     ui: OrganicMapsUiState,
-    appDarkTheme: Boolean,
+    mapDark: Boolean,
 ) {
-    // Tema do mapa configuravel (Config -> Tema do mapa); AUTO segue o
-    // tema efetivo do app.
     val context = LocalContext.current
-    val mapThemeMode by remember(context) { context.mode }.collectAsState(initial = MapThemeMode.AUTO)
-    val mapDark =
-        when (mapThemeMode) {
-            MapThemeMode.AUTO -> appDarkTheme
-            MapThemeMode.LIGHT -> false
-            MapThemeMode.DARK -> true
-        }
 
     // Rotacao conforme o rumo (Config -> Girar mapa com a direcao):
     // aplicado ao entrar na tela; um pan do usuario sobrepoe ate a

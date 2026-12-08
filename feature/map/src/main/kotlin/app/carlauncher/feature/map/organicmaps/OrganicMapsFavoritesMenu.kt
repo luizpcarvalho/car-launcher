@@ -62,7 +62,7 @@ fun OrganicMapsFavoritesMenu(modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
         Surface(
             shape = MaterialTheme.shapes.small,
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+            color = omOverlayContainerColor(0.85f),
         ) {
             IconButton(onClick = { expanded = !expanded }) {
                 Icon(
@@ -72,7 +72,7 @@ fun OrganicMapsFavoritesMenu(modifier: Modifier = Modifier) {
                             if (expanded) R.string.om_favorites_close else R.string.om_favorites_open,
                         ),
                     modifier = Modifier.size(24.dp),
-                    tint = MaterialTheme.colorScheme.onSurface,
+                    tint = omOverlayContentColor(),
                 )
             }
         }
@@ -84,13 +84,13 @@ fun OrganicMapsFavoritesMenu(modifier: Modifier = Modifier) {
                         .fillMaxWidth(PANEL_WIDTH_FRACTION)
                         .heightIn(max = 280.dp),
                 shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+                color = omOverlayContainerColor(0.92f),
             ) {
                 if (favorites.isEmpty()) {
                     Text(
                         text = stringResource(R.string.om_favorites_empty),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = omOverlayContentColor(),
                         modifier = Modifier.padding(16.dp),
                     )
                 } else {
@@ -135,7 +135,7 @@ private fun FavoriteRow(
             Text(
                 text = place.name,
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = omOverlayContentColor(),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -143,7 +143,7 @@ private fun FavoriteRow(
                 Text(
                     text = place.address,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                    color = omOverlayContentColor().copy(alpha = 0.7f),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -154,7 +154,7 @@ private fun FavoriteRow(
                 imageVector = Icons.Default.Edit,
                 contentDescription = stringResource(R.string.om_favorite_rename),
                 modifier = Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.onSurface,
+                tint = omOverlayContentColor(),
             )
         }
         IconButton(onClick = { scope.launch { context.remove(place.id) } }) {

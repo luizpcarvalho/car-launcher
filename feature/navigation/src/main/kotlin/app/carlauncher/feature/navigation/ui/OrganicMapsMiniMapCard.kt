@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -37,6 +38,7 @@ import app.carlauncher.core.location.ui.hasLocationPermission
 import app.carlauncher.core.model.LatLon
 import app.carlauncher.core.model.MapThemeMode
 import app.carlauncher.core.ui.components.CarIconButton
+import app.carlauncher.feature.map.organicmaps.LocalOmMapDark
 import app.carlauncher.feature.map.organicmaps.OrganicMapsFavoritesMenu
 import app.carlauncher.feature.map.organicmaps.OrganicMapsNavStrip
 import app.carlauncher.feature.map.organicmaps.OrganicMapsRoute
@@ -45,6 +47,7 @@ import app.carlauncher.feature.map.organicmaps.OrganicMapsRuntime
 import app.carlauncher.feature.map.organicmaps.OrganicMapsSearchBar
 import app.carlauncher.feature.map.organicmaps.OrganicMapsSurface
 import app.carlauncher.feature.map.organicmaps.OrganicMapsTappedPlaceBar
+import app.carlauncher.feature.map.organicmaps.omOverlayContainerColor
 import app.carlauncher.feature.map.organicmaps.rememberOrganicMapsPlaceTap
 import app.carlauncher.feature.navigation.R
 import app.organicmaps.sdk.Framework
@@ -212,40 +215,42 @@ private fun OrganicMapsMiniMapView(
     // definir como destino, salvar favorito ou fechar.
     val tappedPlace = rememberOrganicMapsPlaceTap()
 
-    Box(modifier = modifier) {
-        OrganicMapsSurface(
-            lifecycleOwner = lifecycleOwner,
-            hostId = "minimap",
-            renderingListener = rememberOmNoopRenderingListener(),
-            onUnsupported = { unsupported = true },
-            modifier = Modifier.fillMaxSize(),
-        )
-        if (unsupported) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(
-                    text = stringResource(R.string.nav_minimap_no_pack),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+    CompositionLocalProvider(LocalOmMapDark provides mapDark) {
+        Box(modifier = modifier) {
+            OrganicMapsSurface(
+                lifecycleOwner = lifecycleOwner,
+                hostId = "minimap",
+                renderingListener = rememberOmNoopRenderingListener(),
+                onUnsupported = { unsupported = true },
+                modifier = Modifier.fillMaxSize(),
+            )
+            if (unsupported) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = stringResource(R.string.nav_minimap_no_pack),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+            // Busca de destino no topo; selecionar um resultado ja traca a
+            // rota com origem na seta de localizacao (ver OrganicMapsRoute).
+            // Favoritos logo abaixo do campo de busca, mesmo painel da
+            // tela cheia.
+            MiniMapTopOverlay()
+            // Botoes no canto superior direito: recentralizar em cima,
+            // tela cheia logo abaixo.
+            MiniMapCornerButtons(onOpenFullscreen = inputs.onOpenFullscreen)
+            Column(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+                // Turno-a-turno do OM (quando ha navegacao OM ativa); some sozinho.
+                OrganicMapsNavStrip(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                OrganicMapsRouteBar(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                OrganicMapsTappedPlaceBar(
+                    place = tappedPlace.place,
+                    onDismiss = tappedPlace::dismiss,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                 )
             }
-        }
-        // Busca de destino no topo; selecionar um resultado ja traca a
-        // rota com origem na seta de localizacao (ver OrganicMapsRoute).
-        // Favoritos logo abaixo do campo de busca, mesmo painel da
-        // tela cheia.
-        MiniMapTopOverlay()
-        // Botoes no canto superior direito: recentralizar em cima,
-        // tela cheia logo abaixo.
-        MiniMapCornerButtons(onOpenFullscreen = inputs.onOpenFullscreen)
-        Column(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-            // Turno-a-turno do OM (quando ha navegacao OM ativa); some sozinho.
-            OrganicMapsNavStrip(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
-            OrganicMapsRouteBar(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
-            OrganicMapsTappedPlaceBar(
-                place = tappedPlace.place,
-                onDismiss = tappedPlace::dismiss,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            )
         }
     }
 }
@@ -276,7 +281,7 @@ private fun BoxScope.MiniMapCornerButtons(onOpenFullscreen: () -> Unit) {
     ) {
         Surface(
             shape = MaterialTheme.shapes.small,
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+            color = omOverlayContainerColor(0.85f),
         ) {
             CarIconButton(onClick = { OrganicMapsRuntime.recenterOnVehicle() }) {
                 Icon(
@@ -288,7 +293,7 @@ private fun BoxScope.MiniMapCornerButtons(onOpenFullscreen: () -> Unit) {
         }
         Surface(
             shape = MaterialTheme.shapes.small,
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+            color = omOverlayContainerColor(0.85f),
         ) {
             CarIconButton(onClick = onOpenFullscreen) {
                 Icon(

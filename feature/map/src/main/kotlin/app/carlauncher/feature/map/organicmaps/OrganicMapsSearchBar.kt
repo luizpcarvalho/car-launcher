@@ -105,7 +105,7 @@ private fun CollapsedSearchPill(onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(50),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+        color = omOverlayContainerColor(0.9f),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -118,12 +118,12 @@ private fun CollapsedSearchPill(onClick: () -> Unit) {
                 imageVector = Icons.Default.Search,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onSurface,
+                tint = omOverlayContentColor(),
             )
             Text(
                 text = stringResource(R.string.om_search_open),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = omOverlayContentColor(),
                 modifier = Modifier.padding(start = 8.dp),
             )
         }
@@ -203,8 +203,7 @@ private fun SearchResultsDropdown(
     Surface(
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 3.dp,
+        color = omOverlayContainerColor(0.95f),
     ) {
         LazyColumn(modifier = Modifier.heightIn(max = 220.dp)) {
             if (searching) {
@@ -212,7 +211,7 @@ private fun SearchResultsDropdown(
                     Text(
                         text = stringResource(R.string.om_searching),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = omOverlayContentColor(),
                         modifier = Modifier.padding(12.dp),
                     )
                 }
@@ -243,6 +242,7 @@ private fun SearchResultRow(
         Text(
             text = place.title,
             style = MaterialTheme.typography.bodyMedium,
+            color = omOverlayContentColor(),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -250,7 +250,7 @@ private fun SearchResultRow(
             Text(
                 text = place.subtitle,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = omOverlayContentColor().copy(alpha = 0.7f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

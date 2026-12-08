@@ -93,7 +93,7 @@ fun OrganicMapsTappedPlaceBar(
     var showSaveDialog by remember { mutableStateOf(false) }
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+        color = omOverlayContainerColor(0.92f),
         shape = MaterialTheme.shapes.medium,
     ) {
         Row(
@@ -103,7 +103,7 @@ fun OrganicMapsTappedPlaceBar(
             Text(
                 text = stringResource(R.string.om_map_tapped_place, place.title),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = omOverlayContentColor(),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
@@ -113,7 +113,7 @@ fun OrganicMapsTappedPlaceBar(
                     imageVector = Icons.Default.Bookmark,
                     contentDescription = stringResource(R.string.om_favorite_save),
                     modifier = Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.onSurface,
+                    tint = omOverlayContentColor(),
                 )
             }
             Button(onClick = { OrganicMapsRoute.selectDestination(place) }) {

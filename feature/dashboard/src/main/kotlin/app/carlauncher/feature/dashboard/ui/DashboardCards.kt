@@ -48,7 +48,7 @@ private const val LARGE_CARD_WEIGHT = 0.72f
 private const val MEDIA_CARD_WEIGHT = 2f
 
 /** Opacidade do card de velocidade (deixa o papel de parede aparecer). */
-private const val SPEED_CARD_ALPHA = 0.9f
+private const val SPEED_CARD_ALPHA = 0.8f
 
 /** Callbacks de navegacao dos cards do dashboard (agrupados p/ detekt). */
 data class DashboardCardsActions(

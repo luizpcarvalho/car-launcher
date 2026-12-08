@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -29,7 +30,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.carlauncher.core.data.prefs.PlaceFavoritesStore.add
+import app.carlauncher.core.data.prefs.PlaceFavoritesStore.favorites
+import app.carlauncher.core.data.prefs.PlaceFavoritesStore.remove
 import app.carlauncher.core.model.FavoritePlace
 import app.carlauncher.feature.map.R
 import app.organicmaps.sdk.Framework
@@ -37,6 +41,7 @@ import app.organicmaps.sdk.PlacePageActivationListener
 import app.organicmaps.sdk.bookmarks.data.MapObject
 import app.organicmaps.sdk.widget.placepage.PlacePageData
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /**
  * Toque no mapa vira lugar selecionado.
@@ -96,6 +101,15 @@ fun OrganicMapsTappedPlaceBar(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var showSaveDialog by remember { mutableStateOf(false) }
+    val favorites by remember(context) { context.favorites }
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+    // Mesmo criterio de dedupe do PlaceFavoritesStore (~1 m).
+    val savedId =
+        favorites
+            .firstOrNull {
+                (it.lat * 1e5).roundToInt() == (place.lat * 1e5).roundToInt() &&
+                    (it.lon * 1e5).roundToInt() == (place.lon * 1e5).roundToInt()
+            }?.id
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = omOverlayContainerColor(0.92f),
@@ -113,14 +127,11 @@ fun OrganicMapsTappedPlaceBar(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = { showSaveDialog = true }) {
-                Icon(
-                    imageVector = Icons.Default.Bookmark,
-                    contentDescription = stringResource(R.string.om_favorite_save),
-                    modifier = Modifier.size(20.dp),
-                    tint = omOverlayContentColor(),
-                )
-            }
+            FavoriteToggleButton(
+                savedId = savedId,
+                onSave = { showSaveDialog = true },
+                onRemove = { id -> scope.launch { context.remove(id) } },
+            )
             Button(onClick = { OrganicMapsRoute.selectDestination(place) }) {
                 Text(stringResource(R.string.om_map_set_destination))
             }
@@ -152,6 +163,33 @@ fun OrganicMapsTappedPlaceBar(
                 }
                 showSaveDialog = false
             },
+        )
+    }
+}
+
+/**
+ * Toggle de favorito do lugar selecionado: preenchido na cor primaria
+ * quando ja salvo (toque remove), contornado quando nao salvo (toque
+ * abre o dialogo de nome).
+ */
+@Composable
+private fun FavoriteToggleButton(
+    savedId: String?,
+    onSave: () -> Unit,
+    onRemove: (String) -> Unit,
+) {
+    IconButton(onClick = { if (savedId != null) onRemove(savedId) else onSave() }) {
+        Icon(
+            imageVector =
+                if (savedId != null) Icons.Default.Bookmark else Icons.Outlined.BookmarkBorder,
+            contentDescription = stringResource(R.string.om_favorite_save),
+            modifier = Modifier.size(20.dp),
+            tint =
+                if (savedId != null) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    omOverlayContentColor()
+                },
         )
     }
 }

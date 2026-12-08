@@ -9,13 +9,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -24,6 +24,9 @@ import app.carlauncher.core.model.GpsStatus
 import app.carlauncher.core.ui.components.CarCard
 import app.carlauncher.feature.dashboard.DashboardUiState
 import app.carlauncher.feature.dashboard.R
+
+/** Limiar de luminancia do fundo para decidir texto preto ou branco. */
+private const val LUMINANCE_MID = 0.5f
 
 /** Moldura comum dos cards do dashboard (titulo opcional + conteudo). */
 @Composable
@@ -47,6 +50,13 @@ internal fun DashboardCard(
 
 @Composable
 internal fun SpeedContent(state: DashboardUiState) {
+    // Tema do launcher: fundo escuro -> numero branco; claro -> preto.
+    val strongContentColor =
+        if (MaterialTheme.colorScheme.background.luminance() < LUMINANCE_MID) {
+            Color.White
+        } else {
+            Color.Black
+        }
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -55,7 +65,7 @@ internal fun SpeedContent(state: DashboardUiState) {
         Text(
             text = state.speedKmh?.let { "$it km/h" } ?: "—",
             style = MaterialTheme.typography.headlineLarge,
-            color = LocalContentColor.current,
+            color = strongContentColor,
         )
         Text(
             text =
@@ -72,7 +82,7 @@ internal fun SpeedContent(state: DashboardUiState) {
                         }
                 },
             style = MaterialTheme.typography.bodySmall,
-            color = LocalContentColor.current,
+            color = strongContentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

@@ -50,6 +50,11 @@ dependencies {
     // download de regiao, rota). AAR de terceiros — SDK oficial nao publicado.
     api(libs.organicmaps.sdk)
     api(libs.organicmaps.sdk.location.core)
+    // TTS embarcado (sherpa-onnx + Piper pt-BR): voz de navegacao sem
+    // depender do engine TTS do sistema — a ROM da TS18 nao tem um
+    // confiavel. Artefatos em third_party/maven (releases GitHub).
+    implementation("com.k2fsa.sherpa.onnx:sherpa-onnx-android:2.0.3")
+    implementation("com.github.csukuangfj.piper-phonemize:piper-phonemize:1.6.1")
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
     implementation(libs.kotlinx.coroutines.android)

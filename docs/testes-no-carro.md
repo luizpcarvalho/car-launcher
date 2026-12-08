@@ -291,23 +291,23 @@
 - [ ] Após a chegada, o puck permanece no destino (não salta) — com
       GPS real não deve haver "teleporte"
 
-#### Voz de navegação (TTS)
-- [ ] Antes de tudo: verificar se a unidade tem engine TTS com voz
-      pt-BR (`adb shell settings get secure tts_default_synth`; nos
-      ajustes de TTS do Android listar vozes pt-BR). Se não houver,
-      instalar APK de engine offline (RHVoice/eSpeak/SherpaTTS) e
-      selecioná-lo como padrão
-- [ ] Navegar com voz ligada → anúncios de manobra em pt-BR na hora
-      certa, com nomes de rua quando o core os gera
+#### Voz de navegação (TTS embarcado)
+- [ ] Navegar com voz ligada → anúncios de manobra em pt-BR (voz
+      Piper "faber") na hora certa, com nomes de rua quando o core os
+      gera — **sem nenhuma configuração de TTS no sistema** (o TTS da
+      ROM crasha; o motor é embarcado: sherpa-onnx + piper-phonemize)
 - [ ] O TTS **abaixa a música** durante o anúncio e restaura depois
-      (audio focus do `TtsPlayer`)
+      (audio focus `USAGE_ASSISTANCE_NAVIGATION_GUIDANCE`)
 - [ ] Botão de alto-falante na faixa de navegação alterna voz
-      ligada/desligada; desligado não fala nada
-- [ ] Sem voz pt-BR instalada: botão fica desabilitado/cinza e a
-      navegação continua só visual (sem crash); logcat mostra
-      "nenhuma voz pt-BR instalada"
+      ligada/desligado; desligado não fala nada
+- [ ] Se a síntese falhar (logcat `TTS embarcado`), a navegação
+      continua só visual — sem crash
 - [ ] Encerrar/cancelar a navegação no meio de um anúncio corta a
       fala imediatamente
+- [ ] Anúncios consecutivos (ex.: "vira à esquerda" + "chegou") tocam
+      em fila, sem sobrepor
+- [ ] Volume da voz acompanha o volume do sistema (mesmo stream de
+      navegação); se ficar baixo/alto, anotar para ajuste de gain
 
 #### Dados de mapa e tema
 - [ ] Tela de regiões mostra "Dados do mapa: 14/07/2026" (versão

@@ -84,7 +84,7 @@ android {
     // Organic Maps SDK exige acesso direto a mapas/fontes/poligonos
     // compactados (requisito do AAR — ver android/sdk/README.md upstream).
     androidResources {
-        noCompress += listOf("png", "mwm", "ttf", "packed_polygons.bin")
+        noCompress += listOf("png", "mwm", "ttf", "packed_polygons.bin", "onnx")
     }
 
     compileOptions {

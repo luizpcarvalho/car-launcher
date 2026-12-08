@@ -1,35 +1,64 @@
 package app.carlauncher.feature.map.organicmaps
 
 import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.media.AudioTrack
+import android.os.Build
 import app.organicmaps.sdk.Framework
-import app.organicmaps.sdk.sound.TtsPlayer
 import app.organicmaps.sdk.util.Config
+import com.github.csukuangfj.piper.phonemize.piperPhonemizeInitialize
+import com.github.csukuangfj.piper.phonemize.piperPhonemizeText
+import com.k2fsa.sherpa.onnx.GenerationConfig
+import com.k2fsa.sherpa.onnx.OfflineTts
+import com.k2fsa.sherpa.onnx.OfflineTtsConfig
+import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
+import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import timber.log.Timber
-import java.util.Locale
 
 /**
- * Ponte entre a navegacao Organic Maps e o TTS do sistema (Opcao A —
- * qualquer engine instalada serve: Google, eSpeak, RHVoice etc.).
+ * Voz de navegacao EMBARCADA (sherpa-onnx + Piper pt-BR).
  *
- * O core nativo gera os anuncios de manobra localizados
+ * O TTS do sistema da ROM da TS18 nao e confiavel (engines de fabrica
+ * crasham nas configuracoes), entao a sintese e 100% local: o core OM
+ * gera os anuncios de manobra localizados
  * ([Framework.nativeGenerateNotifications], incluindo pt-BR e nomes de
- * rua); [TtsPlayer] só fala o que recebe, cuidando de fila, audio focus
- * (abafa a midia) e volume. O idioma da fala e o do conteudo anunciado:
- * [TtsPlayer.setLanguage] liga o locale do engine ao codigo interno que
- * o core usa para montar as frases.
+ * rua), o piper-phonemize converte texto em fonemas (espeak-ng-data
+ * embarcado, so pt-BR) e o modelo VITS int8 sintetiza PCM tocado via
+ * [AudioTrack] com audio focus de navegacao (abafa a midia).
  *
- * Ciclo de vida: [attach] e idempotente e chamado por
- * [OrganicMapsRoute.attach]; o TTS inicializa assincrono e o estado
- * chega em [state]/[voiceEnabled]. Sem voz pt-BR instalada no Android,
- * o estado fica NEEDS_LANGUAGE/UNAVAILABLE e a navegacao segue so
- * visual (fallback do card de manobra).
+ * Modelo: `assets/tts/piper-pt-br/` (vits-piper-pt_BR-faber-medium-int8,
+ * sherpa-onnx tts-models). Funciona na variante offline — nenhum byte
+ * sai do aparelho.
+ *
+ * Ciclo de vida: [attach] e idempotente, chamado por
+ * [OrganicMapsRoute.attach]; o modelo carrega assincrono e o estado
+ * chega em [state]/[voiceEnabled]. Falha de carga vira [State.UNAVAILABLE]
+ * e a navegacao segue so visual.
  */
+@Suppress("TooManyFunctions") // singleton coeso: init, fila, sintese e audio focus
 object OmTurnSpeaker {
-    private val mutableState = MutableStateFlow(TtsPlayer.State.INITIALIZING)
-    val state: StateFlow<TtsPlayer.State> = mutableState.asStateFlow()
+    /** Estado do sintetizador embarcado (substitui TtsPlayer.State). */
+    enum class State {
+        INITIALIZING,
+        READY,
+        UNAVAILABLE,
+        ;
+
+        val isReady: Boolean get() = this == READY
+    }
+
+    private val mutableState = MutableStateFlow(State.INITIALIZING)
+    val state: StateFlow<State> = mutableState.asStateFlow()
 
     private val mutableVoiceEnabled = MutableStateFlow(false)
     val voiceEnabled: StateFlow<Boolean> = mutableVoiceEnabled.asStateFlow()
@@ -37,124 +66,247 @@ object OmTurnSpeaker {
     @Volatile
     private var attached = false
 
-    // Seleciona pt-BR uma vez por processo, quando o engine fica pronto.
     @Volatile
-    private var languagePicked = false
+    private var tts: OfflineTts? = null
 
-    private val stateListener = Runnable { refreshState() }
+    @Volatile
+    private var phonemizerReady = false
 
-    /** Registra o listener e inicializa o TTS. Idempotente. */
+    // Fila de anuncios: o worker sintetiza e toca em sequencia; stop()
+    // drena a fila e interrompe o AudioTrack atual.
+    private val queue = Channel<String>(Channel.UNLIMITED)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    @Volatile
+    private var audioTrack: AudioTrack? = null
+
+    @Volatile
+    private var focusRequest: AudioFocusRequest? = null
+
+    private val audioManager: AudioManager?
+        get() = appContext?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+
+    @Volatile
+    private var appContext: Context? = null
+
+    /** Registra e inicializa o sintetizador. Idempotente. */
     @Synchronized
     fun attach(context: Context) {
         if (attached) return
         attached = true
-        TtsPlayer.addStateChangedListener(stateListener)
-        TtsPlayer.INSTANCE.initialize(context.applicationContext)
-        refreshState()
-        Timber.d("OM turn speaker attached")
+        appContext = context.applicationContext
+        mutableVoiceEnabled.value = Config.TTS.isEnabled()
+        scope.launch { initEngine(context.applicationContext) }
+        scope.launch { playbackLoop() }
+        Timber.d("OM turn speaker attached (embedded TTS)")
+    }
+
+    // JNI/native: falhas chegam como Exception ou Error (UnsatisfiedLinkError);
+    // qualquer uma delas deve virar UNAVAILABLE, nunca derrubar o app.
+    @Suppress("TooGenericExceptionCaught")
+    private fun initEngine(context: Context) {
+        try {
+            // Extrai assets/espeak-ng-data para filesDir na 1a chamada.
+            piperPhonemizeInitialize(context)
+            phonemizerReady = true
+            val config =
+                OfflineTtsConfig(
+                    model =
+                        OfflineTtsModelConfig(
+                            vits =
+                                OfflineTtsVitsModelConfig(
+                                    model = "tts/piper-pt-br/model.onnx",
+                                    tokens = "tts/piper-pt-br/tokens.txt",
+                                ),
+                            numThreads = 2,
+                        ),
+                )
+            tts = OfflineTts(assetManager = context.assets, config = config)
+            mutableState.value = State.READY
+            Timber.i("TTS embarcado pronto (lang=%s, %d Hz)", tts?.lang(), tts?.sampleRate())
+        } catch (t: Throwable) {
+            Timber.e(t, "TTS embarcado falhou ao inicializar")
+            mutableState.value = State.UNAVAILABLE
+        }
+        refreshVoiceFlag()
     }
 
     /**
      * Chamado a cada tick do loop de navegacao (~1 Hz), ANTES de checar
      * `nativeIsRouteFinished` — mesma ordem do NavigationService oficial
      * do OM, para nao perder o anuncio da ultima manobra.
-     *
-     * Com a voz desligada ([TtsPlayer.setEnabled] →
-     * `nativeEnableTurnNotifications(false)`) o core devolve array vazio
-     * e nada e falado.
      */
     fun announceTurnNotifications() {
-        // Engine TTS quebrada nao pode derrubar o loop de navegacao.
         runCatching {
-            val notifications = Framework.nativeGenerateNotifications(Config.TTS.getAnnounceStreets())
-            if (notifications == null) {
-                Timber.d("OM TTS: sem anuncios (null)")
-                return
-            }
-            if (notifications.isNotEmpty()) {
-                Timber.i("OM TTS: %d anuncio(s): %s", notifications.size, notifications.contentToString())
-                TtsPlayer.INSTANCE.playTurnNotifications(notifications)
-            }
-        }.onFailure { Timber.w(it, "OM TTS: anuncio falhou") }
+            val notifications =
+                Framework.nativeGenerateNotifications(Config.TTS.getAnnounceStreets())
+            notifications?.forEach { queue.trySend(it) }
+        }.onFailure { Timber.w(it, "OM TTS: geracao de anuncio falhou") }
     }
 
     /** Alterna a voz de navegacao (persistido em Config.TTS do OM). */
     fun toggleVoice() {
-        val current = TtsPlayer.getState()
-        if (!current.isReady) {
-            Timber.w("TTS indisponivel ($current); toggle ignorado")
+        if (!mutableState.value.isReady) {
+            Timber.w("TTS indisponivel (${mutableState.value}); toggle ignorado")
             return
         }
-        TtsPlayer.setEnabled(!TtsPlayer.isEnabled())
-        refreshState()
+        val enabled = !Config.TTS.isEnabled()
+        Config.TTS.setEnabled(enabled)
+        mutableVoiceEnabled.value = enabled
     }
 
-    /** Interrompe a fala em andamento (fim/cancelamento de navegacao). */
+    /** Interrompe a fala e drena anuncios pendentes. */
     fun stop() {
-        if (TtsPlayer.getState().isReady) {
-            TtsPlayer.INSTANCE.stop()
+        while (queue.tryReceive().isSuccess) Unit
+        runCatching {
+            audioTrack?.let {
+                it.pause()
+                it.flush()
+                it.stop()
+            }
         }
     }
 
-    /** Fala um texto arbitrario (ex.: teste de voz nas configuracoes). */
+    /** Fala um texto arbitrario (ex.: teste de voz). */
     fun speak(text: String) {
-        if (TtsPlayer.getState().isReady) {
-            TtsPlayer.INSTANCE.speak(text)
+        queue.trySend(text)
+    }
+
+    private suspend fun playbackLoop() {
+        for (text in queue) {
+            if (!Config.TTS.isEnabled()) continue
+            runCatching { speakInternal(text) }
+                .onFailure { Timber.w(it, "TTS embarcado: fala falhou") }
         }
     }
 
-    private fun refreshState() {
-        val state = TtsPlayer.getState()
-        if (mutableState.value != state) {
-            Timber.i("TTS state: %s -> %s", mutableState.value, state)
+    private fun speakInternal(text: String) {
+        val engine = tts ?: return
+        val audio = synthesize(engine, text) ?: return
+        val track =
+            AudioTrack
+                .Builder()
+                .setAudioAttributes(
+                    AudioAttributes
+                        .Builder()
+                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build(),
+                ).setAudioFormat(
+                    android.media.AudioFormat
+                        .Builder()
+                        .setSampleRate(audio.sampleRate)
+                        .setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO)
+                        .setEncoding(android.media.AudioFormat.ENCODING_PCM_FLOAT)
+                        .build(),
+                ).setBufferSizeInBytes(audio.samples.size * 4)
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .build()
+        audioTrack = track
+        requestFocus()
+        try {
+            track.play()
+            var offset = 0
+            while (offset < audio.samples.size) {
+                val written = track.write(audio.samples, offset, audio.samples.size - offset, 0)
+                if (written <= 0) break
+                offset += written
+            }
+            // Drena o buffer antes de liberar o audio focus.
+            while (track.playState == AudioTrack.PLAYSTATE_PLAYING) {
+                val played = track.playbackHeadPosition
+                val total = audio.samples.size
+                if (played >= total) break
+                Thread.sleep(50)
+            }
+        } finally {
+            runCatching {
+                track.stop()
+                track.release()
+            }
+            audioTrack = null
+            abandonFocus()
         }
-        mutableState.value = state
-        mutableVoiceEnabled.value = state.isReady && TtsPlayer.isEnabled()
-        if (state.isReady && !languagePicked) pickPortuguese()
     }
 
-    /**
-     * Prefere pt-BR; sem ela, qualquer voz pt baixada; sem pt, mantem o
-     * default do engine (o estado NEEDS_LANGUAGE/UNAVAILABLE ja reflete
-     * a falta de voz utilizavel para a UI).
-     *
-     * PRECISA rodar na main thread: `refreshLanguages()` e `setLanguage()`
-     * chamam `nativeSetTurnNotificationsLocale`, que tem
-     * `CHECK(CalledOnOriginalThread())` no core OM — outra thread = abort.
-     *
-     * Atalho: aparelho em pt ja recebe pt-BR por default do TtsPlayer —
-     * pular o refreshLanguages evita ~50 setLanguage() binder na main.
-     */
-    private fun pickPortuguese() {
-        // Marca ANTES de refreshLanguages: o SDK dispara
-        // notifyStateChanged() durante a chamada, o que reentra neste
-        // metodo via stateListener — sem a marca era recursao infinita
-        // na main thread (ANR).
-        languagePicked = true
-        if (Locale.getDefault().language == "pt") return
-        val languages =
-            runCatching { TtsPlayer.INSTANCE.refreshLanguages() }
+    /** Texto -> fonemas (piper-phonemize) -> PCM via VITS. Null = falhou. */
+    private fun synthesize(
+        engine: OfflineTts,
+        text: String,
+    ): com.k2fsa.sherpa.onnx.GeneratedAudio? {
+        val voice = engine.lang().ifEmpty { "pt-br" }
+        val phonemes = phonemize(text, voice) ?: return null
+        return engine.generateWithConfig(
+            text,
+            GenerationConfig(phonemeCodepoints = phonemes, speed = SPEED),
+        )
+    }
+
+    /** Devolve os codepoints de fonemas por sentenca; null se falhar. */
+    private fun phonemize(
+        text: String,
+        voice: String,
+    ): Array<IntArray>? {
+        if (!phonemizerReady) return null
+        val result =
+            runCatching { piperPhonemizeText(text, voice) }
                 .getOrElse {
-                    Timber.w(it, "refreshLanguages falhou")
-                    return
+                    Timber.w(it, "fonemizacao falhou para: %s", text)
+                    null
                 }
-        val alreadyPt = TtsPlayer.getSelectedLanguage(languages)?.locale?.language == "pt"
-        val portuguese =
-            if (alreadyPt) {
-                null
-            } else {
-                languages.firstOrNull { it.downloaded && it.locale == Locale("pt", "BR") }
-                    ?: languages.firstOrNull {
-                        it.downloaded && it.locale.language == "pt"
-                    }
+        return result?.let { r ->
+            try {
+                Array(r.numSentences) { i -> r.getPhonemes(i) }
+            } finally {
+                r.close()
             }
-        when {
-            alreadyPt -> Unit
-            portuguese != null -> {
-                TtsPlayer.INSTANCE.setLanguage(portuguese)
-                Timber.i("TTS: voz ${portuguese.name} (${portuguese.internalCode}) selecionada")
-            }
-            else -> Timber.w("TTS: nenhuma voz pt-BR instalada no engine")
         }
     }
+
+    private fun requestFocus() {
+        val am = audioManager ?: return
+        val req =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                AudioFocusRequest
+                    .Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                    .setAudioAttributes(
+                        AudioAttributes
+                            .Builder()
+                            .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build(),
+                    ).build()
+                    .also { focusRequest = it }
+            } else {
+                null
+            }
+        if (req != null) {
+            am.requestAudioFocus(req)
+        } else {
+            @Suppress("DEPRECATION")
+            am.requestAudioFocus(
+                null,
+                AudioManager.STREAM_MUSIC,
+                AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK,
+            )
+        }
+    }
+
+    private fun abandonFocus() {
+        val am = audioManager ?: return
+        focusRequest?.let { am.abandonAudioFocusRequest(it) }
+            ?: run {
+                @Suppress("DEPRECATION")
+                am.abandonAudioFocus(null)
+            }
+        focusRequest = null
+    }
+
+    private fun refreshVoiceFlag() {
+        mutableVoiceEnabled.value =
+            mutableState.value.isReady &&
+            Config.TTS.isEnabled()
+    }
+
+    private const val SPEED = 1.05f
 }

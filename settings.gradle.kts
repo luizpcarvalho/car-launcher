@@ -15,6 +15,9 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // AARs de terceiros versionados no repo (TTS embarcado sherpa-onnx
+        // + piper-phonemize — releases do GitHub, sem publicacao Maven).
+        maven { url = uri("$rootDir/third_party/maven") }
     }
 }
 

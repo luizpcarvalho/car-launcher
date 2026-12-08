@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -263,6 +264,14 @@ private fun DashboardCardSlot(
                         null
                     } else {
                         cardTitle(card)
+                    },
+                // O card de velocidade ganha a arte de "luzes" de fundo;
+                // o veú escuro do CarCard mantem o numero legivel.
+                background =
+                    if (card == DashboardCardId.SPEED) {
+                        painterResource(R.drawable.speed_lights)
+                    } else {
+                        null
                     },
                 modifier = modifier,
             ) {

@@ -47,8 +47,8 @@ private const val LARGE_CARD_WEIGHT = 0.72f
 /** Peso da midia na coluna direita: o dobro dos demais cards. */
 private const val MEDIA_CARD_WEIGHT = 2f
 
-/** Opacidade do card de velocidade (deixa o papel de parede aparecer). */
-private const val SPEED_CARD_ALPHA = 0.8f
+/** Opacidade dos cards translucidos (velocidade e apps). */
+private const val TRANSLUCENT_CARD_ALPHA = 0.8f
 
 /** Callbacks de navegacao dos cards do dashboard (agrupados p/ detekt). */
 data class DashboardCardsActions(
@@ -266,7 +266,8 @@ private fun DashboardCardSlot(
                     modifier =
                         Modifier
                             .weight(1f)
-                            .fillMaxHeight(),
+                            .fillMaxHeight()
+                            .alpha(TRANSLUCENT_CARD_ALPHA),
                 )
             }
         else ->
@@ -278,11 +279,11 @@ private fun DashboardCardSlot(
                     } else {
                         cardTitle(card)
                     },
-                // Sem imagem de fundo: o card de velocidade fica 90%
-                // opaco, deixando o papel de parede aparecer de leve.
+                // Sem imagem de fundo: translucido, deixando o papel
+                // de parede aparecer de leve.
                 modifier =
                     if (card == DashboardCardId.SPEED) {
-                        modifier.alpha(SPEED_CARD_ALPHA)
+                        modifier.alpha(TRANSLUCENT_CARD_ALPHA)
                     } else {
                         modifier
                     },

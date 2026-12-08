@@ -6,6 +6,7 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.AudioTrack
 import android.os.Build
+import android.os.Process
 import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.util.Config
 import com.github.csukuangfj.piper.phonemize.piperPhonemizeInitialize
@@ -18,12 +19,14 @@ import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import java.util.concurrent.Executors
 
 /**
  * Voz de navegacao EMBARCADA (sherpa-onnx + Piper pt-BR).
@@ -77,6 +80,21 @@ object OmTurnSpeaker {
     private val queue = Channel<String>(Channel.UNLIMITED)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    /**
+     * Thread dedicada e de baixa prioridade para a carga do modelo TTS
+     * (~19 MB onnx + libs nativas): [attach] dispara no primeiro frame da
+     * HOME e, em Dispatchers.Default, competiria com o startup/transicoes.
+     * THREAD_PRIORITY_BACKGROUND faz o kernel ceder CPU a UI e ao OM.
+     */
+    private val initDispatcher =
+        Executors
+            .newSingleThreadExecutor { r ->
+                Thread(r, "om-tts-init").apply {
+                    isDaemon = true
+                    priority = Process.THREAD_PRIORITY_BACKGROUND
+                }
+            }.asCoroutineDispatcher()
+
     @Volatile
     private var audioTrack: AudioTrack? = null
 
@@ -96,7 +114,7 @@ object OmTurnSpeaker {
         attached = true
         appContext = context.applicationContext
         mutableVoiceEnabled.value = Config.TTS.isEnabled()
-        scope.launch { initEngine(context.applicationContext) }
+        scope.launch(initDispatcher) { initEngine(context.applicationContext) }
         scope.launch { playbackLoop() }
         Timber.d("OM turn speaker attached (embedded TTS)")
     }

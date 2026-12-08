@@ -261,7 +261,9 @@ private fun BoxScope.MiniMapTopOverlay() {
                 .padding(start = 8.dp, top = 8.dp, end = 56.dp),
     ) {
         OrganicMapsSearchBar(modifier = Modifier.fillMaxWidth())
-        OrganicMapsFavoritesMenu(modifier = Modifier.padding(top = 8.dp))
+        // fillMaxWidth fixa a largura da coluna: sem ele o painel
+        // expandido alarga a coluna e o botao centrado muda de lugar.
+        OrganicMapsFavoritesMenu(modifier = Modifier.padding(top = 8.dp).fillMaxWidth())
     }
 }
 

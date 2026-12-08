@@ -3,6 +3,7 @@ package app.carlauncher.feature.navigation.ui
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -230,35 +231,7 @@ private fun OrganicMapsMiniMapView(
         )
         // Botoes no canto superior direito: recentralizar em cima,
         // tela cheia logo abaixo.
-        Column(
-            modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Surface(
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-            ) {
-                CarIconButton(onClick = { OrganicMapsRuntime.recenterOnVehicle() }) {
-                    Icon(
-                        imageVector = Icons.Default.MyLocation,
-                        contentDescription = stringResource(R.string.card_minimap_recenter),
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
-            Surface(
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-            ) {
-                CarIconButton(onClick = inputs.onOpenFullscreen) {
-                    Icon(
-                        imageVector = Icons.Default.Fullscreen,
-                        contentDescription = stringResource(R.string.card_minimap_fullscreen),
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
-        }
+        MiniMapCornerButtons(onOpenFullscreen = inputs.onOpenFullscreen)
         Column(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
             // Turno-a-turno do OM (quando ha navegacao OM ativa); some sozinho.
             OrganicMapsNavStrip(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
@@ -267,6 +240,40 @@ private fun OrganicMapsMiniMapView(
                 place = tappedPlace,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             )
+        }
+    }
+}
+
+/** Botoes flutuantes do mini-mapa: recentralizar + tela cheia. */
+@Composable
+private fun BoxScope.MiniMapCornerButtons(onOpenFullscreen: () -> Unit) {
+    Column(
+        modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Surface(
+            shape = MaterialTheme.shapes.small,
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+        ) {
+            CarIconButton(onClick = { OrganicMapsRuntime.recenterOnVehicle() }) {
+                Icon(
+                    imageVector = Icons.Default.MyLocation,
+                    contentDescription = stringResource(R.string.card_minimap_recenter),
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+        Surface(
+            shape = MaterialTheme.shapes.small,
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+        ) {
+            CarIconButton(onClick = onOpenFullscreen) {
+                Icon(
+                    imageVector = Icons.Default.Fullscreen,
+                    contentDescription = stringResource(R.string.card_minimap_fullscreen),
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
     }
 }

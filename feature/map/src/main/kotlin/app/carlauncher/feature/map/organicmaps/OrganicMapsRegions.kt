@@ -33,6 +33,7 @@ import java.util.Locale
  * derrubam o processo nativo (`CHECK(!nodes.empty())`). Somente ids
  * vindos de [nativeListItems][MapManager.nativeListItems] sao usados.
  */
+@Suppress("TooManyFunctions") // gerente unico do catalogo/download OM
 object OrganicMapsRegions {
     /** Status de uma regiao, mapeado de `CountryItem.status`. */
     enum class RegionStatus { AVAILABLE, DOWNLOADING, DOWNLOADED, UPDATABLE, FAILED }

@@ -81,69 +81,12 @@ internal fun AutoStartSection(
             )
         }
         if (autoStart.enabled) {
-            Text(
-                text = stringResource(R.string.settings_autostart_delay, autoStart.delaySeconds),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(top = 8.dp),
+            AutoStartEnabledFields(
+                autoStart = autoStart,
+                selectedLabel = selectedLabel,
+                onPickApp = { pickerOpen = true },
+                onChange = onChange,
             )
-            Slider(
-                value = autoStart.delaySeconds.toFloat(),
-                onValueChange = { onChange(null, it.toInt(), null, null, null) },
-                valueRange = DELAY_RANGE,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { pickerOpen = true }
-                        .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    text = stringResource(R.string.settings_autostart_app),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f).padding(end = 8.dp),
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = selectedLabel,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    text = stringResource(R.string.settings_autostart_return_home),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f).padding(end = 8.dp),
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Switch(
-                    checked = autoStart.returnToHomeEnabled,
-                    onCheckedChange = { onChange(null, null, null, it, null) },
-                )
-            }
-            if (autoStart.returnToHomeEnabled) {
-                Text(
-                    text = stringResource(R.string.settings_autostart_return_delay, autoStart.returnDelaySeconds),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-                Slider(
-                    value = autoStart.returnDelaySeconds.toFloat(),
-                    onValueChange = { onChange(null, null, null, null, it.toInt()) },
-                    valueRange = RETURN_DELAY_RANGE,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
         }
     }
 
@@ -155,6 +98,85 @@ internal fun AutoStartSection(
                 pickerOpen = false
             },
             onDismiss = { pickerOpen = false },
+        )
+    }
+}
+
+/** Campos visiveis com o auto-start ligado: atraso, app e retorno a home. */
+@Composable
+private fun AutoStartEnabledFields(
+    autoStart: AutoStartSettings,
+    selectedLabel: String,
+    onPickApp: () -> Unit,
+    onChange: (
+        enabled: Boolean?,
+        delaySeconds: Int?,
+        packageName: String?,
+        returnToHome: Boolean?,
+        returnDelaySeconds: Int?,
+    ) -> Unit,
+) {
+    Text(
+        text = stringResource(R.string.settings_autostart_delay, autoStart.delaySeconds),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.padding(top = 8.dp),
+    )
+    Slider(
+        value = autoStart.delaySeconds.toFloat(),
+        onValueChange = { onChange(null, it.toInt(), null, null, null) },
+        valueRange = DELAY_RANGE,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onPickApp)
+                .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = stringResource(R.string.settings_autostart_app),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f).padding(end = 8.dp),
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = selectedLabel,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = stringResource(R.string.settings_autostart_return_home),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f).padding(end = 8.dp),
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Switch(
+            checked = autoStart.returnToHomeEnabled,
+            onCheckedChange = { onChange(null, null, null, it, null) },
+        )
+    }
+    if (autoStart.returnToHomeEnabled) {
+        Text(
+            text = stringResource(R.string.settings_autostart_return_delay, autoStart.returnDelaySeconds),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        Slider(
+            value = autoStart.returnDelaySeconds.toFloat(),
+            onValueChange = { onChange(null, null, null, null, it.toInt()) },
+            valueRange = RETURN_DELAY_RANGE,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

@@ -1,6 +1,7 @@
 package app.carlauncher.feature.launcher.ui
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -129,7 +130,9 @@ private fun AppsTopBar(
     ) {
         Surface(
             shape = MaterialTheme.shapes.small,
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+            // surfaceContainerHigh destaca o botao no tema escuro sem
+            // ficar chamativo no claro.
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
             CarIconButton(onClick = onBack) {
                 Icon(
@@ -207,41 +210,36 @@ private fun AppCell(
         modifier =
             Modifier
                 .defaultMinSize(minHeight = 96.dp)
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .clickable(onClick = onClick),
     ) {
-        Surface(
-            onClick = onClick,
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
-            ) {
-                if (bitmap != null) {
-                    Image(
-                        bitmap = bitmap!!,
-                        contentDescription = app.label,
-                        modifier = Modifier.size(iconSize),
-                    )
-                } else {
-                    // Placeholder enquanto o icone carrega do cache/PM.
-                    Surface(
-                        modifier = Modifier.size(iconSize),
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                    ) {}
-                }
-                Text(
-                    text = app.label,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 6.dp),
+            if (bitmap != null) {
+                Image(
+                    bitmap = bitmap!!,
+                    contentDescription = app.label,
+                    modifier = Modifier.size(iconSize),
                 )
+            } else {
+                // Placeholder enquanto o icone carrega do cache/PM.
+                Surface(
+                    modifier = Modifier.size(iconSize),
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                ) {}
             }
+            Text(
+                text = app.label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 6.dp),
+            )
         }
     }
 }

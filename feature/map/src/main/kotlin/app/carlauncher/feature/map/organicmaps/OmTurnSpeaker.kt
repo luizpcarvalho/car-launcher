@@ -64,9 +64,13 @@ object OmTurnSpeaker {
      * e nada e falado.
      */
     fun announceTurnNotifications() {
-        val notifications = Framework.nativeGenerateNotifications(Config.TTS.getAnnounceStreets()) ?: return
-        Timber.d("OM TTS: %d anuncio(s) gerado(s)", notifications.size)
+        val notifications = Framework.nativeGenerateNotifications(Config.TTS.getAnnounceStreets())
+        if (notifications == null) {
+            Timber.d("OM TTS: sem anuncios (null)")
+            return
+        }
         if (notifications.isNotEmpty()) {
+            Timber.i("OM TTS: %d anuncio(s): %s", notifications.size, notifications.contentToString())
             TtsPlayer.INSTANCE.playTurnNotifications(notifications)
         }
     }

@@ -69,6 +69,14 @@
     <string name="om_map_unsupported">GPU sem suporte ao renderer do Organic Maps</string>
     <string name="om_map_tapped_place">Lugar: %1$s</string>
     <string name="om_map_set_destination">Definir como destino</string>
+    <string name="om_favorites_open">Abrir favoritos</string>
+    <string name="om_favorites_close">Fechar favoritos</string>
+    <string name="om_favorites_empty">Nenhum favorito salvo</string>
+    <string name="om_favorite_save">Salvar como favorito</string>
+    <string name="om_favorite_save_title">Salvar favorito</string>
+    <string name="om_favorite_name_hint">Nome do favorito</string>
+    <string name="om_favorite_save_confirm">Salvar</string>
+    <string name="om_favorite_delete">Excluir favorito</string>
 
     <!-- Organic Maps: regioes offline (download/exclusao) -->
     <string name="om_regions_title">Regiões do mapa</string>

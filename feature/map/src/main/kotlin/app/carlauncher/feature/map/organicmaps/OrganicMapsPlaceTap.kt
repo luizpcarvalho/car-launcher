@@ -5,40 +5,49 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.carlauncher.core.data.prefs.PlaceFavoritesStore.add
+import app.carlauncher.core.model.FavoritePlace
 import app.carlauncher.feature.map.R
 import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.PlacePageActivationListener
 import app.organicmaps.sdk.bookmarks.data.MapObject
 import app.organicmaps.sdk.widget.placepage.PlacePageData
+import kotlinx.coroutines.launch
 
 /**
- * Toque no mapa vira destino de rota.
+ * Toque no mapa vira lugar selecionado.
  *
- * Com a rota em [OrganicMapsRoute.RouteState.Idle] o lugar tocado ja
- * inicia o planejamento (origem = seta). Com rota ativa/planejada o
- * lugar fica exposto em [OrganicMapsTappedPlaceBar] para o usuario
- * confirmar a troca de destino — evita replanejar por toque acidental
- * durante a navegacao.
+ * O lugar tocado fica exposto em [OrganicMapsTappedPlaceBar] — com ou
+ * sem rota — com acoes de definir como destino e salvar como favorito.
+ * Antes, com a rota em Idle o toque ja iniciava o planejamento direto;
+ * agora o painel aparece sempre para dar acesso ao favorito (o botao
+ * "Definir como destino" cobre o caso de rota).
  *
- * @return lugar selecionado aguardando confirmacao, ou `null`.
+ * @return lugar selecionado aguardando acao, ou `null`.
  */
 @Composable
 fun rememberOrganicMapsPlaceTap(): OrganicMapsPlaceTap {
@@ -47,13 +56,7 @@ fun rememberOrganicMapsPlaceTap(): OrganicMapsPlaceTap {
         val listener =
             object : PlacePageActivationListener {
                 override fun onPlacePageActivated(data: PlacePageData) {
-                    val place = data as? MapObject ?: return
-                    if (OrganicMapsRoute.routeState.value is OrganicMapsRoute.RouteState.Idle) {
-                        OrganicMapsRoute.selectDestination(place)
-                        pending = null
-                    } else {
-                        pending = place
-                    }
+                    pending = data as? MapObject
                 }
 
                 override fun onPlacePageDeactivated() {
@@ -66,7 +69,7 @@ fun rememberOrganicMapsPlaceTap(): OrganicMapsPlaceTap {
     return OrganicMapsPlaceTap(place = pending) { pending = null }
 }
 
-/** Lugar pendente de confirmacao + acao de fechar o painel. */
+/** Lugar selecionado aguardando acao + dismiss do painel. */
 class OrganicMapsPlaceTap(
     val place: MapObject?,
     private val onDismiss: () -> Unit,
@@ -74,7 +77,10 @@ class OrganicMapsPlaceTap(
     fun dismiss() = onDismiss()
 }
 
-/** Barra "Lugar: X — Definir como destino" para toque com rota ativa. */
+/**
+ * Barra "Lugar: X" para o lugar tocado: definir como destino, salvar
+ * como favorito (abre dialogo de nome) e fechar o painel.
+ */
 @Composable
 fun OrganicMapsTappedPlaceBar(
     place: MapObject?,
@@ -82,6 +88,9 @@ fun OrganicMapsTappedPlaceBar(
     modifier: Modifier = Modifier,
 ) {
     if (place == null) return
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var showSaveDialog by remember { mutableStateOf(false) }
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
@@ -99,6 +108,14 @@ fun OrganicMapsTappedPlaceBar(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
+            IconButton(onClick = { showSaveDialog = true }) {
+                Icon(
+                    imageVector = Icons.Default.Bookmark,
+                    contentDescription = stringResource(R.string.om_favorite_save),
+                    modifier = Modifier.size(20.dp),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
+            }
             Button(onClick = { OrganicMapsRoute.selectDestination(place) }) {
                 Text(stringResource(R.string.om_map_set_destination))
             }
@@ -111,4 +128,64 @@ fun OrganicMapsTappedPlaceBar(
             }
         }
     }
+    if (showSaveDialog) {
+        SaveFavoriteDialog(
+            place = place,
+            onDismiss = { showSaveDialog = false },
+            onSave = { name ->
+                scope.launch {
+                    context.add(
+                        FavoritePlace(
+                            id = System.currentTimeMillis().toString(),
+                            name = name,
+                            address = place.subtitle.orEmpty(),
+                            lat = place.lat,
+                            lon = place.lon,
+                        ),
+                    )
+                }
+                showSaveDialog = false
+            },
+        )
+    }
+}
+
+/** Dialogo de nome do favorito; endereco exibido somente leitura. */
+@Composable
+private fun SaveFavoriteDialog(
+    place: MapObject,
+    onDismiss: () -> Unit,
+    onSave: (String) -> Unit,
+) {
+    var name by remember { mutableStateOf(place.title.orEmpty()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.om_favorite_save_title)) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(stringResource(R.string.om_favorite_name_hint)) },
+                supportingText = {
+                    if (place.subtitle?.isNotEmpty() == true) {
+                        Text(place.subtitle)
+                    }
+                },
+                singleLine = true,
+            )
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onSave(name.trim().ifEmpty { place.title.orEmpty() }) },
+                enabled = name.isNotBlank() || place.title?.isNotBlank() == true,
+            ) {
+                Text(stringResource(R.string.om_favorite_save_confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.om_route_clear))
+            }
+        },
+    )
 }

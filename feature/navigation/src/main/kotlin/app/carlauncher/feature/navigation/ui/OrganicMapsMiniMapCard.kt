@@ -37,6 +37,7 @@ import app.carlauncher.core.location.ui.hasLocationPermission
 import app.carlauncher.core.model.LatLon
 import app.carlauncher.core.model.MapThemeMode
 import app.carlauncher.core.ui.components.CarIconButton
+import app.carlauncher.feature.map.organicmaps.OrganicMapsFavoritesMenu
 import app.carlauncher.feature.map.organicmaps.OrganicMapsNavStrip
 import app.carlauncher.feature.map.organicmaps.OrganicMapsRoute
 import app.carlauncher.feature.map.organicmaps.OrganicMapsRouteBar
@@ -207,8 +208,8 @@ private fun OrganicMapsMiniMapView(
         onDispose { sdk.locationHelper.stop() }
     }
 
-    // Toque no mapa: sem rota inicia planejamento; com rota, oferece
-    // troca de destino na barra inferior.
+    // Toque no mapa: o lugar fica na barra inferior com acoes de
+    // definir como destino, salvar favorito ou fechar.
     val tappedPlace = rememberOrganicMapsPlaceTap()
 
     Box(modifier = modifier) {
@@ -230,13 +231,9 @@ private fun OrganicMapsMiniMapView(
         }
         // Busca de destino no topo; selecionar um resultado ja traca a
         // rota com origem na seta de localizacao (ver OrganicMapsRoute).
-        OrganicMapsSearchBar(
-            modifier =
-                Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth()
-                    .padding(start = 8.dp, top = 8.dp, end = 56.dp),
-        )
+        // Favoritos logo abaixo do campo de busca, mesmo painel da
+        // tela cheia.
+        MiniMapTopOverlay()
         // Botoes no canto superior direito: recentralizar em cima,
         // tela cheia logo abaixo.
         MiniMapCornerButtons(onOpenFullscreen = inputs.onOpenFullscreen)
@@ -250,6 +247,21 @@ private fun OrganicMapsMiniMapView(
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             )
         }
+    }
+}
+
+/** Busca + favoritos sobrepostos no topo do mini-mapa. */
+@Composable
+private fun BoxScope.MiniMapTopOverlay() {
+    Column(
+        modifier =
+            Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .padding(start = 8.dp, top = 8.dp, end = 56.dp),
+    ) {
+        OrganicMapsSearchBar(modifier = Modifier.fillMaxWidth())
+        OrganicMapsFavoritesMenu(modifier = Modifier.padding(top = 8.dp))
     }
 }
 

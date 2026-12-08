@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Map
@@ -38,6 +39,7 @@ import app.carlauncher.core.location.ui.hasLocationPermission
 import app.carlauncher.core.model.MapThemeMode
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.map.R
+import app.carlauncher.feature.map.organicmaps.OrganicMapsFavoritesMenu
 import app.carlauncher.feature.map.organicmaps.OrganicMapsNavStrip
 import app.carlauncher.feature.map.organicmaps.OrganicMapsRoute
 import app.carlauncher.feature.map.organicmaps.OrganicMapsRouteBar
@@ -105,18 +107,26 @@ fun OrganicMapsMapScreen(
             }
         }
 
-        Surface(
-            shape = MaterialTheme.shapes.small,
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+        // Voltar em cima; favoritos logo abaixo, mesmo comportamento
+        // do mini-mapa da home.
+        Column(
             modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
         ) {
-            CarIconButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.om_map_back),
-                    modifier = Modifier.size(24.dp),
-                )
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+            ) {
+                CarIconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.om_map_back),
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
             }
+            OrganicMapsFavoritesMenu(
+                modifier = Modifier.padding(top = 8.dp).width(340.dp),
+            )
         }
 
         MapCornerActions(onOpenRegions = onOpenRegions)
@@ -219,8 +229,8 @@ private fun OrganicMapsView(
         modifier = Modifier.fillMaxSize(),
     )
 
-    // Toque no mapa: sem rota inicia planejamento; com rota, oferece
-    // troca de destino na barra inferior.
+    // Toque no mapa: o lugar fica na barra inferior com acoes de
+    // definir como destino, salvar favorito ou fechar.
     val tappedPlace = rememberOrganicMapsPlaceTap()
 
     Box(modifier = Modifier.fillMaxSize()) {

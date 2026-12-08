@@ -1,6 +1,7 @@
 package app.carlauncher
 
 import android.app.Application
+import app.carlauncher.core.data.perf.StartupTimer
 import app.carlauncher.safety.CrashGuard
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
@@ -24,6 +25,8 @@ class CarLauncherApp : Application() {
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     override fun onCreate() {
+        StartupTimer.init(this)
+        StartupTimer.mark("app_onCreate_start")
         super.onCreate()
         crashGuard.install()
         mainThreadWatchdog.start()
@@ -33,9 +36,13 @@ class CarLauncherApp : Application() {
         }
         // Organic Maps SDK (branch feat/organic-maps): init aguarda o
         // storage externo montar (corrida de boot); falha so registra.
-        appScope.launch {
+        // Sprint 2.1: roda em Dispatchers.Default — om.init e nativo
+        // bloqueante e nao pode disputar a main thread no startup.
+        appScope.launch(Dispatchers.Default) {
             app.carlauncher.feature.map.organicmaps.OrganicMapsRuntime
                 .initialize(this@CarLauncherApp)
+            StartupTimer.mark("om_init_done")
         }
+        StartupTimer.mark("app_onCreate_end")
     }
 }

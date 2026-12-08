@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import app.carlauncher.core.data.perf.StartupTimer
 import app.carlauncher.feature.dashboard.ui.DashboardCardsActions
 import app.carlauncher.feature.dashboard.ui.DashboardHomeSection
 
@@ -24,6 +26,7 @@ fun LauncherScreen(
     darkTheme: Boolean,
     actions: LauncherActions,
 ) {
+    LaunchedEffect(Unit) { StartupTimer.mark("home_ready") }
     Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             DashboardHomeSection(

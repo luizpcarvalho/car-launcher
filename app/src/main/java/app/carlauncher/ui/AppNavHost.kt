@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import app.carlauncher.core.data.perf.StartupTimer
 import app.carlauncher.feature.launcher.ui.LauncherActions
 import app.carlauncher.feature.launcher.ui.LauncherScreen
 import app.carlauncher.feature.media.ui.PlayerScreen
@@ -76,10 +77,28 @@ private fun androidx.navigation.NavGraphBuilder.homeRoute(
 /** Acoes de navegacao compartilhadas entre HOME e gaveta de apps. */
 private fun homeActions(navController: androidx.navigation.NavHostController) =
     LauncherActions(
-        onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-        onOpenPlayer = { navController.navigate(Routes.PLAYER) },
-        onOpenMap = { navController.navigate(Routes.MAP) },
-        onOpenNavigate = { navController.navigate(Routes.MAP) },
-        onOpenSearch = { navController.navigate(Routes.MAP) },
-        onOpenApps = { navController.navigate(Routes.APPS) },
+        onOpenSettings = {
+            StartupTimer.mark("nav_settings", sinceLast = true)
+            navController.navigate(Routes.SETTINGS)
+        },
+        onOpenPlayer = {
+            StartupTimer.mark("nav_player", sinceLast = true)
+            navController.navigate(Routes.PLAYER)
+        },
+        onOpenMap = {
+            StartupTimer.mark("nav_map", sinceLast = true)
+            navController.navigate(Routes.MAP)
+        },
+        onOpenNavigate = {
+            StartupTimer.mark("nav_map", sinceLast = true)
+            navController.navigate(Routes.MAP)
+        },
+        onOpenSearch = {
+            StartupTimer.mark("nav_map", sinceLast = true)
+            navController.navigate(Routes.MAP)
+        },
+        onOpenApps = {
+            StartupTimer.mark("nav_apps", sinceLast = true)
+            navController.navigate(Routes.APPS)
+        },
     )

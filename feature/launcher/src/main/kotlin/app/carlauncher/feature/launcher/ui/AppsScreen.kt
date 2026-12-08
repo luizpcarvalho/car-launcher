@@ -27,6 +27,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.carlauncher.core.data.perf.StartupTimer
 import app.carlauncher.core.model.LauncherApp
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.launcher.LauncherViewModel
@@ -67,6 +69,10 @@ fun AppsScreen(
 ) {
     val viewModel: LauncherViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(state.isLoading) {
+        if (!state.isLoading) StartupTimer.mark("apps_ready")
+    }
 
     Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
         AppsTopBar(

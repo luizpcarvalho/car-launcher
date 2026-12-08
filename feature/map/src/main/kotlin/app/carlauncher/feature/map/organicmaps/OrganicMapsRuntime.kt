@@ -14,12 +14,14 @@ import app.organicmaps.sdk.MapRenderingListener
 import app.organicmaps.sdk.MapView
 import app.organicmaps.sdk.OrganicMaps
 import app.organicmaps.sdk.location.LocationState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.IOException
 
@@ -299,7 +301,13 @@ object OrganicMapsRuntime {
             awaitExternalStorage()
             val om = get(context)
             try {
-                om.init { mutableReady.value = true }
+                // initNativeFramework registra LifecycleObserver — exige
+                // main thread. A espera de storage acima roda em
+                // Dispatchers.Default (polling), entao o bloqueio nativo
+                // e a unica parte que toca a main.
+                withContext(Dispatchers.Main) {
+                    om.init { mutableReady.value = true }
+                }
             } catch (e: IOException) {
                 Timber.e(e, "OrganicMaps init falhou")
                 mutableError.value = e.message

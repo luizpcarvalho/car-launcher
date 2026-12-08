@@ -12,7 +12,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.core.view.doOnPreDraw
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.carlauncher.core.data.perf.StartupTimer
 import app.carlauncher.core.ui.theme.CarLauncherTheme
 import app.carlauncher.safety.CrashGuard
 import app.carlauncher.ui.AppNavHost
@@ -30,7 +32,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableStrictModeInDebug()
         super.onCreate(savedInstanceState)
+        StartupTimer.mark("activity_onCreate")
         enableEdgeToEdge()
+        window.decorView.doOnPreDraw { StartupTimer.mark("first_frame") }
         setContent {
             val darkTheme by themeViewModel.darkTheme.collectAsStateWithLifecycle()
             val accentArgb by themeViewModel.accentArgb.collectAsStateWithLifecycle()

@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.LifecycleOwner
+import app.carlauncher.core.data.perf.StartupTimer
 import app.carlauncher.core.data.prefs.MapThemeStore.headingFollow
 import app.carlauncher.core.data.prefs.MapThemeStore.mode
 import app.carlauncher.core.location.ui.hasLocationPermission
@@ -74,6 +75,7 @@ fun OrganicMapsMapScreen(
     val initError by OrganicMapsRuntime.error.collectAsState()
 
     LaunchedEffect(Unit) {
+        StartupTimer.mark("map_open")
         OrganicMapsRuntime.initialize(context)
         OrganicMapsRoute.attach(context)
     }
@@ -327,6 +329,6 @@ private class OrganicMapsUiState {
 
             override fun onRenderingRestored() = Unit
 
-            override fun onRenderingInitializationFinished() = Unit
+            override fun onRenderingInitializationFinished() = StartupTimer.mark("map_ready")
         }
 }

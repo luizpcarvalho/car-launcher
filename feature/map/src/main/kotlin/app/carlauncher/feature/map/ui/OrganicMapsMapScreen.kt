@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Map
@@ -125,7 +124,7 @@ fun OrganicMapsMapScreen(
                 }
             }
             OrganicMapsFavoritesMenu(
-                modifier = Modifier.padding(top = 8.dp).width(340.dp),
+                modifier = Modifier.padding(top = 8.dp).fillMaxWidth(),
             )
         }
 

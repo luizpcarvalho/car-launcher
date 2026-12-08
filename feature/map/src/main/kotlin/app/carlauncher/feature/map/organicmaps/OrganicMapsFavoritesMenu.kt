@@ -36,6 +36,9 @@ import app.carlauncher.core.model.FavoritePlace
 import app.carlauncher.feature.map.R
 import kotlinx.coroutines.launch
 
+/** Largura do painel de favoritos: um terco da largura do mapa/host. */
+private const val PANEL_WIDTH_FRACTION = 1f / 3f
+
 /**
  * Botao de favoritos + painel colapsavel com os lugares salvos.
  *
@@ -73,7 +76,7 @@ fun OrganicMapsFavoritesMenu(modifier: Modifier = Modifier) {
                 modifier =
                     Modifier
                         .padding(top = 8.dp)
-                        .fillMaxWidth()
+                        .fillMaxWidth(PANEL_WIDTH_FRACTION)
                         .heightIn(max = 280.dp),
                 shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),

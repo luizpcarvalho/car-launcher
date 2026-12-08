@@ -1,8 +1,10 @@
 package app.carlauncher.feature.map.ui
 
 import android.annotation.SuppressLint
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -116,35 +118,41 @@ fun OrganicMapsMapScreen(
             }
         }
 
-        // Botoes no canto superior direito: recentralizar em cima,
-        // regioes do mapa logo abaixo.
-        Column(
-            modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+        MapCornerActions(onOpenRegions = onOpenRegions)
+    }
+}
+
+/** Botoes flutuantes no canto superior direito: regioes + recentralizar. */
+@Composable
+private fun BoxScope.MapCornerActions(onOpenRegions: () -> Unit) {
+    // Botoes no canto superior direito: recentralizar em cima,
+    // regioes do mapa logo abaixo.
+    Column(
+        modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Surface(
+            shape = MaterialTheme.shapes.small,
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
         ) {
-            Surface(
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-            ) {
-                CarIconButton(onClick = { OrganicMapsRuntime.recenterOnVehicle() }) {
-                    Icon(
-                        imageVector = Icons.Default.MyLocation,
-                        contentDescription = stringResource(R.string.map_recenter),
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
+            CarIconButton(onClick = { OrganicMapsRuntime.recenterOnVehicle() }) {
+                Icon(
+                    imageVector = Icons.Default.MyLocation,
+                    contentDescription = stringResource(R.string.map_recenter),
+                    modifier = Modifier.size(24.dp),
+                )
             }
-            Surface(
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-            ) {
-                CarIconButton(onClick = onOpenRegions) {
-                    Icon(
-                        imageVector = Icons.Default.Map,
-                        contentDescription = stringResource(R.string.om_regions_open),
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
+        }
+        Surface(
+            shape = MaterialTheme.shapes.small,
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+        ) {
+            CarIconButton(onClick = onOpenRegions) {
+                Icon(
+                    imageVector = Icons.Default.Map,
+                    contentDescription = stringResource(R.string.om_regions_open),
+                    modifier = Modifier.size(24.dp),
+                )
             }
         }
     }
@@ -227,6 +235,48 @@ private fun OrganicMapsView(
                 Text(
                     text = stringResource(R.string.om_map_unsupported),
                     modifier = Modifier.padding(12.dp),
+                )
+            }
+        }
+
+        ArrivedOverlay()
+    }
+}
+
+/**
+ * Aviso de chegada ao destino: qualquer toque na tela (ou no cartao)
+ * dispensa a mensagem.
+ */
+@Composable
+private fun ArrivedOverlay() {
+    val arrived by OrganicMapsRoute.arrived.collectAsState()
+    if (!arrived) return
+    Box(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .clickable { OrganicMapsRoute.dismissArrived() },
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 8.dp,
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 32.dp, vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = stringResource(R.string.om_route_arrived_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.om_route_arrived_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(top = 8.dp),
                 )
             }
         }

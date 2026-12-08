@@ -40,6 +40,9 @@ import timber.log.Timber
  */
 private const val NAV_INFO_POLL_MS = 1_000L
 
+// Coordenador unico do SDK: busca, rota e navegacao compartilham o
+// mesmo estado — dividir em objetos separados so espalharia o acoplamento.
+@Suppress("TooManyFunctions")
 object OrganicMapsRoute {
     /** Lugar escolhivel como destino de rota. */
     data class Place(
@@ -100,6 +103,21 @@ object OrganicMapsRoute {
     /** Manobra/ETA atual da navegacao OM; `null` fora de navegacao. */
     val navInfo: StateFlow<OmNavInfo?> = mutableNavInfo.asStateFlow()
 
+    private val mutableArrived = MutableStateFlow(false)
+
+    /** true apos a navegacao terminar por chegada ao destino (nao por cancelamento). */
+    val arrived: StateFlow<Boolean> = mutableArrived.asStateFlow()
+
+    /** Fecha o aviso de destino alcancado. */
+    fun dismissArrived() {
+        mutableArrived.value = false
+    }
+
+    // true somente no cancel() disparado por RouteFinished — distingue
+    // chegada ao destino de cancelamento manual na hora de exibir o aviso.
+    @Volatile
+    private var finishByArrival = false
+
     // O SDK nao tem listener de "route following info": o app oficial faz
     // polling de Framework.nativeGetRouteFollowingInfo. Fazemos o mesmo,
     // so enquanto isNavigating().
@@ -148,6 +166,14 @@ object OrganicMapsRoute {
                 } else {
                     null
                 }
+            // Chegada ao destino: o core marca a rota como RouteFinished
+            // quando a posicao passa o checkpoint final; cancelamos para
+            // encerrar a navegacao e avisamos o usuario.
+            if (routing.isNavigating() && Framework.nativeIsRouteFinished()) {
+                Timber.d("OM route: destino alcancado, finalizando navegacao")
+                finishByArrival = true
+                routing.cancel()
+            }
             delay(NAV_INFO_POLL_MS)
         }
     }
@@ -352,6 +378,10 @@ object OrganicMapsRoute {
                     RoutingController.get().isPlanning() -> RouteState.Building
                     else -> {
                         mutableDestination.value = null
+                        if (finishByArrival) {
+                            finishByArrival = false
+                            mutableArrived.value = true
+                        }
                         RouteState.Idle
                     }
                 }

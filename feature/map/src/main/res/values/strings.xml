@@ -55,6 +55,8 @@
     <string name="om_route_navigate">Navegar</string>
     <string name="om_route_navigating">Navegação em andamento</string>
     <string name="om_route_end">Encerrar</string>
+    <string name="om_route_arrived_title">Destino alcançado</string>
+    <string name="om_route_arrived_hint">Toque em qualquer lugar para continuar</string>
     <string name="om_route_clear">Limpar rota</string>
     <string name="om_route_failed_no_gps">Aguardando sinal de GPS para traçar a rota</string>
     <string name="om_route_failed_maps">Faltam mapas para traçar a rota: %1$s</string>

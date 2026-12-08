@@ -3,6 +3,10 @@ package app.carlauncher
 import android.app.Application
 import app.carlauncher.safety.CrashGuard
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -17,6 +21,8 @@ class CarLauncherApp : Application() {
     @Inject
     lateinit var screenPowerReceiver: ScreenPowerReceiver
 
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
     override fun onCreate() {
         super.onCreate()
         crashGuard.install()
@@ -25,9 +31,11 @@ class CarLauncherApp : Application() {
         if (BuildConfig.DEBUG) {
             Timber.plant(Timber.DebugTree())
         }
-        // Organic Maps SDK (branch feat/organic-maps): init na main thread;
-        // falha apenas registra — nunca derruba o app.
-        app.carlauncher.feature.map.organicmaps.OrganicMapsRuntime
-            .initialize(this)
+        // Organic Maps SDK (branch feat/organic-maps): init aguarda o
+        // storage externo montar (corrida de boot); falha so registra.
+        appScope.launch {
+            app.carlauncher.feature.map.organicmaps.OrganicMapsRuntime
+                .initialize(this@CarLauncherApp)
+        }
     }
 }

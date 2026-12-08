@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Environment
+import android.os.SystemClock
 import android.view.SurfaceHolder
 import android.view.ViewGroup
 import app.organicmaps.sdk.Map
@@ -11,9 +13,13 @@ import app.organicmaps.sdk.MapController
 import app.organicmaps.sdk.MapRenderingListener
 import app.organicmaps.sdk.MapView
 import app.organicmaps.sdk.OrganicMaps
+import app.organicmaps.sdk.location.LocationState
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import timber.log.Timber
 import java.io.IOException
 
@@ -237,18 +243,67 @@ object OrganicMapsRuntime {
     }
 
     /**
+     * Recentraliza o mapa no veiculo com orientacao pelo rumo
+     * (FOLLOW_AND_ROTATE — equivalente ao botao de recentralizar do
+     * Google Maps). O SDK nao expoe setter de modo: avanca a maquina de
+     * estados do botao "my position" do OM ate o modo desejado.
+     */
+    fun recenterOnVehicle() {
+        runCatching {
+            if (!Map.isEngineCreated()) return
+            var guard = 0
+            while (LocationState.getMode() != LocationState.FOLLOW_AND_ROTATE && guard++ < 5) {
+                LocationState.nativeSwitchToNextMode()
+            }
+        }.onFailure { Timber.w(it, "OM recenter falhou") }
+    }
+
+    private val initMutex = Mutex()
+
+    /**
      * Init assincrono do core nativo; chamadas repetidas compartilham o
      * mesmo carregamento de mapas. Falha vira [error], nunca derruba o app.
+     *
+     * Espera o storage externo montar antes do `init`: no boot o processo
+     * pode subir antes do `/sdcard` (FUSE) estar pronto e o scan de mapas
+     * `.mwm` do OM rodaria sem enxergar os arquivos — o engine ficaria
+     * "pronto" mas sem nenhum mapa pelo resto da sessao.
      */
-    @Synchronized
-    fun initialize(context: Context) {
+    suspend fun initialize(context: Context) {
         if (mutableReady.value) return
-        val om = get(context)
-        try {
-            om.init { mutableReady.value = true }
-        } catch (e: IOException) {
-            Timber.e(e, "OrganicMaps init falhou")
-            mutableError.value = e.message
+        initMutex.withLock {
+            if (mutableReady.value) return
+            awaitExternalStorage()
+            val om = get(context)
+            try {
+                om.init { mutableReady.value = true }
+            } catch (e: IOException) {
+                Timber.e(e, "OrganicMaps init falhou")
+                mutableError.value = e.message
+            }
         }
     }
+
+    /**
+     * Espera `MEDIA_MOUNTED` (poll de 500 ms, teto de [STORAGE_WAIT_TIMEOUT_MS]).
+     * No boot do emulador a montagem leva ~25 s; na unidade/carregador o
+     * storage interno ja esta montado e retorna na hora. Se estourar o
+     * timeout, prossegue mesmo assim — melhor init sem mapas do que nunca.
+     */
+    private suspend fun awaitExternalStorage() {
+        val deadline = SystemClock.elapsedRealtime() + STORAGE_WAIT_TIMEOUT_MS
+        while (Environment.getExternalStorageState() != Environment.MEDIA_MOUNTED) {
+            if (SystemClock.elapsedRealtime() >= deadline) {
+                Timber.w("OM init: storage externo nao montou; prosseguindo")
+                return
+            }
+            delay(STORAGE_POLL_MS)
+        }
+        // Margem curta para o FUSE terminar de expor /sdcard/Android/data.
+        delay(STORAGE_SETTLE_MS)
+    }
 }
+
+private const val STORAGE_WAIT_TIMEOUT_MS = 90_000L
+private const val STORAGE_POLL_MS = 500L
+private const val STORAGE_SETTLE_MS = 500L

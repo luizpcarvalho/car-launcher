@@ -109,12 +109,12 @@ internal fun ClockContent(nowMs: Long) {
         Text(
             text = formatClock(nowMs),
             style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = LocalContentColor.current,
         )
         Text(
             text = formatDate(nowMs),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = LocalContentColor.current,
         )
     }
 }

@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -45,6 +46,9 @@ private const val LARGE_CARD_WEIGHT = 0.72f
 
 /** Peso da midia na coluna direita: o dobro dos demais cards. */
 private const val MEDIA_CARD_WEIGHT = 2f
+
+/** Opacidade do card de velocidade (deixa o papel de parede aparecer). */
+private const val SPEED_CARD_ALPHA = 0.9f
 
 /** Callbacks de navegacao dos cards do dashboard (agrupados p/ detekt). */
 data class DashboardCardsActions(
@@ -233,14 +237,16 @@ private fun DashboardCardSlot(
                 modifier = modifier,
             )
         DashboardCardId.CLOCK ->
-            // Data/hora dividida em dois cards lado a lado: o segundo e o
-            // botao de apps, que abre a gaveta do launcher da unidade.
+            // Data/hora dividida em dois cards lado a lado: o primeiro e o
+            // relogio, o segundo e o botao de apps, que abre a gaveta do
+            // launcher da unidade.
             Row(
                 modifier = modifier,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 DashboardCard(
                     title = null,
+                    background = painterResource(R.drawable.sky),
                     modifier =
                         Modifier
                             .weight(1f)
@@ -265,15 +271,14 @@ private fun DashboardCardSlot(
                     } else {
                         cardTitle(card)
                     },
-                // O card de velocidade ganha arte de fundo; o veú
-                // escuro do CarCard mantem o numero legivel.
-                background =
+                // Sem imagem de fundo: o card de velocidade fica 90%
+                // opaco, deixando o papel de parede aparecer de leve.
+                modifier =
                     if (card == DashboardCardId.SPEED) {
-                        painterResource(R.drawable.metal)
+                        modifier.alpha(SPEED_CARD_ALPHA)
                     } else {
-                        null
+                        modifier
                     },
-                modifier = modifier,
             ) {
                 CardContent(card = card, state = state)
             }

@@ -48,7 +48,7 @@ private const val LARGE_CARD_WEIGHT = 0.72f
 private const val MEDIA_CARD_WEIGHT = 2f
 
 /** Opacidade dos cards translucidos (velocidade e apps). */
-private const val TRANSLUCENT_CARD_ALPHA = 0.8f
+private const val TRANSLUCENT_CARD_ALPHA = 0.85f
 
 /** Callbacks de navegacao dos cards do dashboard (agrupados p/ detekt). */
 data class DashboardCardsActions(

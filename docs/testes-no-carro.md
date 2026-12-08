@@ -252,6 +252,54 @@
       `verify_pack.py` não pôde testar — `valhalla_service` não é
       compilado na imagem do pipeline)
 
+### Mapas Organic Maps (feat/organic-maps)
+
+> Motor OM SDK 0.3.1 (dados v260714). Itens que só fazem sentido com a
+> unidade real ou que não puderam ser validados no emulador.
+
+#### Botão de apps (card Apps do dashboard)
+- [ ] **🧑 CRÍTICO:** tocar no card "Apps" (metade direita do card
+      Data/hora) → abre a tela inicial do launcher original da TS18.
+      Na unidade o HOME original normalmente **é** a grade/lista de
+      apps (launchers automotivos não têm workspace de celular); no
+      emulador abriu o workspace do Nexus Launcher — a gaveta fica a
+      um gesto. Se na TS18 o HOME for só workspace, registrar e
+      reavaliar (não há intent público para abrir a gaveta de outro
+      launcher)
+- [ ] Após abrir o launcher original, apertar HOME → volta ao Car
+      Launcher **com o mini-mapa renderizado** (regressão do contrato
+      de surface — corrigido via claimant ids; validar também após
+      ~1 min parado no outro launcher)
+- [ ] Se a unidade não tiver outro launcher HOME, o toque não faz nada
+      (verificar `adb logcat | grep "Nenhum outro launcher"`)
+
+#### Gestos e orientação do mapa
+- [ ] Pinça (dois dedos) dá zoom; **rotação com dois dedos não gira o
+      mapa** (gesto bloqueado no container — o SDK OM não expõe toggle)
+- [ ] Pan com um dedo, toque (place page) e duplo toque funcionam
+      normal após o bloqueio de rotação
+- [ ] Com GPS real em movimento: modo "seguir" mantém o mapa
+      **heading-up** — o mapa gira conforme a direção do veículo
+- [ ] Recentralizar (botão ⌖) volta ao FOLLOW_AND_ROTATE
+
+#### Navegação e chegada
+- [ ] Navegar até um destino real → ao chegar (raio de chegada do OM)
+      a navegação encerra sozinha e aparece o aviso "Destino alcançado"
+      sobre o mapa; qualquer toque dispensa
+- [ ] Cancelar a navegação manualmente **não** mostra o aviso de
+      chegada
+- [ ] Após a chegada, o puck permanece no destino (não salta) — com
+      GPS real não deve haver "teleporte"
+
+#### Dados de mapa e tema
+- [ ] Tela de regiões mostra "Dados do mapa: 14/07/2026" (versão
+      260714 do SDK 0.3.1)
+- [ ] Se houver regiões `UPDATABLE`, o banner "N regiões com
+      atualização" + "Atualizar tudo" funciona (download via Wi-Fi)
+- [ ] Configurações → "Tema do mapa": Claro/Escuro forçam o estilo do
+      mapa no mini-mapa e na tela cheia; Automático segue o tema do
+      app (inclusive suncalc)
+
 ### Release e campo (Etapa 14)
 - [ ] **14.1 🧑:** gerar keystore, configurar `keystore.properties`,
       guardar backup fora do PC; gerar APK assinado

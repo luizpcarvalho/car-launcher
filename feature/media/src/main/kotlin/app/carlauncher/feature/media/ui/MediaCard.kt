@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -115,6 +117,9 @@ private fun ActiveMediaCard(
                 end = 16.dp,
                 bottom = 2.dp,
             ),
+        // Onda sonora de fundo: o veú escuro do CarCard mantem o texto
+        // legivel sobre a imagem nos dois temas.
+        background = painterResource(R.drawable.sound_wave),
         modifier = modifier,
     ) {
         // weight(1f) empurra progresso + controles para a borda inferior,
@@ -140,7 +145,7 @@ private fun ActiveMediaCard(
                 Text(
                     text = info.artist ?: stringResource(R.string.media_unknown_artist),
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = LocalContentColor.current,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -304,7 +309,7 @@ private fun TransportButton(
                 when {
                     style.filled -> MaterialTheme.colorScheme.onPrimary
                     highlighted -> MaterialTheme.colorScheme.primary
-                    else -> MaterialTheme.colorScheme.onSurface
+                    else -> LocalContentColor.current
                 },
             modifier = Modifier.size(style.iconSize),
         )

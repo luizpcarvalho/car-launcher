@@ -28,6 +28,7 @@ import java.io.IOException
  * do exemplo oficial (sdk-android). A instancia e criada uma vez por
  * processo e vive no Application; a tela apenas observa [ready].
  */
+@Suppress("TooManyFunctions") // singleton coeso: init, surface e viewport
 object OrganicMapsRuntime {
     private var sdk: OrganicMaps? = null
     private val mutableReady = MutableStateFlow(false)
@@ -57,18 +58,24 @@ object OrganicMapsRuntime {
     val surfaceOwner: StateFlow<String?> = mutableSurfaceOwner.asStateFlow()
     val surfaceRequester: StateFlow<String?> = mutableSurfaceRequester.asStateFlow()
 
-    /** Host ficou visivel/resumido: passa a disputar a surface. */
+    /**
+     * Host ficou visivel/resumido: passa a disputar a surface.
+     * [claimant] e a instancia unica da surface (ver OrganicMapsSurface):
+     * duas composicoes com o mesmo hostId (ex.: card recomposto durante
+     * ON_STOP) tem claims independentes — o dispose de uma nao derruba
+     * a request da outra.
+     */
     @Synchronized
-    fun requestSurface(hostId: String) {
-        requesters.remove(hostId)
-        requesters.addLast(hostId)
-        mutableSurfaceRequester.value = hostId
+    fun requestSurface(claimant: String) {
+        requesters.remove(claimant)
+        requesters.addLast(claimant)
+        mutableSurfaceRequester.value = claimant
     }
 
-    /** Host pausou/parou/foi destruido: devolve a vez ao requester anterior. */
+    /** Claimant pausou/parou/foi destruido: devolve a vez ao anterior. */
     @Synchronized
-    fun releaseSurface(hostId: String) {
-        if (requesters.remove(hostId)) {
+    fun releaseSurface(claimant: String) {
+        if (requesters.remove(claimant)) {
             mutableSurfaceRequester.value = requesters.lastOrNull()
         }
     }
@@ -83,11 +90,7 @@ object OrganicMapsRuntime {
      * Chamado pelo callback de holder quando a surface e destruida.
      * Sempre limpa owner/busy: reflete que nao ha surface nativa viva.
      */
-    fun notifySurfaceDestroyed(
-        view: Any,
-        hostId: String,
-    ) {
-        Timber.d("OM surfaceDestroyed: view=${System.identityHashCode(view)} host=$hostId")
+    fun notifySurfaceDestroyed() {
         mutableSurfaceOwner.value = null
         mutableSurfaceBusy.value = false
     }
@@ -183,7 +186,7 @@ object OrganicMapsRuntime {
                 ) = Unit
 
                 override fun surfaceDestroyed(holder: SurfaceHolder) {
-                    notifySurfaceDestroyed(view, activeHostId ?: "unknown")
+                    notifySurfaceDestroyed()
                     view.post { holder.removeCallback(this) }
                 }
             },
@@ -199,7 +202,6 @@ object OrganicMapsRuntime {
         (activity as? androidx.lifecycle.LifecycleOwner)?.lifecycle?.addObserver(controller)
         sharedView = view
         sharedController = controller
-        Timber.d("OM shared MapView criado")
         return view
     }
 

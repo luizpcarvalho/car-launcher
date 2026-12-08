@@ -1,6 +1,5 @@
 package app.carlauncher.feature.map.organicmaps
 
-import android.widget.FrameLayout
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -37,40 +36,51 @@ fun OrganicMapsSurface(
     onUnsupported: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Claimant unico desta instancia: duas composicoes com o mesmo
+    // hostId (recomposicao durante ON_STOP, por exemplo) disputam a
+    // surface de forma independente — o dispose de uma nao remove a
+    // request da outra.
+    val claimant = remember { "$hostId#${java.util.UUID.randomUUID()}" }
+
     // Contrato de surface: so o host RESUMED por ultimo disputa a view.
-    DisposableEffect(lifecycleOwner, hostId) {
+    DisposableEffect(lifecycleOwner, claimant) {
         val observer =
             LifecycleEventObserver { _, event ->
                 when (event) {
-                    Lifecycle.Event.ON_RESUME -> OrganicMapsRuntime.requestSurface(hostId)
+                    Lifecycle.Event.ON_RESUME -> OrganicMapsRuntime.requestSurface(claimant)
                     Lifecycle.Event.ON_PAUSE,
                     Lifecycle.Event.ON_STOP,
                     Lifecycle.Event.ON_DESTROY,
-                    -> OrganicMapsRuntime.releaseSurface(hostId)
+                    -> OrganicMapsRuntime.releaseSurface(claimant)
                     else -> Unit
                 }
             }
         lifecycleOwner.lifecycle.addObserver(observer)
         if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-            OrganicMapsRuntime.requestSurface(hostId)
+            OrganicMapsRuntime.requestSurface(claimant)
         }
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
-            OrganicMapsRuntime.releaseSurface(hostId)
+            OrganicMapsRuntime.releaseSurface(claimant)
         }
     }
 
     val busy by OrganicMapsRuntime.surfaceBusy.collectAsState()
     val owner by OrganicMapsRuntime.surfaceOwner.collectAsState()
     val requester by OrganicMapsRuntime.surfaceRequester.collectAsState()
-    val granted = requester == hostId && (owner == hostId || (!busy && owner == null))
+    val granted = requester == claimant && (owner == hostId || (!busy && owner == null))
 
     val context = LocalContext.current
     val unsupportedCallback =
         remember(onUnsupported) {
             Map.CallbackUnsupported { onUnsupported() }
         }
-    val containerFactory = remember { { ctx: android.content.Context -> FrameLayout(ctx) } }
+    // Container custom: bloqueia o gesto de rotacao do mapa (o SDK nao
+    // expoe toggle — a rotacao e decidida no nativo durante o SCALE).
+    val containerFactory =
+        remember {
+            { ctx: android.content.Context -> OrganicMapsGestureFilter(ctx) }
+        }
 
     AndroidView(
         modifier = modifier,
@@ -88,6 +98,8 @@ fun OrganicMapsSurface(
                 OrganicMapsRuntime.detachSharedFrom(container)
             }
         },
-        onRelease = { container -> OrganicMapsRuntime.detachSharedFrom(container) },
+        onRelease = { container ->
+            OrganicMapsRuntime.detachSharedFrom(container)
+        },
     )
 }

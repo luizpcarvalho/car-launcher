@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
@@ -42,6 +44,14 @@ import app.carlauncher.core.model.LauncherApp
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.launcher.LauncherViewModel
 import app.carlauncher.feature.launcher.R
+
+// Cores fixas do campo de busca (mesmo esquema da busca do mapa OM):
+// o TextField M3 e transparente por padrao e o texto digitado ficava
+// ilegivel sobre o papel de parede.
+private val SearchFieldBackground = Color(0xFFFFFFFF)
+private val SearchFieldContent = Color(0xFF191C1E)
+private val SearchFieldHint = Color(0xFF41474E)
+private val SearchFieldBorder = Color(0xFF71787F)
 
 /**
  * Gaveta de apps do proprio launcher: grade dos apps instalados com
@@ -129,12 +139,36 @@ private fun AppsTopBar(
                 )
             }
         }
+        // Cores fixas do campo de busca: o TextField M3 e transparente
+        // por padrao e o texto digitado ficava ilegivel sobre o
+        // papel de parede. Fundo branco + texto/icone/cursor escuros
+        // garantem contraste nos dois temas.
+        val searchColors =
+            OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = SearchFieldBackground,
+                unfocusedContainerColor = SearchFieldBackground,
+                disabledContainerColor = SearchFieldBackground,
+                focusedTextColor = SearchFieldContent,
+                unfocusedTextColor = SearchFieldContent,
+                disabledTextColor = SearchFieldContent,
+                cursorColor = SearchFieldContent,
+                focusedPlaceholderColor = SearchFieldHint,
+                unfocusedPlaceholderColor = SearchFieldHint,
+                focusedBorderColor = SearchFieldBorder,
+                unfocusedBorderColor = SearchFieldBorder,
+                disabledBorderColor = SearchFieldBorder,
+                focusedLeadingIconColor = SearchFieldContent,
+                unfocusedLeadingIconColor = SearchFieldContent,
+                focusedTrailingIconColor = SearchFieldContent,
+                unfocusedTrailingIconColor = SearchFieldContent,
+            )
         OutlinedTextField(
             value = query,
             onValueChange = onQueryChange,
             modifier = Modifier.weight(1f).padding(start = 8.dp),
             singleLine = true,
             placeholder = { Text(stringResource(R.string.search_hint)) },
+            colors = searchColors,
             leadingIcon = {
                 Icon(imageVector = Icons.Default.Search, contentDescription = null)
             },

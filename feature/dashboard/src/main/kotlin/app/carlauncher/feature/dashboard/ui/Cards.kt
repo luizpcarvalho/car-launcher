@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -109,12 +110,12 @@ internal fun ClockContent(nowMs: Long) {
         Text(
             text = formatClock(nowMs),
             style = MaterialTheme.typography.headlineLarge,
-            color = LocalContentColor.current,
+            color = Color.White,
         )
         Text(
             text = formatDate(nowMs),
             style = MaterialTheme.typography.bodyMedium,
-            color = LocalContentColor.current,
+            color = Color.White,
         )
     }
 }

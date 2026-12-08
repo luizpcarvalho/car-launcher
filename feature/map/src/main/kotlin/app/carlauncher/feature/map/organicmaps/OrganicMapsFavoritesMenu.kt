@@ -53,7 +53,6 @@ fun OrganicMapsFavoritesMenu(modifier: Modifier = Modifier) {
 
     Column(modifier = modifier) {
         Surface(
-            modifier = Modifier.align(Alignment.CenterHorizontally),
             shape = MaterialTheme.shapes.small,
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
         ) {

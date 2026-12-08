@@ -7,4 +7,5 @@ data class LauncherActions(
     val onOpenMap: () -> Unit,
     val onOpenNavigate: () -> Unit,
     val onOpenSearch: () -> Unit,
+    val onOpenApps: () -> Unit,
 )

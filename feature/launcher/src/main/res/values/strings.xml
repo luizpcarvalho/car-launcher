@@ -2,6 +2,7 @@
 <resources>
     <string name="search_hint">Buscar apps</string>
     <string name="open_apps">Aplicativos</string>
+    <string name="apps_back">Voltar</string>
     <string name="search_clear">Limpar busca</string>
     <string name="loading_apps">Carregando apps…</string>
     <string name="no_apps_found">Nenhum app encontrado</string>

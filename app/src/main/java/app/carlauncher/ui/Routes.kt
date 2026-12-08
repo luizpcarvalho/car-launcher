@@ -8,4 +8,5 @@ object Routes {
     const val PLAYER = "player"
     const val MAP = "map"
     const val OM_REGIONS = "om-regions"
+    const val APPS = "apps"
 }

@@ -51,6 +51,12 @@ fun AppNavHost(darkTheme: Boolean?) {
                 app.carlauncher.feature.map.ui
                     .OrganicMapsRegionsScreen(onBack = { navController.popBackStack() })
             }
+            composable(Routes.APPS) {
+                app.carlauncher.feature.launcher.ui.AppsScreen(
+                    onBack = { navController.popBackStack() },
+                    actions = homeActions(navController),
+                )
+            }
         }
     }
 }
@@ -62,15 +68,18 @@ private fun androidx.navigation.NavGraphBuilder.homeRoute(
     composable(Routes.HOME) {
         LauncherScreen(
             darkTheme = isDark,
-            actions =
-                LauncherActions(
-                    onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                    onOpenPlayer = { navController.navigate(Routes.PLAYER) },
-                    onOpenMap = { navController.navigate(Routes.MAP) },
-                    // Busca e navegacao vivem dentro do mapa Organic Maps.
-                    onOpenNavigate = { navController.navigate(Routes.MAP) },
-                    onOpenSearch = { navController.navigate(Routes.MAP) },
-                ),
+            actions = homeActions(navController),
         )
     }
 }
+
+/** Acoes de navegacao compartilhadas entre HOME e gaveta de apps. */
+private fun homeActions(navController: androidx.navigation.NavHostController) =
+    LauncherActions(
+        onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+        onOpenPlayer = { navController.navigate(Routes.PLAYER) },
+        onOpenMap = { navController.navigate(Routes.MAP) },
+        onOpenNavigate = { navController.navigate(Routes.MAP) },
+        onOpenSearch = { navController.navigate(Routes.MAP) },
+        onOpenApps = { navController.navigate(Routes.APPS) },
+    )

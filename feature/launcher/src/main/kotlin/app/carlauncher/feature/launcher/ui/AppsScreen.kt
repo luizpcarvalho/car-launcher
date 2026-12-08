@@ -1,0 +1,213 @@
+package app.carlauncher.feature.launcher.ui
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.carlauncher.core.model.LauncherApp
+import app.carlauncher.core.ui.components.CarIconButton
+import app.carlauncher.feature.launcher.LauncherViewModel
+import app.carlauncher.feature.launcher.R
+
+/**
+ * Gaveta de apps do proprio launcher: grade dos apps instalados com
+ * busca em tempo real (via [LauncherViewModel]). Abre pelo card de
+ * apps da HOME; tocar num app o inicia e volta para a HOME.
+ */
+@Composable
+fun AppsScreen(
+    onBack: () -> Unit,
+    actions: LauncherActions,
+) {
+    val viewModel: LauncherViewModel = hiltViewModel()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
+        AppsTopBar(
+            query = state.query,
+            onQueryChange = viewModel::onQueryChange,
+            onBack = onBack,
+        )
+        when {
+            state.isLoading -> {
+                Text(
+                    text = stringResource(R.string.loading_apps),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(24.dp),
+                )
+            }
+
+            state.visibleApps.isEmpty() -> {
+                Text(
+                    text = stringResource(R.string.no_apps_found),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(24.dp),
+                )
+            }
+
+            else -> {
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(state.iconSize.cellMinDp.dp),
+                    contentPadding = PaddingValues(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    items(state.visibleApps, key = { it.key }) { app ->
+                        AppCell(
+                            app = app,
+                            iconSize = state.iconSize.iconDp.dp,
+                            onClick = { viewModel.launch(app) },
+                            loadIcon = { viewModel.iconFor(app) },
+                        )
+                    }
+                }
+            }
+        }
+        StatusBar(
+            onOpenSettings = actions.onOpenSettings,
+            onOpenMap = actions.onOpenMap,
+        )
+    }
+}
+
+@Composable
+private fun AppsTopBar(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onBack: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+    ) {
+        Surface(
+            shape = MaterialTheme.shapes.small,
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+        ) {
+            CarIconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.apps_back),
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        }
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            modifier = Modifier.weight(1f).padding(start = 8.dp),
+            singleLine = true,
+            placeholder = { Text(stringResource(R.string.search_hint)) },
+            leadingIcon = {
+                Icon(imageVector = Icons.Default.Search, contentDescription = null)
+            },
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { onQueryChange("") }) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = stringResource(R.string.search_clear),
+                        )
+                    }
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun AppCell(
+    app: LauncherApp,
+    iconSize: androidx.compose.ui.unit.Dp,
+    onClick: () -> Unit,
+    loadIcon: suspend () -> android.graphics.drawable.Drawable?,
+) {
+    val bitmap by produceState<ImageBitmap?>(initialValue = null, app.key) {
+        value =
+            loadIcon()?.let { drawable ->
+                val w = drawable.intrinsicWidth.coerceAtLeast(1)
+                val h = drawable.intrinsicHeight.coerceAtLeast(1)
+                drawable.toBitmap(w, h).asImageBitmap()
+            }
+    }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier =
+            Modifier
+                .defaultMinSize(minHeight = 96.dp)
+                .fillMaxWidth(),
+    ) {
+        Surface(
+            onClick = onClick,
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+            ) {
+                if (bitmap != null) {
+                    Image(
+                        bitmap = bitmap!!,
+                        contentDescription = app.label,
+                        modifier = Modifier.size(iconSize),
+                    )
+                } else {
+                    // Placeholder enquanto o icone carrega do cache/PM.
+                    Surface(
+                        modifier = Modifier.size(iconSize),
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                    ) {}
+                }
+                Text(
+                    text = app.label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
+        }
+    }
+}

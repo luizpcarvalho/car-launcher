@@ -131,7 +131,7 @@ private fun FavoriteRow(
                 .clickable(onClick = onSelect)
                 .padding(start = 4.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
             Text(
                 text = place.name,
                 style = MaterialTheme.typography.labelMedium,

@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import app.carlauncher.feature.dashboard.ui.DashboardCardsActions
 import app.carlauncher.feature.dashboard.ui.DashboardHomeSection
+import timber.log.Timber
 
 /**
  * Tela HOME do launcher (layout Android Auto, pos-teste no emulador):
@@ -63,9 +64,15 @@ private fun openSystemAppDrawer(context: Context) {
     val target =
         packageManager
             .queryIntentActivities(homeIntent, 0)
+            // priority >= 0 exclui o FallbackHome do Settings (-1000),
+            // que abriria uma tela de erro em vez da gaveta de apps.
+            .filter { it.priority >= 0 }
             .map { it.activityInfo }
             .firstOrNull { it.packageName != context.packageName }
-            ?: return
+            ?: run {
+                Timber.d("Nenhum outro launcher HOME encontrado")
+                return
+            }
     context.startActivity(
         Intent(Intent.ACTION_MAIN)
             .addCategory(Intent.CATEGORY_HOME)

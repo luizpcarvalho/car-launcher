@@ -48,8 +48,8 @@ private const val PANEL_WIDTH_FRACTION = 1f / 3f
  * Botao de favoritos + painel colapsavel com os lugares salvos.
  *
  * Tocar num favorito inicia o planejamento de rota ([OrganicMapsRoute]
- * usa a seta como origem). O icone de lixeira a esquerda de cada item
- * remove o favorito. O estado aberto/fechado e local a cada host —
+ * usa a seta como origem). Os icones de editar/excluir ficam a
+ * direita de cada item. O estado aberto/fechado e local a cada host —
  * mini-mapa e tela cheia nao compartilham o painel.
  */
 @Composable
@@ -131,22 +131,6 @@ private fun FavoriteRow(
                 .clickable(onClick = onSelect)
                 .padding(start = 4.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
     ) {
-        IconButton(onClick = { editing = true }) {
-            Icon(
-                imageVector = Icons.Default.Edit,
-                contentDescription = stringResource(R.string.om_favorite_rename),
-                modifier = Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-        IconButton(onClick = { scope.launch { context.remove(place.id) } }) {
-            Icon(
-                imageVector = Icons.Default.Delete,
-                contentDescription = stringResource(R.string.om_favorite_delete),
-                modifier = Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.error,
-            )
-        }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = place.name,
@@ -164,6 +148,22 @@ private fun FavoriteRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+        }
+        IconButton(onClick = { editing = true }) {
+            Icon(
+                imageVector = Icons.Default.Edit,
+                contentDescription = stringResource(R.string.om_favorite_rename),
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        IconButton(onClick = { scope.launch { context.remove(place.id) } }) {
+            Icon(
+                imageVector = Icons.Default.Delete,
+                contentDescription = stringResource(R.string.om_favorite_delete),
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.error,
+            )
         }
     }
     if (editing) {

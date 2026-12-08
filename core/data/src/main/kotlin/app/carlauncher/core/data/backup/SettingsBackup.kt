@@ -64,7 +64,9 @@ class SettingsBackup
                     JSONObject()
                         .put("enabled", autoStart.enabled.first())
                         .put("delaySeconds", autoStart.delaySeconds.first())
-                        .put("packageName", autoStart.packageName.first()),
+                        .put("packageName", autoStart.packageName.first())
+                        .put("returnToHome", autoStart.returnToHomeEnabled.first())
+                        .put("returnDelaySeconds", autoStart.returnDelaySeconds.first()),
                 ).put(
                     "dashboard",
                     JSONObject()
@@ -137,6 +139,10 @@ class SettingsBackup
                 a.optBoolean("enabled", false).let { autoStart.setEnabled(it) }
                 autoStart.setDelaySeconds(a.optInt("delaySeconds", AutoStartPreferences.DEFAULT_DELAY_SECONDS))
                 autoStart.setPackageName(a.optString("packageName"))
+                a.optBoolean("returnToHome", false).let { autoStart.setReturnToHomeEnabled(it) }
+                autoStart.setReturnDelaySeconds(
+                    a.optInt("returnDelaySeconds", AutoStartPreferences.DEFAULT_RETURN_DELAY_SECONDS),
+                )
             }
             root.optJSONObject("dashboard")?.let { d ->
                 dashboard.restoreState(d.optString("cardOrder"), d.optString("disabledCards"))

@@ -49,6 +49,8 @@ data class AutoStartSettings(
     val enabled: Boolean = false,
     val delaySeconds: Int = 15,
     val packageName: String = "",
+    val returnToHomeEnabled: Boolean = false,
+    val returnDelaySeconds: Int = 30,
 )
 
 /** Personalizacao (Etapa 13): destaque, fonte, icones, unidades, wallpaper e pacote de icones. */
@@ -111,8 +113,10 @@ class SettingsViewModel
                 prefs.autoStart.enabled,
                 prefs.autoStart.delaySeconds,
                 prefs.autoStart.packageName,
-            ) { enabled, delay, pkg ->
-                AutoStartSettings(enabled, delay, pkg)
+                prefs.autoStart.returnToHomeEnabled,
+                prefs.autoStart.returnDelaySeconds,
+            ) { enabled, delay, pkg, returnHome, returnDelay ->
+                AutoStartSettings(enabled, delay, pkg, returnHome, returnDelay)
             }
 
         private val personalizationSlice =

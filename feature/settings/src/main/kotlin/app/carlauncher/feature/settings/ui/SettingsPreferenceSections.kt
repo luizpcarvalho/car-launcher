@@ -30,8 +30,8 @@ internal fun LazyListScope.preferenceSections(
         AutoStartSection(
             autoStart = state.autoStart,
             apps = apps,
-            onChange = { enabled, delay, pkg ->
-                viewModel.onAutoStartChange(enabled, delay, pkg)
+            onChange = { enabled, delay, pkg, returnHome, returnDelay ->
+                viewModel.onAutoStartChange(enabled, delay, pkg, returnHome, returnDelay)
             },
         )
     }

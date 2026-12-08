@@ -33,7 +33,7 @@ class AutoStartPreferences
                 it[ENABLED_KEY] ?: false
             }
 
-        /** Atraso em segundos apos o boot antes de abrir o app (5–120). */
+        /** Atraso em segundos apos o boot antes de abrir o app (1–30). */
         val delaySeconds: Flow<Int> =
             context.autoStartPreferencesDataStore.data.map {
                 (it[DELAY_KEY] ?: DEFAULT_DELAY_SECONDS).coerceIn(MIN_DELAY, MAX_DELAY)
@@ -42,6 +42,19 @@ class AutoStartPreferences
         /** Pacote do app a abrir; vazio = nenhum. */
         val packageName: Flow<String> =
             context.autoStartPreferencesDataStore.data.map { it[PACKAGE_KEY] ?: "" }
+
+        /** Voltar a home alguns segundos depois de abrir o app (tarefa extra). */
+        val returnToHomeEnabled: Flow<Boolean> =
+            context.autoStartPreferencesDataStore.data.map {
+                it[RETURN_ENABLED_KEY] ?: false
+            }
+
+        /** Segundos na tela do app antes de voltar a home (1–30). */
+        val returnDelaySeconds: Flow<Int> =
+            context.autoStartPreferencesDataStore.data.map {
+                (it[RETURN_DELAY_KEY] ?: DEFAULT_RETURN_DELAY_SECONDS)
+                    .coerceIn(MIN_RETURN_DELAY, MAX_RETURN_DELAY)
+            }
 
         suspend fun setEnabled(value: Boolean) {
             context.autoStartPreferencesDataStore.edit { it[ENABLED_KEY] = value }
@@ -57,16 +70,46 @@ class AutoStartPreferences
             context.autoStartPreferencesDataStore.edit { it[PACKAGE_KEY] = value }
         }
 
+        suspend fun setReturnToHomeEnabled(value: Boolean) {
+            context.autoStartPreferencesDataStore.edit { it[RETURN_ENABLED_KEY] = value }
+        }
+
+        suspend fun setReturnDelaySeconds(value: Int) {
+            context.autoStartPreferencesDataStore.edit {
+                it[RETURN_DELAY_KEY] = value.coerceIn(MIN_RETURN_DELAY, MAX_RETURN_DELAY)
+            }
+        }
+
         /** Leitura unica para o BootReceiver (coroutine bloqueante curta). */
-        suspend fun snapshot(): Triple<Boolean, Int, String> =
-            Triple(enabled.first(), delaySeconds.first(), packageName.first())
+        suspend fun snapshot(): AutoStartSnapshot =
+            AutoStartSnapshot(
+                enabled = enabled.first(),
+                delaySeconds = delaySeconds.first(),
+                packageName = packageName.first(),
+                returnToHomeEnabled = returnToHomeEnabled.first(),
+                returnDelaySeconds = returnDelaySeconds.first(),
+            )
 
         companion object {
             const val DEFAULT_DELAY_SECONDS = 15
-            const val MIN_DELAY = 5
-            const val MAX_DELAY = 120
+            const val MIN_DELAY = 1
+            const val MAX_DELAY = 30
+            const val DEFAULT_RETURN_DELAY_SECONDS = 15
+            const val MIN_RETURN_DELAY = 1
+            const val MAX_RETURN_DELAY = 30
             private val ENABLED_KEY = booleanPreferencesKey("auto_start_enabled")
             private val DELAY_KEY = intPreferencesKey("auto_start_delay_seconds")
             private val PACKAGE_KEY = stringPreferencesKey("auto_start_package")
+            private val RETURN_ENABLED_KEY = booleanPreferencesKey("auto_start_return_home")
+            private val RETURN_DELAY_KEY = intPreferencesKey("auto_start_return_delay_seconds")
         }
     }
+
+/** Foto das preferencias de auto-start lida pelo BootReceiver. */
+data class AutoStartSnapshot(
+    val enabled: Boolean,
+    val delaySeconds: Int,
+    val packageName: String,
+    val returnToHomeEnabled: Boolean,
+    val returnDelaySeconds: Int,
+)

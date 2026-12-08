@@ -26,6 +26,8 @@
     <string name="settings_autostart_delay">Atraso: %1$d s</string>
     <string name="settings_autostart_app">App a abrir</string>
     <string name="settings_autostart_none">Nenhum</string>
+    <string name="settings_autostart_return_home">Voltar à home depois</string>
+    <string name="settings_autostart_return_delay">Voltar após: %1$d s</string>
     <string name="settings_accent_color">Cor de destaque</string>
     <string name="settings_accent_default">Padrão</string>
     <string name="settings_accent_custom">Cor personalizada</string>

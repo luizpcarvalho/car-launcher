@@ -43,19 +43,28 @@ class BootReceiver : BroadcastReceiver() {
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
                 }
-                val (enabled, delaySeconds, packageName) =
-                    autoStartPreferences.snapshot()
-                if (!enabled || packageName.isBlank()) return@launch
-                delay(delaySeconds * 1_000L)
+                val snapshot = autoStartPreferences.snapshot()
+                if (!snapshot.enabled || snapshot.packageName.isBlank()) return@launch
+                delay(snapshot.delaySeconds * 1_000L)
                 val launch =
-                    context.packageManager.getLaunchIntentForPackage(packageName)
+                    context.packageManager.getLaunchIntentForPackage(snapshot.packageName)
                 if (launch != null) {
                     context.startActivity(
                         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
-                    Timber.i("auto-start: %s apos %ds", packageName, delaySeconds)
+                    Timber.i("auto-start: %s apos %ds", snapshot.packageName, snapshot.delaySeconds)
+                    if (snapshot.returnToHomeEnabled) {
+                        delay(snapshot.returnDelaySeconds * 1_000L)
+                        runCatching {
+                            context.startActivity(
+                                Intent(context, MainActivity::class.java)
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        }
+                        Timber.i("auto-start: voltou a home apos %ds", snapshot.returnDelaySeconds)
+                    }
                 } else {
-                    Timber.w("auto-start: pacote sem launcher: %s", packageName)
+                    Timber.w("auto-start: pacote sem launcher: %s", snapshot.packageName)
                 }
             } catch (e: Exception) {
                 Timber.w(e, "falha no boot receiver")

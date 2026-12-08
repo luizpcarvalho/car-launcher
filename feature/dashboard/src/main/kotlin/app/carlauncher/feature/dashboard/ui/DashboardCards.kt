@@ -246,7 +246,14 @@ private fun DashboardCardSlot(
             ) {
                 DashboardCard(
                     title = null,
-                    background = painterResource(R.drawable.sky),
+                    background =
+                        painterResource(
+                            if (isDaytime(state.nowMs)) {
+                                R.drawable.sky_day
+                            } else {
+                                R.drawable.sky_night
+                            },
+                        ),
                     modifier =
                         Modifier
                             .weight(1f)
@@ -319,3 +326,12 @@ internal fun formatDate(nowMs: Long): String {
     val time = Instant.ofEpochMilli(nowMs).atZone(ZoneId.systemDefault())
     return DateTimeFormatter.ofPattern("EEE, d MMM", Locale("pt", "BR")).format(time)
 }
+
+/** Dia = 6h as 18h no fuso local; fora disso o card mostra o ceu noturno. */
+private fun isDaytime(nowMs: Long): Boolean {
+    val hour = Instant.ofEpochMilli(nowMs).atZone(ZoneId.systemDefault()).hour
+    return hour in DAY_START_HOUR until NIGHT_START_HOUR
+}
+
+private const val DAY_START_HOUR = 6
+private const val NIGHT_START_HOUR = 18

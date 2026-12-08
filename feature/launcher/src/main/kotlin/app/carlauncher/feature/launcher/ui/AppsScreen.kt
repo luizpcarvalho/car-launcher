@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -196,12 +197,14 @@ private fun AppCell(
     onClick: () -> Unit,
     loadIcon: suspend () -> android.graphics.drawable.Drawable?,
 ) {
-    val bitmap by produceState<ImageBitmap?>(initialValue = null, app.key) {
+    val density = LocalDensity.current
+    // Decodifica ja no tamanho exibido: adaptive icons tem intrinseco
+    // grande e um bitmap full-res por celula visivel pesa na unidade.
+    val bitmap by produceState<ImageBitmap?>(initialValue = null, app.key, iconSize) {
+        val px = with(density) { iconSize.roundToPx() }.coerceAtLeast(1)
         value =
             loadIcon()?.let { drawable ->
-                val w = drawable.intrinsicWidth.coerceAtLeast(1)
-                val h = drawable.intrinsicHeight.coerceAtLeast(1)
-                drawable.toBitmap(w, h).asImageBitmap()
+                drawable.toBitmap(px, px).asImageBitmap()
             }
     }
     Column(
@@ -217,9 +220,10 @@ private fun AppCell(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
         ) {
-            if (bitmap != null) {
+            val icon = bitmap
+            if (icon != null) {
                 Image(
-                    bitmap = bitmap!!,
+                    bitmap = icon,
                     contentDescription = app.label,
                     modifier = Modifier.size(iconSize),
                 )

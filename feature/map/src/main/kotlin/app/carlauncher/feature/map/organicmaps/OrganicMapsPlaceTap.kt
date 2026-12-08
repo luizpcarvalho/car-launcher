@@ -35,13 +35,14 @@ import app.carlauncher.core.data.prefs.PlaceFavoritesStore.add
 import app.carlauncher.core.data.prefs.PlaceFavoritesStore.favorites
 import app.carlauncher.core.data.prefs.PlaceFavoritesStore.remove
 import app.carlauncher.core.model.FavoritePlace
+import app.carlauncher.core.model.isSameSpot
 import app.carlauncher.feature.map.R
 import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.PlacePageActivationListener
 import app.organicmaps.sdk.bookmarks.data.MapObject
 import app.organicmaps.sdk.widget.placepage.PlacePageData
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
+import java.util.UUID
 
 /**
  * Toque no mapa vira lugar selecionado.
@@ -106,10 +107,8 @@ fun OrganicMapsTappedPlaceBar(
     // Mesmo criterio de dedupe do PlaceFavoritesStore (~1 m).
     val savedId =
         favorites
-            .firstOrNull {
-                (it.lat * 1e5).roundToInt() == (place.lat * 1e5).roundToInt() &&
-                    (it.lon * 1e5).roundToInt() == (place.lon * 1e5).roundToInt()
-            }?.id
+            .firstOrNull { it.isSameSpot(place.lat, place.lon) }
+            ?.id
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = omOverlayContainerColor(0.92f),
@@ -153,7 +152,7 @@ fun OrganicMapsTappedPlaceBar(
                 scope.launch {
                     context.add(
                         FavoritePlace(
-                            id = System.currentTimeMillis().toString(),
+                            id = UUID.randomUUID().toString(),
                             name = name,
                             address = place.subtitle.orEmpty(),
                             lat = place.lat,

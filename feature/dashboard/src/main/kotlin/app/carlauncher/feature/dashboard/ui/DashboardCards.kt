@@ -27,6 +27,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.carlauncher.core.common.time.DayNight
 import app.carlauncher.core.model.DashboardCardId
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.dashboard.DashboardUiState
@@ -248,7 +249,7 @@ private fun DashboardCardSlot(
                     title = null,
                     background =
                         painterResource(
-                            if (isDaytime(state.nowMs)) {
+                            if (DayNight.isDaytime(state.nowMs)) {
                                 R.drawable.sky_day
                             } else {
                                 R.drawable.sky_night
@@ -327,12 +328,3 @@ internal fun formatDate(nowMs: Long): String {
     val time = Instant.ofEpochMilli(nowMs).atZone(ZoneId.systemDefault())
     return DateTimeFormatter.ofPattern("EEE, d MMM", Locale("pt", "BR")).format(time)
 }
-
-/** Dia = 6h as 18h no fuso local; fora disso o card mostra o ceu noturno. */
-private fun isDaytime(nowMs: Long): Boolean {
-    val hour = Instant.ofEpochMilli(nowMs).atZone(ZoneId.systemDefault()).hour
-    return hour in DAY_START_HOUR until NIGHT_START_HOUR
-}
-
-private const val DAY_START_HOUR = 6
-private const val NIGHT_START_HOUR = 18

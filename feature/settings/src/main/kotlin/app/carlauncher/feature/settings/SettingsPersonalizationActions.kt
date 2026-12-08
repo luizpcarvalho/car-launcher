@@ -1,6 +1,7 @@
 package app.carlauncher.feature.settings
 
 import android.net.Uri
+import android.widget.Toast
 import androidx.lifecycle.viewModelScope
 import app.carlauncher.core.data.prefs.DistanceUnit
 import app.carlauncher.core.data.prefs.IconSize
@@ -46,6 +47,16 @@ fun SettingsViewModel.onWallpaperPicked(uriString: String?) {
         val ok = wallpaperStore.import(Uri.parse(uriString))
         Timber.i("Wallpaper import: uri=%s ok=%s", uriString, ok)
         hasWallpaper.value = ok
+        if (!ok) {
+            // Sem feedback o picker "nao faz nada" na unidade (bug ja
+            // reportado): o usuario precisa saber que a imagem falhou.
+            Toast
+                .makeText(
+                    context,
+                    R.string.settings_wallpaper_import_error,
+                    Toast.LENGTH_LONG,
+                ).show()
+        }
     }
 }
 

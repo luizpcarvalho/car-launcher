@@ -8,7 +8,11 @@ plugins {
 dependencies {
     api(project(":core:model"))
     api(libs.kotlinx.coroutines.core)
+    // org.json e provido pelo framework Android em runtime; compileOnly
+    // basta para compilar/testar este modulo JVM puro.
+    compileOnly(libs.org.json)
     testImplementation(libs.junit)
+    testImplementation(libs.org.json)
 }
 
 tasks.test {

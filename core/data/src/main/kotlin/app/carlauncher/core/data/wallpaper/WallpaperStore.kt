@@ -39,8 +39,17 @@ class WallpaperStore
                                 Timber.w("Wallpaper: nenhum decoder aceitou %s", uri)
                                 return@runCatching false
                             }
-                    file.outputStream().use { out ->
-                        bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)
+                    // Escrita atomica: comprime num .tmp e so entao
+                    // renomeia — uma falha no meio nao trunca o wallpaper
+                    // atual nem deixa um JPEG corrompido no lugar.
+                    val tmp = File(context.filesDir, "$FILE_NAME.tmp")
+                    try {
+                        tmp.outputStream().use { out ->
+                            bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)
+                        }
+                        check(tmp.renameTo(file)) { "rename de wallpaper falhou" }
+                    } finally {
+                        tmp.delete()
                     }
                     bitmap.recycle()
                     Timber.i("Wallpaper importado de %s", uri)

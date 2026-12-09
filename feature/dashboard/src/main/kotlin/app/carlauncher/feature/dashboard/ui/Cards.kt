@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.carlauncher.core.ui.components.CarCard
@@ -70,6 +71,7 @@ internal fun SpeedContent(state: DashboardUiState) {
             style =
                 MaterialTheme.typography.displayLarge.copy(
                     color = strongContentColor,
+                    textAlign = TextAlign.Center,
                 ),
             maxLines = 1,
             autoSize =

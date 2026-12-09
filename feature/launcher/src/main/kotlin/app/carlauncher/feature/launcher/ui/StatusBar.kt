@@ -4,6 +4,7 @@ import android.Manifest
 import android.bluetooth.BluetoothAdapter
 import android.content.Context
 import android.content.pm.PackageManager
+import android.location.LocationManager
 import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.net.Network
@@ -18,6 +19,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeDown
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.LocationOff
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Wifi
@@ -63,6 +66,7 @@ fun StatusBar(
         ) {
             WifiStatus(context)
             BluetoothStatus(context)
+            GpsStatus(context)
             VolumeControls(context)
             Spacer(Modifier.weight(1f))
             CarIconButton(onClick = onOpenMap) {
@@ -153,6 +157,43 @@ private fun bluetoothEnabled(context: Context): Boolean {
         return false
     }
     return BluetoothAdapter.getDefaultAdapter()?.isEnabled == true
+}
+
+/**
+ * Status do GPS do sistema (provider ligado + permissao de localizacao),
+ * independente do pipeline de fixes do dashboard — que so roda com a
+ * home visivel. Polling de 5 s como o Bluetooth: o toggle do GPS muda
+ * raramente.
+ */
+@Composable
+private fun GpsStatus(context: Context) {
+    val enabled by
+        produceState(initialValue = false) {
+            while (true) {
+                value = gpsEnabled(context)
+                delay(5_000)
+            }
+        }
+    Icon(
+        imageVector = if (enabled) Icons.Default.LocationOn else Icons.Default.LocationOff,
+        contentDescription =
+            stringResource(
+                if (enabled) R.string.status_gps_on else R.string.status_gps_off,
+            ),
+        tint = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
+}
+
+private fun gpsEnabled(context: Context): Boolean {
+    val locationManager =
+        context.getSystemService(LocationManager::class.java) ?: return false
+    val permitted =
+        context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED ||
+            context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
+    return permitted && locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
 }
 
 @Composable

@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material3.Icon
@@ -18,9 +20,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import app.carlauncher.core.model.GpsStatus
+import androidx.compose.ui.unit.sp
 import app.carlauncher.core.ui.components.CarCard
 import app.carlauncher.feature.dashboard.DashboardUiState
 import app.carlauncher.feature.dashboard.R
@@ -57,34 +58,26 @@ internal fun SpeedContent(state: DashboardUiState) {
         } else {
             Color.Black
         }
-    Column(
+    // So o numero, auto-dimensionado para preencher o card; o status do
+    // GPS virou icone na barra de status do launcher.
+    Box(
         modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        contentAlignment = Alignment.Center,
     ) {
-        Text(
+        BasicText(
             text = state.speedKmh?.let { "$it km/h" } ?: "—",
-            style = MaterialTheme.typography.headlineLarge,
-            color = strongContentColor,
-        )
-        Text(
-            text =
-                when (state.gpsStatus) {
-                    GpsStatus.PermissionMissing -> stringResource(R.string.gps_permission_missing)
-                    GpsStatus.ProviderDisabled -> stringResource(R.string.gps_provider_disabled)
-                    GpsStatus.Acquiring -> stringResource(R.string.gps_acquiring)
-                    GpsStatus.Stale -> stringResource(R.string.gps_stale)
-                    GpsStatus.Ok ->
-                        if (state.satellites > 0) {
-                            stringResource(R.string.gps_satellites, state.satellites)
-                        } else {
-                            stringResource(R.string.gps_ok)
-                        }
-                },
-            style = MaterialTheme.typography.bodySmall,
-            color = strongContentColor,
+            modifier = Modifier.fillMaxWidth(),
+            style =
+                MaterialTheme.typography.displayLarge.copy(
+                    color = strongContentColor,
+                ),
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            autoSize =
+                TextAutoSize.StepBased(
+                    minFontSize = 18.sp,
+                    maxFontSize = 64.sp,
+                    stepSize = 1.sp,
+                ),
         )
     }
 }

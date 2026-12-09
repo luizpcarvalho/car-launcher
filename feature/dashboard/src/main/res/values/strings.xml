@@ -13,14 +13,6 @@
     <string name="card_move_up">Mover para cima</string>
     <string name="card_move_down">Mover para baixo</string>
 
-    <!-- GPS / velocidade -->
-    <string name="gps_permission_missing">Permissão de localização ausente</string>
-    <string name="gps_provider_disabled">GPS desligado</string>
-    <string name="gps_acquiring">Procurando satélites…</string>
-    <string name="gps_stale">Sinal GPS perdido</string>
-    <string name="gps_satellites">%1$d satélites</string>
-    <string name="gps_ok">GPS ativo</string>
-
     <!-- Viagem -->
 
     <!-- Pontos cardeais (pt-BR) -->

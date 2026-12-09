@@ -33,10 +33,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.carlauncher.core.data.prefs.MapThemeStore.headingFollow
-import app.carlauncher.core.data.prefs.MapThemeStore.mode
 import app.carlauncher.core.location.ui.hasLocationPermission
 import app.carlauncher.core.model.LatLon
-import app.carlauncher.core.model.MapThemeMode
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.map.organicmaps.LocalOmMapDark
 import app.carlauncher.feature.map.organicmaps.OrganicMapsFavoritesMenu
@@ -50,6 +48,7 @@ import app.carlauncher.feature.map.organicmaps.OrganicMapsTappedPlaceBar
 import app.carlauncher.feature.map.organicmaps.omOverlayContainerColor
 import app.carlauncher.feature.map.organicmaps.omOverlayContentColor
 import app.carlauncher.feature.map.organicmaps.rememberOrganicMapsPlaceTap
+import app.carlauncher.feature.map.ui.rememberOmMapDark
 import app.carlauncher.feature.navigation.R
 import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.Map
@@ -166,14 +165,9 @@ private fun OrganicMapsMiniMapView(
     var centered by remember { mutableStateOf(false) }
 
     // Tema do mapa configuravel (Config -> Tema do mapa); AUTO segue o
-    // tema efetivo do app recebido em inputs.darkTheme.
-    val mapThemeMode by remember(context) { context.mode }.collectAsState(initial = MapThemeMode.AUTO)
-    val mapDark =
-        when (mapThemeMode) {
-            MapThemeMode.AUTO -> darkTheme
-            MapThemeMode.LIGHT -> false
-            MapThemeMode.DARK -> true
-        }
+    // tema efetivo do app recebido em inputs.darkTheme; a opcao "por
+    // horario" sobrepoe tudo pelas faixas do dia.
+    val mapDark = rememberOmMapDark(darkTheme)
 
     // Mesma preferencia da tela cheia: mapa gira com o rumo do puck.
     val headingFollow by remember(context) { context.headingFollow }

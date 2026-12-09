@@ -69,6 +69,10 @@ class AppearancePreferences
         val mapHeadingFollow: Flow<Boolean> =
             with(MapThemeStore) { context.headingFollow }
 
+        /** Tema do mapa por horario do dia (delega para [MapThemeStore]). */
+        val mapTimeOfDayTheme: Flow<Boolean> =
+            with(MapThemeStore) { context.timeOfDayTheme }
+
         suspend fun setThemeMode(mode: AppThemeMode) {
             context.appearancePreferencesDataStore.edit { it[THEME_MODE_KEY] = mode.name }
         }
@@ -95,6 +99,10 @@ class AppearancePreferences
 
         suspend fun setMapHeadingFollow(enabled: Boolean) {
             with(MapThemeStore) { context.setHeadingFollow(enabled) }
+        }
+
+        suspend fun setMapTimeOfDayTheme(enabled: Boolean) {
+            with(MapThemeStore) { context.setTimeOfDayTheme(enabled) }
         }
 
         private companion object {

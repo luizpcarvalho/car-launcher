@@ -82,6 +82,7 @@ data class SettingsUiState(
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val mapTheme: MapThemeMode = MapThemeMode.AUTO,
     val mapHeadingFollow: Boolean = true,
+    val mapTimeOfDayTheme: Boolean = false,
     val trips: List<TripEntity> = emptyList(),
     val autoStart: AutoStartSettings = AutoStartSettings(),
     val personalization: PersonalizationSettings = PersonalizationSettings(),
@@ -196,10 +197,18 @@ class SettingsViewModel
             )
 
         val uiState: StateFlow<SettingsUiState> =
-            combine(baseUiState, hasWallpaper, prefs.appearance.mapHeadingFollow) { state, has, heading ->
+            combine(
+                baseUiState,
+                hasWallpaper,
+                combine(prefs.appearance.mapHeadingFollow, prefs.appearance.mapTimeOfDayTheme) { h, t ->
+                    h to t
+                },
+            ) { state, has, mapPrefs ->
+                val (heading, timeOfDay) = mapPrefs
                 state.copy(
                     personalization = state.personalization.copy(hasWallpaper = has),
                     mapHeadingFollow = heading,
+                    mapTimeOfDayTheme = timeOfDay,
                 )
             }.stateIn(
                 scope = viewModelScope,
@@ -241,14 +250,6 @@ class SettingsViewModel
 
         fun onThemeModeChange(mode: AppThemeMode) {
             viewModelScope.launch { prefs.appearance.setThemeMode(mode) }
-        }
-
-        fun onMapThemeChange(mode: MapThemeMode) {
-            viewModelScope.launch { prefs.appearance.setMapTheme(mode) }
-        }
-
-        fun onMapHeadingFollowChange(enabled: Boolean) {
-            viewModelScope.launch { prefs.appearance.setMapHeadingFollow(enabled) }
         }
 
         /**

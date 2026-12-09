@@ -35,9 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.LifecycleOwner
 import app.carlauncher.core.data.perf.StartupTimer
 import app.carlauncher.core.data.prefs.MapThemeStore.headingFollow
-import app.carlauncher.core.data.prefs.MapThemeStore.mode
 import app.carlauncher.core.location.ui.hasLocationPermission
-import app.carlauncher.core.model.MapThemeMode
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.map.R
 import app.carlauncher.feature.map.organicmaps.LocalOmMapDark
@@ -82,16 +80,11 @@ fun OrganicMapsMapScreen(
 
     val ui = remember { OrganicMapsUiState() }
 
-    // Tema efetivo do mapa (Config -> Tema do mapa; AUTO segue o app).
+    // Tema efetivo do mapa (Config -> Tema do mapa; AUTO segue o app;
+    // opcao "por horario" troca claro/escuro pelas faixas do dia).
     // Os overlays flutuantes leem via LocalOmMapDark para contrastar
     // com o mapa, nao com o tema do launcher.
-    val mapThemeMode by remember(context) { context.mode }.collectAsState(initial = MapThemeMode.AUTO)
-    val mapDark =
-        when (mapThemeMode) {
-            MapThemeMode.AUTO -> appDarkTheme
-            MapThemeMode.LIGHT -> false
-            MapThemeMode.DARK -> true
-        }
+    val mapDark = rememberOmMapDark(appDarkTheme)
 
     CompositionLocalProvider(LocalOmMapDark provides mapDark) {
         Box(modifier = Modifier.fillMaxSize()) {

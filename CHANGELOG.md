@@ -16,6 +16,15 @@
   dumps `ui*.xml`, `tree.json`).
 
 ### Adicionado
+- **Fundo do card de hora por faixa do dia:** madrugada (00h–05h59),
+  manhã (06h–11h59), tarde (12h–17h59) e noite (18h–23h59), cada uma
+  com sua imagem (`assets/*.jpeg` → `drawable-nodpi`).
+- **Tema do mapa por horário** (Configurações → Tema do mapa por
+  horário): toggle que força mapa claro em manhã/tarde e escuro em
+  noite/madrugada, sobrepondo o modo configurado; vale para mini-mapa
+  e tela cheia e atualiza na virada de cada faixa. Preferência entra
+  no backup de configurações (junto com "girar mapa com a direção",
+  que faltava).
 - **Organic Maps SDK como único motor de mapas** (ADR 0009): mapa,
   busca offline, rota e navegação turn-by-turn via
   `OrganicMapsRuntime`/`OrganicMapsRoute`, regiões offline

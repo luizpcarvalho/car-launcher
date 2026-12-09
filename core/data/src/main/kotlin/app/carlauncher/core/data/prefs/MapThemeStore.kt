@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import app.carlauncher.core.common.time.TimeOfDay
 import app.carlauncher.core.model.MapThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -19,6 +20,9 @@ private val MAP_THEME_KEY = stringPreferencesKey("map_theme_mode")
 
 /** Chave da rotacao do mapa conforme o rumo dentro de `map_theme_preferences`. */
 private val HEADING_FOLLOW_KEY = booleanPreferencesKey("map_heading_follow")
+
+/** Chave do tema do mapa automatico por faixa do dia dentro de `map_theme_preferences`. */
+private val TIME_OF_DAY_KEY = booleanPreferencesKey("map_theme_time_of_day")
 
 /**
  * Dono unico do DataStore do tema do mapa: leitura para composables sem
@@ -48,5 +52,17 @@ object MapThemeStore {
 
     suspend fun Context.setHeadingFollow(enabled: Boolean) {
         mapThemeDataStore.edit { it[HEADING_FOLLOW_KEY] = enabled }
+    }
+
+    /**
+     * Tema do mapa por horario: ligado, claro em manha/tarde e escuro em
+     * noite/madrugada ([TimeOfDay]), sobrepondo o modo configurado.
+     * Default false.
+     */
+    val Context.timeOfDayTheme: Flow<Boolean>
+        get() = mapThemeDataStore.data.map { it[TIME_OF_DAY_KEY] ?: false }
+
+    suspend fun Context.setTimeOfDayTheme(enabled: Boolean) {
+        mapThemeDataStore.edit { it[TIME_OF_DAY_KEY] = enabled }
     }
 }

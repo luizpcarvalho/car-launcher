@@ -27,7 +27,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.carlauncher.core.common.time.DayNight
+import app.carlauncher.core.common.time.TimeOfDay
 import app.carlauncher.core.model.DashboardCardId
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.dashboard.DashboardUiState
@@ -249,10 +249,11 @@ private fun DashboardCardSlot(
                     title = null,
                     background =
                         painterResource(
-                            if (DayNight.isDaytime(state.nowMs)) {
-                                R.drawable.sky_day
-                            } else {
-                                R.drawable.sky_night
+                            when (TimeOfDay.of(state.nowMs)) {
+                                TimeOfDay.MADRUGADA -> R.drawable.madrugada
+                                TimeOfDay.MANHA -> R.drawable.manha
+                                TimeOfDay.TARDE -> R.drawable.tarde
+                                TimeOfDay.NOITE -> R.drawable.noite
                             },
                         ),
                     modifier =

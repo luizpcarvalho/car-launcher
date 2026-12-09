@@ -51,6 +51,8 @@ class SettingsBackup
                     JSONObject()
                         .put("themeMode", appearance.themeMode.first().name)
                         .put("mapTheme", appearance.mapTheme.first().name)
+                        .put("mapTimeOfDayTheme", appearance.mapTimeOfDayTheme.first())
+                        .put("mapHeadingFollow", appearance.mapHeadingFollow.first())
                         .put("accentArgb", appearance.accentArgb.first() ?: JSONObject.NULL)
                         .put("fontScale", appearance.fontScale.first().toDouble())
                         .put("iconSize", appearance.iconSize.first().name),
@@ -106,6 +108,12 @@ class SettingsBackup
                     .takeIf { it.isNotEmpty() }
                     ?.let { runCatching { MapThemeMode.valueOf(it) }.getOrNull() }
                     ?.let { appearance.setMapTheme(it) }
+                if (a.has("mapTimeOfDayTheme")) {
+                    appearance.setMapTimeOfDayTheme(a.getBoolean("mapTimeOfDayTheme"))
+                }
+                if (a.has("mapHeadingFollow")) {
+                    appearance.setMapHeadingFollow(a.getBoolean("mapHeadingFollow"))
+                }
                 if (a.has("accentArgb") && !a.isNull("accentArgb")) {
                     appearance.setAccentArgb(a.getInt("accentArgb"))
                 } else if (a.has("accentArgb")) {

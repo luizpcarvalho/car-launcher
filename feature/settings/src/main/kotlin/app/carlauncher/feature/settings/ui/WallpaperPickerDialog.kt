@@ -1,5 +1,8 @@
+@file:Suppress("TooManyFunctions") // picker coeso: query MediaStore + scan + thumbnails
+
 package app.carlauncher.feature.settings.ui
 
+import android.content.ContentResolver
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -42,6 +45,7 @@ import kotlinx.coroutines.withContext
 
 private const val GRID_COLUMNS = 4
 private const val MAX_IMAGES = 120
+private const val MAX_SCAN_DEPTH = 4
 private const val THUMB_SIZE_PX = 384
 
 /** Permissao de leitura de imagens exigida pela versao do Android. */
@@ -150,8 +154,20 @@ private fun WallpaperThumb(
     }
 }
 
-/** Uris content:// das imagens mais recentes do MediaStore (teto [MAX_IMAGES]). */
+/**
+ * Uris das imagens mais recentes. MediaStore primeiro; head units
+ * chinesas muitas vezes nao rodam o media scanner — a galeria existe
+ * mas o indice fica vazio. Nesse caso cai para varredura direta do
+ * filesystem (READ_EXTERNAL_STORAGE em API <= 32; em 33+ o scan
+ * simplesmente nao enxerga nada e o grid fica vazio, sem crash).
+ */
 private fun queryRecentImages(context: Context): List<Uri> {
+    val fromStore = queryMediaStore(context)
+    return fromStore.ifEmpty { scanImageFiles() }
+}
+
+/** Uris content:// das imagens mais recentes do MediaStore (teto [MAX_IMAGES]). */
+private fun queryMediaStore(context: Context): List<Uri> {
     val resolver = context.contentResolver
     val projection =
         arrayOf(
@@ -185,12 +201,61 @@ private fun queryRecentImages(context: Context): List<Uri> {
     }.getOrDefault(emptyList())
 }
 
+private val IMAGE_EXTENSIONS =
+    setOf("jpg", "jpeg", "png", "webp", "gif", "bmp", "heic", "heif")
+
+/** Raizes provaveis de fotos na head unit, em ordem de relevancia. */
+private fun imageScanRoots(): List<java.io.File> =
+    listOf(
+        android.os.Environment.DIRECTORY_DCIM,
+        android.os.Environment.DIRECTORY_PICTURES,
+        android.os.Environment.DIRECTORY_DOWNLOADS,
+        android.os.Environment.DIRECTORY_MOVIES,
+    ).map { android.os.Environment.getExternalStoragePublicDirectory(it) }
+
+/**
+ * Varredura recursiva (profundidade limitada) das raizes publicas,
+ * ordenada por data de modificacao — cobre aparelhos sem media
+ * scanner. Retorna Uris file:// consumidas pelo mesmo fluxo de
+ * importacao (ContentResolver abre file:// normalmente).
+ */
+private fun scanImageFiles(): List<Uri> {
+    val found = mutableListOf<java.io.File>()
+    imageScanRoots().forEach { root -> collectImages(root, 0, found) }
+    return found
+        .sortedByDescending { it.lastModified() }
+        .take(MAX_IMAGES)
+        .map { Uri.fromFile(it) }
+}
+
+private fun collectImages(
+    dir: java.io.File,
+    depth: Int,
+    out: MutableList<java.io.File>,
+) {
+    if (depth > MAX_SCAN_DEPTH || out.size >= MAX_IMAGES * 4) return
+    val children = runCatching { dir.listFiles() }.getOrNull().orEmpty()
+    children.forEach { child ->
+        if (out.size < MAX_IMAGES * 4) {
+            if (child.isDirectory) {
+                collectImages(child, depth + 1, out)
+            } else if (child.extension.lowercase() in IMAGE_EXTENSIONS) {
+                out += child
+            }
+        }
+    }
+}
+
 private fun loadThumbnail(
     context: Context,
     uri: Uri,
 ): Bitmap? =
     runCatching {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        // loadThumbnail e otimizado para content://; file:// (scan de
+        // fallback sem media scanner) vai direto ao decode amostrado.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            uri.scheme != ContentResolver.SCHEME_FILE
+        ) {
             context.contentResolver.loadThumbnail(
                 uri,
                 Size(THUMB_SIZE_PX, THUMB_SIZE_PX),

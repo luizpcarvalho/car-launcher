@@ -9,6 +9,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+// Package do app sob teste. Nao derivar de targetContext: neste modulo
+// com.android.test o instrumentation tem targetPackage apontando para o
+// proprio APK de teste, entao targetContext.packageName retorna
+// "app.carlauncher.baselineprofile" e o BaselineProfileRule mata o
+// processo do teste ao force-stop. As tasks generate*BaselineProfile
+// sempre miram a variante nonMinifiedRelease do :app (sem sufixo).
+private const val PACKAGE_NAME = "app.carlauncher"
 private const val DESC_MAP = "Mapa"
 private const val DESC_APPS = "Apps"
 
@@ -38,18 +45,10 @@ class BaselineProfileGenerator {
     @get:Rule
     val baselineProfileRule = BaselineProfileRule()
 
-    /**
-     * Package do app sob teste, derivado do target context — resolve
-     * `app.carlauncher` (nonMinifiedRelease) e `app.carlauncher.debug`
-     * (androidTest debug) sem constante por variante.
-     */
-    private val packageName: String
-        get() = InstrumentationRegistry.getInstrumentation().targetContext.packageName
-
     @Test
     fun startup() =
         baselineProfileRule.collect(
-            packageName = packageName,
+            packageName = PACKAGE_NAME,
             includeInStartupProfile = true,
         ) {
             launchApp()
@@ -60,7 +59,7 @@ class BaselineProfileGenerator {
     @Test
     fun transitions() =
         baselineProfileRule.collect(
-            packageName = packageName,
+            packageName = PACKAGE_NAME,
             includeInStartupProfile = false,
         ) {
             launchApp()

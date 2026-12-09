@@ -299,18 +299,23 @@ object OrganicMapsRuntime {
         initMutex.withLock {
             if (mutableReady.value) return
             awaitExternalStorage()
-            val om = get(context)
-            try {
-                // initNativeFramework registra LifecycleObserver — exige
-                // main thread. A espera de storage acima roda em
-                // Dispatchers.Default (polling), entao o bloqueio nativo
-                // e a unica parte que toca a main.
-                withContext(Dispatchers.Main) {
+            withContext(Dispatchers.Main) {
+                // get() dispara o <clinit> do OrganicMaps → loadLibrary na
+                // thread chamadora. O ThreadChecker do downloader e
+                // capturado nesse carregamento e o MapManager so aceita
+                // chamadas na thread que carregou a lib — precisa ser a
+                // main, onde ficam todas as chamadas do OrganicMapsRegions.
+                val om = get(context)
+                try {
+                    // initNativeFramework registra LifecycleObserver — exige
+                    // main thread. A espera de storage acima roda em
+                    // Dispatchers.Default (polling), entao o bloqueio nativo
+                    // e a unica parte que toca a main.
                     om.init { mutableReady.value = true }
+                } catch (e: IOException) {
+                    Timber.e(e, "OrganicMaps init falhou")
+                    mutableError.value = e.message
                 }
-            } catch (e: IOException) {
-                Timber.e(e, "OrganicMaps init falhou")
-                mutableError.value = e.message
             }
         }
     }

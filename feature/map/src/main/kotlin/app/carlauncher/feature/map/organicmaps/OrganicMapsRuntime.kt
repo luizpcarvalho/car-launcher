@@ -305,9 +305,61 @@ object OrganicMapsRuntime {
 
     /** Avanca o ciclo de modos ate [target] (guarda contra ciclos longos). */
     private fun switchModeTo(target: Int) {
+        ensureModeListener()
+        val from = LocationState.getMode()
         var guard = 0
         while (LocationState.getMode() != target && guard++ < 6) {
             LocationState.nativeSwitchToNextMode()
+        }
+        val reached = LocationState.getMode()
+        Timber.d(
+            "OM location mode: %s -> %s (alvo %s)",
+            LocationState.nameOf(from),
+            LocationState.nameOf(reached),
+            LocationState.nameOf(target),
+        )
+    }
+
+    /**
+     * Listener unico de modo de posicao (contrato do SDK): o host deve
+     * reajustar o polling do [app.organicmaps.sdk.location.LocationHelper]
+     * a cada mudanca — FOLLOW* pede 100 ms, NOT_FOLLOW* 3 s. Sem isso o
+     * mapa em FOLLOW_AND_ROTATE recebia posicoes a cada 3 s e a rotacao
+     * com o rumo parecia travada.
+     *
+     * Alem disso, o core avanca sozinho para FOLLOW quando o primeiro
+     * fix de GPS chega (animacao de primeiro uso); se a preferencia
+     * pede rotacao, completamos o passo que falta — sem isso o modo
+     * aplicado antes do fix era sobrescrito e a rotacao nunca ligava.
+     */
+    @Volatile
+    private var modeListenerRegistered = false
+
+    private fun ensureModeListener() {
+        if (modeListenerRegistered) return
+        modeListenerRegistered = true
+        runCatching {
+            LocationState.nativeSetListener(
+                LocationState.ModeChangeListener { newMode ->
+                    Timber.d("OM location mode mudou -> %s", LocationState.nameOf(newMode))
+                    // restartWithNewMode() LIGA o helper se estiver
+                    // parado — so reajusta o intervalo com host ativo.
+                    runCatching {
+                        sdk
+                            ?.locationHelper
+                            ?.takeIf { it.isActive() }
+                            ?.restartWithNewMode()
+                    }
+                    if (desiredHeadingFollow == true && newMode == LocationState.FOLLOW) {
+                        scope.launch {
+                            runCatching { switchModeTo(LocationState.FOLLOW_AND_ROTATE) }
+                        }
+                    }
+                },
+            )
+        }.onFailure {
+            modeListenerRegistered = false
+            Timber.w(it, "OM mode listener falhou")
         }
     }
 

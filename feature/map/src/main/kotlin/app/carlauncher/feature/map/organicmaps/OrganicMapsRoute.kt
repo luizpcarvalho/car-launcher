@@ -1,10 +1,12 @@
 package app.carlauncher.feature.map.organicmaps
 
 import android.content.Context
+import android.location.Location
 import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.OrganicMaps
 import app.organicmaps.sdk.Router
 import app.organicmaps.sdk.bookmarks.data.MapObject
+import app.organicmaps.sdk.location.LocationListener
 import app.organicmaps.sdk.routing.CarDirection
 import app.organicmaps.sdk.routing.RoutingController
 import app.organicmaps.sdk.routing.RoutingInfo
@@ -149,6 +151,7 @@ object OrganicMapsRoute {
         appContext = context.applicationContext
         sdk = OrganicMapsRuntime.get(context)
         SearchEngine.INSTANCE.addListener(searchListener)
+        sdk?.locationHelper?.addListener(locationListener)
         OmTurnSpeaker.attach(context)
         RoutingController.get().apply {
             attach(routingContainer)
@@ -310,6 +313,21 @@ object OrganicMapsRoute {
             }
     }
 
+    /**
+     * Hook oficial de anuncios de voz: o NavigationService do app OM
+     * chama nativeGenerateNotifications dentro de onLocationUpdated —
+     * o core enfileira a manobra ao processar cada posicao. O poll de
+     * 1 Hz do navInfoLoop continua como rede de seguranca.
+     */
+    private val locationListener =
+        object : LocationListener {
+            override fun onLocationUpdated(location: Location) {
+                if (RoutingController.get().isNavigating()) {
+                    OmTurnSpeaker.announceTurnNotifications()
+                }
+            }
+        }
+
     private val searchListener =
         object : SearchListener {
             override fun onResultsUpdate(
@@ -380,6 +398,16 @@ object OrganicMapsRoute {
 
     private val navigationListener =
         RoutingController.NavigationStateListener { active ->
+            // Equivalente ao NavigationService.onStartCommand do app
+            // oficial: a navegacao exige posicoes a 100 ms (manobras,
+            // ETA e anuncios de voz). Sem isso o helper ficava no
+            // intervalo do modo anterior (3 s) durante toda a rota.
+            runCatching {
+                appContext
+                    ?.let { OrganicMapsRuntime.get(it).locationHelper }
+                    ?.takeIf { it.isActive() }
+                    ?.restartWithNewMode()
+            }
             mutableRouteState.value =
                 when {
                     active -> RouteState.Navigating

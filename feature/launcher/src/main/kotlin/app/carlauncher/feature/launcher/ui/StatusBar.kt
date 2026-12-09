@@ -66,7 +66,7 @@ fun StatusBar(
         ) {
             WifiStatus(context)
             BluetoothStatus(context)
-            GpsStatus(context)
+            GpsStatusIcon(context)
             VolumeControls(context)
             Spacer(Modifier.weight(1f))
             CarIconButton(onClick = onOpenMap) {
@@ -166,7 +166,7 @@ private fun bluetoothEnabled(context: Context): Boolean {
  * raramente.
  */
 @Composable
-private fun GpsStatus(context: Context) {
+private fun GpsStatusIcon(context: Context) {
     val enabled by
         produceState(initialValue = false) {
             while (true) {

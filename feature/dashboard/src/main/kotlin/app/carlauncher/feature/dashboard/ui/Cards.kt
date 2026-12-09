@@ -66,7 +66,7 @@ internal fun SpeedContent(state: DashboardUiState) {
         contentAlignment = Alignment.Center,
     ) {
         BasicText(
-            text = state.speedKmh?.let { "$it km/h" } ?: "—",
+            text = state.speedKmh?.let { "$it km/h" } ?: "-- km/h",
             modifier = Modifier.fillMaxWidth(),
             style =
                 MaterialTheme.typography.displayLarge.copy(

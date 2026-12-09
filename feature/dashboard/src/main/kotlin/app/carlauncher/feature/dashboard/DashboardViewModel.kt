@@ -42,7 +42,6 @@ class DashboardViewModel
 
         private data class LocationSlice(
             val status: GpsStatus,
-            val satellites: Int,
             val speedKmh: Int?,
             val hasFix: Boolean,
             val position: LatLon?,
@@ -53,13 +52,11 @@ class DashboardViewModel
         private val locationSlice =
             combine(
                 locationSource.status,
-                locationSource.satelliteCount,
                 latestFix,
                 nowMs,
-            ) { status, sats, fix, now ->
+            ) { status, fix, now ->
                 LocationSlice(
                     status = status,
-                    satellites = sats,
                     speedKmh = fix?.speedMps?.let { (it * 3.6f).roundToInt() },
                     hasFix = fix != null,
                     position = fix?.position,
@@ -82,7 +79,6 @@ class DashboardViewModel
                     speedKmh = loc.speedKmh,
                     hasFix = loc.hasFix,
                     gpsStatus = loc.status,
-                    satellites = loc.satellites,
                     position = loc.position,
                     bearingDeg = loc.bearingDeg,
                     nowMs = loc.nowMs,

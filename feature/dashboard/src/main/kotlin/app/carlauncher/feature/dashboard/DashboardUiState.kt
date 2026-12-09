@@ -10,7 +10,6 @@ data class DashboardUiState(
     val speedKmh: Int? = null,
     val hasFix: Boolean = false,
     val gpsStatus: GpsStatus = GpsStatus.PermissionMissing,
-    val satellites: Int = 0,
     // Posicao para o mini-mapa (Etapa 11, tarefa 11.1)
     val position: LatLon? = null,
     val bearingDeg: Float? = null,

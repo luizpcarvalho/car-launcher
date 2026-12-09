@@ -43,6 +43,15 @@
       nenhum player na head unit → card deve mostrar artista/música
       automaticamente via AVRCP (sessão remota exposta pelo media
       center do sistema); anotar se a sessão aparece ou não
+- [ ] **BT — primeiro boot após muito tempo desligado:** replicar o
+      caso do launcher padrão (ligar o carro após horas/dias desligado,
+      conectar BT, dar play no celular). Verificar se título/artista
+      aparecem sem abrir o player BT da unidade; se não aparecerem,
+      anotar se abrir o player uma vez resolve (igual ao launcher padrão)
+      ou se nunca aparece — limitação do stack AVRCP da TS18
+- [ ] **BT — troca de faixa automática:** com música tocando via BT,
+      pular faixa no celular algumas vezes SEM abrir o player BT →
+      card deve atualizar título/artista a cada troca sozinho
 - [ ] Barra de progresso acompanha e não pula ao pausar/retomar
 - [ ] Toque no card abre o player; toque na capa abre o app de origem
 - [ ] Com 2 apps tocando, o card alterna para o que está tocando

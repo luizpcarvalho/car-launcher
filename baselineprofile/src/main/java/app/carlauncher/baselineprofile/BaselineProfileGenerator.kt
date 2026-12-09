@@ -1,0 +1,96 @@
+package app.carlauncher.baselineprofile
+
+import androidx.benchmark.macro.junit4.BaselineProfileRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Until
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+// Variante gerada pelo plugin e nonMinifiedRelease (sem sufixo .debug).
+private const val PACKAGE_NAME = "app.carlauncher"
+private const val DESC_MAP = "Mapa"
+private const val DESC_APPS = "Apps"
+private const val WAIT_TIMEOUT_MS = 10_000L
+
+/**
+ * Gerador de Baseline Profile (Sprint 3 do plano de startup).
+ *
+ * Jornadas cobertas:
+ * - [startup]: cold start ate a HOME pronta (Application.onCreate,
+ *   MainActivity, primeira composicao, mini-mapa OM).
+ * - [transitions]: HOME -> mapa fullscreen -> HOME -> gaveta de apps,
+ *   os caminhos quentes de navegacao.
+ *
+ * Regenerar com `:app:generate<Variante>BaselineProfile` (ex.:
+ * `generateOfflineDebugBaselineProfile`) ou
+ * `:baselineprofile:connectedDebugAndroidTest` conforme o plugin.
+ * O perfil e um snapshot do codigo: regenerar apos refactors que toquem
+ * os caminhos quentes (ver docs/baseline-profile.md).
+ */
+@RunWith(AndroidJUnit4::class)
+class BaselineProfileGenerator {
+    @get:Rule
+    val baselineProfileRule = BaselineProfileRule()
+
+    @Test
+    fun startup() =
+        baselineProfileRule.collect(
+            packageName = PACKAGE_NAME,
+            includeInStartupProfile = true,
+        ) {
+            launchApp()
+            waitForHome()
+            device.waitForIdle()
+        }
+
+    @Test
+    fun transitions() =
+        baselineProfileRule.collect(
+            packageName = PACKAGE_NAME,
+            includeInStartupProfile = false,
+        ) {
+            launchApp()
+            waitForHome()
+
+            // HOME -> mapa fullscreen (OM) -> HOME
+            tapDesc(DESC_MAP)
+            device.wait(Until.hasObject(By.pkg(PACKAGE_NAME).depth(0)), WAIT_TIMEOUT_MS)
+            device.waitForIdle()
+            device.pressBack()
+            device.waitForIdle()
+
+            // HOME -> gaveta de apps -> HOME
+            tapDesc(DESC_APPS)
+            device.wait(Until.hasObject(By.pkg(PACKAGE_NAME).depth(0)), WAIT_TIMEOUT_MS)
+            device.waitForIdle()
+            device.pressBack()
+            device.waitForIdle()
+        }
+
+    private fun androidx.benchmark.macro.MacrobenchmarkScope.launchApp() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val intent =
+            context.packageManager
+                .getLaunchIntentForPackage(PACKAGE_NAME)
+                ?: error("Sem launch intent para $PACKAGE_NAME")
+        intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivityAndWait(intent)
+        device.waitForIdle()
+    }
+
+    private fun androidx.benchmark.macro.MacrobenchmarkScope.waitForHome() {
+        // Ancora estavel da HOME: botao "Mapa" da barra de status.
+        device.wait(Until.hasObject(By.desc(DESC_MAP)), WAIT_TIMEOUT_MS)
+        device.waitForIdle()
+    }
+
+    private fun androidx.benchmark.macro.MacrobenchmarkScope.tapDesc(desc: String) {
+        val obj = device.wait(Until.findObject(By.desc(desc)), WAIT_TIMEOUT_MS)
+        checkNotNull(obj) { "Objeto com contentDescription '$desc' nao encontrado" }
+        obj.click()
+        device.waitForIdle()
+    }
+}

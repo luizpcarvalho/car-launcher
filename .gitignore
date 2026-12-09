@@ -16,3 +16,6 @@ captures/
 .externalNativeBuild/
 keystore.properties
 *.jks
+
+# Kotlin build session
+.kotlin/

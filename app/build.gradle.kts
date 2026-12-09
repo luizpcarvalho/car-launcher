@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    alias(libs.plugins.baselineprofile)
 }
 
 // applicationId provisorio registrado em docs/adr/0002-app-id-e-sdk.md.
@@ -260,9 +261,49 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.timber)
 
+    // Baseline Profile (Sprint 3): perfil gerado pelo modulo
+    // :baselineprofile e instalado pelo profileinstaller (o plugin
+    // adiciona a dependencia automaticamente).
+    baselineProfile(project(":baselineprofile"))
+
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
+}
+
+// O plugin androidx.baselineprofile cria as variantes
+// nonMinifiedRelease/benchmarkRelease com um srcDir invalido
+// ("provider(?)"). No Kotlin source set isso derrubava o KSP
+// (InvalidPathException); no Android source set quebra ktlint/detekt.
+// Fontes identicos aos de release (ja verificados): desativamos as
+// verificacoes estaticas so nessas variantes.
+afterEvaluate {
+    val kotlinExt =
+        extensions.findByName("kotlin") as? org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
+    kotlinExt
+        ?.target
+        ?.compilations
+        ?.filter {
+            it.name.contains("NonMinified", ignoreCase = true) ||
+                it.name.contains("Benchmark", ignoreCase = true)
+        }?.forEach { c ->
+            c.allKotlinSourceSets.forEach { ss ->
+                val dirs = ss.kotlin.srcDirs.filterNot { "provider" in it.path }
+                if (dirs.size != ss.kotlin.srcDirs.size) {
+                    ss.kotlin.setSrcDirs(dirs)
+                }
+            }
+        }
+}
+
+tasks.configureEach {
+    if (
+        name.contains("NonMinifiedRelease") || name.contains("BenchmarkRelease")
+    ) {
+        if (name.startsWith("ktlint") || name.startsWith("runKtlint") || name.startsWith("detekt")) {
+            enabled = false
+        }
+    }
 }

@@ -36,4 +36,5 @@ include(
     ":feature:map",
     ":feature:navigation",
     ":feature:settings",
+    ":baselineprofile",
 )

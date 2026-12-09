@@ -171,7 +171,7 @@ class MediaRepository
             "adb shell cmd notification allow_listener ${registry.listenerComponent.flattenToString()}"
     }
 
-private const val IDLE_REFRESH_MS = 5_000L
+private const val IDLE_REFRESH_MS = 1_000L
 
 private fun PlaybackState?.toMediaPlayState(): MediaPlayState =
     when (this?.state) {

@@ -43,7 +43,7 @@ class DashboardViewModel
         private data class LocationSlice(
             val status: GpsStatus,
             val satellites: Int,
-            val speedKmh: Float?,
+            val speedKmh: Int?,
             val hasFix: Boolean,
             val position: LatLon?,
             val bearingDeg: Float?,
@@ -60,7 +60,7 @@ class DashboardViewModel
                 LocationSlice(
                     status = status,
                     satellites = sats,
-                    speedKmh = fix?.speedMps?.let { (it * 3.6f * 10).roundToInt() / 10f },
+                    speedKmh = fix?.speedMps?.let { (it * 3.6f).roundToInt() },
                     hasFix = fix != null,
                     position = fix?.position,
                     bearingDeg = fix?.bearingDeg,

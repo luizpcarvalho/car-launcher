@@ -77,7 +77,9 @@ internal fun SpeedContent(state: DashboardUiState) {
             autoSize =
                 TextAutoSize.StepBased(
                     minFontSize = 18.sp,
-                    maxFontSize = 64.sp,
+                    // Teto para "300 km/h" (8 glifos) caber quase em
+                    // tamanho cheio na coluna estreita do dashboard.
+                    maxFontSize = 52.sp,
                     stepSize = 1.sp,
                 ),
         )

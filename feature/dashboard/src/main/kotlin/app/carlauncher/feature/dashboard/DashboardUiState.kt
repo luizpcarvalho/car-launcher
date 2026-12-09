@@ -7,7 +7,7 @@ import app.carlauncher.core.model.LatLon
 
 data class DashboardUiState(
     // GPS / velocidade
-    val speedKmh: Float? = null,
+    val speedKmh: Int? = null,
     val hasFix: Boolean = false,
     val gpsStatus: GpsStatus = GpsStatus.PermissionMissing,
     val satellites: Int = 0,

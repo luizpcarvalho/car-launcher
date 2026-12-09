@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.carlauncher.core.data.prefs.DistanceUnit
@@ -389,6 +390,7 @@ internal fun WallpaperSection(
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             onPick(uri?.toString())
         }
+    val context = LocalContext.current
     CarCard {
         Text(
             text = stringResource(R.string.settings_wallpaper),
@@ -399,7 +401,7 @@ internal fun WallpaperSection(
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OutlinedButton(onClick = { picker.launch(arrayOf("image/*")) }) {
+            OutlinedButton(onClick = { picker.launchSaf(arrayOf("image/*"), context) }) {
                 Text(stringResource(R.string.settings_wallpaper_pick))
             }
             if (personalization.hasWallpaper) {
@@ -493,6 +495,7 @@ internal fun BackupSection(viewModel: SettingsViewModel) {
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             viewModel.onBackupImport(uri?.toString())
         }
+    val context = LocalContext.current
     CarCard {
         Text(
             text = stringResource(R.string.settings_backup),
@@ -509,10 +512,14 @@ internal fun BackupSection(viewModel: SettingsViewModel) {
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OutlinedButton(onClick = { exportPicker.launch("car-launcher-backup.json") }) {
+            OutlinedButton(onClick = { exportPicker.launchSaf("car-launcher-backup.json", context) }) {
                 Text(stringResource(R.string.settings_backup_export))
             }
-            OutlinedButton(onClick = { importPicker.launch(arrayOf("application/json", "*/*")) }) {
+            OutlinedButton(
+                onClick = {
+                    importPicker.launchSaf(arrayOf("application/json", "*/*"), context)
+                },
+            ) {
                 Text(stringResource(R.string.settings_backup_import))
             }
         }

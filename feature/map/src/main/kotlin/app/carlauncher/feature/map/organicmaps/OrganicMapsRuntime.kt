@@ -14,11 +14,16 @@ import app.organicmaps.sdk.MapRenderingListener
 import app.organicmaps.sdk.MapView
 import app.organicmaps.sdk.OrganicMaps
 import app.organicmaps.sdk.location.LocationState
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -265,14 +270,37 @@ object OrganicMapsRuntime {
      * puck mesmo sem rota); desligado = [LocationState.FOLLOW] (segue a
      * posicao norte-cima). O SDK nao expoe setter de modo: avanca a
      * maquina de estados do botao "my position" ate o modo desejado.
+     *
+     * O engine so existe depois do init + primeira surface; chamadas
+     * precoces (ex.: mini-mapa no boot) eram descartadas pelo early
+     * return e a preferencia nunca era aplicada na sessao. O valor
+     * desejado fica pendente e um unico job aguarda o engine —
+     * chamadas repetidas so atualizam o alvo.
      */
     fun syncHeadingFollow(enabled: Boolean) {
-        runCatching {
-            if (!Map.isEngineCreated()) return
-            switchModeTo(
-                if (enabled) LocationState.FOLLOW_AND_ROTATE else LocationState.FOLLOW,
-            )
-        }.onFailure { Timber.w(it, "OM heading follow falhou") }
+        desiredHeadingFollow = enabled
+        if (headingFollowJob?.isActive == true) return
+        headingFollowJob =
+            scope.launch {
+                var guard = 0
+                while (isActive && !Map.isEngineCreated() && guard++ < ENGINE_WAIT_TRIES) {
+                    delay(ENGINE_WAIT_MS)
+                }
+                val target = desiredHeadingFollow ?: return@launch
+                if (!Map.isEngineCreated()) {
+                    Timber.w("OM heading follow: engine nao criado a tempo")
+                    return@launch
+                }
+                runCatching {
+                    switchModeTo(
+                        if (target) {
+                            LocationState.FOLLOW_AND_ROTATE
+                        } else {
+                            LocationState.FOLLOW
+                        },
+                    )
+                }.onFailure { Timber.w(it, "OM heading follow falhou") }
+            }
     }
 
     /** Avanca o ciclo de modos ate [target] (guarda contra ciclos longos). */
@@ -282,6 +310,13 @@ object OrganicMapsRuntime {
             LocationState.nativeSwitchToNextMode()
         }
     }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    @Volatile
+    private var desiredHeadingFollow: Boolean? = null
+
+    private var headingFollowJob: Job? = null
 
     private val initMutex = Mutex()
 
@@ -342,4 +377,6 @@ object OrganicMapsRuntime {
 
 private const val STORAGE_WAIT_TIMEOUT_MS = 90_000L
 private const val STORAGE_POLL_MS = 500L
+private const val ENGINE_WAIT_TRIES = 240
+private const val ENGINE_WAIT_MS = 500L
 private const val STORAGE_SETTLE_MS = 500L

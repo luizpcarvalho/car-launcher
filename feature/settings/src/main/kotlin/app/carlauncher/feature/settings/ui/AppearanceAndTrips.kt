@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.carlauncher.core.data.entity.TripEntity
@@ -195,6 +196,7 @@ internal fun TripsSection(
     fileNameFor: (TripEntity) -> String,
 ) {
     var pendingTrip by remember { mutableStateOf<TripEntity?>(null) }
+    val context = LocalContext.current
     val gpxExporter =
         rememberLauncherForActivityResult(
             ActivityResultContracts.CreateDocument("application/gpx+xml"),
@@ -222,7 +224,7 @@ internal fun TripsSection(
                     trip = trip,
                     onExport = {
                         pendingTrip = trip
-                        gpxExporter.launch(fileNameFor(trip))
+                        gpxExporter.launchSaf(fileNameFor(trip), context)
                     },
                 )
             }

@@ -51,6 +51,7 @@
     <string name="settings_wallpaper_remove">Remover</string>
     <string name="settings_wallpaper_dim">Escurecimento: %1$d%%</string>
     <string name="settings_wallpaper_import_error">Não foi possível usar essa imagem</string>
+    <string name="settings_saf_unavailable">Este aparelho não tem um seletor de arquivos compatível</string>
     <string name="settings_iconpack">Pacote de ícones</string>
     <string name="settings_iconpack_default">Ícones originais</string>
     <string name="settings_backup">Backup das configurações</string>

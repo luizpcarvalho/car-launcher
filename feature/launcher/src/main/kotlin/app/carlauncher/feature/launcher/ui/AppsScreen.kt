@@ -3,6 +3,7 @@ package app.carlauncher.feature.launcher.ui
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -82,21 +83,34 @@ fun AppsScreen(
         )
         when {
             state.isLoading -> {
-                Text(
-                    text = stringResource(R.string.loading_apps),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(24.dp),
-                )
+                // weight(1f) mantem a StatusBar ancorada embaixo tambem
+                // durante o carregamento — sem ele o texto media ~uma
+                // linha e a barra subia ate os apps chegarem.
+                Box(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.loading_apps),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(24.dp),
+                    )
+                }
             }
 
             state.visibleApps.isEmpty() -> {
-                Text(
-                    text = stringResource(R.string.no_apps_found),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(24.dp),
-                )
+                Box(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.no_apps_found),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(24.dp),
+                    )
+                }
             }
 
             else -> {

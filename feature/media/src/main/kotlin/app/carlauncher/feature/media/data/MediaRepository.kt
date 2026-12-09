@@ -52,6 +52,7 @@ class MediaRepository
         val uiState: StateFlow<MediaUiState> = _uiState.asStateFlow()
 
         init {
+            MediaBroadcastSniffer.start(context)
             registry.start()
             scope.launch {
                 registry.sessions.collectLatest { sessions -> rebuild(sessions) }

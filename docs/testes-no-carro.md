@@ -85,7 +85,11 @@
       velocidade, relógio, viagem, clima (só na variante online) e os
       medidores que o hardware tiver
 - [ ] Velocímetro acompanha o GPS de verdade; parando, zera ou some
-      conforme a suavização; satélites contam no rodapé do card
+      conforme a suavização; número grande e legível, sem texto de
+      status embaixo
+- [ ] Ícone de GPS na barra de status (entre Bluetooth e volume):
+      pin normal com GPS ligado, pin cortado com GPS desligado nas
+      configurações do sistema; conferir também na gaveta de apps
 - [ ] Relógio 24h e data corretos; atualiza a cada segundo
 - [ ] Bússola: rumo casa com o sentido real de marcha (~dezenas de
       graus de tolerância; calibração da bússola do carro ajuda)

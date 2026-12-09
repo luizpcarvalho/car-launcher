@@ -39,10 +39,13 @@
       realçam ao toque e o play/pause alterna o ícone play↔pause
 - [ ] Com saída de áudio via Bluetooth (A2DP), os controles do card
       continuam comandando a faixa normalmente
-- [ ] Parear o celular via Bluetooth e tocar música NELE sem abrir
+- [x] Parear o celular via Bluetooth e tocar música NELE sem abrir
       nenhum player na head unit → card deve mostrar artista/música
       automaticamente via AVRCP (sessão remota exposta pelo media
       center do sistema); anotar se a sessão aparece ou não
+      **(TS18, 09/12: OK — sessão aparece sozinha em ~5s via polling
+      ocioso do MediaRepository; antes só aparecia após abrir o
+      player. Restam validar troca de faixa e primeiro boot frio.)**
 - [ ] **BT — primeiro boot após muito tempo desligado:** replicar o
       caso do launcher padrão (ligar o carro após horas/dias desligado,
       conectar BT, dar play no celular). Verificar se título/artista

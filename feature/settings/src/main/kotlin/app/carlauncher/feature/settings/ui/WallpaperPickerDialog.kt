@@ -165,7 +165,14 @@ private fun WallpaperThumb(
 private fun queryRecentImages(context: Context): List<Uri> {
     val fromStore = queryMediaStore(context)
     if (fromStore.size >= MAX_IMAGES) return fromStore
-    val fromFiles = scanImageFiles()
+    val fromFiles = scanImageFiles(context)
+    app.carlauncher.core.ui.debug.FieldLog.log(
+        context,
+        "wallpaper",
+        "store=${fromStore.size} files=${fromFiles.size} sdk=${Build.VERSION.SDK_INT} " +
+            "perm=${hasStorageImagesPermission(context)} " +
+            "topDirs=${android.os.Environment.getExternalStorageDirectory().listFiles()?.size ?: -1}",
+    )
     return if (fromFiles.size > fromStore.size) fromFiles else fromStore
 }
 
@@ -223,7 +230,7 @@ private fun imageScanRoots(): List<java.io.File> =
  * pulando Android/ e ocultos. Retorna Uris file:// consumidas pelo
  * mesmo fluxo de importacao (ContentResolver abre file://).
  */
-private fun scanImageFiles(): List<Uri> {
+private fun scanImageFiles(context: Context): List<Uri> {
     val roots = imageScanRoots()
     val found = LinkedHashSet<java.io.File>()
     roots.forEach { collectImages(it, 0, found) }
@@ -239,6 +246,13 @@ private fun scanImageFiles(): List<Uri> {
         .sortedByDescending { it.lastModified() }
         .take(MAX_IMAGES)
         .map { Uri.fromFile(it) }
+            .also {
+                app.carlauncher.core.ui.debug.FieldLog.log(
+                    context,
+                    "wallpaper",
+                    "scan: ${it.size} imagens (raw=${found.size})",
+                )
+            }
 }
 
 /** Diretório de primeiro nível varrível: pasta real, não oculta, fora de Android/ e das raízes já cobertas. */

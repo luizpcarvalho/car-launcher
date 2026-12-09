@@ -144,9 +144,15 @@ object OmTurnSpeaker {
             tts = OfflineTts(assetManager = context.assets, config = config)
             mutableState.value = State.READY
             Timber.i("TTS embarcado pronto (lang=%s, %d Hz)", tts?.lang(), tts?.sampleRate())
+            app.carlauncher.core.ui.debug.FieldLog.log(
+                context, "om-tts", "engine READY lang=${tts?.lang()} sr=${tts?.sampleRate()}",
+            )
         } catch (t: Throwable) {
             Timber.e(t, "TTS embarcado falhou ao inicializar")
             mutableState.value = State.UNAVAILABLE
+            app.carlauncher.core.ui.debug.FieldLog.log(
+                context, "om-tts", "engine FALHOU: ${t.javaClass.simpleName}: ${t.message}",
+            )
         }
         refreshVoiceFlag()
     }
@@ -156,15 +162,39 @@ object OmTurnSpeaker {
      * `nativeIsRouteFinished` — mesma ordem do NavigationService oficial
      * do OM, para nao perder o anuncio da ultima manobra.
      */
+    private var announceCalls = 0
+
     fun announceTurnNotifications() {
         runCatching {
             val notifications =
                 Framework.nativeGenerateNotifications(Config.TTS.getAnnounceStreets())
+            announceCalls++
             if (!notifications.isNullOrEmpty()) {
                 Timber.d("OM TTS: %d anuncio(s) gerado(s)", notifications.size)
-                notifications.forEach { queue.trySend(it) }
+                notifications.forEach { n ->
+                    appContext?.let {
+                        app.carlauncher.core.ui.debug.FieldLog.log(it, "om-tts", "anuncio: $n")
+                    }
+                    queue.trySend(n)
+                }
+            } else if (announceCalls % ANNOUNCE_LOG_EVERY == 0) {
+                // Heartbeat: prova que o core esta sendo consultado e
+                // devolvendo vazio — distingue "nunca chamado" de
+                // "chamado mas sem manobras".
+                appContext?.let {
+                    app.carlauncher.core.ui.debug.FieldLog.log(
+                        it, "om-tts", "poll #$announceCalls: 0 anuncios",
+                    )
+                }
             }
-        }.onFailure { Timber.w(it, "OM TTS: geracao de anuncio falhou") }
+        }.onFailure {
+            Timber.w(it, "OM TTS: geracao de anuncio falhou")
+            appContext?.let { ctx ->
+                app.carlauncher.core.ui.debug.FieldLog.log(
+                    ctx, "om-tts", "geracao FALHOU: ${it.javaClass.simpleName}: ${it.message}",
+                )
+            }
+        }
     }
 
     /** Alterna a voz de navegacao (persistido em Config.TTS do OM). */
@@ -199,10 +229,22 @@ object OmTurnSpeaker {
         for (text in queue) {
             if (!Config.TTS.isEnabled()) {
                 Timber.d("OM TTS: anuncio descartado, voz desligada: %s", text)
+                appContext?.let {
+                    app.carlauncher.core.ui.debug.FieldLog.log(
+                        it, "om-tts", "descartado (voz off): $text",
+                    )
+                }
                 continue
             }
             runCatching { speakInternal(text) }
-                .onFailure { Timber.w(it, "TTS embarcado: fala falhou") }
+                .onFailure {
+                    Timber.w(it, "TTS embarcado: fala falhou")
+                    appContext?.let { ctx ->
+                        app.carlauncher.core.ui.debug.FieldLog.log(
+                            ctx, "om-tts", "fala falhou '$text': ${it.message}",
+                        )
+                    }
+                }
         }
     }
 
@@ -210,6 +252,11 @@ object OmTurnSpeaker {
         val engine = tts
         if (engine == null) {
             Timber.w("TTS embarcado: anuncio descartado, engine nao esta READY: %s", text)
+            appContext?.let {
+                app.carlauncher.core.ui.debug.FieldLog.log(
+                    it, "om-tts", "descartado (engine null, state=$mutableState): $text",
+                )
+            }
             return
         }
         Timber.d("TTS embarcado: sintetizando '%s'", text)
@@ -279,7 +326,15 @@ object OmTurnSpeaker {
                 .replace('_', '-')
                 .lowercase()
                 .ifEmpty { "pt-br" }
-        val phonemes = phonemize(text, voice) ?: phonemize(text, "pt-br") ?: return null
+        val phonemes = phonemize(text, voice) ?: phonemize(text, "pt-br")
+        if (phonemes == null) {
+            appContext?.let {
+                app.carlauncher.core.ui.debug.FieldLog.log(
+                    it, "om-tts", "fonemas falharam para: $text",
+                )
+            }
+            return null
+        }
         val audio =
             engine.generateWithConfig(
                 text,
@@ -290,6 +345,11 @@ object OmTurnSpeaker {
             audio?.samples?.size ?: -1,
             audio?.sampleRate ?: -1,
         )
+        appContext?.let {
+            app.carlauncher.core.ui.debug.FieldLog.log(
+                it, "om-tts", "sintetizado '${text.take(60)}' -> ${audio?.samples?.size ?: -1} samples",
+            )
+        }
         return audio
     }
 
@@ -360,4 +420,5 @@ object OmTurnSpeaker {
     }
 
     private const val SPEED = 1.05f
+    private const val ANNOUNCE_LOG_EVERY = 600
 }

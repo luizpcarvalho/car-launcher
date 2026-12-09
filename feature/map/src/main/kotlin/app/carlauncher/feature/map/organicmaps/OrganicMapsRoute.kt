@@ -41,6 +41,7 @@ import timber.log.Timber
  *   mapa ([selectDestination]).
  */
 private const val NAV_INFO_POLL_MS = 1_000L
+private const val NAV_LOG_EVERY = 30
 
 // Coordenador unico do SDK: busca, rota e navegacao compartilham o
 // mesmo estado — dividir em objetos separados so espalharia o acoplamento.
@@ -161,9 +162,21 @@ object OrganicMapsRoute {
         Timber.d("OM route coordinator attached")
     }
 
+    private var navTicks = 0
+
     private suspend fun navInfoLoop() {
         while (true) {
             val routing = RoutingController.get()
+            navTicks++
+            if (navTicks % NAV_LOG_EVERY == 0) {
+                appContext?.let {
+                    app.carlauncher.core.ui.debug.FieldLog.log(
+                        it, "om-nav",
+                        "tick #$navTicks: navigating=${routing.isNavigating()} " +
+                            "finished=${runCatching { Framework.nativeIsRouteFinished() }.getOrNull()}",
+                    )
+                }
+            }
             mutableNavInfo.value =
                 if (routing.isNavigating()) {
                     Framework.nativeGetRouteFollowingInfo()?.toOmNavInfo()

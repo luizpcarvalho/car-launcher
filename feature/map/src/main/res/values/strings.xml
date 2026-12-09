@@ -103,4 +103,5 @@
     <!-- Voz de navegacao (TTS do sistema via OM TtsPlayer) -->
     <string name="om_voice_on">Voz de navegação ligada</string>
     <string name="om_voice_off">Voz de navegação desligada</string>
+    <string name="om_voice_test">Teste de voz do navegador</string>
 </resources>

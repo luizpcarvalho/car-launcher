@@ -1,5 +1,8 @@
 package app.carlauncher.feature.map.organicmaps
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,7 +13,6 @@ import androidx.compose.material.icons.filled.VolumeOff
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -19,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -86,6 +89,7 @@ fun OrganicMapsNavStrip(modifier: Modifier = Modifier) {
 }
 
 /** Limite de velocidade + toggle de voz + encerrar navegacao. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun NavStripTrailing(speedLimitKmh: Int?) {
     val voiceEnabled by OmTurnSpeaker.voiceEnabled.collectAsStateWithLifecycle()
@@ -98,9 +102,23 @@ private fun NavStripTrailing(speedLimitKmh: Int?) {
             modifier = Modifier.padding(horizontal = 8.dp),
         )
     }
-    IconButton(
-        onClick = OmTurnSpeaker::toggleVoice,
-        enabled = voiceState.isReady,
+    // Toque alterna a voz; pressionar e segurar fala um teste — util
+    // para validar a sintese embarcada sem dirigir ate uma manobra.
+    val context = LocalContext.current
+    Box(
+        modifier =
+            Modifier
+                .size(48.dp)
+                .combinedClickable(
+                    enabled = voiceState.isReady,
+                    onClick = OmTurnSpeaker::toggleVoice,
+                    onLongClick = {
+                        OmTurnSpeaker.speak(
+                            context.getString(R.string.om_voice_test),
+                        )
+                    },
+                ),
+        contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = if (voiceEnabled) Icons.Default.VolumeUp else Icons.Default.VolumeOff,

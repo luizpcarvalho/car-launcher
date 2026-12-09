@@ -160,7 +160,10 @@ object OmTurnSpeaker {
         runCatching {
             val notifications =
                 Framework.nativeGenerateNotifications(Config.TTS.getAnnounceStreets())
-            notifications?.forEach { queue.trySend(it) }
+            if (!notifications.isNullOrEmpty()) {
+                Timber.d("OM TTS: %d anuncio(s) gerado(s)", notifications.size)
+                notifications.forEach { queue.trySend(it) }
+            }
         }.onFailure { Timber.w(it, "OM TTS: geracao de anuncio falhou") }
     }
 
@@ -194,14 +197,22 @@ object OmTurnSpeaker {
 
     private suspend fun playbackLoop() {
         for (text in queue) {
-            if (!Config.TTS.isEnabled()) continue
+            if (!Config.TTS.isEnabled()) {
+                Timber.d("OM TTS: anuncio descartado, voz desligada: %s", text)
+                continue
+            }
             runCatching { speakInternal(text) }
                 .onFailure { Timber.w(it, "TTS embarcado: fala falhou") }
         }
     }
 
     private fun speakInternal(text: String) {
-        val engine = tts ?: return
+        val engine = tts
+        if (engine == null) {
+            Timber.w("TTS embarcado: anuncio descartado, engine nao esta READY: %s", text)
+            return
+        }
+        Timber.d("TTS embarcado: sintetizando '%s'", text)
         val audio = synthesize(engine, text) ?: return
         val track =
             AudioTrack
@@ -260,12 +271,26 @@ object OmTurnSpeaker {
         engine: OfflineTts,
         text: String,
     ): com.k2fsa.sherpa.onnx.GeneratedAudio? {
-        val voice = engine.lang().ifEmpty { "pt-br" }
-        val phonemes = phonemize(text, voice) ?: return null
-        return engine.generateWithConfig(
-            text,
-            GenerationConfig(phonemeCodepoints = phonemes, speed = SPEED),
+        // lang() do modelo pode vir "pt_BR"/"pt-br"; o espeak-ng quer
+        // "pt-br". Se a 1a tentativa falhar, cai no padrao pt-br.
+        val voice =
+            engine
+                .lang()
+                .replace('_', '-')
+                .lowercase()
+                .ifEmpty { "pt-br" }
+        val phonemes = phonemize(text, voice) ?: phonemize(text, "pt-br") ?: return null
+        val audio =
+            engine.generateWithConfig(
+                text,
+                GenerationConfig(phonemeCodepoints = phonemes, speed = SPEED),
+            )
+        Timber.d(
+            "TTS embarcado: sintetizado %d samples @%d Hz",
+            audio?.samples?.size ?: -1,
+            audio?.sampleRate ?: -1,
         )
+        return audio
     }
 
     /** Devolve os codepoints de fonemas por sentenca; null se falhar. */

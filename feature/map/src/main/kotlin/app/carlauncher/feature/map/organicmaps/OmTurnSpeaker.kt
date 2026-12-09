@@ -226,7 +226,13 @@ object OmTurnSpeaker {
             track.play()
             var offset = 0
             while (offset < audio.samples.size) {
-                val written = track.write(audio.samples, offset, audio.samples.size - offset, 0)
+                val written =
+                    track.write(
+                        audio.samples,
+                        offset,
+                        audio.samples.size - offset,
+                        AudioTrack.WRITE_BLOCKING,
+                    )
                 if (written <= 0) break
                 offset += written
             }

@@ -334,5 +334,33 @@
       do spec; cada problema vira issue priorizada
 - [ ] **14.7:** corrigir críticos → marcar `1.0.0`
 
+### Otimização de startup (Sprint 4 — `task-startup-optimization-plan.md`)
+
+> Antes de instalar: guardar o APK release **anterior** para comparação.
+> Procedimento de medição: ver "Como reproduzir" em
+> `docs/specs/startup-baseline.md` (no release, `run-as` não funciona —
+> usar `adb logcat -s StartupTimer:I` ou build debug para os JSONL).
+
+#### Medição antes/depois
+- [ ] Cold start medido na unidade (release): `app_onCreate_end`,
+      `first_frame`, `home_ready`, `om_init_done` — anotar na tabela
+      de `docs/specs/startup-baseline.md`
+- [ ] Transições medidas: HOME→mapa (`nav_map`→`map_ready`),
+      HOME→apps (`nav_apps`→`apps_ready`), mapa→HOME
+- [ ] Comparar com o APK anterior (mesmo procedimento, 3 corridas cada,
+      mediana); registrar ganho % no baseline doc
+- [ ] Se disponível: rodar `:baselineprofile:connectedDebugAndroidTest`
+      na TS18 para gerar perfil arm64 nativo
+
+#### Não-regressão (features tocadas indiretamente)
+- [ ] Mapa OM mini (HOME) e tela cheia renderizam tiles e tema
+- [ ] Navegação com voz TTS: anúncio toca, pausa/retoma música, corta
+      ao encerrar — TTS continua pré-carregado (attach do mini-mapa)
+- [ ] Gaveta de apps abre e lista apps; favoritos respondem
+- [ ] Tema claro/escuro e cor de destaque: primeiro frame já abre no
+      tema correto (sem flash branco/preto)
+- [ ] Wallpaper e modo passageiro/safe funcionando
+- [ ] Sem ANR/crash no cold start nem nas transições (logcat limpo)
+
 ### Estabilidade
 - [ ] Sem crash no arranque (logcat limpo: `adb logcat | grep -i carlauncher`)

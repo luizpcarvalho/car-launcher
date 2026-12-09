@@ -157,13 +157,16 @@ private fun WallpaperThumb(
 /**
  * Uris das imagens mais recentes. MediaStore primeiro; head units
  * chinesas muitas vezes nao rodam o media scanner — a galeria existe
- * mas o indice fica vazio. Nesse caso cai para varredura direta do
- * filesystem (READ_EXTERNAL_STORAGE em API <= 32; em 33+ o scan
- * simplesmente nao enxerga nada e o grid fica vazio, sem crash).
+ * mas o indice fica vazio ou parcial. Quando o store nao enche o teto,
+ * o filesystem e varrido como fonte alternativa e fica a lista mais
+ * rica — nunca as duas juntas, para nao duplicar a mesma foto
+ * (content:// e file:// nao sao dedupaveis por Uri).
  */
 private fun queryRecentImages(context: Context): List<Uri> {
     val fromStore = queryMediaStore(context)
-    return fromStore.ifEmpty { scanImageFiles() }
+    if (fromStore.size >= MAX_IMAGES) return fromStore
+    val fromFiles = scanImageFiles()
+    return if (fromFiles.size > fromStore.size) fromFiles else fromStore
 }
 
 /** Uris content:// das imagens mais recentes do MediaStore (teto [MAX_IMAGES]). */
@@ -204,34 +207,54 @@ private fun queryMediaStore(context: Context): List<Uri> {
 private val IMAGE_EXTENSIONS =
     setOf("jpg", "jpeg", "png", "webp", "gif", "bmp", "heic", "heif")
 
-/** Raizes provaveis de fotos na head unit, em ordem de relevancia. */
+/** Raizes provaveis de fotos, varridas primeiro para nao perder a cota. */
 private fun imageScanRoots(): List<java.io.File> =
     listOf(
         android.os.Environment.DIRECTORY_DCIM,
         android.os.Environment.DIRECTORY_PICTURES,
         android.os.Environment.DIRECTORY_DOWNLOADS,
-        android.os.Environment.DIRECTORY_MOVIES,
     ).map { android.os.Environment.getExternalStoragePublicDirectory(it) }
 
 /**
- * Varredura recursiva (profundidade limitada) das raizes publicas,
- * ordenada por data de modificacao — cobre aparelhos sem media
- * scanner. Retorna Uris file:// consumidas pelo mesmo fluxo de
- * importacao (ContentResolver abre file:// normalmente).
+ * Varredura recursiva (profundidade limitada) ordenada por data de
+ * modificacao — cobre aparelhos sem media scanner. Depois das raizes
+ * conhecidas, percorre os demais diretórios de primeiro nivel do
+ * storage compartilhado (/sdcard/Wallpapers, /sdcard/Camera etc.),
+ * pulando Android/ e ocultos. Retorna Uris file:// consumidas pelo
+ * mesmo fluxo de importacao (ContentResolver abre file://).
  */
 private fun scanImageFiles(): List<Uri> {
-    val found = mutableListOf<java.io.File>()
-    imageScanRoots().forEach { root -> collectImages(root, 0, found) }
+    val roots = imageScanRoots()
+    val found = LinkedHashSet<java.io.File>()
+    roots.forEach { collectImages(it, 0, found) }
+    // Comparacao por nome: /sdcard e getExternalStoragePublicDirectory
+    // podem ter representacoes de path diferentes para o mesmo dir.
+    val coveredNames = roots.mapTo(mutableSetOf()) { it.name.lowercase() }
+    android.os.Environment.getExternalStorageDirectory().listFiles()?.forEach { child ->
+        if (isScannableTopLevelDir(child, coveredNames)) {
+            collectImages(child, 1, found)
+        }
+    }
     return found
         .sortedByDescending { it.lastModified() }
         .take(MAX_IMAGES)
         .map { Uri.fromFile(it) }
 }
 
+/** Diretório de primeiro nível varrível: pasta real, não oculta, fora de Android/ e das raízes já cobertas. */
+private fun isScannableTopLevelDir(
+    dir: java.io.File,
+    coveredNames: Set<String>,
+): Boolean =
+    dir.isDirectory &&
+        !dir.name.startsWith(".") &&
+        !dir.name.equals("Android", ignoreCase = true) &&
+        dir.name.lowercase() !in coveredNames
+
 private fun collectImages(
     dir: java.io.File,
     depth: Int,
-    out: MutableList<java.io.File>,
+    out: MutableSet<java.io.File>,
 ) {
     if (depth > MAX_SCAN_DEPTH || out.size >= MAX_IMAGES * 4) return
     val children = runCatching { dir.listFiles() }.getOrNull().orEmpty()

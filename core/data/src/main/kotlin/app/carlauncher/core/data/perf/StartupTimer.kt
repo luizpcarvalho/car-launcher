@@ -2,6 +2,10 @@ package app.carlauncher.core.data.perf
 
 import android.content.Context
 import android.os.SystemClock
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 import timber.log.Timber
 import java.io.File
@@ -29,6 +33,11 @@ object StartupTimer {
     private val bootMs = SystemClock.elapsedRealtime()
     private var lastMarkMs = bootMs
 
+    // Escrita do JSONL fora da thread do mark — varios marcos
+    // (first_frame, home_ready, nav_*) disparam na main e I/O de disco
+    // ali seria exatamente o custo que o timer tenta medir.
+    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     fun init(context: Context) {
         appContext = context.applicationContext
     }
@@ -52,9 +61,12 @@ object StartupTimer {
                 .put("wallMs", System.currentTimeMillis())
                 .apply { delta?.let { put("deltaMs", it) } }
         appContext?.let { ctx ->
-            runCatching {
-                File(ctx.filesDir, FILE_NAME).appendText(json.toString() + "\n")
-            }.onFailure { Timber.w(it, "StartupTimer: falha ao gravar metrica") }
+            val line = json.toString() + "\n"
+            ioScope.launch {
+                runCatching {
+                    File(ctx.filesDir, FILE_NAME).appendText(line)
+                }.onFailure { Timber.w(it, "StartupTimer: falha ao gravar metrica") }
+            }
         }
         Timber.tag(TAG).i(
             "%s t=%dms sinceBoot=%dms%s",

@@ -338,13 +338,13 @@
 
 > Antes de instalar: guardar o APK release **anterior** para comparação.
 > Procedimento de medição: ver "Como reproduzir" em
-> `docs/specs/startup-baseline.md` (no release, `run-as` não funciona —
+> `docs/startup-baseline.md` (no release, `run-as` não funciona —
 > usar `adb logcat -s StartupTimer:I` ou build debug para os JSONL).
 
 #### Medição antes/depois
 - [ ] Cold start medido na unidade (release): `app_onCreate_end`,
       `first_frame`, `home_ready`, `om_init_done` — anotar na tabela
-      de `docs/specs/startup-baseline.md`
+      de `docs/startup-baseline.md`
 - [ ] Transições medidas: HOME→mapa (`nav_map`→`map_ready`),
       HOME→apps (`nav_apps`→`apps_ready`), mapa→HOME
 - [ ] Comparar com o APK anterior (mesmo procedimento, 3 corridas cada,

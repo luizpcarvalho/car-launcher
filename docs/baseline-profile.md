@@ -52,4 +52,4 @@ dever listar `baseline.prof` e `baseline.profm`.
   inválido (`provider(?)`) no Kotlin source set `nonMinifiedRelease` que
   quebrava o KSP; o `afterEvaluate` ao final do arquivo o remove.
   Remover esse bloco se o plugin for atualizado e o bug não existir mais.
-- Jornada e medições de startup: ver `docs/specs/startup-baseline.md`.
+- Jornada e medições de startup: ver `docs/startup-baseline.md`.

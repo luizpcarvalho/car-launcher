@@ -9,10 +9,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-// Variante gerada pelo plugin e nonMinifiedRelease (sem sufixo .debug).
-private const val PACKAGE_NAME = "app.carlauncher"
 private const val DESC_MAP = "Mapa"
 private const val DESC_APPS = "Apps"
+
+// Ancoras especificas de cada destino — By.pkg().depth(0) casa
+// qualquer no do app e retornaria antes da tela abrir de fato.
+private const val DESC_MAP_RECENTER = "Centralizar no veiculo"
+private const val DESC_APPS_BACK = "Voltar"
 private const val WAIT_TIMEOUT_MS = 10_000L
 
 /**
@@ -35,10 +38,18 @@ class BaselineProfileGenerator {
     @get:Rule
     val baselineProfileRule = BaselineProfileRule()
 
+    /**
+     * Package do app sob teste, derivado do target context — resolve
+     * `app.carlauncher` (nonMinifiedRelease) e `app.carlauncher.debug`
+     * (androidTest debug) sem constante por variante.
+     */
+    private val packageName: String
+        get() = InstrumentationRegistry.getInstrumentation().targetContext.packageName
+
     @Test
     fun startup() =
         baselineProfileRule.collect(
-            packageName = PACKAGE_NAME,
+            packageName = packageName,
             includeInStartupProfile = true,
         ) {
             launchApp()
@@ -49,7 +60,7 @@ class BaselineProfileGenerator {
     @Test
     fun transitions() =
         baselineProfileRule.collect(
-            packageName = PACKAGE_NAME,
+            packageName = packageName,
             includeInStartupProfile = false,
         ) {
             launchApp()
@@ -57,25 +68,25 @@ class BaselineProfileGenerator {
 
             // HOME -> mapa fullscreen (OM) -> HOME
             tapDesc(DESC_MAP)
-            device.wait(Until.hasObject(By.pkg(PACKAGE_NAME).depth(0)), WAIT_TIMEOUT_MS)
+            waitForDesc(DESC_MAP_RECENTER)
             device.waitForIdle()
             device.pressBack()
-            device.waitForIdle()
+            waitForHome()
 
             // HOME -> gaveta de apps -> HOME
             tapDesc(DESC_APPS)
-            device.wait(Until.hasObject(By.pkg(PACKAGE_NAME).depth(0)), WAIT_TIMEOUT_MS)
+            waitForDesc(DESC_APPS_BACK)
             device.waitForIdle()
             device.pressBack()
-            device.waitForIdle()
+            waitForHome()
         }
 
     private fun androidx.benchmark.macro.MacrobenchmarkScope.launchApp() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val intent =
             context.packageManager
-                .getLaunchIntentForPackage(PACKAGE_NAME)
-                ?: error("Sem launch intent para $PACKAGE_NAME")
+                .getLaunchIntentForPackage(packageName)
+                ?: error("Sem launch intent para $packageName")
         intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
         startActivityAndWait(intent)
         device.waitForIdle()
@@ -83,8 +94,12 @@ class BaselineProfileGenerator {
 
     private fun androidx.benchmark.macro.MacrobenchmarkScope.waitForHome() {
         // Ancora estavel da HOME: botao "Mapa" da barra de status.
-        device.wait(Until.hasObject(By.desc(DESC_MAP)), WAIT_TIMEOUT_MS)
+        waitForDesc(DESC_MAP)
         device.waitForIdle()
+    }
+
+    private fun androidx.benchmark.macro.MacrobenchmarkScope.waitForDesc(desc: String) {
+        device.wait(Until.hasObject(By.desc(desc)), WAIT_TIMEOUT_MS)
     }
 
     private fun androidx.benchmark.macro.MacrobenchmarkScope.tapDesc(desc: String) {

@@ -85,6 +85,8 @@ object OmTurnSpeaker {
      * (~19 MB onnx + libs nativas): [attach] dispara no primeiro frame da
      * HOME e, em Dispatchers.Default, competiria com o startup/transicoes.
      * THREAD_PRIORITY_BACKGROUND faz o kernel ceder CPU a UI e ao OM.
+     * Se um dia houver detach/release do speaker, lembrar de
+     * `shutdown()` neste executor — hoje e daemon e vive pelo processo.
      */
     private val initDispatcher =
         Executors

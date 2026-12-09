@@ -53,7 +53,10 @@ class ThemeViewModel
         val accentArgb: StateFlow<Int?> =
             appearancePreferences.accentArgb.stateIn(
                 scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5_000),
+                // Eagerly: os coletores do init abaixo vivem enquanto o
+                // VM existir, entao WhileSubscribed nunca chegaria a
+                // idlar — explicito em vez de implicito.
+                started = SharingStarted.Eagerly,
                 initialValue = appearanceCache.accentArgb,
             )
 
@@ -61,7 +64,7 @@ class ThemeViewModel
         val fontScale: StateFlow<Float> =
             appearancePreferences.fontScale.stateIn(
                 scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5_000),
+                started = SharingStarted.Eagerly,
                 initialValue = appearanceCache.fontScale ?: 1f,
             )
 
@@ -76,7 +79,7 @@ class ThemeViewModel
                     }
                 }.stateIn(
                     scope = viewModelScope,
-                    started = SharingStarted.WhileSubscribed(5_000),
+                    started = SharingStarted.Eagerly,
                     // Ultimo valor resolvido: evita flash de tema no
                     // cold start enquanto o DataStore nao emite (Sprint 2.3).
                     initialValue = appearanceCache.darkTheme,

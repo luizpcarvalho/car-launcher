@@ -62,14 +62,22 @@ class MediaRepository
                 registry.updates.collectLatest { rebuild(registry.sessions.value) }
             }
             scope.launch {
+                var emptyTicks = 0
                 while (true) {
-                    delay(IDLE_REFRESH_MS)
                     // Sessoes publicadas tardiamente (ex.: audio BT/A2DP,
                     // em que o stack so expoe a sessao apos uma consulta)
                     // nem sempre disparam OnActiveSessionsChanged —
-                    // reconsulta periodica cobre a descoberta enquanto
-                    // nao ha midia ativa.
-                    if (_uiState.value is MediaUiState.Empty) registry.refresh()
+                    // reconsulta periodica cobre a descoberta. Janela
+                    // curta a 1 s (sessao BT costuma aparecer logo apos
+                    // o play); persistindo vazia, volta a 5 s para nao
+                    // gastar binder a 1 Hz pelo resto do processo.
+                    delay(if (emptyTicks < FAST_EMPTY_TICKS) IDLE_REFRESH_MS else IDLE_REFRESH_SLOW_MS)
+                    if (_uiState.value !is MediaUiState.Empty) {
+                        emptyTicks = 0
+                        continue
+                    }
+                    emptyTicks++
+                    registry.refresh()
                 }
             }
         }
@@ -172,6 +180,8 @@ class MediaRepository
     }
 
 private const val IDLE_REFRESH_MS = 1_000L
+private const val IDLE_REFRESH_SLOW_MS = 5_000L
+private const val FAST_EMPTY_TICKS = 30
 
 private fun PlaybackState?.toMediaPlayState(): MediaPlayState =
     when (this?.state) {

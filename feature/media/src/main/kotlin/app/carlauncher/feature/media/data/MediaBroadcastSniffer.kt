@@ -99,6 +99,18 @@ object MediaBroadcastSniffer {
             }
             registered = true
             Timber.d("MediaBroadcastSniffer ativo (${CANDIDATE_ACTIONS.size} actions)")
+            // Marcador de partida: garante que o arquivo exista mesmo sem
+            // nenhum broadcast — distingue "sniffer inativo" de "nenhuma
+            // action candidata disparou".
+            logFile?.let { file ->
+                logHandler.post {
+                    runCatching {
+                        file.appendText(
+                            "${dateFormat.format(Date())} === sniffer iniciado ===\n",
+                        )
+                    }
+                }
+            }
         }.onFailure { Timber.w(it, "MediaBroadcastSniffer: falha ao registrar") }
     }
 

@@ -342,13 +342,17 @@ object OrganicMapsRuntime {
             LocationState.nativeSetListener(
                 LocationState.ModeChangeListener { newMode ->
                     Timber.d("OM location mode mudou -> %s", LocationState.nameOf(newMode))
-                    // restartWithNewMode() LIGA o helper se estiver
-                    // parado — so reajusta o intervalo com host ativo.
-                    runCatching {
-                        sdk
-                            ?.locationHelper
-                            ?.takeIf { it.isActive() }
-                            ?.restartWithNewMode()
+                    // scope e Main.immediate: restartWithNewMode toca
+                    // LocationManager e so pode rodar na main. Ele
+                    // tambem LIGA o helper se estiver parado — o
+                    // takeIf(isActive) evita start implicito.
+                    scope.launch {
+                        runCatching {
+                            sdk
+                                ?.locationHelper
+                                ?.takeIf { it.isActive() }
+                                ?.restartWithNewMode()
+                        }
                     }
                     if (desiredHeadingFollow == true && newMode == LocationState.FOLLOW) {
                         scope.launch {

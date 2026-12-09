@@ -402,11 +402,15 @@ object OrganicMapsRoute {
             // oficial: a navegacao exige posicoes a 100 ms (manobras,
             // ETA e anuncios de voz). Sem isso o helper ficava no
             // intervalo do modo anterior (3 s) durante toda a rota.
-            runCatching {
-                appContext
-                    ?.let { OrganicMapsRuntime.get(it).locationHelper }
-                    ?.takeIf { it.isActive() }
-                    ?.restartWithNewMode()
+            // scope e Main.immediate: o callback JNI nem sempre chega
+            // na main e restartWithNewMode toca LocationManager.
+            scope.launch {
+                runCatching {
+                    appContext
+                        ?.let { OrganicMapsRuntime.get(it).locationHelper }
+                        ?.takeIf { it.isActive() }
+                        ?.restartWithNewMode()
+                }
             }
             mutableRouteState.value =
                 when {

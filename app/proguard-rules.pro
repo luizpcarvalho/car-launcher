@@ -13,3 +13,8 @@
 -renamesourcefileattribute SourceFile
 
 # Room e Hilt ja trazem suas proprias regras de consumidor; nao duplicar.
+
+# sherpa-onnx: o JNI le os campos das configs (OfflineTtsConfig e
+# afins) via GetObjectField pelo nome — sem keep o R8 renomeia e o
+# app aborta com "JNI DETECTED ERROR fid == null" no newFromAsset.
+-keep class com.k2fsa.sherpa.onnx.** { *; }

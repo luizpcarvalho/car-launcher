@@ -30,6 +30,9 @@
 12. **Segurança ao dirigir:** alvos de toque ≥ 56 dp, alto contraste, teclado de
     busca bloqueado acima de ~10 km/h (opção "modo passageiro").
 13. **Decisões em ADR curto** (`docs/adr/NNNN-titulo.md`).
+14. **Baseline Profile é snapshot do código**: regenerar com
+    `./gradlew :app:generate<Variante>ReleaseBaselineProfile` após
+    refactors que toquem os caminhos quentes — ver `docs/baseline-profile.md`.
 
 ## Verificação rápida
 

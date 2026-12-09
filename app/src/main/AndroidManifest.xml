@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- RNF-01: a permissao INTERNET NAO e declarada aqui.
          Somente a variante `online` a adiciona (src/online/AndroidManifest.xml),
@@ -16,6 +17,16 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Etapa 12 (12.1/12.2): restaurar o HOME e auto-start no boot. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Picker de papel de parede via MediaStore (grade propria, sem
+         DocumentsUI). maxSdk: Android 12- usa READ_EXTERNAL_STORAGE;
+         13+ migra para READ_MEDIA_IMAGES. -->
+    <!-- O SDK do OM declara READ_EXTERNAL_STORAGE com maxSdkVersion=22;
+         o replace mantem o nosso teto (32) para o picker de wallpaper. -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32"
+        tools:replace="android:maxSdkVersion" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
 
     <!-- Visibilidade de pacotes (Android 11+): permite listar apps lancaveis
          sem QUERY_ALL_PACKAGES (tarefa 2.2). -->

@@ -1,0 +1,231 @@
+package app.carlauncher.feature.settings.ui
+
+import android.content.Context
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
+import android.net.Uri
+import android.os.Build
+import android.provider.MediaStore
+import android.util.Size
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import app.carlauncher.feature.settings.R
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+private const val GRID_COLUMNS = 4
+private const val MAX_IMAGES = 120
+private const val THUMB_SIZE_PX = 384
+
+/** Permissao de leitura de imagens exigida pela versao do Android. */
+internal fun storageImagesPermission(): String =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        android.Manifest.permission.READ_MEDIA_IMAGES
+    } else {
+        @Suppress("InlinedApi")
+        android.Manifest.permission.READ_EXTERNAL_STORAGE
+    }
+
+fun hasStorageImagesPermission(context: Context): Boolean =
+    ContextCompat.checkSelfPermission(context, storageImagesPermission()) ==
+        PackageManager.PERMISSION_GRANTED
+
+/**
+ * Picker de papel de parede sem depender de DocumentsUI: head units
+ * chinesas frequentemente nao tem activity para ACTION_OPEN_DOCUMENT
+ * (crash reportado na TS18). Lista as imagens mais recentes do
+ * MediaStore numa grade; o toque devolve a [Uri] content:// para o
+ * fluxo normal de importacao.
+ */
+@Composable
+internal fun WallpaperPickerDialog(
+    onDismiss: () -> Unit,
+    onPick: (Uri) -> Unit,
+) {
+    val context = LocalContext.current
+    val images by
+        produceState(initialValue = emptyList<Uri>(), context) {
+            value = withContext(Dispatchers.IO) { queryRecentImages(context) }
+        }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_wallpaper_pick_title)) },
+        text = {
+            Box(modifier = Modifier.height(420.dp).fillMaxWidth()) {
+                if (images.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.settings_wallpaper_no_images),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.align(Alignment.Center),
+                    )
+                } else {
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(GRID_COLUMNS),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        items(images, key = { it }) { uri ->
+                            WallpaperThumb(
+                                uri = uri,
+                                onClick = { onPick(uri) },
+                                modifier = Modifier.aspectRatio(1f),
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(android.R.string.cancel))
+            }
+        },
+    )
+}
+
+/** Grade de thumbnails via [ContentResolver.loadThumbnail] (API 29+). */
+@Composable
+private fun WallpaperThumb(
+    uri: Uri,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val bitmap by
+        produceState<Bitmap?>(initialValue = null, uri) {
+            value = withContext(Dispatchers.IO) { loadThumbnail(context, uri) }
+        }
+    Box(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        val current = bitmap
+        if (current != null) {
+            Image(
+                bitmap = current.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+            )
+        }
+    }
+}
+
+/** Uris content:// das imagens mais recentes do MediaStore (teto [MAX_IMAGES]). */
+private fun queryRecentImages(context: Context): List<Uri> {
+    val resolver = context.contentResolver
+    val projection =
+        arrayOf(
+            MediaStore.Images.Media._ID,
+            MediaStore.Images.Media.DATE_ADDED,
+        )
+    val selection = "${MediaStore.Images.Media.MIME_TYPE} LIKE 'image/%'"
+    val sort = "${MediaStore.Images.Media.DATE_ADDED} DESC"
+    return runCatching {
+        resolver
+            .query(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                projection,
+                selection,
+                null,
+                sort,
+            )?.use { cursor ->
+                buildList {
+                    val idCol = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
+                    while (cursor.moveToNext() && size < MAX_IMAGES) {
+                        val id = cursor.getLong(idCol)
+                        add(
+                            android.content.ContentUris.withAppendedId(
+                                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                                id,
+                            ),
+                        )
+                    }
+                }
+            } ?: emptyList()
+    }.getOrDefault(emptyList())
+}
+
+private fun loadThumbnail(
+    context: Context,
+    uri: Uri,
+): Bitmap? =
+    runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            context.contentResolver.loadThumbnail(
+                uri,
+                Size(THUMB_SIZE_PX, THUMB_SIZE_PX),
+                null,
+            )
+        } else {
+            decodeSampled(context, uri)
+        }
+    }.getOrNull()
+
+/** Fallback pre-API 29: decode com amostragem manual. */
+private fun decodeSampled(
+    context: Context,
+    uri: Uri,
+): Bitmap? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+    var sample = 1
+    val longest = maxOf(bounds.outWidth, bounds.outHeight)
+    while (longest / (sample * 2) >= THUMB_SIZE_PX) sample *= 2
+    val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+    return context.contentResolver.openInputStream(uri)?.use {
+        BitmapFactory.decodeStream(it, null, opts)
+    } ?: run {
+        // Formatos que o BitmapFactory nao abre (HEIC): tenta ImageDecoder.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            runCatching {
+                val source = ImageDecoder.createSource(context.contentResolver, uri)
+                ImageDecoder.decodeBitmap(source) { decoder, _, _ ->
+                    decoder.setTargetSampleSize(sample)
+                }
+            }.getOrNull()
+        } else {
+            null
+        }
+    }
+}

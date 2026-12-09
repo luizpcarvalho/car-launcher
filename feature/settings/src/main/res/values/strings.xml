@@ -52,6 +52,9 @@
     <string name="settings_wallpaper_dim">Escurecimento: %1$d%%</string>
     <string name="settings_wallpaper_import_error">Não foi possível usar essa imagem</string>
     <string name="settings_saf_unavailable">Este aparelho não tem um seletor de arquivos compatível</string>
+    <string name="settings_wallpaper_pick_title">Escolher papel de parede</string>
+    <string name="settings_wallpaper_no_images">Nenhuma imagem encontrada na galeria</string>
+    <string name="settings_wallpaper_permission_denied">Permissão para acessar imagens negada</string>
     <string name="settings_iconpack">Pacote de ícones</string>
     <string name="settings_iconpack_default">Ícones originais</string>
     <string name="settings_backup">Backup das configurações</string>

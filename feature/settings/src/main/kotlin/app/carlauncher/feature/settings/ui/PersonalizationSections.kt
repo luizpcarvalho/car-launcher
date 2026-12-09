@@ -2,6 +2,7 @@
 
 package app.carlauncher.feature.settings.ui
 
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -386,11 +387,23 @@ internal fun WallpaperSection(
     onDim: (Float) -> Unit,
     onRemove: () -> Unit,
 ) {
-    val picker =
-        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            onPick(uri?.toString())
-        }
+    // Picker proprio via MediaStore: a TS18 nao tem DocumentsUI e o
+    // OpenDocument SAF derrubava o app (ActivityNotFoundException).
     val context = LocalContext.current
+    var showPicker by remember { mutableStateOf(false) }
+    val permissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                showPicker = true
+            } else {
+                Toast
+                    .makeText(
+                        context,
+                        R.string.settings_wallpaper_permission_denied,
+                        Toast.LENGTH_LONG,
+                    ).show()
+            }
+        }
     CarCard {
         Text(
             text = stringResource(R.string.settings_wallpaper),
@@ -401,7 +414,15 @@ internal fun WallpaperSection(
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OutlinedButton(onClick = { picker.launchSaf(arrayOf("image/*"), context) }) {
+            OutlinedButton(
+                onClick = {
+                    if (hasStorageImagesPermission(context)) {
+                        showPicker = true
+                    } else {
+                        permissionLauncher.launch(storageImagesPermission())
+                    }
+                },
+            ) {
                 Text(stringResource(R.string.settings_wallpaper_pick))
             }
             if (personalization.hasWallpaper) {
@@ -428,6 +449,15 @@ internal fun WallpaperSection(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+    }
+    if (showPicker) {
+        WallpaperPickerDialog(
+            onDismiss = { showPicker = false },
+            onPick = { uri ->
+                showPicker = false
+                onPick(uri.toString())
+            },
+        )
     }
 }
 

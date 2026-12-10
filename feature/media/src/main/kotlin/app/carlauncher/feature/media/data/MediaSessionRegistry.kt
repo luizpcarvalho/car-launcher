@@ -7,7 +7,7 @@ import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.provider.Settings
-import app.carlauncher.core.ui.debug.FieldLog
+import app.carlauncher.core.data.prefs.MediaPreferences
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -47,6 +47,7 @@ class MediaSessionRegistry
     constructor(
         @ApplicationContext private val context: Context,
         private val avrcpBrowser: AvrcpMediaBrowser,
+        private val mediaPreferences: MediaPreferences,
     ) {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -63,11 +64,11 @@ class MediaSessionRegistry
         /** Controller da sessao AVRCP entregue pelo AvrcpMediaBrowser. */
         private val browserControllers = linkedSetOf<MediaController>()
 
-        /**
-         * "Despertar" da saida de audio BT (ver [maybeWakeAvrcpAudio]).
-         * Rearmado quando a sessao para de verdade ou o controller muda.
-         */
-        private var avrcpWakePending = true
+        /** Despertar da saida de audio BT (ver [AvrcpAudioWaker], ADR 0010). */
+        private val audioWaker = AvrcpAudioWaker(context) { btAutoPlay }
+
+        /** Preferencia "retomar música ao conectar BT" (cache do DataStore). */
+        private var btAutoPlay = false
 
         private val _sessions = MutableStateFlow<List<MediaController>>(emptyList())
         val sessions: StateFlow<List<MediaController>> = _sessions.asStateFlow()
@@ -105,7 +106,7 @@ class MediaSessionRegistry
                 override fun onMetadataChanged(metadata: MediaMetadata?) = notifyChanged()
 
                 override fun onPlaybackStateChanged(state: PlaybackState?) {
-                    maybeWakeAvrcpAudio(state)
+                    audioWaker.onPlaybackState(browserControllers.firstOrNull(), state)
                     notifyChanged()
                 }
 
@@ -117,47 +118,17 @@ class MediaSessionRegistry
                 }
             }
 
-        /**
-         * Na TS18, quando o celular da play logo apos o boot o A2DP Sink
-         * do media center fica em modo passivo: metadados e progresso
-         * chegam, mas nao sai som e os botoes do volante (SWC) ficam
-         * desvinculados. Um `transportControls.play()` — mesmo com a
-         * sessao ja em PLAYING, caso em que e no-op para o celular —
-         * faz a pilha BT requisitar AudioFocus e ativar a saida MCU.
-         * Disparamos uma vez por ativacao da sessao (flag
-         * [avrcpWakePending], rearmada em STOPPED/NONE/ERROR ou troca de
-         * controller), evitando loops de comandos.
-         */
-        private fun maybeWakeAvrcpAudio(state: PlaybackState?) {
-            val controller = browserControllers.firstOrNull() ?: return
-            when (state?.state) {
-                PlaybackState.STATE_PLAYING -> {
-                    if (avrcpWakePending) {
-                        avrcpWakePending = false
-                        Timber.d("AvrcpMedia: enviando play() de wake (audio focus)")
-                        FieldLog.log(context, "AvrcpMedia", "wake: play() enviado")
-                        runCatching { controller.transportControls.play() }
-                            .onFailure {
-                                Timber.w(it, "AvrcpMedia: play() de wake falhou")
-                                FieldLog.log(context, "AvrcpMedia", "wake falhou: ${it.message}")
-                            }
-                    }
-                }
-                PlaybackState.STATE_STOPPED,
-                PlaybackState.STATE_NONE,
-                PlaybackState.STATE_ERROR,
-                -> avrcpWakePending = true
-            }
-        }
-
         /** Registra o listener de sessoes (uma vez), conecta o AVRCP e dispara a primeira leitura. */
         fun start() {
             avrcpBrowser.start()
             scope.launch {
+                mediaPreferences.btAutoPlay.collect { btAutoPlay = it }
+            }
+            scope.launch {
                 avrcpBrowser.controller.collect { controller ->
                     if (controller != null) {
                         if (browserControllers.add(controller)) {
-                            avrcpWakePending = true
+                            audioWaker.reset()
                             controller.registerCallback(browserControllerCallback)
                             // registerCallback nao entrega o estado atual:
                             // semeia uma leitura para cobrir o caso da
@@ -167,7 +138,7 @@ class MediaSessionRegistry
                                     withContext(Dispatchers.IO) {
                                         controller.playbackState
                                     }
-                                maybeWakeAvrcpAudio(state)
+                                audioWaker.onPlaybackState(controller, state)
                             }
                         }
                     } else {

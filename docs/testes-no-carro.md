@@ -54,6 +54,12 @@
       e envia um `play()` de wake único ao detectar `STATE_PLAYING`
       (destrava AudioFocus/A2DP/SWC da central). Em builds debug,
       verificar `field-debug.log` por linhas `AvrcpMedia`
+- [ ] **BT pausado (ADR 0010):** com música pausada no celular,
+      conectar o BT → card deve mostrar a faixa pausada (se a ROM
+      publicar metadados em PAUSED) e os controles do volante devem
+      funcionar sem tocar no card. Com "Retomar música ao conectar
+      Bluetooth" ligado em Configurações, a música deve retomar
+      sozinha; desligado, o som só sai no primeiro play
 - [ ] **BT — primeiro boot após muito tempo desligado:** replicar o
       caso do launcher padrão (ligar o carro após horas/dias desligado,
       conectar BT, dar play no celular). Verificar se título/artista

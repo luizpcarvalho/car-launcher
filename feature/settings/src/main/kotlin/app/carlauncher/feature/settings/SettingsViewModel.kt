@@ -86,6 +86,8 @@ data class SettingsUiState(
     val trips: List<TripEntity> = emptyList(),
     val autoStart: AutoStartSettings = AutoStartSettings(),
     val personalization: PersonalizationSettings = PersonalizationSettings(),
+    /** Retomar a música BT/AVRCP pausada ao conectar (ADR 0010). */
+    val btAutoPlay: Boolean = false,
 )
 
 @HiltViewModel
@@ -200,15 +202,18 @@ class SettingsViewModel
             combine(
                 baseUiState,
                 hasWallpaper,
-                combine(prefs.appearance.mapHeadingFollow, prefs.appearance.mapTimeOfDayTheme) { h, t ->
-                    h to t
-                },
+                combine(
+                    prefs.appearance.mapHeadingFollow,
+                    prefs.appearance.mapTimeOfDayTheme,
+                    prefs.media.btAutoPlay,
+                ) { h, t, bt -> Triple(h, t, bt) },
             ) { state, has, mapPrefs ->
-                val (heading, timeOfDay) = mapPrefs
+                val (heading, timeOfDay, btAutoPlay) = mapPrefs
                 state.copy(
                     personalization = state.personalization.copy(hasWallpaper = has),
                     mapHeadingFollow = heading,
                     mapTimeOfDayTheme = timeOfDay,
+                    btAutoPlay = btAutoPlay,
                 )
             }.stateIn(
                 scope = viewModelScope,

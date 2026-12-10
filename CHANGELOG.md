@@ -29,6 +29,14 @@
   agora envia um `transportControls.play()` único ao detectar
   `STATE_PLAYING` (no-op para o celular, mas destrava AudioFocus/A2DP
   e o registro SWC da central).
+- **Sessão AVRCP pausada visível e "wake" proativo:** faixa pausada
+  com metadados passa a aparecer no card sem precisar ter tocado
+  (`MediaSessionSnapshot.hasMetadata` + nova regra no
+  `MediaSessionSelector`, testada). Sessão `PAUSED` recebe um probe
+  de transporte único — `pause()` por padrão (registra a sessão sem
+  som, deixando o SWC pronto) ou `play()` quando a nova preferência
+  "Retomar música ao conectar Bluetooth" está ligada (incluída no
+  backup de configurações).
 
 ### Adicionado
 - **Fundo do card de hora por faixa do dia:** madrugada (00h–05h59),

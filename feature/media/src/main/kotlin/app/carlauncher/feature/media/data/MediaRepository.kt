@@ -79,6 +79,10 @@ class MediaRepository
                         MediaSessionSnapshot(
                             packageName = controller.packageName,
                             playState = controller.playbackState.toMediaPlayState(),
+                            hasMetadata =
+                                controller.metadata
+                                    ?.getString(MediaMetadata.METADATA_KEY_TITLE)
+                                    ?.isNotBlank() == true,
                         )
                     }
                 }

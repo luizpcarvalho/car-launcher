@@ -57,10 +57,21 @@ após o boot da unidade, o A2DP Sink do media center fica em modo
 passivo — não sai som e os controles do volante (SWC) ficam
 desvinculados até um comando de transporte chegar à sessão.
 
-Solução: `MediaSessionRegistry.maybeWakeAvrcpAudio` envia um
-`transportControls.play()` **uma vez por ativação** ao detectar
-`STATE_PLAYING` (flag `avrcpWakePending`, rearmada em
-STOPPED/NONE/ERROR ou troca de controller). Para o celular é no-op
-(AVRCP PLAY idempotente); para a pilha BT da TS18 funciona como o
-"despertar" que requisita AudioFocus e ativa a saída MCU — mesmo
-efeito observado ao tocar play/pause no card.
+Solução: `AvrcpAudioWaker` envia um comando de transporte **uma vez
+por ativação** ao detectar `STATE_PLAYING` (`play()`, no-op para o
+celular) — flags rearmadas em STOPPED/NONE/ERROR ou troca de
+controller. Para o celular é no-op (AVRCP idempotente); para a pilha
+BT da TS18 funciona como o "despertar" que requisita AudioFocus e
+ativa a saída MCU — mesmo efeito observado ao tocar play/pause no
+card.
+
+Segunda emenda (mesma data): sessão `STATE_PAUSED` (faixa carregada,
+sem tocar) recebe um **probe único** — `pause()` por padrão, que
+registra a sessão sem iniciar o áudio, permitindo que os controles do
+volante já funcionem. A preferência `btAutoPlay`
+(Configurações → "Retomar música ao conectar Bluetooth",
+`MediaPreferences`, incluída no backup) troca o probe para `play()`,
+retomando a música sozinha. O `MediaSessionSnapshot` ganhou
+`hasMetadata` e o `MediaSessionSelector` passou a exibir sessão
+PAUSADA com metadados mesmo sem histórico — o card mostra a faixa
+pausada e o play já funciona.

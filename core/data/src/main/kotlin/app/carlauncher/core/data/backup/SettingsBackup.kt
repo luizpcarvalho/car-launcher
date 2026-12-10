@@ -7,6 +7,7 @@ import app.carlauncher.core.data.prefs.DistanceUnit
 import app.carlauncher.core.data.prefs.IconPackPreferences
 import app.carlauncher.core.data.prefs.LauncherPreferences
 import app.carlauncher.core.data.prefs.LocationPreferences
+import app.carlauncher.core.data.prefs.MediaPreferences
 import app.carlauncher.core.data.prefs.SpeedUnit
 import app.carlauncher.core.data.prefs.UnitsPreferences
 import app.carlauncher.core.data.prefs.WallpaperPreferences
@@ -38,6 +39,7 @@ class SettingsBackup
         private val iconPack: IconPackPreferences,
         private val launcher: LauncherPreferences,
         private val location: LocationPreferences,
+        private val media: MediaPreferences,
         private val units: UnitsPreferences,
         private val wallpaper: WallpaperPreferences,
     ) {
@@ -76,7 +78,8 @@ class SettingsBackup
                     JSONObject()
                         .put("cardOrder", cardOrder)
                         .put("disabledCards", disabled),
-                ).put("launcher", JSONObject().put("sortMode", launcher.sortMode.first().name))
+                ).put("media", JSONObject().put("btAutoPlay", media.btAutoPlay.first()))
+                .put("launcher", JSONObject().put("sortMode", launcher.sortMode.first().name))
                 .put(
                     "location",
                     JSONObject()
@@ -161,6 +164,11 @@ class SettingsBackup
             }
             root.optJSONObject("dashboard")?.let { d ->
                 dashboard.restoreState(d.optString("cardOrder"), d.optString("disabledCards"))
+            }
+            root.optJSONObject("media")?.let { m ->
+                if (m.has("btAutoPlay")) {
+                    media.setBtAutoPlay(m.getBoolean("btAutoPlay"))
+                }
             }
             root.optJSONObject("launcher")?.let { l ->
                 runCatching { AppSortMode.valueOf(l.optString("sortMode")) }

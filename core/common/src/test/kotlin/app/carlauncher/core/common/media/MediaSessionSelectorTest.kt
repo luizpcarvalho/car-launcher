@@ -8,7 +8,12 @@ class MediaSessionSelectorTest {
     private fun snap(
         pkg: String,
         state: MediaPlayState,
-    ) = MediaSessionSnapshot(packageName = pkg, playState = state)
+        hasMetadata: Boolean = false,
+    ) = MediaSessionSnapshot(
+        packageName = pkg,
+        playState = state,
+        hasMetadata = hasMetadata,
+    )
 
     @Test
     fun `no sessions returns null`() {
@@ -75,6 +80,29 @@ class MediaSessionSelectorTest {
         val sessions = listOf(snap("a.b", MediaPlayState.Paused))
         assertNull(MediaSessionSelector.selectActive(sessions, null))
         assertNull(MediaSessionSelector.selectActive(sessions, "other.pkg"))
+    }
+
+    @Test
+    fun `paused session with metadata is shown without history`() {
+        val sessions = listOf(snap("a.b", MediaPlayState.Paused, hasMetadata = true))
+        assertEquals("a.b", MediaSessionSelector.selectActive(sessions, null))
+        assertEquals("a.b", MediaSessionSelector.selectActive(sessions, "other.pkg"))
+    }
+
+    @Test
+    fun `stopped session with metadata stays empty`() {
+        val sessions = listOf(snap("a.b", MediaPlayState.Stopped, hasMetadata = true))
+        assertNull(MediaSessionSelector.selectActive(sessions, null))
+    }
+
+    @Test
+    fun `last active wins over paused with metadata`() {
+        val sessions =
+            listOf(
+                snap("paused.meta", MediaPlayState.Paused, hasMetadata = true),
+                snap("last.app", MediaPlayState.Paused),
+            )
+        assertEquals("last.app", MediaSessionSelector.selectActive(sessions, "last.app"))
     }
 
     @Test

@@ -22,6 +22,8 @@ enum class MediaPlayState {
 data class MediaSessionSnapshot(
     val packageName: String,
     val playState: MediaPlayState,
+    /** true quando a sessão já publicou metadados úteis (título/faixa). */
+    val hasMetadata: Boolean = false,
 )
 
 /**
@@ -31,7 +33,10 @@ data class MediaSessionSnapshot(
  *    Se houver mais de uma, mantem a ultima ativa quando possivel (estabilidade).
  * 2. Se nenhuma estiver tocando, usar a ultima que tocou ([lastActivePackage])
  *    desde que ainda exista e nao esteja parada/em erro.
- * 3. Caso contrario, null (estado vazio).
+ * 3. Senao, uma sessao PAUSADA com metadados (ex.: faixa carregada via
+ *    AVRCP que ainda nao tocou nesta execucao do app) — o card a exibe
+ *    para que play/pause ja funcionem.
+ * 4. Caso contrario, null (estado vazio).
  *
  * Funcao pura: testavel em JVM sem Android.
  */
@@ -68,5 +73,9 @@ object MediaSessionSelector {
             ?.takeIf { pkg ->
                 sessions.any { it.packageName == pkg && it.playState in resumableStates }
             }
+            ?: sessions
+                .firstOrNull {
+                    it.playState == MediaPlayState.Paused && it.hasMetadata
+                }?.packageName
     }
 }

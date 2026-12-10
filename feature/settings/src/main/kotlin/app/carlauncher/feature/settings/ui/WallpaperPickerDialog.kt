@@ -171,7 +171,10 @@ private fun queryRecentImages(context: Context): List<Uri> {
         "wallpaper",
         "store=${fromStore.size} files=${fromFiles.size} sdk=${Build.VERSION.SDK_INT} " +
             "perm=${hasStorageImagesPermission(context)} " +
-            "topDirs=${android.os.Environment.getExternalStorageDirectory().listFiles()?.size ?: -1}",
+            "topDirs=${android.os.Environment
+                .getExternalStorageDirectory()
+                .listFiles()
+                ?.size ?: -1}",
     )
     return if (fromFiles.size > fromStore.size) fromFiles else fromStore
 }
@@ -246,13 +249,13 @@ private fun scanImageFiles(context: Context): List<Uri> {
         .sortedByDescending { it.lastModified() }
         .take(MAX_IMAGES)
         .map { Uri.fromFile(it) }
-            .also {
-                app.carlauncher.core.ui.debug.FieldLog.log(
-                    context,
-                    "wallpaper",
-                    "scan: ${it.size} imagens (raw=${found.size})",
-                )
-            }
+        .also {
+            app.carlauncher.core.ui.debug.FieldLog.log(
+                context,
+                "wallpaper",
+                "scan: ${it.size} imagens (raw=${found.size})",
+            )
+        }
 }
 
 /** Diretório de primeiro nível varrível: pasta real, não oculta, fora de Android/ e das raízes já cobertas. */

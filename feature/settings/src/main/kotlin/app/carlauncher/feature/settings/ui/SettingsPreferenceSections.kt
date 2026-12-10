@@ -7,6 +7,7 @@ import app.carlauncher.feature.settings.SettingsUiState
 import app.carlauncher.feature.settings.SettingsViewModel
 import app.carlauncher.feature.settings.onAccentColorChange
 import app.carlauncher.feature.settings.onAutoStartChange
+import app.carlauncher.feature.settings.onBtAutoPlayChange
 import app.carlauncher.feature.settings.onFontScaleChange
 import app.carlauncher.feature.settings.onIconPackSelect
 import app.carlauncher.feature.settings.onIconSizeChange
@@ -36,6 +37,12 @@ internal fun LazyListScope.preferenceSections(
             onChange = { enabled, delay, pkg, returnHome, returnDelay ->
                 viewModel.onAutoStartChange(enabled, delay, pkg, returnHome, returnDelay)
             },
+        )
+    }
+    item {
+        MediaSection(
+            btAutoPlay = state.btAutoPlay,
+            onBtAutoPlayChange = viewModel::onBtAutoPlayChange,
         )
     }
     item {

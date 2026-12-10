@@ -73,6 +73,8 @@
     <string name="location_gpx_selected">GPX selecionado.</string>
     <string name="location_replay_speed">Velocidade do replay</string>
     <string name="location_sim_speed">Velocidade simulada</string>
+    <string name="settings_bt_autoplay">Retomar música ao conectar Bluetooth</string>
+    <string name="settings_bt_autoplay_hint">Ligado: a música pausada volta a tocar sozinha. Desligado: registra a sessão sem iniciar o som.</string>
     <string name="settings_appearance">Aparência</string>
     <string name="theme_system">Seguir o sistema</string>
     <string name="theme_light">Claro</string>

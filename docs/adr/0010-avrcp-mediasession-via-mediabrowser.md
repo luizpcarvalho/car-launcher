@@ -48,3 +48,19 @@ metadata/estado chegam via `MediaController.Callback`.
   anterior, sem crash.
 - `openSourceApp()` para `com.android.bluetooth` é no-op (o pacote não
   tem launcher activity) — esperado.
+
+## Emenda (2026-12-10, validação em campo na TS18)
+
+O caminho funcionou: metadados e progresso aparecem assim que a sessão
+AVRCP existe, sem abrir o player. Porém, quando o celular dá play logo
+após o boot da unidade, o A2DP Sink do media center fica em modo
+passivo — não sai som e os controles do volante (SWC) ficam
+desvinculados até um comando de transporte chegar à sessão.
+
+Solução: `MediaSessionRegistry.maybeWakeAvrcpAudio` envia um
+`transportControls.play()` **uma vez por ativação** ao detectar
+`STATE_PLAYING` (flag `avrcpWakePending`, rearmada em
+STOPPED/NONE/ERROR ou troca de controller). Para o celular é no-op
+(AVRCP PLAY idempotente); para a pilha BT da TS18 funciona como o
+"despertar" que requisita AudioFocus e ativa a saída MCU — mesmo
+efeito observado ao tocar play/pause no card.

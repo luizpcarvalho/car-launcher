@@ -23,6 +23,12 @@
   controlar play/pause/próxima sem abrir o player Bluetooth de
   fábrica, inclusive logo após reboot da unidade. Removido o polling
   de 1 s do `MediaRepository`; reconexão com retry de 10 s.
+- **"Wake" de áudio BT/AVRCP:** na TS18 o A2DP Sink ficava passivo
+  quando o celular dava play logo após o boot — metadados OK, mas sem
+  som e sem controles do volante até tocar play no card. O registry
+  agora envia um `transportControls.play()` único ao detectar
+  `STATE_PLAYING` (no-op para o celular, mas destrava AudioFocus/A2DP
+  e o registro SWC da central).
 
 ### Adicionado
 - **Fundo do card de hora por faixa do dia:** madrugada (00h–05h59),

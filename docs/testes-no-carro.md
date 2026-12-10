@@ -48,11 +48,12 @@
       player. Restam validar troca de faixa e primeiro boot frio.)**
 - [ ] **🧑 CRÍTICO (ADR 0010):** reboot da unidade com celular já
       conectado via BT → dar play no celular **sem abrir o player BT**
-      → card deve mostrar artista/música e play/pause funcionar.
-      O launcher conecta ao `BluetoothMediaBrowserService` do media
-      center via `MediaBrowser`; em builds debug, verificar
-      `field-debug.log` por linhas `AvrcpMedia` (onConnected /
-      onConnectionFailed / reconnect)
+      → card deve mostrar artista/música, **som sair imediatamente** e
+      controles do volante funcionarem. O launcher conecta ao
+      `BluetoothMediaBrowserService` do media center via `MediaBrowser`
+      e envia um `play()` de wake único ao detectar `STATE_PLAYING`
+      (destrava AudioFocus/A2DP/SWC da central). Em builds debug,
+      verificar `field-debug.log` por linhas `AvrcpMedia`
 - [ ] **BT — primeiro boot após muito tempo desligado:** replicar o
       caso do launcher padrão (ligar o carro após horas/dias desligado,
       conectar BT, dar play no celular). Verificar se título/artista

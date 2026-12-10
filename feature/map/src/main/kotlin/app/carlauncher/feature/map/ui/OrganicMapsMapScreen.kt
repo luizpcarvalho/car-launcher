@@ -41,6 +41,7 @@ import app.carlauncher.core.data.prefs.MapThemeStore.headingFollow
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.map.R
 import app.carlauncher.feature.map.organicmaps.LocalOmMapDark
+import app.carlauncher.feature.map.organicmaps.NAV_STRIP_QUARTER_WIDTH
 import app.carlauncher.feature.map.organicmaps.OrganicMapsFavoritesMenu
 import app.carlauncher.feature.map.organicmaps.OrganicMapsNavStrip
 import app.carlauncher.feature.map.organicmaps.OrganicMapsRoute
@@ -124,9 +125,15 @@ fun OrganicMapsMapScreen(
             }
 
             // Voltar + busca na mesma linha; favoritos logo abaixo,
-            // mesmo comportamento do mini-mapa da home.
+            // mesmo comportamento do mini-mapa da home. O padding extra
+            // a direita reserva espaco dos botoes do TopEnd (recentralizar
+            // + regioes) — sem ele a busca expandida fica por baixo deles.
             Column(
-                modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
+                modifier =
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .padding(12.dp)
+                        .padding(end = 56.dp),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -268,7 +275,7 @@ private fun OrganicMapsView(
             // Turno-a-turno primeiro (perto do puck), barra de rota
             // embaixo; um quarto da largura ancorado a esquerda.
             OrganicMapsNavStrip(
-                widthFraction = NAV_STRIP_WIDTH_FRACTION,
+                widthFraction = NAV_STRIP_QUARTER_WIDTH,
                 wrapText = true,
             )
             OrganicMapsRouteBar(modifier = Modifier.fillMaxWidth())
@@ -335,7 +342,6 @@ private fun ArrivedOverlay() {
 }
 
 private val NAV_PUCK_GAP_DP = 8.dp
-private const val NAV_STRIP_WIDTH_FRACTION = 0.25f
 
 /** Estado mutavel da tela; callbacks nativos escrevem direto nele. */
 private class OrganicMapsUiState {

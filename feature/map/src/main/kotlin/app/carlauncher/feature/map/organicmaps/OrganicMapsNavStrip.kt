@@ -32,6 +32,9 @@ import app.carlauncher.feature.map.organicmaps.OrganicMapsRoute.OmNavInfo
 import java.util.Locale
 import kotlin.math.roundToInt
 
+/** Fracao da largura do host usada para a faixa de navegacao. */
+const val NAV_STRIP_QUARTER_WIDTH = 0.25f
+
 /**
  * Faixa de turno-a-turno da navegacao Organic Maps, compartilhada pelos
  * hosts. Mostra o icone de manobra nativo do SDK ([OmNavInfo.direction]),

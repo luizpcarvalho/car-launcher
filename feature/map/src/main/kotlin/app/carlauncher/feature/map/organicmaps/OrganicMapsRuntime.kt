@@ -31,6 +31,11 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.IOException
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * SPIKE (feat/organic-maps): dono unico do [OrganicMaps], seguindo o padrao
@@ -268,6 +273,9 @@ object OrganicMapsRuntime {
     /** Desloca o puck de navegacao (px a partir da borda inferior). */
     @Synchronized
     fun setNavPuckBottomOffset(px: Int) {
+        // onSizeChanged dispara a cada passe de layout — sem dedupe cada
+        // recomposicao virava uma chamada JNI identica.
+        if (navPuckOffsetPx == px) return
         navPuckOffsetPx = px
         sharedController?.updateMyPositionRoutingOffset(px)
     }
@@ -621,13 +629,67 @@ object OrganicMapsRuntime {
     /** Centraliza o mapa na ultima posicao salva do OM, se houver. */
     private fun seedViewportFromSavedLocation(om: OrganicMaps) {
         val loc = runCatching { om.locationHelper.savedLocation }.getOrNull() ?: return
+        viewportSeedLat = loc.latitude
+        viewportSeedLon = loc.longitude
+        viewportSeeded = true
+        setOmViewport(loc.latitude, loc.longitude)
+    }
+
+    @Volatile
+    private var viewportSeeded = false
+
+    @Volatile
+    private var viewportSeedLat = 0.0
+
+    @Volatile
+    private var viewportSeedLon = 0.0
+
+    @Volatile
+    private var firstFixChecked = false
+
+    /**
+     * Primeiro fix real apos o init: se o viewport foi semeado numa
+     * posicao salva muito distante (ou nem chegou a ser semeado),
+     * recentraliza ja — sem isso o mapa abriria na regiao errada ate o
+     * FOLLOW oficial assumir. Chamado pelo LocationListener do
+     * [OrganicMapsRoute]; so age uma vez por processo.
+     */
+    fun onFirstLocationFix(
+        lat: Double,
+        lon: Double,
+    ) {
+        if (firstFixChecked) return
+        firstFixChecked = true
+        val farFromSeed =
+            !viewportSeeded ||
+                distanceMeters(viewportSeedLat, viewportSeedLon, lat, lon) >
+                VIEWPORT_RESEED_DISTANCE_M
+        if (farFromSeed) setOmViewport(lat, lon)
+    }
+
+    private fun setOmViewport(
+        lat: Double,
+        lon: Double,
+    ) {
         runCatching {
-            Framework.nativeSetViewportCenter(
-                loc.latitude,
-                loc.longitude,
-                VIEWPORT_SEED_ZOOM,
-            )
-        }.onFailure { Timber.w(it, "OM viewport seed falhou") }
+            Framework.nativeSetViewportCenter(lat, lon, VIEWPORT_SEED_ZOOM)
+        }.onFailure { Timber.w(it, "OM setViewportCenter falhou") }
+    }
+
+    /** Distancia em metros entre dois pontos (haversine). */
+    private fun distanceMeters(
+        lat1: Double,
+        lon1: Double,
+        lat2: Double,
+        lon2: Double,
+    ): Double {
+        val dLat = Math.toRadians(lat2 - lat1)
+        val dLon = Math.toRadians(lon2 - lon1)
+        val a =
+            sin(dLat / 2).pow(2) +
+                cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) *
+                sin(dLon / 2).pow(2)
+        return 2 * EARTH_RADIUS_M * atan2(sqrt(a), sqrt(1 - a))
     }
 
     /**
@@ -660,3 +722,5 @@ private const val MODE_RETRY_MS = 30_000L
 private const val MODE_VERIFY_MS = 600L
 private const val STORAGE_SETTLE_MS = 500L
 private const val VIEWPORT_SEED_ZOOM = 15
+private const val VIEWPORT_RESEED_DISTANCE_M = 25_000.0
+private const val EARTH_RADIUS_M = 6_371_000.0

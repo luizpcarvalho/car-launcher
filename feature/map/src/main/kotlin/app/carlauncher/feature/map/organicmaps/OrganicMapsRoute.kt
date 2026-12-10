@@ -365,6 +365,12 @@ object OrganicMapsRoute {
     private val locationListener =
         object : LocationListener {
             override fun onLocationUpdated(location: Location) {
+                // Corrige o viewport semeado no init se a posicao salva
+                // estiver longe da posicao real (uma vez por processo).
+                OrganicMapsRuntime.onFirstLocationFix(
+                    location.latitude,
+                    location.longitude,
+                )
                 if (RoutingController.get().isNavigating()) {
                     OmTurnSpeaker.announceTurnNotifications()
                 }

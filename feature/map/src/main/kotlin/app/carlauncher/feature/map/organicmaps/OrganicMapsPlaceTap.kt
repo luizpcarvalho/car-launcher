@@ -92,14 +92,13 @@ class OrganicMapsPlaceTap(
             "om-place",
             "dismiss place=${place?.title} navigating=$navigating",
         )
-        if (navigating) {
-            // Durante a navegacao nao mexemos no place page nativo: o
-            // core OM desativa a selecao sozinho ao voltar para
-            // FollowAndRotate, e qualquer chamada extra aqui era
-            // suspeita de interromper a rota em andamento.
-        } else {
-            // Fecha o place page nativo: sem isso o lugar tocado
-            // continua "selecionado" no mapa com a barra escondida.
+        // Durante a navegacao nao mexemos no place page nativo: o core
+        // OM desativa a selecao sozinho ao voltar para FollowAndRotate,
+        // e qualquer chamada extra aqui era suspeita de interromper a
+        // rota em andamento. Fora dela, fecha o place page: sem isso o
+        // lugar tocado continua "selecionado" no mapa com a barra
+        // escondida.
+        if (!navigating) {
             runCatching { Framework.nativeDeactivatePopup() }
         }
         onDismiss()

@@ -35,6 +35,7 @@ import app.carlauncher.core.data.prefs.MapThemeStore.headingFollow
 import app.carlauncher.core.model.LatLon
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.map.organicmaps.LocalOmMapDark
+import app.carlauncher.feature.map.organicmaps.NAV_STRIP_QUARTER_WIDTH
 import app.carlauncher.feature.map.organicmaps.OrganicMapsFavoritesMenu
 import app.carlauncher.feature.map.organicmaps.OrganicMapsNavStrip
 import app.carlauncher.feature.map.organicmaps.OrganicMapsRoute
@@ -55,9 +56,6 @@ import app.organicmaps.sdk.MapStyle
 
 /** Zoom inicial do mini-mapa Organic Maps (nivel de quadra). */
 private const val OM_MINI_ZOOM = 15
-
-/** Nav strip ocupa um quarto da largura do card, ancorada a esquerda. */
-private const val NAV_STRIP_WIDTH_FRACTION = 0.25f
 
 /** Posicao e rumo exibidos pelo mini-mapa. */
 data class MiniMapTarget(
@@ -234,7 +232,7 @@ private fun OrganicMapsMiniMapView(
                 // Um quarto da largura, ancorado a esquerda — nao cobre o puck.
                 OrganicMapsNavStrip(
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    widthFraction = NAV_STRIP_WIDTH_FRACTION,
+                    widthFraction = NAV_STRIP_QUARTER_WIDTH,
                     // Faixa estreita: nome da rua quebra linha em vez
                     // de ser cortado com reticencias.
                     wrapText = true,

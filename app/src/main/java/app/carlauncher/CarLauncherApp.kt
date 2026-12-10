@@ -1,6 +1,7 @@
 package app.carlauncher
 
 import android.app.Application
+import android.content.Intent
 import app.carlauncher.core.data.perf.StartupTimer
 import app.carlauncher.safety.CrashGuard
 import dagger.hilt.android.HiltAndroidApp
@@ -31,6 +32,12 @@ class CarLauncherApp : Application() {
         crashGuard.install()
         mainThreadWatchdog.start()
         screenPowerReceiver.register()
+        // Keep-alive: FGS specialUse impede o LMK de matar o processo
+        // em background (sessao AVRCP/SWC — ADR 0010). Se a restricao
+        // de background impedir, o MainActivity tenta de novo.
+        runCatching {
+            startForegroundService(Intent(this, KeepAliveService::class.java))
+        }
         if (BuildConfig.DEBUG) {
             Timber.plant(Timber.DebugTree())
         }

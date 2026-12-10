@@ -1,6 +1,8 @@
 package app.carlauncher.feature.media.data
 
 import android.content.Context
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.media.session.MediaController
 import android.media.session.PlaybackState
 import android.os.Handler
@@ -47,7 +49,8 @@ internal class AvrcpAudioWaker(
         FieldLog.log(
             context,
             TAG,
-            "state=${stateName(state?.state)} wakePending=$wakePending probeSent=$probeSent",
+            "state=${stateName(state?.state)} a2dp=${if (a2dpOn()) "on" else "off"} " +
+                "wakePending=$wakePending probeSent=$probeSent",
         )
         when (state?.state) {
             PlaybackState.STATE_PLAYING -> {
@@ -126,7 +129,11 @@ internal class AvrcpAudioWaker(
     ) {
         val command = if (play) "play()" else "pause()"
         Timber.d("AvrcpMedia: enviando %s de wake (%s)", command, reason)
-        FieldLog.log(context, TAG, "wake $command: $reason")
+        FieldLog.log(
+            context,
+            TAG,
+            "wake $command: $reason (a2dp=${if (a2dpOn()) "on" else "off"})",
+        )
         runCatching {
             if (play) {
                 controller.transportControls.play()
@@ -137,6 +144,16 @@ internal class AvrcpAudioWaker(
             Timber.w(it, "AvrcpMedia: wake falhou")
             FieldLog.log(context, TAG, "wake falhou: ${it.message}")
         }
+    }
+
+    /** A2DP sink ativo? Diagnostico da pausa fantasma (ADR 0010). */
+    private fun a2dpOn(): Boolean {
+        val audio =
+            context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+                ?: return false
+        return audio
+            .getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            .any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }
     }
 
     private fun stateName(state: Int?): String =

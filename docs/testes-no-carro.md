@@ -62,7 +62,12 @@
       música ao conectar Bluetooth" ligado em Configurações, a música
       deve retomar sozinha; ligado, observar se ela pausa sozinha
       1–2 s depois (bug em investigação — estados vão para
-      `field-debug.log`, tag `AvrcpMedia`)
+      `field-debug.log`, tag `AvrcpMedia`, agora com `a2dp=on/off`)
+- [ ] **Keep-alive (ADR 0010):** abrir outro app (ex.: gerenciador de
+      arquivos) e voltar ao launcher → NÃO deve haver novo blip de
+      áudio (processo preservado pelo `KeepAliveService`/FGS) e os
+      controles do volante devem continuar funcionando. Conferir se
+      aparece notificação discreta "Launcher ativo em segundo plano"
 - [ ] **BT — primeiro boot após muito tempo desligado:** replicar o
       caso do launcher padrão (ligar o carro após horas/dias desligado,
       conectar BT, dar play no celular). Verificar se título/artista

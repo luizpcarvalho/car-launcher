@@ -76,6 +76,16 @@ com `btAutoPlay` ligado a música simplesmente continua. Em campo,
 cada estado observado agora vai para o `field-debug.log`
 (`AvrcpMedia: state=...`) para diagnóstico.
 
+Quarta emenda (mesma data, 3ª rodada de campo): probe `play()`→`pause()`
+**validado** — blip de ~1,5 s e SWC funcionando sem interação. Restavam
+dois problemas: (a) pausa fantasma ~3 s após `play()` com `btAutoPlay`
+(externa — não emitida pelo launcher), e (b) o Android matava o processo
+em background, refazendo o probe a cada troca de app. Adicionado
+`KeepAliveService` (FGS `specialUse`, notificação IMPORTANCE_MIN) para
+manter o processo vivo, e log de `a2dp=on/off` (`AudioManager.getDevices`)
+em cada estado/comando para investigar a pausa fantasma — suspeita: a
+TS18 desiste do roteamento A2DP e envia `pause` AVRCP por timeout.
+
 O `MediaSessionSnapshot` ganhou `hasMetadata` e o
 `MediaSessionSelector` passou a exibir sessão PAUSADA com metadados
 mesmo sem histórico — o card mostra a faixa pausada e o play já

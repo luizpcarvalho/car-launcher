@@ -34,6 +34,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         StartupTimer.mark("activity_onCreate")
         enableEdgeToEdge()
+        // Retentativa do keep-alive caso o start no Application tenha
+        // sido bloqueado por restricao de background (API 31+).
+        runCatching {
+            startForegroundService(Intent(this, KeepAliveService::class.java))
+        }
         window.decorView.doOnPreDraw { StartupTimer.mark("first_frame") }
         setContent {
             val darkTheme by themeViewModel.darkTheme.collectAsStateWithLifecycle()

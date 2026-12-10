@@ -27,6 +27,10 @@
         android:maxSdkVersion="32"
         tools:replace="android:maxSdkVersion" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <!-- KeepAliveService: impede o Android de matar o launcher em
+         background (preserva a sessao AVRCP/SWC — ADR 0010). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <!-- Visibilidade de pacotes (Android 11+): permite listar apps lancaveis
          sem QUERY_ALL_PACKAGES (tarefa 2.2). -->
@@ -68,6 +72,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Keep-alive: processo em foreground para nao ser morto com
+             o launcher em background (SWC/AVRCP — ADR 0010). -->
+        <service
+            android:name=".KeepAliveService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="launcher_keep_alive" />
+        </service>
 
         <!-- Etapa 12 (12.1): restaura a tela inicial no boot do sistema. -->
         <receiver

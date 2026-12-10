@@ -9,4 +9,6 @@
     <string name="about_back">Voltar</string>
     <string name="about_version">Versão %1$s (build %2$d)</string>
     <string name="about_licenses_title">Atribuições e licenças</string>
+    <string name="keepalive_channel_name">Car Launcher</string>
+    <string name="keepalive_text">Launcher ativo em segundo plano</string>
 </resources>

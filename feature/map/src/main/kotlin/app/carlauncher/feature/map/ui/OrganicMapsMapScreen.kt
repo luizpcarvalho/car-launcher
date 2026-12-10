@@ -267,7 +267,10 @@ private fun OrganicMapsView(
         ) {
             // Turno-a-turno primeiro (perto do puck), barra de rota
             // embaixo; um quarto da largura ancorado a esquerda.
-            OrganicMapsNavStrip(widthFraction = NAV_STRIP_WIDTH_FRACTION)
+            OrganicMapsNavStrip(
+                widthFraction = NAV_STRIP_WIDTH_FRACTION,
+                wrapText = true,
+            )
             OrganicMapsRouteBar(modifier = Modifier.fillMaxWidth())
             OrganicMapsTappedPlaceBar(
                 place = tappedPlace.place,

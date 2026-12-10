@@ -146,12 +146,15 @@ object OmTurnSpeaker {
             val applied = getter.invoke(null)
             Config.TTS.setLanguage(NOTIFICATION_LOCALE)
             app.carlauncher.core.ui.debug.FieldLog.log(
-                context, "om-tts",
+                context,
+                "om-tts",
                 "locale anuncios=$applied (pedido $NOTIFICATION_LOCALE)",
             )
         }.onFailure {
             app.carlauncher.core.ui.debug.FieldLog.log(
-                context, "om-tts", "locale anuncios FALHOU: ${it.message}",
+                context,
+                "om-tts",
+                "locale anuncios FALHOU: ${it.message}",
             )
         }
     }
@@ -180,13 +183,17 @@ object OmTurnSpeaker {
             mutableState.value = State.READY
             Timber.i("TTS embarcado pronto (lang=%s, %d Hz)", tts?.lang(), tts?.sampleRate())
             app.carlauncher.core.ui.debug.FieldLog.log(
-                context, "om-tts", "engine READY lang=${tts?.lang()} sr=${tts?.sampleRate()}",
+                context,
+                "om-tts",
+                "engine READY lang=${tts?.lang()} sr=${tts?.sampleRate()}",
             )
         } catch (t: Throwable) {
             Timber.e(t, "TTS embarcado falhou ao inicializar")
             mutableState.value = State.UNAVAILABLE
             app.carlauncher.core.ui.debug.FieldLog.log(
-                context, "om-tts", "engine FALHOU: ${t.javaClass.simpleName}: ${t.message}",
+                context,
+                "om-tts",
+                "engine FALHOU: ${t.javaClass.simpleName}: ${t.message}",
             )
         }
         refreshVoiceFlag()
@@ -208,7 +215,8 @@ object OmTurnSpeaker {
                 Timber.d("OM TTS: %d anuncio(s) gerado(s)", notifications.size)
                 notifications.forEach { n ->
                     appContext?.let {
-                        app.carlauncher.core.ui.debug.FieldLog.log(it, "om-tts", "anuncio: $n")
+                        app.carlauncher.core.ui.debug.FieldLog
+                            .log(it, "om-tts", "anuncio: $n")
                     }
                     queue.trySend(n)
                 }
@@ -218,7 +226,9 @@ object OmTurnSpeaker {
                 // "chamado mas sem manobras".
                 appContext?.let {
                     app.carlauncher.core.ui.debug.FieldLog.log(
-                        it, "om-tts", "poll #$announceCalls: 0 anuncios",
+                        it,
+                        "om-tts",
+                        "poll #$announceCalls: 0 anuncios",
                     )
                 }
             }
@@ -226,7 +236,9 @@ object OmTurnSpeaker {
             Timber.w(it, "OM TTS: geracao de anuncio falhou")
             appContext?.let { ctx ->
                 app.carlauncher.core.ui.debug.FieldLog.log(
-                    ctx, "om-tts", "geracao FALHOU: ${it.javaClass.simpleName}: ${it.message}",
+                    ctx,
+                    "om-tts",
+                    "geracao FALHOU: ${it.javaClass.simpleName}: ${it.message}",
                 )
             }
         }
@@ -266,7 +278,9 @@ object OmTurnSpeaker {
                 Timber.d("OM TTS: anuncio descartado, voz desligada: %s", text)
                 appContext?.let {
                     app.carlauncher.core.ui.debug.FieldLog.log(
-                        it, "om-tts", "descartado (voz off): $text",
+                        it,
+                        "om-tts",
+                        "descartado (voz off): $text",
                     )
                 }
                 continue
@@ -276,7 +290,9 @@ object OmTurnSpeaker {
                     Timber.w(it, "TTS embarcado: fala falhou")
                     appContext?.let { ctx ->
                         app.carlauncher.core.ui.debug.FieldLog.log(
-                            ctx, "om-tts", "fala falhou '$text': ${it.message}",
+                            ctx,
+                            "om-tts",
+                            "fala falhou '$text': ${it.message}",
                         )
                     }
                 }
@@ -289,7 +305,9 @@ object OmTurnSpeaker {
             Timber.w("TTS embarcado: anuncio descartado, engine nao esta READY: %s", text)
             appContext?.let {
                 app.carlauncher.core.ui.debug.FieldLog.log(
-                    it, "om-tts", "descartado (engine null, state=$mutableState): $text",
+                    it,
+                    "om-tts",
+                    "descartado (engine null, state=$mutableState): $text",
                 )
             }
             return
@@ -365,7 +383,9 @@ object OmTurnSpeaker {
         if (phonemes == null) {
             appContext?.let {
                 app.carlauncher.core.ui.debug.FieldLog.log(
-                    it, "om-tts", "fonemas falharam para: $text",
+                    it,
+                    "om-tts",
+                    "fonemas falharam para: $text",
                 )
             }
             return null
@@ -382,7 +402,9 @@ object OmTurnSpeaker {
         )
         appContext?.let {
             app.carlauncher.core.ui.debug.FieldLog.log(
-                it, "om-tts", "sintetizado '${text.take(60)}' -> ${audio?.samples?.size ?: -1} samples",
+                it,
+                "om-tts",
+                "sintetizado '${text.take(60)}' -> ${audio?.samples?.size ?: -1} samples",
             )
         }
         return audio

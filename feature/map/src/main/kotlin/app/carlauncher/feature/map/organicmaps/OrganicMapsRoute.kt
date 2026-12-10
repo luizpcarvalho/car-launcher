@@ -186,7 +186,8 @@ object OrganicMapsRoute {
             if (navTicks % NAV_LOG_EVERY == 0) {
                 appContext?.let {
                     app.carlauncher.core.ui.debug.FieldLog.log(
-                        it, "om-nav",
+                        it,
+                        "om-nav",
                         "tick #$navTicks: navigating=${routing.isNavigating()} " +
                             "finished=${runCatching { Framework.nativeIsRouteFinished() }.getOrNull()}",
                     )
@@ -283,6 +284,13 @@ object OrganicMapsRoute {
      */
     fun selectDestination(place: Place) {
         val om = sdk ?: return
+        appContext?.let {
+            app.carlauncher.core.ui.debug.FieldLog.log(
+                it,
+                "om-route",
+                "selectDestination '${place.title}' navigating=${RoutingController.get().isNavigating()}",
+            )
+        }
         // Fecha o place page do lugar tocado/buscado: ele ficaria
         // "selecionado" no mapa durante todo o planejamento da rota.
         runCatching { Framework.nativeDeactivatePopup() }
@@ -315,6 +323,13 @@ object OrganicMapsRoute {
 
     /** Cancela planejamento ou navegacao e volta ao estado inicial. */
     fun clearRoute() {
+        appContext?.let {
+            app.carlauncher.core.ui.debug.FieldLog.log(
+                it,
+                "om-route",
+                "clearRoute navigating=${RoutingController.get().isNavigating()}",
+            )
+        }
         OmTurnSpeaker.stop()
         RoutingController.get().cancel()
         mutableDestination.value = null
@@ -428,7 +443,9 @@ object OrganicMapsRoute {
         RoutingController.NavigationStateListener { active ->
             appContext?.let {
                 app.carlauncher.core.ui.debug.FieldLog.log(
-                    it, "om-nav", "navigationListener active=$active",
+                    it,
+                    "om-nav",
+                    "navigationListener active=$active",
                 )
             }
             // Equivalente ao NavigationService.onStartCommand do app
@@ -447,7 +464,9 @@ object OrganicMapsRoute {
                         OrganicMapsRuntime.releaseLocation()
                         navLocationHeld = false
                     }
-                    OrganicMapsRuntime.get(ctx).locationHelper
+                    OrganicMapsRuntime
+                        .get(ctx)
+                        .locationHelper
                         .takeIf { it.isActive() }
                         ?.restartWithNewMode()
                 }

@@ -1,5 +1,6 @@
 package app.carlauncher.feature.map.organicmaps
 
+import android.content.Context
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -36,10 +37,12 @@ import app.carlauncher.core.data.prefs.PlaceFavoritesStore.favorites
 import app.carlauncher.core.data.prefs.PlaceFavoritesStore.remove
 import app.carlauncher.core.model.FavoritePlace
 import app.carlauncher.core.model.isSameSpot
+import app.carlauncher.core.ui.debug.FieldLog
 import app.carlauncher.feature.map.R
 import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.PlacePageActivationListener
 import app.organicmaps.sdk.bookmarks.data.MapObject
+import app.organicmaps.sdk.routing.RoutingController
 import app.organicmaps.sdk.widget.placepage.PlacePageData
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -57,6 +60,7 @@ import java.util.UUID
  */
 @Composable
 fun rememberOrganicMapsPlaceTap(): OrganicMapsPlaceTap {
+    val appContext = LocalContext.current.applicationContext
     var pending by remember { mutableStateOf<MapObject?>(null) }
     DisposableEffect(Unit) {
         val listener =
@@ -72,18 +76,32 @@ fun rememberOrganicMapsPlaceTap(): OrganicMapsPlaceTap {
         Framework.nativePlacePageActivationListener(listener)
         onDispose { Framework.nativeRemovePlacePageActivationListener(listener) }
     }
-    return OrganicMapsPlaceTap(place = pending) { pending = null }
+    return OrganicMapsPlaceTap(place = pending, appContext = appContext) { pending = null }
 }
 
 /** Lugar selecionado aguardando acao + dismiss do painel. */
 class OrganicMapsPlaceTap(
     val place: MapObject?,
+    private val appContext: Context,
     private val onDismiss: () -> Unit,
 ) {
     fun dismiss() {
-        // Fecha o place page nativo: sem isso o lugar tocado continua
-        // "selecionado" no mapa mesmo com a barra escondida.
-        runCatching { Framework.nativeDeactivatePopup() }
+        val navigating = RoutingController.get().isNavigating()
+        FieldLog.log(
+            appContext,
+            "om-place",
+            "dismiss place=${place?.title} navigating=$navigating",
+        )
+        if (navigating) {
+            // Durante a navegacao nao mexemos no place page nativo: o
+            // core OM desativa a selecao sozinho ao voltar para
+            // FollowAndRotate, e qualquer chamada extra aqui era
+            // suspeita de interromper a rota em andamento.
+        } else {
+            // Fecha o place page nativo: sem isso o lugar tocado
+            // continua "selecionado" no mapa com a barra escondida.
+            runCatching { Framework.nativeDeactivatePopup() }
+        }
         onDismiss()
     }
 }

@@ -15,6 +15,15 @@
 - ~19 arquivos scratch de investigação (manifests PMTiles/MBTiles,
   dumps `ui*.xml`, `tree.json`).
 
+### Corrigido
+- **Card de mídia BT/AVRCP (ADR 0010):** nova fonte `AvrcpMediaBrowser`
+  conecta ao `BluetoothMediaBrowserService` exportado do media center
+  (`com.android.bluetooth`) e obtém o `MediaSession.Token` da sessão
+  AVRCP via `MediaBrowser` — o card passa a mostrar metadados e
+  controlar play/pause/próxima sem abrir o player Bluetooth de
+  fábrica, inclusive logo após reboot da unidade. Removido o polling
+  de 1 s do `MediaRepository`; reconexão com retry de 10 s.
+
 ### Adicionado
 - **Fundo do card de hora por faixa do dia:** madrugada (00h–05h59),
   manhã (06h–11h59), tarde (12h–17h59) e noite (18h–23h59), cada uma

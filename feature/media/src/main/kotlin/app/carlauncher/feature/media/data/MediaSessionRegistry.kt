@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -29,6 +30,11 @@ import javax.inject.Singleton
  * `MediaController`, expondo [sessions] (lista atual) e [updates]
  * (qualquer mudanca de metadata/estado) para o [MediaRepository].
  *
+ * Alem das sessoes "normais", incorpora o controller da sessao AVRCP
+ * publicado pelo media center da head unit via [AvrcpMediaBrowser]
+ * (ADR 0010) — na TS18 a sessao BT nao aparece em getActiveSessions
+ * enquanto o player de fabrica nao abre.
+ *
  * Leituras binder (`getActiveSessions`, `Settings.Secure`, registro do
  * listener) rodam em `Dispatchers.IO` — sao chamadas de sistema_server
  * que nao podem bloquear a main no startup (Sprint 2.4). Os callbacks de
@@ -39,6 +45,7 @@ class MediaSessionRegistry
     @Inject
     constructor(
         @ApplicationContext private val context: Context,
+        private val avrcpBrowser: AvrcpMediaBrowser,
     ) {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -49,7 +56,11 @@ class MediaSessionRegistry
         private val mediaSessionManager: MediaSessionManager? =
             context.getSystemService(MediaSessionManager::class.java)
 
+        /** Controllers vindos de getActiveSessions (apps comuns). */
         private val controllers = linkedSetOf<MediaController>()
+
+        /** Controller da sessao AVRCP entregue pelo AvrcpMediaBrowser. */
+        private val browserControllers = linkedSetOf<MediaController>()
 
         private val _sessions = MutableStateFlow<List<MediaController>>(emptyList())
         val sessions: StateFlow<List<MediaController>> = _sessions.asStateFlow()
@@ -77,8 +88,40 @@ class MediaSessionRegistry
                 }
             }
 
-        /** Registra o listener de sessoes (uma vez) e dispara a primeira leitura. */
+        /**
+         * Callback exclusivo do controller AVRCP: ao contrario do callback
+         * comum, `onSessionDestroyed` aqui so pode vir da sessao BT —
+         * invalidamos o browser para obter um token fresco.
+         */
+        private val browserControllerCallback =
+            object : MediaController.Callback() {
+                override fun onMetadataChanged(metadata: MediaMetadata?) = notifyChanged()
+
+                override fun onPlaybackStateChanged(state: PlaybackState?) = notifyChanged()
+
+                override fun onSessionDestroyed() {
+                    scope.launch {
+                        avrcpBrowser.invalidate()
+                        refreshSessions()
+                    }
+                }
+            }
+
+        /** Registra o listener de sessoes (uma vez), conecta o AVRCP e dispara a primeira leitura. */
         fun start() {
+            avrcpBrowser.start()
+            scope.launch {
+                avrcpBrowser.controller.collect { controller ->
+                    if (controller != null) {
+                        if (browserControllers.add(controller)) {
+                            controller.registerCallback(browserControllerCallback)
+                        }
+                    } else {
+                        browserControllers.forEach { detachBrowser(it) }
+                    }
+                    emitSessions()
+                }
+            }
             scope.launch {
                 withContext(Dispatchers.IO) { ensureListener() }
                 refreshSessions()
@@ -126,7 +169,7 @@ class MediaSessionRegistry
             val hasAccess = withContext(Dispatchers.IO) { hasNotificationAccess() }
             if (msm == null || !hasAccess) {
                 controllers.forEach(::detach)
-                _sessions.value = emptyList()
+                emitSessions()
                 return
             }
             val active =
@@ -141,12 +184,31 @@ class MediaSessionRegistry
                     controller.registerCallback(controllerCallback)
                 }
             }
-            _sessions.value = active.toList()
+            emitSessions()
+        }
+
+        /**
+         * Mescla sessoes ativas e AVRCP numa lista so. Quando o media
+         * center do sistema expoe a sessao BT tambem via getActiveSessions
+         * (packageName `com.android.bluetooth`), o controller do browser
+         * tem precedencia — e o mesmo objeto logico e funciona sem
+         * depender do timing da publicacao.
+         */
+        private fun emitSessions() {
+            val browserPackages = browserControllers.mapTo(HashSet()) { it.packageName }
+            _sessions.value =
+                browserControllers.toList() +
+                controllers.filter { it.packageName !in browserPackages }
         }
 
         private fun detach(controller: MediaController) {
             runCatching { controller.unregisterCallback(controllerCallback) }
             controllers.remove(controller)
+        }
+
+        private fun detachBrowser(controller: MediaController) {
+            runCatching { controller.unregisterCallback(browserControllerCallback) }
+            browserControllers.remove(controller)
         }
 
         private fun notifyChanged() {

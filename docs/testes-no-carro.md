@@ -46,6 +46,13 @@
       **(TS18, 09/12: OK — sessão aparece sozinha em ~5s via polling
       ocioso do MediaRepository; antes só aparecia após abrir o
       player. Restam validar troca de faixa e primeiro boot frio.)**
+- [ ] **🧑 CRÍTICO (ADR 0010):** reboot da unidade com celular já
+      conectado via BT → dar play no celular **sem abrir o player BT**
+      → card deve mostrar artista/música e play/pause funcionar.
+      O launcher conecta ao `BluetoothMediaBrowserService` do media
+      center via `MediaBrowser`; em builds debug, verificar
+      `field-debug.log` por linhas `AvrcpMedia` (onConnected /
+      onConnectionFailed / reconnect)
 - [ ] **BT — primeiro boot após muito tempo desligado:** replicar o
       caso do launcher padrão (ligar o carro após horas/dias desligado,
       conectar BT, dar play no celular). Verificar se título/artista

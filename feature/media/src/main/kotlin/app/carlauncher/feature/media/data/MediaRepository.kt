@@ -18,7 +18,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -60,20 +59,6 @@ class MediaRepository
             }
             scope.launch {
                 registry.updates.collectLatest { rebuild(registry.sessions.value) }
-            }
-            scope.launch {
-                while (true) {
-                    delay(IDLE_REFRESH_MS)
-                    // Sessoes publicadas tardiamente (ex.: audio BT/A2DP,
-                    // em que o stack so expoe a sessao apos uma consulta)
-                    // nem sempre disparam OnActiveSessionsChanged —
-                    // reconsulta periodica cobre a descoberta enquanto
-                    // nao ha midia ativa. O intervalo curto e constante:
-                    // na TS18 a sessao BT so e publicada apos varias
-                    // consultas — backoff para 5 s recriou o bug original
-                    // (card so preenchia ao abrir o player).
-                    if (_uiState.value is MediaUiState.Empty) registry.refresh()
-                }
             }
         }
 
@@ -173,8 +158,6 @@ class MediaRepository
         fun listenerAdbCommand(): String =
             "adb shell cmd notification allow_listener ${registry.listenerComponent.flattenToString()}"
     }
-
-private const val IDLE_REFRESH_MS = 1_000L
 
 private fun PlaybackState?.toMediaPlayState(): MediaPlayState =
     when (this?.state) {

@@ -1,0 +1,50 @@
+# 0010 — Sessão AVRCP via MediaBrowser do media center
+
+- Data: 2026-12-10
+- Status: aceita
+
+## Contexto
+
+Na TS18, após reboot com o celular conectado via Bluetooth, o card de
+mídia não reproduzia nem exibia metadados — era preciso abrir o player
+Bluetooth de fábrica para a sessão aparecer. A causa: a sessão AVRCP só
+era publicada em `MediaSessionManager.getActiveSessions` depois que o
+player de fábrica criava/ativava a sessão.
+
+O polling de 1 s adicionado como paliativo (`MediaRepository`) não
+resolveu a causa raiz: a sessão simplesmente não existia para o
+`getActiveSessions`.
+
+Investigação via adb no modo engenharia da unidade mostrou que o media
+center do sistema (`com.android.bluetooth`) expõe um
+`MediaBrowserService` exportado e sem permissão:
+
+```
+com.android.bluetooth/.avrcpcontroller.BluetoothMediaBrowserService
+```
+
+## Decisão
+
+`AvrcpMediaBrowser` conecta via `android.media.browse.MediaBrowser` a
+esse componente, obtém o `MediaSession.Token` em `onConnected()` e
+instancia um `MediaController` diretamente — sem passar por
+`getActiveSessions` nem por notification access. O
+`MediaSessionRegistry` mescla esse controller com os das sessões
+normais (dedup por `packageName`, já que o mesmo pacote pode aparecer
+nos dois caminhos) e registra callbacks próprios; `onSessionDestroyed`
+chama `invalidate()` para reconectar e obter token fresco.
+
+O loop de polling de `MediaRepository` foi removido — as mudanças de
+metadata/estado chegam via `MediaController.Callback`.
+
+## Consequências
+
+- Card de mídia funciona para áudio BT/A2DP logo após o boot, sem
+  abrir o player de fábrica (a validar 🧑 na TS18).
+- Reconexão com retry de 10 s se o serviço cair ou a sessão for
+  destruída; custo é um bind IPC ocasional, não polling.
+- Se a ROM não tiver esse serviço (ou `onGetRoot` negar), o caminho
+  AVRCP simplesmente não produz controller — comportamento igual ao
+  anterior, sem crash.
+- `openSourceApp()` para `com.android.bluetooth` é no-op (o pacote não
+  tem launcher activity) — esperado.

@@ -36,7 +36,9 @@ import kotlin.math.roundToInt
  * Faixa de turno-a-turno da navegacao Organic Maps, compartilhada pelos
  * hosts. Mostra o icone de manobra nativo do SDK ([OmNavInfo.direction]),
  * a proxima rua, distancia ate a manobra, distancia/tempo restantes e
- * limite de velocidade. Vazia quando nao ha navegacao OM ativa.
+ * limite de velocidade na linha de cima; o toggle de voz e o botao
+ * "Encerrar" ficam empilhados na linha de baixo, a esquerda. Vazia
+ * quando nao ha navegacao OM ativa.
  */
 @Composable
 fun OrganicMapsNavStrip(modifier: Modifier = Modifier) {
@@ -51,59 +53,74 @@ fun OrganicMapsNavStrip(modifier: Modifier = Modifier) {
         color = omOverlayContainerColor(0.92f),
         shape = MaterialTheme.shapes.medium,
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 8.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
-        ) {
-            if (current != null) {
-                Icon(
-                    painter = painterResource(current.direction.turnRes),
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp),
-                    tint = omOverlayContentColor(),
-                )
-            }
-            Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
-                Text(
-                    text =
-                        current?.nextStreet?.ifEmpty { null }
-                            ?: stringResource(R.string.om_route_navigating),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = omOverlayContentColor(),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                current?.let {
+        Column(modifier = Modifier.padding(start = 8.dp, top = 4.dp, bottom = 4.dp, end = 8.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (current != null) {
+                    Icon(
+                        painter = painterResource(current.direction.turnRes),
+                        contentDescription = null,
+                        modifier = Modifier.size(32.dp),
+                        tint = omOverlayContentColor(),
+                    )
+                }
+                Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
                     Text(
-                        text = summaryText(it),
-                        style = MaterialTheme.typography.labelSmall,
+                        text =
+                            current?.nextStreet?.ifEmpty { null }
+                                ?: stringResource(R.string.om_route_navigating),
+                        style = MaterialTheme.typography.labelMedium,
                         color = omOverlayContentColor(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    current?.let {
+                        Text(
+                            text = summaryText(it),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = omOverlayContentColor(),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                current?.speedLimitKmh?.let { limit ->
+                    Text(
+                        text = stringResource(R.string.om_nav_speed_limit, limit),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = omOverlayContentColor(),
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                    )
                 }
             }
-            NavStripTrailing(speedLimitKmh = current?.speedLimitKmh)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                VoiceToggle()
+                TextButton(
+                    onClick = OrganicMapsRoute::clearRoute,
+                    colors =
+                        ButtonDefaults.textButtonColors(
+                            contentColor = omOverlayContentColor(),
+                        ),
+                ) {
+                    Text(stringResource(R.string.om_route_end))
+                }
+            }
         }
     }
 }
 
-/** Limite de velocidade + toggle de voz + encerrar navegacao. */
+/**
+ * Toque alterna a voz; pressionar e segurar fala um teste — util
+ * para validar a sintese embarcada sem dirigir ate uma manobra.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun NavStripTrailing(speedLimitKmh: Int?) {
+private fun VoiceToggle() {
     val voiceEnabled by OmTurnSpeaker.voiceEnabled.collectAsStateWithLifecycle()
     val voiceState by OmTurnSpeaker.state.collectAsStateWithLifecycle()
-    speedLimitKmh?.let { limit ->
-        Text(
-            text = stringResource(R.string.om_nav_speed_limit, limit),
-            style = MaterialTheme.typography.labelMedium,
-            color = omOverlayContentColor(),
-            modifier = Modifier.padding(horizontal = 8.dp),
-        )
-    }
-    // Toque alterna a voz; pressionar e segurar fala um teste — util
-    // para validar a sintese embarcada sem dirigir ate uma manobra.
     val context = LocalContext.current
     Box(
         modifier =
@@ -134,15 +151,6 @@ private fun NavStripTrailing(speedLimitKmh: Int?) {
                     omOverlayContentColor().copy(alpha = 0.38f)
                 },
         )
-    }
-    TextButton(
-        onClick = OrganicMapsRoute::clearRoute,
-        colors =
-            ButtonDefaults.textButtonColors(
-                contentColor = omOverlayContentColor(),
-            ),
-    ) {
-        Text(stringResource(R.string.om_route_end))
     }
 }
 

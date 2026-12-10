@@ -54,6 +54,11 @@
   ativado no init — o core OM escreve `logs/app.log` (rotativo) em
   `Android/data/app.carlauncher/files/logs/`, único canal que enxerga
   erros do engine nativo (o `CrashGuard` só vê exceções Java).
+- **Crash ao abrir apps da gaveta (TS18):** `app_usage` usava upsert
+  `ON CONFLICT ... DO UPDATE`, que exige SQLite >= 3.24 — o build da
+  unidade é mais antigo e lançava `SQLiteException` ~3 s após abrir,
+  derrubando o launcher. `recordLaunch` agora faz UPDATE e insere só
+  quando não há linha (ADR 0003).
 
 ### Adicionado
 - **Fundo do card de hora por faixa do dia:** madrugada (00h–05h59),

@@ -13,10 +13,12 @@ diferente por ROM (ver spike S5 da Etapa 0 para telas de permissão ausentes).
 
 ## Decisão
 
-O próprio launcher registra os lançamentos: `AppUsageDao.recordLaunch()` faz
-upsert em `app_usage` (contagem + timestamp) a cada abertura bem-sucedida de
-app. As ordenações `MOST_USED`/`RECENT` leem essa tabela via `AppListSorter`
-(em `core:common`, testável em JVM).
+O próprio launcher registra os lançamentos: `AppUsageDao.recordLaunch()`
+incrementa `app_usage` (contagem + timestamp) a cada abertura bem-sucedida
+de app. Como a TS18 roda SQLite antigo sem suporte a `ON CONFLICT ...
+DO UPDATE` (upsert exige SQLite >= 3.24), o DAO faz UPDATE e, se 0 linhas,
+INSERT. As ordenações `MOST_USED`/`RECENT` leem essa tabela via
+`AppListSorter` (em `core:common`, testável em JVM).
 
 ## Alternativas consideradas
 

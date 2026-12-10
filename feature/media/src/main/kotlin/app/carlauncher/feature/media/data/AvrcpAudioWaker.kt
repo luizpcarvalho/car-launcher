@@ -19,16 +19,16 @@ import timber.log.Timber
  * Regras:
  * - `STATE_PLAYING`: envia `play()` uma vez por ativacao da sessao
  *   ([wakePending], rearmado em STOPPED/NONE/ERROR ou [reset]).
- * - `STATE_PAUSED`: envia um probe unico — `pause()` por padrao
- *   (registra a sessao sem iniciar o audio) ou `play()` quando
- *   [btAutoPlay] esta ligado (retoma a musica sozinho).
+ * - `STATE_PAUSED`/`STATE_STOPPED`: envia um probe unico — `pause()`
+ *   por padrao (registra a sessao sem iniciar o audio) ou `play()`
+ *   quando [btAutoPlay] esta ligado (retoma a musica sozinho).
  */
 internal class AvrcpAudioWaker(
     private val context: Context,
     private val btAutoPlay: () -> Boolean,
 ) {
     private var wakePending = true
-    private var pausedProbeSent = false
+    private var probeSent = false
 
     /** Chamado a cada mudanca de PlaybackState do controller AVRCP. */
     fun onPlaybackState(
@@ -44,21 +44,36 @@ internal class AvrcpAudioWaker(
                 }
             }
             PlaybackState.STATE_PAUSED -> {
-                if (!pausedProbeSent) {
-                    pausedProbeSent = true
+                // Faixa carregada sem tocar: um comando de transporte
+                // registra a sessao na pilha BT — pause() por padrao;
+                // play() quando a preferencia btAutoPlay esta ligada.
+                if (!probeSent) {
+                    probeSent = true
                     send(
                         controller,
                         play = btAutoPlay(),
-                        reason = "STATE_PAUSED probe",
+                        reason = "probe (PAUSED)",
                     )
                 }
             }
-            PlaybackState.STATE_STOPPED,
+            PlaybackState.STATE_STOPPED -> {
+                // Sessao existe mas parada: mesmo probe do PAUSED e
+                // rearma o wake de play (nova ativacao adiante).
+                if (!probeSent) {
+                    probeSent = true
+                    send(
+                        controller,
+                        play = btAutoPlay(),
+                        reason = "probe (STOPPED)",
+                    )
+                }
+                wakePending = true
+            }
             PlaybackState.STATE_NONE,
             PlaybackState.STATE_ERROR,
             -> {
                 wakePending = true
-                pausedProbeSent = false
+                probeSent = false
             }
         }
     }
@@ -66,7 +81,7 @@ internal class AvrcpAudioWaker(
     /** Rearma os disparos: novo controller/conexao BT. */
     fun reset() {
         wakePending = true
-        pausedProbeSent = false
+        probeSent = false
     }
 
     private fun send(

@@ -103,7 +103,22 @@ class MediaSessionRegistry
          */
         private val browserControllerCallback =
             object : MediaController.Callback() {
-                override fun onMetadataChanged(metadata: MediaMetadata?) = notifyChanged()
+                override fun onMetadataChanged(metadata: MediaMetadata?) {
+                    // Metadados chegando = sessao "apareceu": o estado
+                    // corrente pode ja ser PAUSED/STOPPED sem que nenhuma
+                    // transicao tenha ocorrido — rele e alimenta o waker.
+                    val controller = browserControllers.firstOrNull()
+                    if (controller != null) {
+                        scope.launch {
+                            val state =
+                                withContext(Dispatchers.IO) {
+                                    controller.playbackState
+                                }
+                            audioWaker.onPlaybackState(controller, state)
+                        }
+                    }
+                    notifyChanged()
+                }
 
                 override fun onPlaybackStateChanged(state: PlaybackState?) {
                     audioWaker.onPlaybackState(browserControllers.firstOrNull(), state)

@@ -41,7 +41,7 @@ import timber.log.Timber
  *   mapa ([selectDestination]).
  */
 private const val NAV_INFO_POLL_MS = 1_000L
-private const val NAV_LOG_EVERY = 30
+private const val NAV_LOG_EVERY = 10
 
 // Coordenador unico do SDK: busca, rota e navegacao compartilham o
 // mesmo estado — dividir em objetos separados so espalharia o acoplamento.
@@ -163,6 +163,12 @@ object OrganicMapsRoute {
     }
 
     private var navTicks = 0
+
+    // Lease de localizacao da navegacao: garante GPS mesmo se todos os
+    // hosts de UI sairem da arvore no meio da rota (o core precisa de
+    // posicoes para gerar manobras e anuncios de voz).
+    @Volatile
+    private var navLocationHeld = false
 
     private suspend fun navInfoLoop() {
         while (true) {
@@ -411,6 +417,11 @@ object OrganicMapsRoute {
 
     private val navigationListener =
         RoutingController.NavigationStateListener { active ->
+            appContext?.let {
+                app.carlauncher.core.ui.debug.FieldLog.log(
+                    it, "om-nav", "navigationListener active=$active",
+                )
+            }
             // Equivalente ao NavigationService.onStartCommand do app
             // oficial: a navegacao exige posicoes a 100 ms (manobras,
             // ETA e anuncios de voz). Sem isso o helper ficava no
@@ -419,9 +430,16 @@ object OrganicMapsRoute {
             // na main e restartWithNewMode toca LocationManager.
             scope.launch {
                 runCatching {
-                    appContext
-                        ?.let { OrganicMapsRuntime.get(it).locationHelper }
-                        ?.takeIf { it.isActive() }
+                    val ctx = appContext ?: return@runCatching
+                    if (active && !navLocationHeld) {
+                        OrganicMapsRuntime.acquireLocation(ctx)
+                        navLocationHeld = true
+                    } else if (!active && navLocationHeld) {
+                        OrganicMapsRuntime.releaseLocation()
+                        navLocationHeld = false
+                    }
+                    OrganicMapsRuntime.get(ctx).locationHelper
+                        .takeIf { it.isActive() }
                         ?.restartWithNewMode()
                 }
             }

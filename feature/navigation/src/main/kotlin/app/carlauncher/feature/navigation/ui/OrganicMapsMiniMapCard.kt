@@ -1,6 +1,5 @@
 package app.carlauncher.feature.navigation.ui
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -33,7 +32,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.carlauncher.core.data.prefs.MapThemeStore.headingFollow
-import app.carlauncher.core.location.ui.hasLocationPermission
 import app.carlauncher.core.model.LatLon
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.map.organicmaps.LocalOmMapDark
@@ -148,9 +146,6 @@ private data class OrganicMapsMiniMapInputs(
     val onOpenFullscreen: () -> Unit,
 )
 
-// A checagem de permissao e feita em runtime via hasLocationPermission —
-// o lint nao rastreia o helper entre modulos.
-@SuppressLint("MissingPermission")
 @Composable
 private fun OrganicMapsMiniMapView(
     inputs: OrganicMapsMiniMapInputs,
@@ -160,7 +155,6 @@ private fun OrganicMapsMiniMapView(
     val position = inputs.position
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    val sdk = remember { OrganicMapsRuntime.get(context) }
     var unsupported by remember { mutableStateOf(false) }
     var centered by remember { mutableStateOf(false) }
 
@@ -194,16 +188,12 @@ private fun OrganicMapsMiniMapView(
         centered = true
     }
 
-    // Localizacao do vehicle: o helper e compartilhado com a tela cheia.
-    // start() pede updates ao provider; o modo Follow persistido faz o
-    // engine seguir o puck. Para ao sair da arvore.
-    LaunchedEffect(Unit) {
-        if (hasLocationPermission(context)) {
-            sdk.locationHelper.start()
-        }
-    }
+    // Localizacao do vehicle: lease com contagem no runtime — o
+    // dispose deste card nao pode derrubar o GPS da tela cheia ou da
+    // navegacao (ambas compartilham o mesmo LocationHelper).
     DisposableEffect(Unit) {
-        onDispose { sdk.locationHelper.stop() }
+        OrganicMapsRuntime.acquireLocation(context)
+        onDispose { OrganicMapsRuntime.releaseLocation() }
     }
 
     // Toque no mapa: o lugar fica na barra inferior com acoes de

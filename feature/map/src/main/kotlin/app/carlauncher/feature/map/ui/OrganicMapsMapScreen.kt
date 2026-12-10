@@ -1,6 +1,5 @@
 package app.carlauncher.feature.map.ui
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +19,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -35,7 +35,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.LifecycleOwner
 import app.carlauncher.core.data.perf.StartupTimer
 import app.carlauncher.core.data.prefs.MapThemeStore.headingFollow
-import app.carlauncher.core.location.ui.hasLocationPermission
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.map.R
 import app.carlauncher.feature.map.organicmaps.LocalOmMapDark
@@ -68,7 +67,6 @@ fun OrganicMapsMapScreen(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    val sdk = remember { OrganicMapsRuntime.get(context) }
     val ready by OrganicMapsRuntime.ready.collectAsState()
     val initError by OrganicMapsRuntime.error.collectAsState()
 
@@ -110,7 +108,6 @@ fun OrganicMapsMapScreen(
                 else -> {
                     OrganicMapsView(
                         lifecycleOwner = lifecycleOwner,
-                        sdk = sdk,
                         ui = ui,
                         mapDark = mapDark,
                     )
@@ -183,13 +180,9 @@ private fun BoxScope.MapCornerActions(onOpenRegions: () -> Unit) {
     }
 }
 
-// A checagem de permissao e feita em runtime via hasLocationPermission —
-// o lint nao rastreia o helper entre modulos.
-@SuppressLint("MissingPermission")
 @Composable
 private fun OrganicMapsView(
     lifecycleOwner: LifecycleOwner,
-    sdk: app.organicmaps.sdk.OrganicMaps,
     ui: OrganicMapsUiState,
     mapDark: Boolean,
 ) {
@@ -215,12 +208,12 @@ private fun OrganicMapsView(
         }
     }
 
-    // Localizacao: o mini-mapa do card pode ter parado o helper ao sair
-    // da arvore; aqui garantimos updates enquanto a tela cheia existe.
-    LaunchedEffect(Unit) {
-        if (hasLocationPermission(context)) {
-            sdk.locationHelper.start()
-        }
+    // Localizacao com lease no runtime: compartilhada com o card
+    // mini-mapa e a navegacao — sair desta tela nao derruba o GPS
+    // enquanto houver outro consumidor, e vice-versa.
+    DisposableEffect(Unit) {
+        OrganicMapsRuntime.acquireLocation(context)
+        onDispose { OrganicMapsRuntime.releaseLocation() }
     }
 
     // MapView com contrato de surface: so attacha quando o host atual e o

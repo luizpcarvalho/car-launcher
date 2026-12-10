@@ -8,6 +8,7 @@ import android.os.Environment
 import android.os.SystemClock
 import android.view.SurfaceHolder
 import android.view.ViewGroup
+import app.carlauncher.core.location.ui.hasLocationPermission
 import app.organicmaps.sdk.Map
 import app.organicmaps.sdk.MapController
 import app.organicmaps.sdk.MapRenderingListener
@@ -85,6 +86,41 @@ object OrganicMapsRuntime {
         if (requesters.remove(claimant)) {
             mutableSurfaceRequester.value = requesters.lastOrNull()
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Localizacao com contagem de referencias
+    //
+    // O LocationHelper e compartilhado entre o card mini-mapa da home, a
+    // tela cheia e a navegacao. Antes cada consumidor chamava start()/stop()
+    // direto: o dispose do card da home chamava stop() e matava o GPS da
+    // navegacao — o core OM ficava sem posicoes, navInfo congelava e os
+    // anuncios de voz nunca eram gerados (bug observado na TS18).
+    // ------------------------------------------------------------------
+
+    private var locationHolds = 0
+    private var locationAppContext: Context? = null
+
+    /** Retem o GPS enquanto houver consumidor. Idempotente por chamada. */
+    @Synchronized
+    fun acquireLocation(context: Context) {
+        locationAppContext = context.applicationContext
+        if (locationHolds++ > 0) return
+        val ctx = locationAppContext ?: return
+        if (!hasLocationPermission(ctx)) return
+        // Garante a instancia: consumidores podem adquirir o lease antes
+        // de qualquer chamada a get() (ex.: card mini-mapa na home).
+        runCatching { get(ctx).locationHelper.start() }
+            .onFailure { Timber.w(it, "OM location: start falhou") }
+    }
+
+    /** Libera uma retencao; so para o GPS quando a ultima e liberada. */
+    @Synchronized
+    fun releaseLocation() {
+        if (locationHolds <= 0) return
+        if (--locationHolds > 0) return
+        runCatching { sdk?.locationHelper?.stop() }
+            .onFailure { Timber.w(it, "OM location: stop falhou") }
     }
 
     /** Chamado pelo callback de holder quando a surface e criada. */

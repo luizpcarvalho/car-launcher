@@ -26,14 +26,22 @@ object FieldLog {
     @Volatile
     private var headerWritten = false
 
+    // Cache do File: getExternalFilesDir faz stat em disco e o logger
+    // roda na main thread (StrictMode no debug).
+    @Volatile
+    private var logFile: File? = null
+
     fun log(context: Context, tag: String, message: String) {
         if (!enabled) return
         synchronized(lock) {
             runCatching {
                 // External files dir: acessivel por file manager/USB na
                 // head unit (filesDir interno exige adb/root).
-                val dir = context.getExternalFilesDir(null) ?: context.filesDir ?: return
-                val file = File(dir, FILE_NAME)
+                val file =
+                    logFile ?: File(
+                        context.getExternalFilesDir(null) ?: context.filesDir ?: return,
+                        FILE_NAME,
+                    ).also { logFile = it }
                 if (file.length() > MAX_BYTES) {
                     file.writeText("")
                     headerWritten = false

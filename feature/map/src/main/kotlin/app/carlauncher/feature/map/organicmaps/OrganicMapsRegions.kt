@@ -2,7 +2,6 @@ package app.carlauncher.feature.map.organicmaps
 
 import android.annotation.SuppressLint
 import android.content.Context
-import app.carlauncher.core.location.ui.hasLocationPermission
 import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.downloader.CountryItem
 import app.organicmaps.sdk.downloader.MapManager
@@ -100,12 +99,10 @@ object OrganicMapsRegions {
         attached = true
         appContext = context.applicationContext
         // LocationHelper ativo para a secao "Perto de voce" e para a
-        // ordenacao por proximidade do catalogo.
-        runCatching {
-            if (hasLocationPermission(context)) {
-                OrganicMapsRuntime.get(context).locationHelper.start()
-            }
-        }
+        // ordenacao por proximidade do catalogo. Lease permanente (o
+        // manager vive pelo processo); a contagem evita que o dispose
+        // de cards/telas derrube este GPS.
+        runCatching { OrganicMapsRuntime.acquireLocation(context) }
         MapManager.nativeSubscribe(storageCallback)
         scope.launch { refresh() }
         // A versao so existe depois do engine subir; quando chegar,

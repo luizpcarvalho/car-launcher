@@ -39,12 +39,15 @@ import kotlin.math.roundToInt
  * limite de velocidade na linha de cima; o toggle de voz e o botao
  * "Encerrar" ficam empilhados na linha de baixo, a esquerda. Vazia
  * quando nao ha navegacao OM ativa. [widthFraction] limita a largura
- * em relacao ao host (ex.: 0.25f = um quarto do mapa na tela cheia).
+ * em relacao ao host (ex.: 0.25f = um quarto do mapa na tela cheia);
+ * [wrapText] deixa o texto da manobra quebrar em varias linhas em vez
+ * de reticencias — util no mini-mapa, onde a faixa e bem estreita.
  */
 @Composable
 fun OrganicMapsNavStrip(
     modifier: Modifier = Modifier,
     widthFraction: Float = 1f,
+    wrapText: Boolean = false,
 ) {
     val info by OrganicMapsRoute.navInfo.collectAsStateWithLifecycle()
     val routeState by OrganicMapsRoute.routeState.collectAsStateWithLifecycle()
@@ -69,6 +72,7 @@ fun OrganicMapsNavStrip(
                         tint = omOverlayContentColor(),
                     )
                 }
+                val textMaxLines = if (wrapText) Int.MAX_VALUE else 1
                 Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
                     Text(
                         text =
@@ -76,7 +80,7 @@ fun OrganicMapsNavStrip(
                                 ?: stringResource(R.string.om_route_navigating),
                         style = MaterialTheme.typography.labelMedium,
                         color = omOverlayContentColor(),
-                        maxLines = 1,
+                        maxLines = textMaxLines,
                         overflow = TextOverflow.Ellipsis,
                     )
                     current?.let {
@@ -84,7 +88,7 @@ fun OrganicMapsNavStrip(
                             text = summaryText(it),
                             style = MaterialTheme.typography.labelSmall,
                             color = omOverlayContentColor(),
-                            maxLines = 1,
+                            maxLines = textMaxLines,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }

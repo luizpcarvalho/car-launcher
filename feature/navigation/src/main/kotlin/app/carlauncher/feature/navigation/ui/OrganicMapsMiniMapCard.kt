@@ -235,6 +235,9 @@ private fun OrganicMapsMiniMapView(
                 OrganicMapsNavStrip(
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     widthFraction = NAV_STRIP_WIDTH_FRACTION,
+                    // Faixa estreita: nome da rua quebra linha em vez
+                    // de ser cortado com reticencias.
+                    wrapText = true,
                 )
                 OrganicMapsRouteBar(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
                 OrganicMapsTappedPlaceBar(

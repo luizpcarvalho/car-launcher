@@ -57,9 +57,12 @@
 - [ ] **BT pausado (ADR 0010):** com música pausada no celular,
       conectar o BT → card deve mostrar a faixa pausada (se a ROM
       publicar metadados em PAUSED) e os controles do volante devem
-      funcionar sem tocar no card. Com "Retomar música ao conectar
-      Bluetooth" ligado em Configurações, a música deve retomar
-      sozinha; desligado, o som só sai no primeiro play
+      funcionar sem tocar no card — o probe `play()`→`pause()` (~1,2 s)
+      pode gerar um blip curto de áudio proposital. Com "Retomar
+      música ao conectar Bluetooth" ligado em Configurações, a música
+      deve retomar sozinha; ligado, observar se ela pausa sozinha
+      1–2 s depois (bug em investigação — estados vão para
+      `field-debug.log`, tag `AvrcpMedia`)
 - [ ] **BT — primeiro boot após muito tempo desligado:** replicar o
       caso do launcher padrão (ligar o carro após horas/dias desligado,
       conectar BT, dar play no celular). Verificar se título/artista

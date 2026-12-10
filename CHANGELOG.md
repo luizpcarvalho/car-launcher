@@ -32,11 +32,14 @@
 - **Sessão AVRCP pausada visível e "wake" proativo:** faixa pausada
   com metadados passa a aparecer no card sem precisar ter tocado
   (`MediaSessionSnapshot.hasMetadata` + nova regra no
-  `MediaSessionSelector`, testada). Sessão `PAUSED` recebe um probe
-  de transporte único — `pause()` por padrão (registra a sessão sem
-  som, deixando o SWC pronto) ou `play()` quando a nova preferência
-  "Retomar música ao conectar Bluetooth" está ligada (incluída no
-  backup de configurações).
+  `MediaSessionSelector`, testada). Sessão `PAUSED`/`STOPPED` recebe
+  um probe de transporte único — `play()` sempre (único comando que
+  vincula o SWC na TS18); com "Retomar música ao conectar Bluetooth"
+  desligada um `pause()` é enviado ~1,2 s depois, e ligada a música
+  retoma sozinha. O probe também é alimentado por `onMetadataChanged`
+  (cobre sessão já pausada antes do attach) e cada estado observado
+  vai para o `field-debug.log` para diagnóstico da pausa externa
+  observada em campo.
 
 ### Adicionado
 - **Fundo do card de hora por faixa do dia:** madrugada (00h–05h59),

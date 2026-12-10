@@ -65,13 +65,18 @@ BT da TS18 funciona como o "despertar" que requisita AudioFocus e
 ativa a saída MCU — mesmo efeito observado ao tocar play/pause no
 card.
 
-Segunda emenda (mesma data): sessão `STATE_PAUSED` (faixa carregada,
-sem tocar) recebe um **probe único** — `pause()` por padrão, que
-registra a sessão sem iniciar o áudio, permitindo que os controles do
-volante já funcionem. A preferência `btAutoPlay`
-(Configurações → "Retomar música ao conectar Bluetooth",
-`MediaPreferences`, incluída no backup) troca o probe para `play()`,
-retomando a música sozinha. O `MediaSessionSnapshot` ganhou
-`hasMetadata` e o `MediaSessionSelector` passou a exibir sessão
-PAUSADA com metadados mesmo sem histórico — o card mostra a faixa
-pausada e o play já funciona.
+Terceira emenda (mesma data, 2ª rodada de campo): `pause()` como probe
+não vinculou o SWC — só `play()` tem esse efeito, provavelmente porque
+a TS18 só registra o AVRCP target quando há fluxo real de áudio
+(A2DP). O probe de `PAUSED`/`STOPPED` passa a ser `play()` sempre;
+com `btAutoPlay` desligado um `pause()` é enviado ~1,2 s depois
+("blip" de áudio que vincula o SWC sem deixar a música tocando), e
+com `btAutoPlay` ligado a música simplesmente continua. Em campo,
+`btAutoPlay` também revelou uma pausa externa 1–2 s após o início —
+cada estado observado agora vai para o `field-debug.log`
+(`AvrcpMedia: state=...`) para diagnóstico.
+
+O `MediaSessionSnapshot` ganhou `hasMetadata` e o
+`MediaSessionSelector` passou a exibir sessão PAUSADA com metadados
+mesmo sem histórico — o card mostra a faixa pausada e o play já
+funciona.

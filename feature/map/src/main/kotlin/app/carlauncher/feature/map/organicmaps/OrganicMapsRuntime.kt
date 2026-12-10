@@ -294,10 +294,10 @@ object OrganicMapsRuntime {
      * estados do botao "my position" do OM ate o modo desejado.
      */
     fun recenterOnVehicle() {
-        runCatching {
-            if (!Map.isEngineCreated()) return
-            switchModeTo(LocationState.FOLLOW_AND_ROTATE)
-        }.onFailure { Timber.w(it, "OM recenter falhou") }
+        desiredMode = LocationState.FOLLOW_AND_ROTATE
+        modeSteps = 0
+        modeTargetLogged = false
+        requestModeStep()
     }
 
     /**
@@ -315,6 +315,14 @@ object OrganicMapsRuntime {
      */
     fun syncHeadingFollow(enabled: Boolean) {
         desiredHeadingFollow = enabled
+        desiredMode =
+            if (enabled) {
+                LocationState.FOLLOW_AND_ROTATE
+            } else {
+                LocationState.FOLLOW
+            }
+        modeSteps = 0
+        modeTargetLogged = false
         if (headingFollowJob?.isActive == true) return
         headingFollowJob =
             scope.launch {
@@ -327,33 +335,69 @@ object OrganicMapsRuntime {
                     Timber.w("OM heading follow: engine nao criado a tempo")
                     return@launch
                 }
-                runCatching {
-                    switchModeTo(
-                        if (target) {
-                            LocationState.FOLLOW_AND_ROTATE
-                        } else {
-                            LocationState.FOLLOW
-                        },
-                    )
-                }.onFailure { Timber.w(it, "OM heading follow falhou") }
+                requestModeStep()
             }
     }
 
-    /** Avanca o ciclo de modos ate [target] (guarda contra ciclos longos). */
-    private fun switchModeTo(target: Int) {
+    // ------------------------------------------------------------------
+    // Maquina de modos orientada a eventos
+    //
+    // nativeSwitchToNextMode aplica o modo de forma ASSINCRONA: getMode()
+    // nao reflete a troca imediatamente. O approach anterior (loop
+    // sincronico ate getMode()==alvo) disparava 6 avancos as cegas por
+    // chamada e, combinado com a correcao do listener, oscilava
+    // FOLLOW <-> FOLLOW_AND_ROTATE sem parar — main thread inundada e
+    // mapa congelado. Aqui cada avanco e um unico passo, guiado pelos
+    // eventos do ModeChangeListener, com debounce e orcamento de passos.
+    // ------------------------------------------------------------------
+
+    @Volatile
+    private var desiredMode: Int? = null
+
+    @Volatile
+    private var modeSteps = 0
+
+    @Volatile
+    private var modeTargetLogged = false
+
+    private var modeStepJob: Job? = null
+
+    private fun requestModeStep() {
+        if (modeStepJob?.isActive == true) return
+        modeStepJob =
+            scope.launch {
+                delay(MODE_STEP_DEBOUNCE_MS)
+                advanceModeIfNeeded()
+            }
+    }
+
+    private fun advanceModeIfNeeded() {
+        val target = desiredMode ?: return
+        if (!Map.isEngineCreated()) return
         ensureModeListener()
-        val from = LocationState.getMode()
-        var guard = 0
-        while (LocationState.getMode() != target && guard++ < 6) {
-            LocationState.nativeSwitchToNextMode()
+        val current = runCatching { LocationState.getMode() }.getOrNull() ?: return
+        if (current == target) {
+            if (modeSteps > 0 && !modeTargetLogged) {
+                modeTargetLogged = true
+                Timber.d(
+                    "OM location mode: alvo %s alcancado em %d passo(s)",
+                    LocationState.nameOf(target),
+                    modeSteps,
+                )
+            }
+            return
         }
-        val reached = LocationState.getMode()
-        Timber.d(
-            "OM location mode: %s -> %s (alvo %s)",
-            LocationState.nameOf(from),
-            LocationState.nameOf(reached),
-            LocationState.nameOf(target),
-        )
+        if (++modeSteps > MAX_MODE_STEPS) {
+            Timber.w(
+                "OM location mode: alvo %s inalcancavel apos %d passos; desistindo",
+                LocationState.nameOf(target),
+                modeSteps,
+            )
+            desiredMode = null
+            return
+        }
+        runCatching { LocationState.nativeSwitchToNextMode() }
+            .onFailure { Timber.w(it, "OM location mode switch falhou") }
     }
 
     /**
@@ -390,11 +434,10 @@ object OrganicMapsRuntime {
                                 ?.restartWithNewMode()
                         }
                     }
-                    if (desiredHeadingFollow == true && newMode == LocationState.FOLLOW) {
-                        scope.launch {
-                            runCatching { switchModeTo(LocationState.FOLLOW_AND_ROTATE) }
-                        }
-                    }
+                    // Qualquer evento de modo pode ser um passo a mais em
+                    // direcao ao alvo (ou um desvio que exige correcao).
+                    // requestModeStep tem debounce e auto-guarda.
+                    requestModeStep()
                 },
             )
         }.onFailure {
@@ -471,4 +514,6 @@ private const val STORAGE_WAIT_TIMEOUT_MS = 90_000L
 private const val STORAGE_POLL_MS = 500L
 private const val ENGINE_WAIT_TRIES = 240
 private const val ENGINE_WAIT_MS = 500L
+private const val MODE_STEP_DEBOUNCE_MS = 80L
+private const val MAX_MODE_STEPS = 10
 private const val STORAGE_SETTLE_MS = 500L

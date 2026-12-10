@@ -50,6 +50,10 @@
   tocando não consumia `probeSent`) e a música retomava — corrigido com
   a flag `seenPlaying`. Crashes agora também vão para o
   `field-debug.log` (tag `Crash`, escrita síncrona).
+- **Log nativo do Organic Maps em campo:** `LogsManager` do SDK
+  ativado no init — o core OM escreve `logs/app.log` (rotativo) em
+  `Android/data/app.carlauncher/files/logs/`, único canal que enxerga
+  erros do engine nativo (o `CrashGuard` só vê exceções Java).
 
 ### Adicionado
 - **Fundo do card de hora por faixa do dia:** madrugada (00h–05h59),

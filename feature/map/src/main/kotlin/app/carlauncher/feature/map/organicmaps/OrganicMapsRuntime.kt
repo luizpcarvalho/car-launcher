@@ -9,6 +9,7 @@ import android.os.SystemClock
 import android.view.SurfaceHolder
 import android.view.ViewGroup
 import app.carlauncher.core.location.ui.hasLocationPermission
+import app.carlauncher.core.ui.debug.FieldLog
 import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.Map
 import app.organicmaps.sdk.MapController
@@ -16,6 +17,7 @@ import app.organicmaps.sdk.MapRenderingListener
 import app.organicmaps.sdk.MapView
 import app.organicmaps.sdk.OrganicMaps
 import app.organicmaps.sdk.location.LocationState
+import app.organicmaps.sdk.util.log.LogsManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -596,6 +598,22 @@ object OrganicMapsRuntime {
                 // chamadas na thread que carregou a lib — precisa ser a
                 // main, onde ficam todas as chamadas do OrganicMapsRegions.
                 val om = get(context)
+                // Log em arquivo do core OM nativo (logs/app.log,
+                // rotativo em externalFilesDir/logs): unico canal que
+                // enxerga erros do engine nativo — CrashGuard so ve
+                // excecoes Java. Necessario p/ diagnosticar crash do
+                // OM em campo (ADR 0009).
+                runCatching { LogsManager.INSTANCE.setFileLoggingEnabled(true) }
+                    .onSuccess { enabled ->
+                        if (enabled) {
+                            FieldLog.log(
+                                context,
+                                "OmLog",
+                                "file logging ON: " +
+                                    "${context.getExternalFilesDir(null)}/logs",
+                            )
+                        }
+                    }.onFailure { Timber.w(it, "OM file logging falhou") }
                 try {
                     // initNativeFramework registra LifecycleObserver — exige
                     // main thread. A espera de storage acima roda em

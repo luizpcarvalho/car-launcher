@@ -63,6 +63,10 @@
       deve retomar sozinha; ligado, observar se ela pausa sozinha
       1–2 s depois (bug em investigação — estados vão para
       `field-debug.log`, tag `AvrcpMedia`, agora com `a2dp=on/off`)
+- [ ] **Crash ao abrir app da gaveta:** reproduzir abrindo apps pela
+      gaveta → se o launcher "cair", verificar `field-debug.log` (tag
+      `Crash` para exceções Java) e `files/logs/app.log` (log nativo
+      do OM, rotativo) em `Android/data/app.carlauncher/files/`
 - [ ] **Keep-alive (ADR 0010):** abrir outro app (ex.: gerenciador de
       arquivos) e voltar ao launcher → NÃO deve haver novo blip de
       áudio (processo preservado pelo `KeepAliveService`/FGS) e os

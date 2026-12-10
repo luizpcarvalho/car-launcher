@@ -258,7 +258,9 @@ private fun OrganicMapsView(
         ) {
             OrganicMapsSearchBar(modifier = Modifier.fillMaxWidth())
             OrganicMapsRouteBar(modifier = Modifier.fillMaxWidth())
-            OrganicMapsNavStrip(modifier = Modifier.fillMaxWidth())
+            // Um quarto da largura, ancorado a esquerda — nao cobre o
+            // puck no centro-baixo do mapa.
+            OrganicMapsNavStrip(widthFraction = NAV_STRIP_WIDTH_FRACTION)
             OrganicMapsTappedPlaceBar(
                 place = tappedPlace.place,
                 onDismiss = tappedPlace::dismiss,
@@ -322,6 +324,7 @@ private fun ArrivedOverlay() {
 }
 
 private val NAV_PUCK_GAP_DP = 8.dp
+private const val NAV_STRIP_WIDTH_FRACTION = 0.25f
 
 /** Estado mutavel da tela; callbacks nativos escrevem direto nele. */
 private class OrganicMapsUiState {

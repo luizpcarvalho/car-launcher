@@ -38,10 +38,14 @@ import kotlin.math.roundToInt
  * a proxima rua, distancia ate a manobra, distancia/tempo restantes e
  * limite de velocidade na linha de cima; o toggle de voz e o botao
  * "Encerrar" ficam empilhados na linha de baixo, a esquerda. Vazia
- * quando nao ha navegacao OM ativa.
+ * quando nao ha navegacao OM ativa. [widthFraction] limita a largura
+ * em relacao ao host (ex.: 0.25f = um quarto do mapa na tela cheia).
  */
 @Composable
-fun OrganicMapsNavStrip(modifier: Modifier = Modifier) {
+fun OrganicMapsNavStrip(
+    modifier: Modifier = Modifier,
+    widthFraction: Float = 1f,
+) {
     val info by OrganicMapsRoute.navInfo.collectAsStateWithLifecycle()
     val routeState by OrganicMapsRoute.routeState.collectAsStateWithLifecycle()
     val current = info
@@ -49,7 +53,7 @@ fun OrganicMapsNavStrip(modifier: Modifier = Modifier) {
     if (current == null && routeState !is OrganicMapsRoute.RouteState.Navigating) return
 
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(widthFraction),
         color = omOverlayContainerColor(0.92f),
         shape = MaterialTheme.shapes.medium,
     ) {

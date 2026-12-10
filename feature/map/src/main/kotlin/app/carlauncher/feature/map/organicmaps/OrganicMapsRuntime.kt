@@ -599,7 +599,16 @@ object OrganicMapsRuntime {
                         // sem isso o engine abre no zoom maximo (mundo
                         // inteiro) ate o primeiro fix de GPS e o FOLLOW
                         // centralizar o puck — o "zoom" visivel no boot.
-                        scope.launch { seedViewportFromSavedLocation(om) }
+                        scope.launch {
+                            seedViewportFromSavedLocation(om)
+                            // Desliga o destaque azul das regioes com
+                            // mapa baixado — decorativo e visualmente
+                            // barulhento em zoom mundial.
+                            runCatching { Framework.nativeSetShowDownloadedRegions(false) }
+                                .onFailure {
+                                    Timber.w(it, "OM hide downloaded regions falhou")
+                                }
+                        }
                     }
                 } catch (e: IOException) {
                     Timber.e(e, "OrganicMaps init falhou")

@@ -253,7 +253,22 @@ object OrganicMapsRuntime {
         (activity as? androidx.lifecycle.LifecycleOwner)?.lifecycle?.addObserver(controller)
         sharedView = view
         sharedController = controller
+        if (navPuckOffsetPx > 0) controller.updateMyPositionRoutingOffset(navPuckOffsetPx)
         return view
+    }
+
+    // Offset do puck durante a navegacao: os paineis inferiores da
+    // tela cheia (nav strip, busca, lugar tocado) cobrem o centro-baixo
+    // do mapa, onde o engine desenha a seta. O SDK expoe
+    // updateMyPositionRoutingOffset para subir o puck acima deles.
+    @Volatile
+    private var navPuckOffsetPx = 0
+
+    /** Desloca o puck de navegacao (px a partir da borda inferior). */
+    @Synchronized
+    fun setNavPuckBottomOffset(px: Int) {
+        navPuckOffsetPx = px
+        sharedController?.updateMyPositionRoutingOffset(px)
     }
 
     private fun Context.findActivity(): Activity? {

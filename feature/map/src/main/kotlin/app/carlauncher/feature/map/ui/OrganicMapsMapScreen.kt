@@ -28,7 +28,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -74,6 +76,12 @@ fun OrganicMapsMapScreen(
         StartupTimer.mark("map_open")
         OrganicMapsRuntime.initialize(context)
         OrganicMapsRoute.attach(context)
+    }
+
+    // O offset do puck e global ao engine: ao sair da tela cheia o
+    // mini-mapa do dashboard nao tem painel inferior para compensar.
+    DisposableEffect(Unit) {
+        onDispose { OrganicMapsRuntime.setNavPuckBottomOffset(0) }
     }
 
     val ui = remember { OrganicMapsUiState() }
@@ -187,6 +195,7 @@ private fun OrganicMapsView(
     mapDark: Boolean,
 ) {
     val context = LocalContext.current
+    val density = LocalDensity.current
 
     // Rotacao conforme o rumo (Config -> Girar mapa com a direcao):
     // aplicado ao entrar na tela; um pan do usuario sobrepoe ate a
@@ -236,7 +245,14 @@ private fun OrganicMapsView(
             modifier =
                 Modifier
                     .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
+                    .onSizeChanged { size ->
+                        // O puck de navegacao e desenhado pelo engine no
+                        // centro-baixo do mapa — esta coluna o cobriria.
+                        // O offset oficial do SDK sobe a seta acima do
+                        // painel mais alto (nav strip, busca, lugar).
+                        val gap = with(density) { NAV_PUCK_GAP_DP.roundToPx() }
+                        OrganicMapsRuntime.setNavPuckBottomOffset(size.height + gap)
+                    }.fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -304,6 +320,8 @@ private fun ArrivedOverlay() {
         }
     }
 }
+
+private val NAV_PUCK_GAP_DP = 8.dp
 
 /** Estado mutavel da tela; callbacks nativos escrevem direto nele. */
 private class OrganicMapsUiState {

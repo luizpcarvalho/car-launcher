@@ -56,6 +56,9 @@ import app.organicmaps.sdk.MapStyle
 /** Zoom inicial do mini-mapa Organic Maps (nivel de quadra). */
 private const val OM_MINI_ZOOM = 15
 
+/** Nav strip ocupa um quarto da largura do card, ancorada a esquerda. */
+private const val NAV_STRIP_WIDTH_FRACTION = 0.25f
+
 /** Posicao e rumo exibidos pelo mini-mapa. */
 data class MiniMapTarget(
     val position: LatLon?,
@@ -228,7 +231,11 @@ private fun OrganicMapsMiniMapView(
             MiniMapCornerButtons(onOpenFullscreen = inputs.onOpenFullscreen)
             Column(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
                 // Turno-a-turno do OM (quando ha navegacao OM ativa); some sozinho.
-                OrganicMapsNavStrip(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                // Um quarto da largura, ancorado a esquerda — nao cobre o puck.
+                OrganicMapsNavStrip(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    widthFraction = NAV_STRIP_WIDTH_FRACTION,
+                )
                 OrganicMapsRouteBar(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
                 OrganicMapsTappedPlaceBar(
                     place = tappedPlace.place,

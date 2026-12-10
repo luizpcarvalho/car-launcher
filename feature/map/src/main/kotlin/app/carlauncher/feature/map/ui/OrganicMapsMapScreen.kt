@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -122,23 +123,31 @@ fun OrganicMapsMapScreen(
                 }
             }
 
-            // Voltar em cima; favoritos logo abaixo, mesmo comportamento
-            // do mini-mapa da home.
+            // Voltar + busca na mesma linha; favoritos logo abaixo,
+            // mesmo comportamento do mini-mapa da home.
             Column(
                 modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
             ) {
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = omOverlayContainerColor(0.85f),
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
-                    CarIconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.om_map_back),
-                            modifier = Modifier.size(24.dp),
-                            tint = omOverlayContentColor(),
-                        )
+                    Surface(
+                        shape = MaterialTheme.shapes.small,
+                        color = omOverlayContainerColor(0.85f),
+                    ) {
+                        CarIconButton(onClick = onBack) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.om_map_back),
+                                modifier = Modifier.size(24.dp),
+                                tint = omOverlayContentColor(),
+                            )
+                        }
                     }
+                    OrganicMapsSearchBar(
+                        modifier = Modifier.padding(start = 8.dp).weight(1f),
+                    )
                 }
                 OrganicMapsFavoritesMenu(
                     modifier = Modifier.padding(top = 8.dp).fillMaxWidth(),
@@ -256,11 +265,10 @@ private fun OrganicMapsView(
                     .padding(horizontal = 12.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OrganicMapsSearchBar(modifier = Modifier.fillMaxWidth())
-            OrganicMapsRouteBar(modifier = Modifier.fillMaxWidth())
-            // Um quarto da largura, ancorado a esquerda — nao cobre o
-            // puck no centro-baixo do mapa.
+            // Turno-a-turno primeiro (perto do puck), barra de rota
+            // embaixo; um quarto da largura ancorado a esquerda.
             OrganicMapsNavStrip(widthFraction = NAV_STRIP_WIDTH_FRACTION)
+            OrganicMapsRouteBar(modifier = Modifier.fillMaxWidth())
             OrganicMapsTappedPlaceBar(
                 place = tappedPlace.place,
                 onDismiss = tappedPlace::dismiss,

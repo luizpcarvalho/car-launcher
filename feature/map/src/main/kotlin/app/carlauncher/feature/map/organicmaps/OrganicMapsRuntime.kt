@@ -9,6 +9,7 @@ import android.os.SystemClock
 import android.view.SurfaceHolder
 import android.view.ViewGroup
 import app.carlauncher.core.location.ui.hasLocationPermission
+import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.Map
 import app.organicmaps.sdk.MapController
 import app.organicmaps.sdk.MapRenderingListener
@@ -592,13 +593,32 @@ object OrganicMapsRuntime {
                     // main thread. A espera de storage acima roda em
                     // Dispatchers.Default (polling), entao o bloqueio nativo
                     // e a unica parte que toca a main.
-                    om.init { mutableReady.value = true }
+                    om.init {
+                        mutableReady.value = true
+                        // Semeia o viewport com a ultima posicao conhecida:
+                        // sem isso o engine abre no zoom maximo (mundo
+                        // inteiro) ate o primeiro fix de GPS e o FOLLOW
+                        // centralizar o puck — o "zoom" visivel no boot.
+                        scope.launch { seedViewportFromSavedLocation(om) }
+                    }
                 } catch (e: IOException) {
                     Timber.e(e, "OrganicMaps init falhou")
                     mutableError.value = e.message
                 }
             }
         }
+    }
+
+    /** Centraliza o mapa na ultima posicao salva do OM, se houver. */
+    private fun seedViewportFromSavedLocation(om: OrganicMaps) {
+        val loc = runCatching { om.locationHelper.savedLocation }.getOrNull() ?: return
+        runCatching {
+            Framework.nativeSetViewportCenter(
+                loc.latitude,
+                loc.longitude,
+                VIEWPORT_SEED_ZOOM,
+            )
+        }.onFailure { Timber.w(it, "OM viewport seed falhou") }
     }
 
     /**
@@ -630,3 +650,4 @@ private const val MAX_MODE_STEPS = 10
 private const val MODE_RETRY_MS = 30_000L
 private const val MODE_VERIFY_MS = 600L
 private const val STORAGE_SETTLE_MS = 500L
+private const val VIEWPORT_SEED_ZOOM = 15

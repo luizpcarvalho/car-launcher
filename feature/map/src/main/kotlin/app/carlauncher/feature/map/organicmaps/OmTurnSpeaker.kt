@@ -116,9 +116,44 @@ object OmTurnSpeaker {
         attached = true
         appContext = context.applicationContext
         mutableVoiceEnabled.value = Config.TTS.isEnabled()
+        applyNotificationLocale(context)
         scope.launch(initDispatcher) { initEngine(context.applicationContext) }
         scope.launch { playbackLoop() }
         Timber.d("OM turn speaker attached (embedded TTS)")
+    }
+
+    /**
+     * Fixa o locale dos textos de anuncio em pt-BR. O core OM gera as
+     * frases de manobra no locale definido por
+     * `TtsPlayer.nativeSetTurnNotificationsLocale` — sem isso ele assume
+     * ingles e a voz pt-BR leria texto em ingles. O app oficial chega la
+     * via `TtsPlayer.setLanguage`, que exige um TextToSpeech do sistema
+     * (nao confiavel na TS18); aqui refletimos o nativo direto — o AAR
+     * mantem todos os metodos (`-keep class app.organicmaps.sdk.**`).
+     */
+    private fun applyNotificationLocale(context: Context) {
+        runCatching {
+            val ttsPlayer = Class.forName("app.organicmaps.sdk.sound.TtsPlayer")
+            val setter =
+                ttsPlayer.getDeclaredMethod(
+                    "nativeSetTurnNotificationsLocale",
+                    String::class.java,
+                )
+            setter.isAccessible = true
+            setter.invoke(null, NOTIFICATION_LOCALE)
+            val getter = ttsPlayer.getDeclaredMethod("nativeGetTurnNotificationsLocale")
+            getter.isAccessible = true
+            val applied = getter.invoke(null)
+            Config.TTS.setLanguage(NOTIFICATION_LOCALE)
+            app.carlauncher.core.ui.debug.FieldLog.log(
+                context, "om-tts",
+                "locale anuncios=$applied (pedido $NOTIFICATION_LOCALE)",
+            )
+        }.onFailure {
+            app.carlauncher.core.ui.debug.FieldLog.log(
+                context, "om-tts", "locale anuncios FALHOU: ${it.message}",
+            )
+        }
     }
 
     // JNI/native: falhas chegam como Exception ou Error (UnsatisfiedLinkError);
@@ -421,4 +456,5 @@ object OmTurnSpeaker {
 
     private const val SPEED = 1.05f
     private const val ANNOUNCE_LOG_EVERY = 600
+    private const val NOTIFICATION_LOCALE = "pt-BR"
 }

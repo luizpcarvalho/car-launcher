@@ -99,18 +99,26 @@ object OrganicMapsRuntime {
     // ------------------------------------------------------------------
 
     private var locationHolds = 0
+    private var locationStarted = false
     private var locationAppContext: Context? = null
 
     /** Retem o GPS enquanto houver consumidor. Idempotente por chamada. */
     @Synchronized
     fun acquireLocation(context: Context) {
         locationAppContext = context.applicationContext
-        if (locationHolds++ > 0) return
         val ctx = locationAppContext ?: return
+        // O hold e contado mesmo sem permissao/start — callers pareiam
+        // acquire/release. Mas !locationStarted forca nova tentativa a
+        // cada acquire: permissao concedida depois (ou start que falhou)
+        // nao deixa o GPS desligado enquanto houver consumidores.
+        val needsStart = locationHolds == 0 || !locationStarted
+        locationHolds++
+        if (!needsStart) return
         if (!hasLocationPermission(ctx)) return
         // Garante a instancia: consumidores podem adquirir o lease antes
         // de qualquer chamada a get() (ex.: card mini-mapa na home).
         runCatching { get(ctx).locationHelper.start() }
+            .onSuccess { locationStarted = true }
             .onFailure { Timber.w(it, "OM location: start falhou") }
     }
 
@@ -119,6 +127,7 @@ object OrganicMapsRuntime {
     fun releaseLocation() {
         if (locationHolds <= 0) return
         if (--locationHolds > 0) return
+        locationStarted = false
         runCatching { sdk?.locationHelper?.stop() }
             .onFailure { Timber.w(it, "OM location: stop falhou") }
     }
@@ -294,10 +303,7 @@ object OrganicMapsRuntime {
      * estados do botao "my position" do OM ate o modo desejado.
      */
     fun recenterOnVehicle() {
-        desiredMode = LocationState.FOLLOW_AND_ROTATE
-        modeSteps = 0
-        modeTargetLogged = false
-        requestModeStep()
+        requestMode(LocationState.FOLLOW_AND_ROTATE)
     }
 
     /**
@@ -315,14 +321,6 @@ object OrganicMapsRuntime {
      */
     fun syncHeadingFollow(enabled: Boolean) {
         desiredHeadingFollow = enabled
-        desiredMode =
-            if (enabled) {
-                LocationState.FOLLOW_AND_ROTATE
-            } else {
-                LocationState.FOLLOW
-            }
-        modeSteps = 0
-        modeTargetLogged = false
         if (headingFollowJob?.isActive == true) return
         headingFollowJob =
             scope.launch {
@@ -335,7 +333,13 @@ object OrganicMapsRuntime {
                     Timber.w("OM heading follow: engine nao criado a tempo")
                     return@launch
                 }
-                requestModeStep()
+                requestMode(
+                    if (target) {
+                        LocationState.FOLLOW_AND_ROTATE
+                    } else {
+                        LocationState.FOLLOW
+                    },
+                )
             }
     }
 
@@ -354,13 +358,33 @@ object OrganicMapsRuntime {
     @Volatile
     private var desiredMode: Int? = null
 
+    // true enquanto uma transicao deliberada (recenter/syncHeadingFollow)
+    // esta em curso — o listener so avanca passos nesse estado ou na
+    // correcao pontual FOLLOW -> FOLLOW_AND_ROTATE. Sem isso o app
+    // brigava com o NOT_FOLLOW do pan manual do usuario.
+    @Volatile
+    private var modeAdvancing = false
+
     @Volatile
     private var modeSteps = 0
+
+    @Volatile
+    private var modeRetries = 0
 
     @Volatile
     private var modeTargetLogged = false
 
     private var modeStepJob: Job? = null
+
+    /** Nova intencao de modo: rearma orcamento e dispara a sequencia. */
+    private fun requestMode(target: Int) {
+        desiredMode = target
+        modeAdvancing = true
+        modeSteps = 0
+        modeRetries = 0
+        modeTargetLogged = false
+        requestModeStep()
+    }
 
     private fun requestModeStep() {
         if (modeStepJob?.isActive == true) return
@@ -377,6 +401,7 @@ object OrganicMapsRuntime {
         ensureModeListener()
         val current = runCatching { LocationState.getMode() }.getOrNull() ?: return
         if (current == target) {
+            modeAdvancing = false
             if (modeSteps > 0 && !modeTargetLogged) {
                 modeTargetLogged = true
                 Timber.d(
@@ -394,6 +419,24 @@ object OrganicMapsRuntime {
                 modeSteps,
             )
             desiredMode = null
+            modeAdvancing = false
+            // Retry espaçado: o alvo pode estar temporariamente
+            // inalcancavel (ex.: core rejeitando modo sem heading).
+            // Limitado para nao brigar com o core indefinidamente.
+            if (modeRetries < MAX_MODE_RETRIES) {
+                modeRetries++
+                scope.launch {
+                    delay(MODE_RETRY_MS)
+                    // Nao sobrescreve uma intencao mais nova.
+                    if (desiredMode == null) {
+                        desiredMode = target
+                        modeAdvancing = true
+                        modeSteps = 0
+                        modeTargetLogged = false
+                        requestModeStep()
+                    }
+                }
+            }
             return
         }
         runCatching { LocationState.nativeSwitchToNextMode() }
@@ -434,10 +477,22 @@ object OrganicMapsRuntime {
                                 ?.restartWithNewMode()
                         }
                     }
-                    // Qualquer evento de modo pode ser um passo a mais em
-                    // direcao ao alvo (ou um desvio que exige correcao).
-                    // requestModeStep tem debounce e auto-guarda.
-                    requestModeStep()
+                    // Pan manual: o core OM leva o modo a NOT_FOLLOW quando
+                    // o usuario arrasta — nao corrigimos isso (app oficial
+                    // tambem nao). So avancamos durante transicao
+                    // deliberada ou na correcao pontual FOLLOW ->
+                    // FOLLOW_AND_ROTATE (core assentando no primeiro fix).
+                    val target = desiredMode
+                    when {
+                        target == null -> Unit
+                        newMode == target -> modeAdvancing = false
+                        modeAdvancing -> requestModeStep()
+                        newMode == LocationState.FOLLOW &&
+                            target == LocationState.FOLLOW_AND_ROTATE -> {
+                            modeAdvancing = true
+                            requestModeStep()
+                        }
+                    }
                 },
             )
         }.onFailure {
@@ -516,4 +571,6 @@ private const val ENGINE_WAIT_TRIES = 240
 private const val ENGINE_WAIT_MS = 500L
 private const val MODE_STEP_DEBOUNCE_MS = 80L
 private const val MAX_MODE_STEPS = 10
+private const val MODE_RETRY_MS = 30_000L
+private const val MAX_MODE_RETRIES = 2
 private const val STORAGE_SETTLE_MS = 500L

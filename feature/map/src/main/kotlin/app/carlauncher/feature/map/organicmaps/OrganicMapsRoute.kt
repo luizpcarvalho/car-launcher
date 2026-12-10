@@ -158,6 +158,15 @@ object OrganicMapsRoute {
             attach(routingContainer)
             addNavigationStateListener(navigationListener)
         }
+        // Se a navegacao ja estava ativa (estado restaurado pelo core ou
+        // attach tardio), o listener nao reemite active=true — cobre o
+        // lease aqui para o GPS nao depender so dos hosts de UI.
+        if (RoutingController.get().isNavigating() && !navLocationHeld) {
+            appContext?.let {
+                OrganicMapsRuntime.acquireLocation(it)
+                navLocationHeld = true
+            }
+        }
         scope.launch { navInfoLoop() }
         Timber.d("OM route coordinator attached")
     }

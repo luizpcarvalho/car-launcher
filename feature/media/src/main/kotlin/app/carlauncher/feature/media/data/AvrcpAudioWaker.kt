@@ -36,6 +36,8 @@ internal class AvrcpAudioWaker(
     private val mainHandler = Handler(Looper.getMainLooper())
     private var wakePending = true
     private var probeSent = false
+    private var seenPlaying = false
+    private var devicesLogged = false
     private var lastState: Int? = null
     private var pendingPause: Runnable? = null
 
@@ -54,6 +56,10 @@ internal class AvrcpAudioWaker(
         )
         when (state?.state) {
             PlaybackState.STATE_PLAYING -> {
+                // Ja houve reproducao nesta ativacao: o probe de
+                // PAUSED/STOPPED nao pode mais disparar — senao um
+                // pause do usuario seria revertido por um play().
+                seenPlaying = true
                 if (wakePending) {
                     wakePending = false
                     send(controller, play = true, reason = "STATE_PLAYING")
@@ -62,8 +68,9 @@ internal class AvrcpAudioWaker(
             PlaybackState.STATE_PAUSED -> {
                 // Faixa carregada sem tocar: probe play()->pause() para
                 // registrar/vincular o SWC sem iniciar a reproducao
-                // (play() puro quando btAutoPlay esta ligado).
-                if (!probeSent) {
+                // (play() puro quando btAutoPlay esta ligado). So vale
+                // se a sessao nunca tocou nesta ativacao.
+                if (!probeSent && !seenPlaying) {
                     probeSent = true
                     send(controller, play = true, reason = "probe (PAUSED)")
                     if (!btAutoPlay()) scheduleProbePause(controller)
@@ -72,7 +79,7 @@ internal class AvrcpAudioWaker(
             PlaybackState.STATE_STOPPED -> {
                 // Sessao existe mas parada: mesmo probe do PAUSED e
                 // rearma o wake de play (nova ativacao adiante).
-                if (!probeSent) {
+                if (!probeSent && !seenPlaying) {
                     probeSent = true
                     send(controller, play = true, reason = "probe (STOPPED)")
                     if (!btAutoPlay()) scheduleProbePause(controller)
@@ -84,8 +91,13 @@ internal class AvrcpAudioWaker(
             -> {
                 wakePending = true
                 probeSent = false
+                seenPlaying = false
                 cancelProbePause()
             }
+        }
+        if (!devicesLogged) {
+            devicesLogged = true
+            FieldLog.log(context, TAG, "audio outputs: ${outputDeviceTypes()}")
         }
     }
 
@@ -93,6 +105,8 @@ internal class AvrcpAudioWaker(
     fun reset() {
         wakePending = true
         probeSent = false
+        seenPlaying = false
+        devicesLogged = false
         lastState = null
         cancelProbePause()
     }
@@ -147,14 +161,20 @@ internal class AvrcpAudioWaker(
     }
 
     /** A2DP sink ativo? Diagnostico da pausa fantasma (ADR 0010). */
-    private fun a2dpOn(): Boolean {
-        val audio =
-            context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-                ?: return false
-        return audio
-            .getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-            .any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }
-    }
+    private fun a2dpOn(): Boolean =
+        audioManager()
+            ?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            ?.any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP } == true
+
+    /** Lista os tipos de dispositivos de saida — a TS18 nao expoe
+     *  TYPE_BLUETOOTH_A2DP mesmo com som saindo (a2dp=off sempre). */
+    private fun outputDeviceTypes(): String =
+        audioManager()
+            ?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            ?.joinToString(",") { it.type.toString() }
+            ?: "sem AudioManager"
+
+    private fun audioManager(): AudioManager? = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
 
     private fun stateName(state: Int?): String =
         when (state) {

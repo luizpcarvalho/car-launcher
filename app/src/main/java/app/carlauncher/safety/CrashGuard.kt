@@ -2,6 +2,7 @@ package app.carlauncher.safety
 
 import android.content.Context
 import app.carlauncher.core.common.safety.CrashWindow
+import app.carlauncher.core.ui.debug.FieldLog
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -22,7 +23,8 @@ class CrashGuard
         @ApplicationContext context: Context,
         private val crashLog: CrashLog,
     ) {
-        private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        private val appContext = context.applicationContext
+        private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
         /** Encadeia o handler anterior para nao perder o comportamento padrao. */
         fun install() {
@@ -35,7 +37,21 @@ class CrashGuard
 
         fun recordCrash(throwable: Throwable? = null) {
             val now = System.currentTimeMillis()
-            if (throwable != null) runCatching { crashLog.append(throwable) }
+            if (throwable != null) {
+                runCatching { crashLog.append(throwable) }
+                // crash-log.txt fica no filesDir interno (inacessivel sem
+                // adb); o field-debug.log vai para o external files dir,
+                // que o usuario consegue copiar pela UI do Android.
+                runCatching {
+                    val head =
+                        throwable
+                            .stackTraceToString()
+                            .lineSequence()
+                            .take(12)
+                            .joinToString(" | ")
+                    FieldLog.logSync(appContext, "Crash", "${throwable.javaClass.name}: $head")
+                }
+            }
             val timestamps =
                 readTimestamps()
                     .filter { now - it <= CrashWindow.DEFAULT_WINDOW_MS }

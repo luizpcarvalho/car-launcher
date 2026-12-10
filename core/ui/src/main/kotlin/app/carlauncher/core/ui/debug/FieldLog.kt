@@ -66,6 +66,23 @@ object FieldLog {
         }
     }
 
+    /**
+     * Versao sincrona para crashes: o processo pode morrer logo apos o
+     * uncaughtException, entao a escrita enfileirada se perderia.
+     * Uso restrito a eventos fatais — I/O de disco na thread chamadora.
+     */
+    fun logSync(
+        context: Context,
+        tag: String,
+        message: String,
+    ) {
+        if (!enabled) return
+        val appContext = context.applicationContext
+        synchronized(lock) {
+            runCatching { writeLine(appContext, tag, message) }
+        }
+    }
+
     private fun writeLine(
         context: Context,
         tag: String,

@@ -86,6 +86,17 @@ manter o processo vivo, e log de `a2dp=on/off` (`AudioManager.getDevices`)
 em cada estado/comando para investigar a pausa fantasma — suspeita: a
 TS18 desiste do roteamento A2DP e envia `pause` AVRCP por timeout.
 
+Quinta emenda (mesma data, 4ª rodada): corrigido o "pause que volta
+sozinho" — quando o controller anexava já com música tocando, o
+`PLAYING` não consumia `probeSent`, então o primeiro `PAUSED` do usuário
+disparava o probe `play()` e revertia a pausa. Nova flag `seenPlaying`:
+o probe de `PAUSED`/`STOPPED` só vale se a sessão nunca tocou na
+ativação. Adicional: `a2dp=` sempre `off` (TS18 não expõe
+TYPE_BLUETOOTH_A2DP via AudioDeviceInfo) — agora loga-se a lista de
+tipos de saída uma vez por ativação; crashes passam a ir também para o
+`field-debug.log` via `FieldLog.logSync` (o `crash-log.txt` interno é
+inacessível sem adb).
+
 O `MediaSessionSnapshot` ganhou `hasMetadata` e o
 `MediaSessionSelector` passou a exibir sessão PAUSADA com metadados
 mesmo sem histórico — o card mostra a faixa pausada e o play já

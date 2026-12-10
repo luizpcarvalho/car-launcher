@@ -45,6 +45,11 @@
   launcher em background — antes cada troca de app matava o processo
   e o probe AVRCP repetia o blip ao voltar. Logs do waker agora
   incluem `a2dp=on/off` para investigar a pausa fantasma pós-autoplay.
+- **"Pause que voltava sozinho" (ADR 0010):** com `btAutoPlay`, dar
+  pause após o autoplay disparava o probe `play()` (sessão anexada já
+  tocando não consumia `probeSent`) e a música retomava — corrigido com
+  a flag `seenPlaying`. Crashes agora também vão para o
+  `field-debug.log` (tag `Crash`, escrita síncrona).
 
 ### Adicionado
 - **Fundo do card de hora por faixa do dia:** madrugada (00h–05h59),

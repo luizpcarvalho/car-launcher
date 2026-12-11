@@ -59,6 +59,19 @@
   unidade é mais antigo e lançava `SQLiteException` ~3 s após abrir,
   derrubando o launcher. `recordLaunch` agora faz UPDATE e insere só
   quando não há linha (ADR 0003).
+- **Crash `AbstractMethodError` no GPS (TS18):** o `LocationListener`
+  de `SystemLocationSource` não implementava `onProviderEnabled`/
+  `onProviderDisabled` — defaults no compileSdk, abstratos na API 29.
+  O `LocationManager` derrubava o processo ao alternar o provider
+  (~a cada 90 s em campo). Overrides vazios adicionados.
+- **Música voltava a tocar ao retornar ao launcher:** o probe
+  play→pause do `AvrcpAudioWaker` re-disparava após restart do
+  processo porque `probeSent`/`seenPlaying` são em memória. O waker
+  agora persiste o último estado por pacote e semeia as flags no
+  attach — sessão que já existia antes do processo (PAUSED/STOPPED/
+  PLAYING) é tratada como pré-existente e não recebe probe; o estado
+  é limpo quando a sessão AVRCP termina, então conexão BT nova
+  continua disparando wake/autoplay normalmente.
 
 ### Adicionado
 - **Fundo do card de hora por faixa do dia:** madrugada (00h–05h59),

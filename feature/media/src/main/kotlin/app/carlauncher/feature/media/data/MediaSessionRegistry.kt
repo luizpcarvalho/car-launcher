@@ -156,7 +156,11 @@ class MediaSessionRegistry
                                 audioWaker.onPlaybackState(controller, state)
                             }
                         }
-                    } else {
+                    } else if (browserControllers.isNotEmpty()) {
+                        // Sessao AVRCP encerrada de verdade: limpa o
+                        // estado persistido do waker para que a proxima
+                        // sessao conte como conexao BT nova.
+                        audioWaker.onSessionGone()
                         browserControllers.forEach { detachBrowser(it) }
                     }
                     emitSessions()

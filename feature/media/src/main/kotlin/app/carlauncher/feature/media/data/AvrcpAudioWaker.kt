@@ -34,6 +34,7 @@ internal class AvrcpAudioWaker(
     private val btAutoPlay: () -> Boolean,
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val stateStore = WakerStateStore(context)
     private var wakePending = true
     private var probeSent = false
     private var seenPlaying = false
@@ -41,12 +42,27 @@ internal class AvrcpAudioWaker(
     private var lastState: Int? = null
     private var pendingPause: Runnable? = null
 
+    /** true apos o primeiro onPlaybackState do attach atual (semeia flags). */
+    private var seeded = false
+
+    /**
+     * Sessao ja existia antes deste processo subir (estado persistido era
+     * PLAYING/PAUSED/STOPPED): probes de PAUSED/STOPPED ficam suprimidos
+     * ate a sessao terminar — play automatico so vale em conexao BT nova.
+     */
+    private var preexistingSession = false
+
     /** Chamado a cada mudanca de PlaybackState do controller AVRCP. */
     fun onPlaybackState(
         controller: MediaController?,
         state: PlaybackState?,
     ) {
         if (controller == null) return
+        if (!seeded) {
+            seeded = true
+            seedFromPersisted(controller)
+        }
+        stateStore.save(controller.packageName, state?.state)
         lastState = state?.state
         FieldLog.log(
             context,
@@ -69,8 +85,9 @@ internal class AvrcpAudioWaker(
                 // Faixa carregada sem tocar: probe play()->pause() para
                 // registrar/vincular o SWC sem iniciar a reproducao
                 // (play() puro quando btAutoPlay esta ligado). So vale
-                // se a sessao nunca tocou nesta ativacao.
-                if (!probeSent && !seenPlaying) {
+                // se a sessao nunca tocou nesta ativacao e nao e uma
+                // sessao pre-existente (restart do processo).
+                if (!preexistingSession && !probeSent && !seenPlaying) {
                     probeSent = true
                     send(controller, play = true, reason = "probe (PAUSED)")
                     if (!btAutoPlay()) scheduleProbePause(controller)
@@ -79,7 +96,7 @@ internal class AvrcpAudioWaker(
             PlaybackState.STATE_STOPPED -> {
                 // Sessao existe mas parada: mesmo probe do PAUSED e
                 // rearma o wake de play (nova ativacao adiante).
-                if (!probeSent && !seenPlaying) {
+                if (!preexistingSession && !probeSent && !seenPlaying) {
                     probeSent = true
                     send(controller, play = true, reason = "probe (STOPPED)")
                     if (!btAutoPlay()) scheduleProbePause(controller)
@@ -90,8 +107,13 @@ internal class AvrcpAudioWaker(
             PlaybackState.STATE_ERROR,
             -> {
                 wakePending = true
-                probeSent = false
-                seenPlaying = false
+                // Sessao pre-existente: NONE/ERROR no meio do attach
+                // (ex.: ERROR->NONE->PAUSED no boot) nao pode rearmar
+                // os probes — a sessao ja existia antes do processo.
+                if (!preexistingSession) {
+                    probeSent = false
+                    seenPlaying = false
+                }
                 cancelProbePause()
             }
         }
@@ -108,7 +130,41 @@ internal class AvrcpAudioWaker(
         seenPlaying = false
         devicesLogged = false
         lastState = null
+        seeded = false
+        preexistingSession = false
         cancelProbePause()
+    }
+
+    /**
+     * Sessao AVRCP encerrada (BT desconectado / token destruido): limpa
+     * o estado persistido para que a proxima sessao seja tratada como
+     * conexao nova — probes e btAutoPlay voltam a valer.
+     */
+    fun onSessionGone() {
+        stateStore.clear()
+        reset()
+    }
+
+    /**
+     * Semeia as flags a partir do ultimo estado observado antes do
+     * processo (re)iniciar. Sessao que ja estava PLAYING/PAUSED/STOPPED
+     * nao pode receber probe — foi o usuario/head unit quem pausou, nao
+     * uma conexao BT nova.
+     */
+    private fun seedFromPersisted(controller: MediaController) {
+        when (stateStore.lastStateFor(controller.packageName)) {
+            PlaybackState.STATE_PLAYING -> {
+                preexistingSession = true
+                seenPlaying = true
+            }
+            PlaybackState.STATE_PAUSED,
+            PlaybackState.STATE_STOPPED,
+            -> {
+                preexistingSession = true
+                seenPlaying = true
+                probeSent = true
+            }
+        }
     }
 
     /**
@@ -176,26 +232,60 @@ internal class AvrcpAudioWaker(
 
     private fun audioManager(): AudioManager? = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
 
-    private fun stateName(state: Int?): String =
-        when (state) {
-            null -> "null"
-            PlaybackState.STATE_NONE -> "NONE"
-            PlaybackState.STATE_STOPPED -> "STOPPED"
-            PlaybackState.STATE_PAUSED -> "PAUSED"
-            PlaybackState.STATE_PLAYING -> "PLAYING"
-            PlaybackState.STATE_FAST_FORWARDING -> "FF"
-            PlaybackState.STATE_REWINDING -> "RW"
-            PlaybackState.STATE_BUFFERING -> "BUFFERING"
-            PlaybackState.STATE_ERROR -> "ERROR"
-            PlaybackState.STATE_CONNECTING -> "CONNECTING"
-            PlaybackState.STATE_SKIPPING_TO_PREVIOUS -> "SKIP_PREV"
-            PlaybackState.STATE_SKIPPING_TO_NEXT -> "SKIP_NEXT"
-            PlaybackState.STATE_SKIPPING_TO_QUEUE_ITEM -> "SKIP_QUEUE"
-            else -> "state=$state"
-        }
-
     private companion object {
         const val TAG = "AvrcpMedia"
         const val PROBE_PAUSE_MS = 1_200L
+    }
+}
+
+private fun stateName(state: Int?): String =
+    when (state) {
+        null -> "null"
+        PlaybackState.STATE_NONE -> "NONE"
+        PlaybackState.STATE_STOPPED -> "STOPPED"
+        PlaybackState.STATE_PAUSED -> "PAUSED"
+        PlaybackState.STATE_PLAYING -> "PLAYING"
+        PlaybackState.STATE_FAST_FORWARDING -> "FF"
+        PlaybackState.STATE_REWINDING -> "RW"
+        PlaybackState.STATE_BUFFERING -> "BUFFERING"
+        PlaybackState.STATE_ERROR -> "ERROR"
+        PlaybackState.STATE_CONNECTING -> "CONNECTING"
+        PlaybackState.STATE_SKIPPING_TO_PREVIOUS -> "SKIP_PREV"
+        PlaybackState.STATE_SKIPPING_TO_NEXT -> "SKIP_NEXT"
+        PlaybackState.STATE_SKIPPING_TO_QUEUE_ITEM -> "SKIP_QUEUE"
+        else -> "state=$state"
+    }
+
+/** Ultimo PlaybackState observado por pacote, sobrevivendo a restart do processo. */
+private class WakerStateStore(
+    context: Context,
+) {
+    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    fun lastStateFor(packageName: String): Int? =
+        prefs
+            .takeIf { it.getString(KEY_LAST_PKG, null) == packageName }
+            ?.getInt(KEY_LAST_STATE, Int.MIN_VALUE)
+            ?.takeIf { it != Int.MIN_VALUE }
+
+    fun save(
+        packageName: String,
+        state: Int?,
+    ) {
+        prefs
+            .edit()
+            .putString(KEY_LAST_PKG, packageName)
+            .putInt(KEY_LAST_STATE, state ?: PlaybackState.STATE_NONE)
+            .apply()
+    }
+
+    fun clear() {
+        prefs.edit().clear().apply()
+    }
+
+    private companion object {
+        const val PREFS_NAME = "avrcp_waker"
+        const val KEY_LAST_PKG = "last_pkg"
+        const val KEY_LAST_STATE = "last_state"
     }
 }

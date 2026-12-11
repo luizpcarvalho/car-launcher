@@ -83,6 +83,13 @@ class SystemLocationSource
                     status: Int,
                     extras: Bundle?,
                 ) = Unit
+
+                // Obrigatorios: no compileSdk sao default, mas na API 29
+                // (TS18) sao abstratos — sem override o LocationManager
+                // lanca AbstractMethodError ao ligar/desligar provider.
+                override fun onProviderEnabled(provider: String) = Unit
+
+                override fun onProviderDisabled(provider: String) = Unit
             }
 
         private val gnssCallback =

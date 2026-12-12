@@ -28,6 +28,8 @@ data class LauncherUiState(
     val visibleApps: List<LauncherApp> = emptyList(),
     /** Favoritos do dock, resolvidos e na ordem de posicao. */
     val dockApps: List<LauncherApp> = emptyList(),
+    val allLaunchableApps: List<LauncherApp> = emptyList(),
+    val canAddMoreFavorites: Boolean = true,
     val favoriteKeys: Set<String> = emptySet(),
     val hiddenKeys: Set<String> = emptySet(),
     /** Tamanho dos icones (Etapa 13, 13.4). */
@@ -35,6 +37,7 @@ data class LauncherUiState(
 )
 
 @HiltViewModel
+@Suppress("TooManyFunctions")
 class LauncherViewModel
     @Inject
     constructor(
@@ -82,6 +85,8 @@ class LauncherViewModel
                         favorites
                             .mapNotNull { byKey[it.appKey] }
                             .filter { !hiddenKeys.contains(it.key) },
+                    allLaunchableApps = apps.filter { !hiddenKeys.contains(it.key) },
+                    canAddMoreFavorites = favorites.size < 4,
                     favoriteKeys = favoriteKeys,
                     hiddenKeys = hiddenKeys,
                 )
@@ -132,6 +137,21 @@ class LauncherViewModel
 
         fun toggleFavorite(app: LauncherApp) {
             viewModelScope.launch { repository.toggleFavorite(app) }
+        }
+
+        fun addFavorite(app: LauncherApp) {
+            viewModelScope.launch { repository.addFavorite(app) }
+        }
+
+        fun removeFavorite(appKey: String) {
+            viewModelScope.launch { repository.removeFavorite(appKey) }
+        }
+
+        fun moveFavorite(
+            appKey: String,
+            up: Boolean,
+        ) {
+            viewModelScope.launch { repository.moveFavorite(appKey, up) }
         }
 
         fun setHidden(

@@ -2,7 +2,7 @@
 # tools/install.sh — instala/atualiza o Car Launcher na unidade (Etapa 14, 14.4).
 #
 # Idempotente: pode rodar quantas vezes precisar. Passos:
-#   1. build do APK release (variante offline, sem INTERNET) — pulável com --apk
+#   1. build do APK release (variante online) — pulável com --apk
 #   2. adb install -r (atualiza sem perder dados)
 #   3. pm grant das permissoes de runtime
 #   4. habilita o NotificationListener de midia (se ainda nao estiver)
@@ -50,11 +50,11 @@ PKG="app.carlauncher"
 # --- 1/2. APK ----------------------------------------------------------------
 if [ -z "$APK" ]; then
     if [ "$SKIP_BUILD" -eq 1 ]; then
-        APK="app/build/outputs/apk/offline/release/app-offline-release.apk"
+        APK="app/build/outputs/apk/online/release/app-online-release.apk"
     else
-        say "compilando release offline…"
-        ./gradlew :app:assembleOfflineRelease -q
-        APK="app/build/outputs/apk/offline/release/app-offline-release.apk"
+        say "compilando release online…"
+        ./gradlew :app:assembleOnlineRelease -q
+        APK="app/build/outputs/apk/online/release/app-online-release.apk"
         # Se nao ha keystore configurado o arquivo sai como -unsigned.apk
         if [ ! -f "$APK" ] && [ -f "${APK%.apk}-unsigned.apk" ]; then
             APK="${APK%.apk}-unsigned.apk"

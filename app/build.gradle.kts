@@ -43,14 +43,9 @@ android {
 
     flavorDimensions += "distribution"
     productFlavors {
-        create("offline") {
-            dimension = "distribution"
-            // RNF-01: esta variante NAO declara android.permission.INTERNET.
-            // A verificacao e feita pela task verifyOfflineManifest (ver abaixo).
-        }
         create("online") {
             dimension = "distribution"
-            // Usada somente para o recurso opcional de clima (RF-14).
+            // Unica variante: permite atualizar o cache de clima no inicio do boot.
         }
     }
 
@@ -111,70 +106,9 @@ kotlin {
     }
 }
 
-// RNF-01: falha o build se o manifest mesclado de qualquer variante `offline`
-// contiver a permissao INTERNET. Roda como parte de `check`.
-abstract class VerifyOfflineManifestTask : DefaultTask() {
-    @get:InputFiles
-    @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val mergedManifests: ConfigurableFileCollection
-
-    @TaskAction
-    fun verify() {
-        val offenders = mutableListOf<String>()
-        mergedManifests.files
-            .filter { it.name == "AndroidManifest.xml" }
-            .filter { "offline" in it.invariantSeparatorsPath.lowercase() }
-            .forEach { manifest ->
-                val factory =
-                    javax.xml.parsers.DocumentBuilderFactory
-                        .newInstance()
-                factory.isNamespaceAware = false
-                val doc = factory.newDocumentBuilder().parse(manifest)
-                val usesPermissions = doc.getElementsByTagName("uses-permission")
-                for (i in 0 until usesPermissions.length) {
-                    val name =
-                        usesPermissions
-                            .item(i)
-                            .attributes
-                            ?.getNamedItem("android:name")
-                            ?.nodeValue
-                    if (name == "android.permission.INTERNET") {
-                        offenders += "${manifest.path}: declara android.permission.INTERNET"
-                    }
-                }
-            }
-        if (offenders.isNotEmpty()) {
-            throw GradleException(
-                "RNF-01 violado: a variante offline nao pode usar INTERNET.\n" +
-                    offenders.joinToString("\n"),
-            )
-        }
-    }
-}
-
-val verifyOfflineManifest =
-    tasks.register<VerifyOfflineManifestTask>("verifyOfflineManifest") {
-        group = "verification"
-        description = "Falha se o manifest mesclado da variante offline declarar INTERNET."
-        // Garante que os manifests mesclados existam antes da verificacao.
-        dependsOn(tasks.matching { it.name.startsWith("processOffline") && it.name.endsWith("Manifest") })
-        // Somente os subdiretorios das variantes offline — evita dependencias
-        // implicitas com saidas de tasks nao relacionadas.
-        mergedManifests.from(
-            fileTree(layout.buildDirectory.dir("intermediates/merged_manifest/offlineDebug")),
-            fileTree(layout.buildDirectory.dir("intermediates/merged_manifest/offlineRelease")),
-            fileTree(layout.buildDirectory.dir("intermediates/merged_manifests/offlineDebug")),
-            fileTree(layout.buildDirectory.dir("intermediates/merged_manifests/offlineRelease")),
-        )
-    }
-
-tasks.matching { it.name == "check" }.configureEach {
-    dependsOn(verifyOfflineManifest)
-}
-
 // RNF-05: proibe SDKs de analytics, anuncios e crash reporting remoto.
 // Verifica os modulos externos resolvidos no grafo de dependencias da
-// variante offline (resolutionResult evita a ambiguidade de artefatos AAR).
+// unica variante online (resolutionResult evita ambiguidade de artefatos AAR).
 abstract class VerifyNoTelemetryTask : DefaultTask() {
     @get:Input
     abstract val moduleIds: ListProperty<String>
@@ -216,7 +150,7 @@ val verifyNoTelemetry =
 gradle.projectsEvaluated {
     val ids =
         configurations
-            .named("offlineReleaseRuntimeClasspath")
+            .named("onlineReleaseRuntimeClasspath")
             .get()
             .incoming
             .resolutionResult

@@ -135,7 +135,10 @@ class MediaSessionRegistry
 
         /** Registra o listener de sessoes (uma vez), conecta o AVRCP e dispara a primeira leitura. */
         fun start() {
-            avrcpBrowser.start()
+            scope.launch {
+                audioWaker.prepare()
+                avrcpBrowser.start()
+            }
             scope.launch {
                 mediaPreferences.btAutoPlay.collect { btAutoPlay = it }
             }

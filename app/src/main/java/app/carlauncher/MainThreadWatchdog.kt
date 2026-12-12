@@ -24,7 +24,11 @@ class MainThreadWatchdog
     ) {
         private val lastBeatMs = AtomicLong(SystemClock.uptimeMillis())
         private val mainHandler = Handler(Looper.getMainLooper())
+
+        @Volatile
         private var running = false
+
+        private var stallLogged = false
 
         fun start() {
             if (running) return
@@ -43,13 +47,16 @@ class MainThreadWatchdog
                     Thread.sleep(CHECK_MS)
                     val stalled =
                         SystemClock.uptimeMillis() - lastBeatMs.get() > STALL_MS
-                    if (stalled) {
+                    if (stalled && !stallLogged) {
+                        stallLogged = true
                         Timber.w("possivel ANR: main thread sem batida ha > %d ms", STALL_MS)
                         runCatching {
                             crashLog.append(
                                 IllegalStateException("possivel ANR: main thread travada"),
                             )
                         }
+                    } else if (!stalled) {
+                        stallLogged = false
                     }
                 }
             }

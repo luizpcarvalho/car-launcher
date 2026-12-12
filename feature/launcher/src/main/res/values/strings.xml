@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="favorite_add_title">Adicionar favorito</string>
+    <string name="favorite_close">Fechar</string>
+    <string name="app_add_favorite">Adicionar aos favoritos</string>
+    <string name="app_remove_favorite">Remover dos favoritos</string>
+    <string name="app_hide">Ocultar app</string>
+    <string name="app_info">Informações do app</string>
     <string name="search_hint">Buscar apps</string>
     <string name="open_apps">Aplicativos</string>
     <string name="apps_back">Voltar</string>

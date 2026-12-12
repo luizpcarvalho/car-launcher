@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="om_resume_title">Retomar navegação?</string>
+    <string name="om_resume_message">Retomar navegação para %1$s?</string>
+    <string name="om_resume_action">Retomar</string>
+    <string name="om_resume_discard">Descartar</string>
     <string name="map_title">Mapa</string>
     <string name="map_back">Voltar</string>
     <string name="map_recenter">Centralizar no veiculo</string>

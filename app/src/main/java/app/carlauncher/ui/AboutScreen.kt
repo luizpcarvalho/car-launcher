@@ -107,4 +107,8 @@ private val LICENSES =
         "OpenStreetMap" to "Dados © OpenStreetMap contributors — ODbL 1.0 (openstreetmap.org/copyright)",
         "Organic Maps" to "Mapa, busca e roteamento offline — MIT (github.com/organicmaps/organicmaps)",
         "Noto Sans" to "Fonte de glifos do mapa — SIL Open Font License 1.1",
+        "sherpa-onnx" to "Inferência de voz offline — Apache License 2.0",
+        "piper-phonemize" to "Conversão fonética — MIT License",
+        "Piper pt-BR (faber-medium)" to "Modelo de voz — MIT License",
+        "eSpeak NG data" to "Dados de pronúncia — GNU General Public License v3.0",
     )

@@ -16,28 +16,21 @@ App pessoal, uso em unidade multimídia TS18 (Unisoc UIS8581A, Android 10).
 
 ```sh
 ./gradlew build          # compila, roda lint, detekt, ktlint e testes
-./gradlew installOfflineDebug   # instala a variante padrao (sem INTERNET)
-./gradlew installOnlineDebug    # variante com INTERNET (somente clima)
+./gradlew installOnlineDebug    # variante única; rede usada só na atualização inicial do clima
 ```
 
-Variantes (`app/build.gradle.kts`):
-
-| Flavor | INTERNET | Uso |
-|--------|----------|-----|
-| `offline` (padrão) | **não declarada** | uso diário, 100% offline |
-| `online` | declarada | somente para o clima opcional (RF-14) |
-
-A task `verifyOfflineManifest` falha o build se o manifest mesclado da variante
-`offline` contiver `android.permission.INTERNET` (RNF-01), e
-`verifyNoTelemetry` falha se houver dependência de analytics/ads/crash
+Existe apenas a variante `online`, com atualização opcional do cache Open-Meteo
+nos primeiros cinco minutos após o boot. Depois de uma atualização bem-sucedida,
+novas consultas são encerradas até o próximo boot. `verifyNoTelemetry` falha se
+houver dependência de analytics/ads/crash
 reporting (RNF-05).
 
 ## Estrutura
 
 ```
-app/                  # Application, MainActivity, flavors, DI raiz
+app/                  # Application, MainActivity, Activity HOME, DI raiz
 core/model/           # Kotlin/JVM puro: GeoFix, Route, Place, contratos
-core/common/          # Kotlin/JVM puro: geo-math, unidades, normalização
+core/common/          # Kotlin/JVM puro: geo-math, normalização
 core/data/            # Room, DataStore, repositórios
 core/location/        # LocationSource (sistema, replay, simulado)
 core/ui/              # Tema para carro, componentes >= 56 dp

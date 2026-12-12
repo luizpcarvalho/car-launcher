@@ -3,9 +3,7 @@ package app.carlauncher.feature.settings
 import android.net.Uri
 import android.widget.Toast
 import androidx.lifecycle.viewModelScope
-import app.carlauncher.core.data.prefs.DistanceUnit
 import app.carlauncher.core.data.prefs.IconSize
-import app.carlauncher.core.data.prefs.SpeedUnit
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -24,16 +22,6 @@ fun SettingsViewModel.onFontScaleChange(value: Float) {
 
 fun SettingsViewModel.onIconSizeChange(size: IconSize) {
     viewModelScope.launch { prefs.appearance.setIconSize(size) }
-}
-
-fun SettingsViewModel.onUnitsChange(
-    speedUnit: SpeedUnit? = null,
-    distanceUnit: DistanceUnit? = null,
-) {
-    viewModelScope.launch {
-        speedUnit?.let { prefs.units.setSpeedUnit(it) }
-        distanceUnit?.let { prefs.units.setDistanceUnit(it) }
-    }
 }
 
 fun SettingsViewModel.onWallpaperDimChange(dim: Float) {
@@ -67,10 +55,6 @@ fun SettingsViewModel.onWallpaperRemoved() {
     }
 }
 
-fun SettingsViewModel.onIconPackSelect(packageName: String) {
-    viewModelScope.launch { prefs.iconPack.setSelectedPackage(packageName) }
-}
-
 /** Exporta o backup JSON para a [uri] SAF (CreateDocument). */
 fun SettingsViewModel.onBackupExport(uri: Uri) {
     viewModelScope.launch {
@@ -78,8 +62,13 @@ fun SettingsViewModel.onBackupExport(uri: Uri) {
             val json = settingsBackup.exportJson()
             context.contentResolver.openOutputStream(uri)?.use { out ->
                 out.write(json.toByteArray(Charsets.UTF_8))
-            }
-        }.onFailure { Timber.w(it, "Falha ao exportar backup") }
+            } ?: error("sem acesso para gravar")
+        }.onSuccess {
+            Toast.makeText(context, R.string.settings_backup_export_success, Toast.LENGTH_SHORT).show()
+        }.onFailure {
+            Timber.w(it, "Falha ao exportar backup")
+            Toast.makeText(context, R.string.settings_backup_error, Toast.LENGTH_LONG).show()
+        }
     }
 }
 
@@ -94,6 +83,11 @@ fun SettingsViewModel.onBackupImport(uriString: String?) {
                     ?.use { it.readBytes().toString(Charsets.UTF_8) }
                     ?: error("sem leitura")
             settingsBackup.importJson(text)
-        }.onFailure { Timber.w(it, "Falha ao importar backup") }
+        }.onSuccess {
+            Toast.makeText(context, R.string.settings_backup_import_success, Toast.LENGTH_SHORT).show()
+        }.onFailure {
+            Timber.w(it, "Falha ao importar backup")
+            Toast.makeText(context, R.string.settings_backup_error, Toast.LENGTH_LONG).show()
+        }
     }
 }

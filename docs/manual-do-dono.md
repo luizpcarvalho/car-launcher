@@ -15,7 +15,7 @@ com depuração USB ativada e conectada.
 
 O script (idempotente — pode rodar de novo sem medo):
 
-1. Compila o APK release da variante **offline** (sem `INTERNET`);
+1. Compila o APK release da única variante **online** (a permissão `INTERNET` só é usada para atualizar o cache do clima no início do boot);
 2. Instala/atualiza com `adb install -r` (dados preservados);
 3. Concede as permissões de localização, notificações e Bluetooth;
 4. Habilita o listener de notificações usado pelo controle de mídia;
@@ -39,7 +39,7 @@ escolha **Car Launcher** e marque "sempre".
 - **Busca**: destinos por nome/endereço; "Ir" planeja a rota.
 - **Navegação**: iniciada pelo planejamento de rota; voz em pt-BR,
   retomada após desligar a ignição.
-- **Configurações** (engrenagem): aparência, unidades, ícones,
+- **Configurações** (engrenagem): aparência,
   papel de parede, roteamento, viagens gravadas (GPX) e backup.
 - **Sobre** (fim de Configurações): versão, data do pacote de mapas
   e licenças.
@@ -126,8 +126,6 @@ repetidos), o log explica o motivo — envie o arquivo ao responsável.
 | Navegação não inicia | pacote Valhalla ausente ou corrompido | idem; verificar espaço em disco |
 | Sem controle de mídia | listener de notificações desligado | Ajustes do sistema → Acesso a notificações → Car Launcher |
 | Sem voz de navegação | voz pt-BR não instalada | Ajustes → Texto para fala → instalar "Português (Brasil)" |
-| Teclado de busca não aparece | modo passageiro ativo ou >10 km/h | desligar em Configurações → Busca |
-| Ícones não mudaram | pacote de ícones sem `appfilter.xml` ou fallback | manter "Ícones originais" |
 | App fecha e volta à tela de segurança | crash repetido | ler `crash-log.txt`, reportar |
 | Após atualizar, nada muda | `versionCode` não subiu ou instalação falhou | conferir Sobre → versão |
 

@@ -26,4 +26,13 @@ interface FavoriteAppDao {
 
     @Query("SELECT MAX(position) FROM favorite_apps")
     suspend fun maxPosition(): Int?
+
+    @Query("UPDATE favorite_apps SET position = :position WHERE appKey = :appKey")
+    suspend fun updatePosition(
+        appKey: String,
+        position: Int,
+    )
+
+    @Query("SELECT * FROM favorite_apps ORDER BY position ASC")
+    suspend fun getAll(): List<FavoriteAppEntity>
 }

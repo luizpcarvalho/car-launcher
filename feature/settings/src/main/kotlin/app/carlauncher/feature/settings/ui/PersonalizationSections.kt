@@ -16,9 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
@@ -37,11 +34,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import app.carlauncher.core.data.prefs.DistanceUnit
 import app.carlauncher.core.data.prefs.IconSize
-import app.carlauncher.core.data.prefs.SpeedUnit
 import app.carlauncher.core.ui.components.CarCard
-import app.carlauncher.feature.launcher.data.IconPackInfo
 import app.carlauncher.feature.settings.PersonalizationSettings
 import app.carlauncher.feature.settings.R
 import app.carlauncher.feature.settings.SettingsViewModel
@@ -287,98 +281,6 @@ internal fun IconSizeSection(
     }
 }
 
-/** Unidades de velocidade e distancia (13.4). */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun UnitsSection(
-    speedUnit: SpeedUnit,
-    distanceUnit: DistanceUnit,
-    onSpeed: (SpeedUnit) -> Unit,
-    onDistance: (DistanceUnit) -> Unit,
-) {
-    CarCard {
-        Text(
-            text = stringResource(R.string.settings_units),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        var speedOpen by remember { mutableStateOf(false) }
-        var distOpen by remember { mutableStateOf(false) }
-        UnitsDropdown(
-            title = stringResource(R.string.settings_speed_unit),
-            options = SpeedUnit.entries,
-            selected = speedUnit,
-            label = { speedUnitLabel(it) },
-            expanded = speedOpen,
-            onExpanded = { speedOpen = it },
-            onSelect = {
-                onSpeed(it)
-                speedOpen = false
-            },
-            modifier = Modifier.padding(top = 8.dp),
-        )
-        UnitsDropdown(
-            title = stringResource(R.string.settings_distance_unit),
-            options = DistanceUnit.entries,
-            selected = distanceUnit,
-            label = { distanceUnitLabel(it) },
-            expanded = distOpen,
-            onExpanded = { distOpen = it },
-            onSelect = {
-                onDistance(it)
-                distOpen = false
-            },
-            modifier = Modifier.padding(top = 8.dp),
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-@Suppress("LongParameterList") // dropdown generico — spec de uma secao
-private fun <T> UnitsDropdown(
-    title: String,
-    options: List<T>,
-    selected: T,
-    label: @Composable (T) -> String,
-    expanded: Boolean,
-    onExpanded: (Boolean) -> Unit,
-    onSelect: (T) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Text(
-        title,
-        style = MaterialTheme.typography.bodyMedium,
-        modifier = modifier.padding(bottom = 4.dp),
-        color = MaterialTheme.colorScheme.onSurface,
-    )
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = onExpanded,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        OutlinedButton(onClick = { onExpanded(true) }, modifier = Modifier.fillMaxWidth()) {
-            Text(label(selected))
-        }
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { onExpanded(false) }) {
-            options.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(label(option), color = MaterialTheme.colorScheme.onSurface) },
-                    onClick = { onSelect(option) },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun speedUnitLabel(unit: SpeedUnit): String =
-    stringResource(if (unit == SpeedUnit.KMH) R.string.unit_kmh else R.string.unit_mph)
-
-@Composable
-private fun distanceUnitLabel(unit: DistanceUnit): String =
-    stringResource(if (unit == DistanceUnit.KM) R.string.unit_km else R.string.unit_mile)
-
 /** Papel de parede: escolher imagem, ajustar dim, remover (13.2). */
 @Composable
 internal fun WallpaperSection(
@@ -458,59 +360,6 @@ internal fun WallpaperSection(
                 onPick(uri.toString())
             },
         )
-    }
-}
-
-/** Pacote de icones ADW/Nova (13.3). */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun IconPackSection(
-    selected: String,
-    candidates: List<IconPackInfo>,
-    onSelect: (String) -> Unit,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    val selectedLabel =
-        candidates.firstOrNull { it.packageName == selected }?.label
-            ?: selected.ifBlank { stringResource(R.string.settings_iconpack_default) }
-    CarCard {
-        Text(
-            text = stringResource(R.string.settings_iconpack),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        ExposedDropdownMenuBox(
-            expanded = expanded,
-            onExpandedChange = { expanded = it },
-            modifier = Modifier.padding(top = 8.dp),
-        ) {
-            OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
-                Text(selectedLabel)
-            }
-            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            stringResource(R.string.settings_iconpack_default),
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    },
-                    onClick = {
-                        onSelect("")
-                        expanded = false
-                    },
-                )
-                candidates.forEach { pack ->
-                    DropdownMenuItem(
-                        text = { Text(pack.label, color = MaterialTheme.colorScheme.onSurface) },
-                        onClick = {
-                            onSelect(pack.packageName)
-                            expanded = false
-                        },
-                    )
-                }
-            }
-        }
     }
 }
 

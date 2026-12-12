@@ -206,7 +206,7 @@ object OrganicMapsRegions {
             val catalogItems = raw.map { it.toRegionItem() }
             val installed =
                 if (currentParentId == null) {
-                    installedItems(ctx, currentVersionDir())
+                    installedItems(currentVersionDir())
                 } else {
                     emptyList()
                 }
@@ -236,18 +236,13 @@ object OrganicMapsRegions {
     }
 
     /** Regioes ja baixadas, montadas a partir dos .mwm no dir da versao. */
-    private suspend fun installedItems(
-        ctx: Context,
-        versionDir: File?,
-    ): List<RegionItem> {
+    private suspend fun installedItems(versionDir: File?): List<RegionItem> {
+        if (versionDir == null) return emptyList()
         // Varredura de arquivos fora da main; nativeGetName exige a
         // thread original do storage, entao roda depois, na main.
-        // Sem a versao ainda (engine subindo), cai na varredura total.
-        val dir = versionDir ?: ctx.getExternalFilesDir(null)
         val files =
             withContext(Dispatchers.IO) {
-                val walk = dir?.walkTopDown() ?: emptySequence<File>()
-                walk.filter { it.isFile && it.extension == "mwm" }.toList()
+                versionDir.walkTopDown().filter { it.isFile && it.extension == "mwm" }.toList()
             }
         return files.map { file ->
             val id = file.nameWithoutExtension

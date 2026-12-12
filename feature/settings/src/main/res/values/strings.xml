@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="settings_favorites">Apps favoritos</string>
+    <string name="favorite_move_up">Mover favorito para cima</string>
+    <string name="favorite_move_down">Mover favorito para baixo</string>
+    <string name="favorite_remove">Remover favorito</string>
     <string name="settings_title">Configurações</string>
     <string name="settings_back">Voltar</string>
     <string name="settings_sort_order">Ordem dos apps</string>
@@ -13,9 +17,6 @@
     <string name="settings_routing">Roteamento</string>
     <string name="settings_avoid_tolls">Evitar pedágio</string>
     <string name="settings_avoid_unpaved">Evitar estrada de terra</string>
-    <string name="settings_search">Busca</string>
-    <string name="settings_passenger_mode">Modo passageiro</string>
-    <string name="settings_passenger_mode_hint">Bloqueia o teclado de busca mesmo em movimento</string>
     <string name="settings_navigation">Navegação</string>
     <string name="settings_nav_voice">Voz de navegação</string>
     <string name="settings_nav_voice_volume">Volume da voz: %1$d%%</string>
@@ -39,13 +40,6 @@
     <string name="icon_size_small">Pequeno</string>
     <string name="icon_size_normal">Normal</string>
     <string name="icon_size_large">Grande</string>
-    <string name="settings_units">Unidades</string>
-    <string name="settings_speed_unit">Velocidade</string>
-    <string name="settings_distance_unit">Distância</string>
-    <string name="unit_kmh">km/h</string>
-    <string name="unit_mph">mph</string>
-    <string name="unit_km">km</string>
-    <string name="unit_mile">milhas</string>
     <string name="settings_wallpaper">Papel de parede</string>
     <string name="settings_wallpaper_pick">Escolher imagem</string>
     <string name="settings_wallpaper_remove">Remover</string>
@@ -55,12 +49,13 @@
     <string name="settings_wallpaper_pick_title">Escolher papel de parede</string>
     <string name="settings_wallpaper_no_images">Nenhuma imagem encontrada na galeria</string>
     <string name="settings_wallpaper_permission_denied">Permissão para acessar imagens negada</string>
-    <string name="settings_iconpack">Pacote de ícones</string>
-    <string name="settings_iconpack_default">Ícones originais</string>
     <string name="settings_backup">Backup das configurações</string>
     <string name="settings_backup_hint">Exporta/importa preferências em JSON (não inclui apps ocultos, favoritos nem viagens)</string>
     <string name="settings_backup_export">Exportar</string>
     <string name="settings_backup_import">Importar</string>
+    <string name="settings_backup_export_success">Backup exportado.</string>
+    <string name="settings_backup_import_success">Backup importado.</string>
+    <string name="settings_backup_error">Não foi possível processar o backup.</string>
     <string name="location_permission_granted">Permissão de localização concedida</string>
     <string name="location_permission_missing">Permissão de localização não concedida</string>
     <string name="location_permission_request">Permitir</string>

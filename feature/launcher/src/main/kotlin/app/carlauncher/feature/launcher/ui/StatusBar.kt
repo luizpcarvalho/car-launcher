@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeDown
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -25,19 +26,27 @@ import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.WifiOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.carlauncher.core.ui.components.CarIconButton
+import app.carlauncher.feature.launcher.LauncherViewModel
 import app.carlauncher.feature.launcher.R
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
@@ -52,6 +61,9 @@ fun StatusBar(
     onOpenSettings: () -> Unit,
     onOpenMap: () -> Unit = {},
 ) {
+    val viewModel: LauncherViewModel = hiltViewModel()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var showAddFavorite by remember { mutableStateOf(false) }
     val context = LocalContext.current
     // Fundo opaco: sem ele os icones renderizam sobre o papel de parede e
     // perdem contraste quando o tema claro usa cores escuras.
@@ -68,6 +80,16 @@ fun StatusBar(
             BluetoothStatus(context)
             GpsStatusIcon(context)
             VolumeControls(context)
+            state.dockApps.take(4).forEach { app ->
+                CarIconButton(onClick = { viewModel.launch(app) }) {
+                    Text(app.label.take(1), color = MaterialTheme.colorScheme.onSurface)
+                }
+            }
+            if (state.canAddMoreFavorites) {
+                CarIconButton(onClick = { showAddFavorite = true }) {
+                    Text("+", color = MaterialTheme.colorScheme.onSurface)
+                }
+            }
             Spacer(Modifier.weight(1f))
             CarIconButton(onClick = onOpenMap) {
                 Icon(
@@ -84,6 +106,29 @@ fun StatusBar(
                 )
             }
         }
+    }
+    if (showAddFavorite) {
+        AlertDialog(
+            onDismissRequest = { showAddFavorite = false },
+            title = { Text(stringResource(R.string.favorite_add_title)) },
+            text = {
+                androidx.compose.foundation.lazy.LazyColumn {
+                    items(state.allLaunchableApps.filterNot { app -> state.favoriteKeys.contains(app.key) }) { app ->
+                        TextButton(onClick = {
+                            viewModel.addFavorite(app)
+                            showAddFavorite = false
+                        }) {
+                            Text(app.label)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { showAddFavorite = false },
+                ) { Text(stringResource(R.string.favorite_close)) }
+            },
+        )
     }
 }
 

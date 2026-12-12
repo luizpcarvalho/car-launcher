@@ -7,7 +7,13 @@ import android.media.session.MediaController
 import android.media.session.PlaybackState
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
+import android.provider.Settings
+import app.carlauncher.core.common.media.AvrcpWakerPolicy
+import app.carlauncher.core.common.media.BootSessionPolicy
 import app.carlauncher.core.ui.debug.FieldLog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 
 /**
@@ -29,6 +35,7 @@ import timber.log.Timber
  *   seguido de `pause()` apos [PROBE_PAUSE_MS] — o curto fluxo de
  *   audio registra a sessao e vincula o SWC sem deixar a musica tocando.
  */
+@Suppress("TooManyFunctions")
 internal class AvrcpAudioWaker(
     private val context: Context,
     private val btAutoPlay: () -> Boolean,
@@ -51,6 +58,9 @@ internal class AvrcpAudioWaker(
      * ate a sessao terminar — play automatico so vale em conexao BT nova.
      */
     private var preexistingSession = false
+
+    /** Loads persisted state off the main thread before AVRCP callbacks are registered. */
+    suspend fun prepare() = stateStore.load()
 
     /** Chamado a cada mudanca de PlaybackState do controller AVRCP. */
     fun onPlaybackState(
@@ -87,7 +97,7 @@ internal class AvrcpAudioWaker(
                 // (play() puro quando btAutoPlay esta ligado). So vale
                 // se a sessao nunca tocou nesta ativacao e nao e uma
                 // sessao pre-existente (restart do processo).
-                if (!preexistingSession && !probeSent && !seenPlaying) {
+                if (AvrcpWakerPolicy.shouldProbe(preexistingSession, probeSent, seenPlaying)) {
                     probeSent = true
                     send(controller, play = true, reason = "probe (PAUSED)")
                     if (!btAutoPlay()) scheduleProbePause(controller)
@@ -96,7 +106,7 @@ internal class AvrcpAudioWaker(
             PlaybackState.STATE_STOPPED -> {
                 // Sessao existe mas parada: mesmo probe do PAUSED e
                 // rearma o wake de play (nova ativacao adiante).
-                if (!preexistingSession && !probeSent && !seenPlaying) {
+                if (AvrcpWakerPolicy.shouldProbe(preexistingSession, probeSent, seenPlaying)) {
                     probeSent = true
                     send(controller, play = true, reason = "probe (STOPPED)")
                     if (!btAutoPlay()) scheduleProbePause(controller)
@@ -260,32 +270,90 @@ private fun stateName(state: Int?): String =
 private class WakerStateStore(
     context: Context,
 ) {
-    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private var preferences: android.content.SharedPreferences? = null
+    private var persisted: PersistedState? = null
+    private var currentBootCount = BootSessionPolicy.UNKNOWN_BOOT_COUNT
+    private var currentBootEpochMs = 0L
 
-    fun lastStateFor(packageName: String): Int? =
-        prefs
-            .takeIf { it.getString(KEY_LAST_PKG, null) == packageName }
-            ?.getInt(KEY_LAST_STATE, Int.MIN_VALUE)
-            ?.takeIf { it != Int.MIN_VALUE }
+    suspend fun load() {
+        val loaded =
+            withContext(Dispatchers.IO) {
+                val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                val bootCount = readBootCount()
+                val bootEpoch = System.currentTimeMillis() - SystemClock.elapsedRealtime()
+                Triple(
+                    prefs,
+                    prefs.getString(KEY_LAST_PKG, null)?.let { packageName ->
+                        val lastState = prefs.getInt(KEY_LAST_STATE, Int.MIN_VALUE)
+                        val savedBootCount = prefs.getInt(KEY_BOOT_COUNT, BootSessionPolicy.UNKNOWN_BOOT_COUNT)
+                        val savedBootEpoch = prefs.getLong(KEY_BOOT_EPOCH, 0L)
+                        if (lastState == Int.MIN_VALUE ||
+                            !BootSessionPolicy.isSameBoot(
+                                savedBootCount,
+                                bootCount,
+                                savedBootEpoch,
+                                bootEpoch,
+                                BOOT_EPOCH_TOLERANCE_MS,
+                            )
+                        ) {
+                            null
+                        } else {
+                            PersistedState(packageName, lastState)
+                        }
+                    },
+                    bootCount to bootEpoch,
+                )
+            }
+        preferences = loaded.first
+        persisted = loaded.second
+        currentBootCount = loaded.third.first
+        currentBootEpochMs = loaded.third.second
+    }
+
+    fun lastStateFor(packageName: String): Int? = persisted?.takeIf { it.packageName == packageName }?.state
 
     fun save(
         packageName: String,
         state: Int?,
     ) {
-        prefs
-            .edit()
-            .putString(KEY_LAST_PKG, packageName)
-            .putInt(KEY_LAST_STATE, state ?: PlaybackState.STATE_NONE)
-            .apply()
+        val playbackState = state ?: PlaybackState.STATE_NONE
+        persisted = PersistedState(packageName, playbackState)
+        preferences?.edit()?.let { editor ->
+            editor
+                .putString(KEY_LAST_PKG, packageName)
+                .putInt(KEY_LAST_STATE, playbackState)
+                .putInt(KEY_BOOT_COUNT, currentBootCount)
+                .putLong(KEY_BOOT_EPOCH, currentBootEpochMs)
+                .apply()
+        }
     }
 
     fun clear() {
-        prefs.edit().clear().apply()
+        persisted = null
+        preferences?.edit()?.clear()?.apply()
     }
+
+    private fun readBootCount(): Int =
+        runCatching {
+            Settings.Global.getInt(
+                appContext.contentResolver,
+                Settings.Global.BOOT_COUNT,
+                BootSessionPolicy.UNKNOWN_BOOT_COUNT,
+            )
+        }.getOrDefault(BootSessionPolicy.UNKNOWN_BOOT_COUNT)
+
+    private data class PersistedState(
+        val packageName: String,
+        val state: Int,
+    )
 
     private companion object {
         const val PREFS_NAME = "avrcp_waker"
         const val KEY_LAST_PKG = "last_pkg"
         const val KEY_LAST_STATE = "last_state"
+        const val KEY_BOOT_COUNT = "boot_count"
+        const val KEY_BOOT_EPOCH = "boot_epoch_ms"
+        const val BOOT_EPOCH_TOLERANCE_MS = 60_000L
     }
 }

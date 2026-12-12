@@ -46,6 +46,7 @@ import app.carlauncher.feature.settings.SettingsViewModel
  * Configuracoes basicas da Etapa 2: ordem da grade e lista de apps ocultos
  * (tarefa 2.4 — apps ocultos precisam de caminho de volta).
  */
+@Suppress("LongMethod")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
@@ -56,7 +57,6 @@ fun SettingsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val apps by viewModel.availableApps.collectAsStateWithLifecycle()
-    val iconPacks by viewModel.iconPacks.collectAsStateWithLifecycle()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -87,6 +87,13 @@ fun SettingsScreen(
                 )
             }
             item {
+                FavoriteAppsSection(
+                    apps = state.favoriteApps,
+                    onMove = viewModel::moveFavorite,
+                    onRemove = viewModel::removeFavorite,
+                )
+            }
+            item {
                 LocationSection(
                     location = state.location,
                     onModeSelect = viewModel::onLocationModeChange,
@@ -98,9 +105,15 @@ fun SettingsScreen(
             preferenceSections(
                 state = state,
                 apps = apps,
-                iconPacks = iconPacks,
                 viewModel = viewModel,
             )
+            item {
+                RoutingOptionsSection(
+                    avoidTolls = state.avoidTolls,
+                    avoidUnpaved = state.avoidUnpaved,
+                    onChange = viewModel::onRoutingOptionsChange,
+                )
+            }
             item {
                 TripsSection(
                     trips = state.trips,
@@ -296,7 +309,7 @@ private fun ReplayOptions(
             }
         }
     OutlinedButton(
-        onClick = { gpxPicker.launch(GPX_MIME_TYPES) },
+        onClick = { gpxPicker.launchSaf(GPX_MIME_TYPES, context) },
         modifier = Modifier.padding(top = 8.dp),
     ) {
         Text(stringResource(R.string.location_choose_gpx))

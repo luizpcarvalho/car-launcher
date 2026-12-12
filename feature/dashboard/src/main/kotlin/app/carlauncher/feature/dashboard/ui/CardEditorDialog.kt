@@ -79,6 +79,7 @@ fun CardEditorDialog(
                         }
                         Switch(
                             checked = enabled,
+                            enabled = card != DashboardCardId.WEATHER,
                             onCheckedChange = { viewModel.setCardEnabled(card, it) },
                         )
                     }

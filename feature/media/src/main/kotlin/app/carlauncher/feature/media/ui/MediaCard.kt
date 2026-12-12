@@ -35,6 +35,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -85,6 +86,7 @@ fun MediaCard(
                 info = remember(unknown) { idleMediaInfo(unknown) },
                 viewModel = viewModel,
                 onOpenPlayer = onOpenPlayer,
+                controlsEnabled = false,
                 modifier = modifier,
             )
         }
@@ -103,6 +105,7 @@ private fun ActiveMediaCard(
     info: MediaInfo,
     viewModel: MediaViewModel,
     onOpenPlayer: () -> Unit,
+    controlsEnabled: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val positionMs = rememberPlaybackPositionMs(info)
@@ -161,7 +164,7 @@ private fun ActiveMediaCard(
                         .padding(top = 8.dp),
             )
         }
-        CardTransportControls(info = info, viewModel = viewModel)
+        CardTransportControls(info = info, viewModel = viewModel, enabled = controlsEnabled)
     }
 }
 
@@ -211,6 +214,7 @@ private data class TransportButtonStyle(
 private fun CardTransportControls(
     info: MediaInfo,
     viewModel: MediaViewModel,
+    enabled: Boolean,
 ) {
     Row(
         modifier =
@@ -225,6 +229,7 @@ private fun CardTransportControls(
                 imageVector = Icons.Default.SkipPrevious,
                 contentDescription = stringResource(R.string.media_previous),
                 onClick = viewModel::previous,
+                enabled = enabled,
             )
         }
         if (info.hasAction(MediaAction.PLAY_PAUSE)) {
@@ -237,6 +242,7 @@ private fun CardTransportControls(
                     ),
                 onClick = viewModel::playPause,
                 style = TransportButtonStyle.Prominent,
+                enabled = enabled,
             )
         }
         if (info.hasAction(MediaAction.NEXT)) {
@@ -244,6 +250,7 @@ private fun CardTransportControls(
                 imageVector = Icons.Default.SkipNext,
                 contentDescription = stringResource(R.string.media_next),
                 onClick = viewModel::next,
+                enabled = enabled,
             )
         }
     }
@@ -260,6 +267,7 @@ private fun TransportButton(
     contentDescription: String,
     onClick: () -> Unit,
     style: TransportButtonStyle = TransportButtonStyle.Skip,
+    enabled: Boolean = true,
 ) {
     var flash by remember { mutableStateOf(false) }
     var flashJob by remember { mutableStateOf<Job?>(null) }
@@ -276,6 +284,7 @@ private fun TransportButton(
         modifier =
             Modifier
                 .size(style.size)
+                .alpha(if (enabled) 1f else 0.38f)
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
@@ -287,9 +296,11 @@ private fun TransportButton(
                         else -> Color.Transparent
                     },
                 ).clickable(
+                    enabled = enabled,
                     interactionSource = interactionSource,
                     indication = LocalIndication.current,
                     onClick = {
+                        if (!enabled) return@clickable
                         flashJob?.cancel()
                         flashJob =
                             scope.launch {

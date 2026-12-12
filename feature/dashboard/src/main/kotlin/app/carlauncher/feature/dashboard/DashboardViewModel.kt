@@ -10,6 +10,7 @@ import app.carlauncher.core.model.GnssLocationSource
 import app.carlauncher.core.model.GpsStatus
 import app.carlauncher.core.model.LatLon
 import app.carlauncher.feature.dashboard.data.TripRecorder
+import app.carlauncher.feature.dashboard.data.WeatherRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -21,7 +22,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.math.roundToInt
 
 private const val CLOCK_TICK_MS = 1_000L
 
@@ -33,6 +33,7 @@ class DashboardViewModel
         private val dashboardPreferences: DashboardPreferences,
         private val tripRecorder: TripRecorder,
         private val tripRepository: TripRepository,
+        private val weatherRepository: WeatherRepository,
     ) : ViewModel() {
         private val latestFix = MutableStateFlow<GeoFix?>(null)
         private val nowMs = MutableStateFlow(System.currentTimeMillis())
@@ -42,7 +43,6 @@ class DashboardViewModel
 
         private data class LocationSlice(
             val status: GpsStatus,
-            val speedKmh: Int?,
             val hasFix: Boolean,
             val position: LatLon?,
             val bearingDeg: Float?,
@@ -57,7 +57,6 @@ class DashboardViewModel
             ) { status, fix, now ->
                 LocationSlice(
                     status = status,
-                    speedKmh = fix?.speedMps?.let { (it * 3.6f).roundToInt() },
                     hasFix = fix != null,
                     position = fix?.position,
                     bearingDeg = fix?.bearingDeg,
@@ -74,9 +73,9 @@ class DashboardViewModel
                 tripRecorder.state,
                 lastTripSlice,
                 dashboardPreferences.visibleCards,
-            ) { loc, trip, lastTrip, visibleCards ->
+                weatherRepository.forecast,
+            ) { loc, trip, lastTrip, visibleCards, weather ->
                 DashboardUiState(
-                    speedKmh = loc.speedKmh,
                     hasFix = loc.hasFix,
                     gpsStatus = loc.status,
                     position = loc.position,
@@ -86,6 +85,7 @@ class DashboardViewModel
                     tripDistanceM = trip.distanceM,
                     lastTrip = lastTrip,
                     visibleCards = visibleCards,
+                    weather = weather,
                 )
             }.stateIn(
                 scope = viewModelScope,
@@ -94,6 +94,7 @@ class DashboardViewModel
             )
 
         init {
+            viewModelScope.launch { weatherRepository.loadCacheAndRefresh() }
             viewModelScope.launch {
                 locationSource.fixes.collect { fix ->
                     latestFix.value = fix
@@ -101,7 +102,7 @@ class DashboardViewModel
             }
         }
 
-        /** Liga/desliga GPS, sensores, gravacao e clima conforme a tela (5.8). */
+        /** Liga/desliga GPS e gravacao conforme a tela. */
         fun setActive(active: Boolean) {
             if (this.active == active) return
             this.active = active

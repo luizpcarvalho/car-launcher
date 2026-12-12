@@ -48,7 +48,7 @@ private const val LARGE_CARD_WEIGHT = 0.72f
 /** Peso da midia na coluna direita: o dobro dos demais cards. */
 private const val MEDIA_CARD_WEIGHT = 2f
 
-/** Opacidade dos cards translucidos (velocidade e apps). */
+/** Opacidade dos cards translucidos (apps). */
 private const val TRANSLUCENT_CARD_ALPHA = 0.85f
 
 /** Callbacks de navegacao dos cards do dashboard (agrupados p/ detekt). */
@@ -272,23 +272,21 @@ private fun DashboardCardSlot(
                             .alpha(TRANSLUCENT_CARD_ALPHA),
                 )
             }
+        DashboardCardId.WEATHER ->
+            DashboardCard(title = cardTitle(card), modifier = modifier) {
+                WeatherContent(state)
+            }
         else ->
             DashboardCard(
-                // Velocidade e relogio sao so o numero grande, sem rotulo.
                 title =
-                    if (card == DashboardCardId.SPEED || card == DashboardCardId.CLOCK) {
+                    if (card == DashboardCardId.CLOCK) {
                         null
                     } else {
                         cardTitle(card)
                     },
                 // Sem imagem de fundo: translucido, deixando o papel
                 // de parede aparecer de leve.
-                modifier =
-                    if (card == DashboardCardId.SPEED) {
-                        modifier.alpha(TRANSLUCENT_CARD_ALPHA)
-                    } else {
-                        modifier
-                    },
+                modifier = modifier,
             ) {
                 CardContent(card = card, state = state)
             }
@@ -301,7 +299,7 @@ private fun CardContent(
     state: DashboardUiState,
 ) {
     when (card) {
-        DashboardCardId.SPEED -> SpeedContent(state)
+        DashboardCardId.WEATHER -> WeatherContent(state)
         DashboardCardId.CLOCK -> ClockContent(state.nowMs)
         DashboardCardId.MEDIA,
         DashboardCardId.MINIMAP,
@@ -314,7 +312,7 @@ internal fun cardTitle(card: DashboardCardId): String =
     stringResource(
         when (card) {
             DashboardCardId.MEDIA -> R.string.card_media
-            DashboardCardId.SPEED -> R.string.card_speed
+            DashboardCardId.WEATHER -> R.string.card_weather
             DashboardCardId.CLOCK -> R.string.card_clock
             DashboardCardId.MINIMAP -> R.string.card_minimap
         },

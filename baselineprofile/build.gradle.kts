@@ -15,13 +15,9 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // Espelha as flavors do :app para o plugin resolver a variante alvo
-    // (offline/online) sem ambiguidade.
+    // Espelha a única flavor do :app para o plugin resolver a variante alvo.
     flavorDimensions += "distribution"
     productFlavors {
-        create("offline") {
-            dimension = "distribution"
-        }
         create("online") {
             dimension = "distribution"
         }

@@ -2,7 +2,17 @@
 <resources>
     <!-- Titulos dos cards -->
     <string name="card_media">Mídia</string>
-    <string name="card_speed">Velocidade</string>
+    <string name="card_weather">Clima</string>
+    <string name="weather_no_data">Sem dados de clima</string>
+    <string name="weather_updated_at">Atualizado às %1$s</string>
+    <string name="weather_clear">Céu limpo</string>
+    <string name="weather_partly_cloudy">Parcialmente nublado</string>
+    <string name="weather_cloudy">Nublado</string>
+    <string name="weather_fog">Neblina</string>
+    <string name="weather_drizzle">Garoa</string>
+    <string name="weather_rain">Chuva</string>
+    <string name="weather_thunderstorm">Tempestade</string>
+    <string name="weather_snow">Neve</string>
     <string name="card_clock">Hora</string>
     <string name="card_minimap">Mapa</string>
     <string name="card_apps">Apps</string>
@@ -15,17 +25,4 @@
 
     <!-- Viagem -->
 
-    <!-- Pontos cardeais (pt-BR) -->
-    <string name="cardinal_n">N</string>
-    <string name="cardinal_ne">NE</string>
-    <string name="cardinal_e">L</string>
-    <string name="cardinal_se">SE</string>
-    <string name="cardinal_s">S</string>
-    <string name="cardinal_so">SO</string>
-    <string name="cardinal_o">O</string>
-    <string name="cardinal_no">NO</string>
-
-    <!-- Medidores -->
-    <string name="gforce_label">Força G resultante</string>
-    <string name="altitude_label">Altitude GPS</string>
 </resources>

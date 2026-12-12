@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Map
@@ -132,6 +134,7 @@ fun OrganicMapsMapScreen(
                 modifier =
                     Modifier
                         .align(Alignment.TopStart)
+                        .statusBarsPadding()
                         .padding(12.dp)
                         .padding(end = 56.dp),
             ) {
@@ -172,7 +175,7 @@ private fun BoxScope.MapCornerActions(onOpenRegions: () -> Unit) {
     // Botoes no canto superior direito: recentralizar em cima,
     // regioes do mapa logo abaixo.
     Column(
-        modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+        modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Surface(
@@ -269,6 +272,7 @@ private fun OrganicMapsView(
                         val gap = with(density) { NAV_PUCK_GAP_DP.roundToPx() }
                         OrganicMapsRuntime.setNavPuckBottomOffset(size.height + gap)
                     }.fillMaxWidth()
+                    .navigationBarsPadding()
                     .padding(horizontal = 12.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {

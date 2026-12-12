@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import android.os.UserHandle
 import android.util.LruCache
+import app.carlauncher.core.common.launcher.FavoriteAppsPolicy
 import app.carlauncher.core.data.dao.AppUsageDao
 import app.carlauncher.core.data.dao.FavoriteAppDao
 import app.carlauncher.core.data.dao.HiddenAppDao
@@ -23,6 +24,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import javax.inject.Inject
@@ -36,6 +39,7 @@ import javax.inject.Singleton
  * [iconFor] usa cache LRU para nao recarregar icones a cada recomposicao.
  */
 @Singleton
+@Suppress("TooManyFunctions")
 class LauncherRepository
     @Inject
     constructor(
@@ -44,8 +48,8 @@ class LauncherRepository
         private val hiddenAppDao: HiddenAppDao,
         private val appUsageDao: AppUsageDao,
         private val launcherPreferences: LauncherPreferences,
-        private val iconPackManager: IconPackManager,
     ) {
+        private val favoritesMutex = Mutex()
         private val packageManager: PackageManager get() = context.packageManager
 
         private val iconCache = LruCache<String, Drawable>(MAX_CACHED_ICONS)
@@ -127,22 +131,16 @@ class LauncherRepository
             iconCache.get(app.key)?.let { return it }
             return withContext(Dispatchers.IO) {
                 iconCache.get(app.key) ?: run {
-                    // Etapa 13 (13.3): pacote de icones primeiro; fallback
-                    // para o icone original do app.
                     val drawable =
-                        iconPackManager.iconFor(app)
-                            ?: runCatching {
-                                packageManager.getApplicationIcon(app.packageName)
-                            }.onFailure {
-                                Timber.w(it, "Falha ao carregar icone de %s", app.packageName)
-                            }.getOrNull()
+                        runCatching {
+                            packageManager.getApplicationIcon(app.packageName)
+                        }.onFailure {
+                            Timber.w(it, "Falha ao carregar icone de %s", app.packageName)
+                        }.getOrNull()
                     drawable?.also { iconCache.put(app.key, it) }
                 }
             }
         }
-
-        /** Candidatos a pacote de icones instalados (para Configuracoes). */
-        suspend fun iconPackCandidates(): List<IconPackInfo> = iconPackManager.candidates()
 
         /** Abre o app e registra o uso para as ordenacoes. Retorna false se nao abriu. */
         suspend fun launch(app: LauncherApp): Boolean {
@@ -171,19 +169,43 @@ class LauncherRepository
 
         suspend fun setSortMode(mode: AppSortMode) = launcherPreferences.setSortMode(mode)
 
-        suspend fun toggleFavorite(app: LauncherApp) {
-            if (favoriteAppDao.exists(app.key)) {
-                favoriteAppDao.deleteByKey(app.key)
-            } else {
-                val position = (favoriteAppDao.maxPosition() ?: -1) + 1
+        suspend fun addFavorite(app: LauncherApp): Boolean =
+            favoritesMutex.withLock {
+                if (favoriteAppDao.exists(app.key)) return@withLock true
+                if (!FavoriteAppsPolicy.canAdd(favoriteAppDao.count())) return@withLock false
                 favoriteAppDao.upsert(
                     FavoriteAppEntity(
                         appKey = app.key,
-                        position = position,
+                        position = (favoriteAppDao.maxPosition() ?: -1) + 1,
                         addedAtMs = System.currentTimeMillis(),
                     ),
                 )
+                true
             }
+
+        suspend fun removeFavorite(appKey: String) {
+            favoritesMutex.withLock {
+                favoriteAppDao.deleteByKey(appKey)
+                favoriteAppDao.getAll().forEachIndexed { index, entity ->
+                    favoriteAppDao.updatePosition(entity.appKey, index)
+                }
+            }
+        }
+
+        suspend fun moveFavorite(
+            appKey: String,
+            up: Boolean,
+        ) {
+            favoritesMutex.withLock {
+                val favorites = favoriteAppDao.getAll()
+                FavoriteAppsPolicy.move(favorites.map { it.appKey }, appKey, up).forEachIndexed { index, key ->
+                    favoriteAppDao.updatePosition(key, index)
+                }
+            }
+        }
+
+        suspend fun toggleFavorite(app: LauncherApp) {
+            if (favoriteAppDao.exists(app.key)) removeFavorite(app.key) else addFavorite(app)
         }
 
         suspend fun setHidden(

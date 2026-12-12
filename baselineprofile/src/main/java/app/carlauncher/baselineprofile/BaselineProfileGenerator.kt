@@ -35,7 +35,7 @@ private const val WAIT_TIMEOUT_MS = 10_000L
  *   os caminhos quentes de navegacao.
  *
  * Regenerar com `:app:generate<Variante>BaselineProfile` (ex.:
- * `generateOfflineDebugBaselineProfile`) ou
+ * `generateOnlineDebugBaselineProfile`) ou
  * `:baselineprofile:connectedDebugAndroidTest` conforme o plugin.
  * O perfil e um snapshot do codigo: regenerar apos refactors que toquem
  * os caminhos quentes (ver docs/baseline-profile.md).

@@ -1,5 +1,6 @@
 package app.carlauncher.feature.map.organicmaps
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
@@ -8,6 +9,7 @@ import android.os.Environment
 import android.os.SystemClock
 import android.view.SurfaceHolder
 import android.view.ViewGroup
+import app.carlauncher.core.common.map.LocationModeMachine
 import app.carlauncher.core.location.ui.hasLocationPermission
 import app.carlauncher.core.ui.debug.FieldLog
 import app.organicmaps.sdk.Framework
@@ -111,6 +113,7 @@ object OrganicMapsRuntime {
     private var locationAppContext: Context? = null
 
     /** Retem o GPS enquanto houver consumidor. Idempotente por chamada. */
+    @SuppressLint("MissingPermission") // A permissão é validada antes de chegar a start().
     @Synchronized
     fun acquireLocation(context: Context) {
         locationAppContext = context.applicationContext
@@ -380,27 +383,12 @@ object OrganicMapsRuntime {
     // eventos do ModeChangeListener, com debounce e orcamento de passos.
     // ------------------------------------------------------------------
 
-    @Volatile
-    private var desiredMode: Int? = null
-
-    // true enquanto uma transicao deliberada (recenter/syncHeadingFollow)
-    // esta em curso — o listener so avanca passos nesse estado ou na
-    // correcao pontual FOLLOW -> FOLLOW_AND_ROTATE. Sem isso o app
-    // brigava com o NOT_FOLLOW do pan manual do usuario.
-    @Volatile
-    private var modeAdvancing = false
-
-    @Volatile
-    private var modeSteps = 0
-
-    // Give-up nao zera desiredMode: a intencao continua armada para a
-    // correcao permanente (FOLLOW -> alvo) e para o retry agendado.
-    // O cooldown so bloqueia advanceModeIfNeeded — requestMode zera.
-    @Volatile
-    private var modeCooldownUntil = 0L
-
-    @Volatile
-    private var modeTargetLogged = false
+    private val modeMachine =
+        LocationModeMachine(
+            followMode = LocationState.FOLLOW,
+            rotateMode = LocationState.FOLLOW_AND_ROTATE,
+            maxSteps = MAX_MODE_STEPS,
+        )
 
     private var modeStepJob: Job? = null
     private var modeVerifyJob: Job? = null
@@ -408,11 +396,7 @@ object OrganicMapsRuntime {
 
     /** Nova intencao de modo: rearma orcamento e dispara a sequencia. */
     private fun requestMode(target: Int) {
-        desiredMode = target
-        modeAdvancing = true
-        modeSteps = 0
-        modeCooldownUntil = 0L
-        modeTargetLogged = false
+        modeMachine.request(target)
         requestModeStep()
     }
 
@@ -426,21 +410,15 @@ object OrganicMapsRuntime {
     }
 
     private fun advanceModeIfNeeded() {
-        val target = desiredMode
+        val target = modeMachine.desiredMode
         if (target == null || !Map.isEngineCreated()) return
-        if (SystemClock.elapsedRealtime() < modeCooldownUntil) {
-            // So chegamos aqui por gatilho velho (evento de modo ou
-            // correcao permanente) durante o cooldown pos-give-up.
-            modeAdvancing = false
-            return
-        }
         ensureModeListener()
         val current = runCatching { LocationState.getMode() }.getOrNull()
-        when {
-            current == null -> Unit
-            current == target -> onModeTargetReached(target)
-            ++modeSteps > MAX_MODE_STEPS -> giveUpMode(target)
-            else ->
+        when (modeMachine.decide(current, Map.isEngineCreated(), SystemClock.elapsedRealtime())) {
+            LocationModeMachine.Decision.WAIT -> Unit
+            LocationModeMachine.Decision.REACHED -> onModeTargetReached(target)
+            LocationModeMachine.Decision.GIVE_UP -> giveUpMode(target)
+            LocationModeMachine.Decision.ADVANCE ->
                 runCatching { LocationState.nativeSwitchToNextMode() }
                     .onSuccess { scheduleModeVerify() }
                     .onFailure { Timber.w(it, "OM location mode switch falhou") }
@@ -448,13 +426,12 @@ object OrganicMapsRuntime {
     }
 
     private fun onModeTargetReached(target: Int) {
-        modeAdvancing = false
-        if (modeSteps > 0 && !modeTargetLogged) {
-            modeTargetLogged = true
+        val (steps, shouldLog) = modeMachine.markReached()
+        if (shouldLog) {
             Timber.d(
                 "OM location mode: alvo %s alcancado em %d passo(s)",
                 LocationState.nameOf(target),
-                modeSteps,
+                steps,
             )
         }
     }
@@ -464,11 +441,10 @@ object OrganicMapsRuntime {
             "OM location mode: alvo %s inalcancavel apos %d passos; " +
                 "retry em %ds se o modo assentado for FOLLOW",
             LocationState.nameOf(target),
-            modeSteps,
+            modeMachine.steps,
             MODE_RETRY_MS / 1000,
         )
-        modeAdvancing = false
-        modeCooldownUntil = SystemClock.elapsedRealtime() + MODE_RETRY_MS
+        modeMachine.giveUp(SystemClock.elapsedRealtime(), MODE_RETRY_MS)
         scheduleModeRetry(target)
     }
 
@@ -495,17 +471,18 @@ object OrganicMapsRuntime {
         modeRetryJob =
             scope.launch {
                 delay(MODE_RETRY_MS)
-                if (desiredMode != target || modeAdvancing || !Map.isEngineCreated()) {
-                    return@launch
-                }
                 val current =
                     runCatching { LocationState.getMode() }.getOrNull()
                         ?: return@launch
-                if (current != LocationState.FOLLOW) return@launch
-                modeCooldownUntil = 0L
-                modeAdvancing = true
-                modeSteps = 0
-                modeTargetLogged = false
+                if (!modeMachine.retryIfFollow(
+                        target,
+                        current,
+                        Map.isEngineCreated(),
+                        SystemClock.elapsedRealtime(),
+                    )
+                ) {
+                    return@launch
+                }
                 requestModeStep()
             }
     }
@@ -525,6 +502,7 @@ object OrganicMapsRuntime {
     @Volatile
     private var modeListenerRegistered = false
 
+    @SuppressLint("MissingPermission") // O callback testa a permissão antes de reiniciar o modo do GPS.
     private fun ensureModeListener() {
         if (modeListenerRegistered) return
         modeListenerRegistered = true
@@ -538,10 +516,13 @@ object OrganicMapsRuntime {
                     // takeIf(isActive) evita start implicito.
                     scope.launch {
                         runCatching {
-                            sdk
-                                ?.locationHelper
-                                ?.takeIf { it.isActive() }
-                                ?.restartWithNewMode()
+                            val context = locationAppContext
+                            if (context != null && hasLocationPermission(context)) {
+                                sdk
+                                    ?.locationHelper
+                                    ?.takeIf { it.isActive() }
+                                    ?.restartWithNewMode()
+                            }
                         }
                     }
                     // Pan manual: o core OM leva o modo a NOT_FOLLOW quando
@@ -549,17 +530,7 @@ object OrganicMapsRuntime {
                     // tambem nao). So avancamos durante transicao
                     // deliberada ou na correcao pontual FOLLOW ->
                     // FOLLOW_AND_ROTATE (core assentando no primeiro fix).
-                    val target = desiredMode
-                    when {
-                        target == null -> Unit
-                        newMode == target -> modeAdvancing = false
-                        modeAdvancing -> requestModeStep()
-                        newMode == LocationState.FOLLOW &&
-                            target == LocationState.FOLLOW_AND_ROTATE -> {
-                            modeAdvancing = true
-                            requestModeStep()
-                        }
-                    }
+                    if (modeMachine.onModeChanged(newMode)) requestModeStep()
                 },
             )
         }.onFailure {

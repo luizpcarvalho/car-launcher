@@ -26,9 +26,9 @@
 10. **O launcher nunca pode travar a unidade.** Mudanças em ciclo de vida,
     Activity HOME ou serviços exigem teste de recuperação.
 11. **Licenças:** tela "Sobre" deve citar OSM (ODbL), Organic Maps e
-    fontes, cada uma com sua licença.
-12. **Segurança ao dirigir:** alvos de toque ≥ 56 dp, alto contraste, teclado de
-    busca bloqueado acima de ~10 km/h (opção "modo passageiro").
+   fontes/modelos de voz embarcados (sherpa-onnx, piper-phonemize, Piper
+   pt-BR e eSpeak NG), cada um com sua licença.
+12. **Segurança ao dirigir:** alvos de toque ≥ 56 dp e alto contraste.
 13. **Decisões em ADR curto** (`docs/adr/NNNN-titulo.md`).
 14. **Baseline Profile é snapshot do código**: regenerar com
     `./gradlew :app:generate<Variante>ReleaseBaselineProfile` após

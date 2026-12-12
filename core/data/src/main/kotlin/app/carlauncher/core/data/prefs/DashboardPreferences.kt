@@ -31,6 +31,7 @@ class DashboardPreferences
             context.dashboardPreferencesDataStore.data.map { prefs ->
                 prefs[CARD_ORDER_KEY]
                     ?.split(',')
+                    ?.map { if (it == "SPEED") "WEATHER" else it }
                     ?.mapNotNull { runCatching { DashboardCardId.valueOf(it) }.getOrNull() }
                     .orEmpty()
             }
@@ -62,7 +63,13 @@ class DashboardPreferences
                         ?.filter { it.isNotEmpty() }
                         ?.toMutableSet()
                         ?: mutableSetOf()
-                if (enabled) current.remove(card.name) else current.add(card.name)
+                if (card == DashboardCardId.WEATHER) {
+                    current.remove(card.name)
+                } else if (enabled) {
+                    current.remove(card.name)
+                } else {
+                    current.add(card.name)
+                }
                 if (current.isEmpty()) {
                     prefs.remove(DISABLED_CARDS_KEY)
                 } else {
@@ -97,7 +104,7 @@ class DashboardPreferences
         ): List<DashboardCardId> {
             val base = order.ifEmpty { DashboardCardId.entries.toList() }
             val missing = DashboardCardId.entries.filter { it !in base }
-            return (base + missing).filter { it !in disabled }
+            return (base + missing).filter { it !in disabled || it == DashboardCardId.WEATHER }
         }
 
         /** Restaura a configuracao padrao: todos os cards, ordem canonica (13.5). */

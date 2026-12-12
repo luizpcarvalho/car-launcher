@@ -3,6 +3,7 @@ package app.carlauncher.feature.settings.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -14,6 +15,35 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.carlauncher.core.ui.components.CarCard
 import app.carlauncher.feature.settings.R
+
+@Composable
+internal fun RoutingOptionsSection(
+    avoidTolls: Boolean,
+    avoidUnpaved: Boolean,
+    onChange: (Boolean?, Boolean?) -> Unit,
+) {
+    CarCard {
+        Text(stringResource(R.string.settings_routing), style = MaterialTheme.typography.titleMedium)
+        RoutingSwitch(R.string.settings_avoid_tolls, avoidTolls) { onChange(it, null) }
+        RoutingSwitch(R.string.settings_avoid_unpaved, avoidUnpaved) { onChange(null, it) }
+    }
+}
+
+@Composable
+private fun RoutingSwitch(
+    label: Int,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(stringResource(label), modifier = Modifier.weight(1f).padding(end = 8.dp))
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
 
 /** Tema do mapa Organic Maps por horario do dia (claro manha/tarde, escuro noite/madrugada). */
 @Composable

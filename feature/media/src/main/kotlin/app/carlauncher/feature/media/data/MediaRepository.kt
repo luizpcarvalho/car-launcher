@@ -6,6 +6,7 @@ import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.PlaybackState
 import android.os.SystemClock
+import app.carlauncher.core.common.media.MediaAccessPolicy
 import app.carlauncher.core.common.media.MediaPlayState
 import app.carlauncher.core.common.media.MediaSessionSelector
 import app.carlauncher.core.common.media.MediaSessionSnapshot
@@ -69,7 +70,7 @@ class MediaRepository
             // Leituras binder (Settings.Secure, playbackState/metadata dos
             // controllers) fora da main — Sprint 2.4.
             val hasAccess = withContext(Dispatchers.IO) { registry.hasNotificationAccess() }
-            if (!hasAccess) {
+            if (MediaAccessPolicy.requiresNotificationAccess(hasAccess, sessions.isNotEmpty())) {
                 _uiState.value = MediaUiState.PermissionMissing
                 return
             }

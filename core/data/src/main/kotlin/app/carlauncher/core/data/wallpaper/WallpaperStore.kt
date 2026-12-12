@@ -8,6 +8,9 @@ import android.net.Uri
 import android.os.Build
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
@@ -26,6 +29,11 @@ class WallpaperStore
     constructor(
         @ApplicationContext private val context: Context,
     ) {
+        private val mutableVersion = MutableStateFlow(0L)
+
+        /** Emits after successful imports and clear operations. */
+        val version: StateFlow<Long> = mutableVersion.asStateFlow()
+
         val file: File get() = File(context.filesDir, FILE_NAME)
 
         /** Importa a imagem da [uri] SAF, reduzindo para caber em memoria. */
@@ -52,6 +60,7 @@ class WallpaperStore
                         tmp.delete()
                     }
                     bitmap.recycle()
+                    mutableVersion.value += 1
                     Timber.i("Wallpaper importado de %s", uri)
                     true
                 }.onFailure { Timber.w(it, "Wallpaper: import falhou para %s", uri) }
@@ -100,6 +109,7 @@ class WallpaperStore
 
         fun clear() {
             file.delete()
+            mutableVersion.value += 1
         }
 
         /** Decodifica o wallpaper ja reduzido (barato: arquivo pequeno). */

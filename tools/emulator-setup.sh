@@ -127,8 +127,8 @@ Pronto. Para usar:
      ou no Windows:
        "$ANDROID_HOME"\\emulator\\emulator.exe -avd car-api29-tablet
 
-  2) Instalar a variante offline:
-       ./gradlew :app:installOfflineDebug
+  2) Instalar a variante online:
+       ./gradlew :app:installOnlineDebug
 
   3) Definir como HOME e testar a recuperacao (ver docs/emulador.md):
        adb shell cmd package resolve-activity -a android.intent.action.MAIN -c android.intent.category.HOME

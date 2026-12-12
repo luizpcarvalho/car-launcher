@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material3.Icon
@@ -17,18 +15,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import app.carlauncher.core.common.weather.WeatherCondition
 import app.carlauncher.core.ui.components.CarCard
 import app.carlauncher.feature.dashboard.DashboardUiState
 import app.carlauncher.feature.dashboard.R
-
-/** Limiar de luminancia do fundo para decidir texto preto ou branco. */
-private const val LUMINANCE_MID = 0.5f
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /** Moldura comum dos cards do dashboard (titulo opcional + conteudo). */
 @Composable
@@ -51,40 +48,72 @@ internal fun DashboardCard(
 }
 
 @Composable
-internal fun SpeedContent(state: DashboardUiState) {
-    // Tema do launcher: fundo escuro -> numero branco; claro -> preto.
-    val strongContentColor =
-        if (MaterialTheme.colorScheme.background.luminance() < LUMINANCE_MID) {
-            Color.White
-        } else {
-            Color.Black
-        }
-    // So o numero, auto-dimensionado para preencher o card; o status do
-    // GPS virou icone na barra de status do launcher.
+internal fun WeatherContent(state: DashboardUiState) {
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
-        BasicText(
-            text = state.speedKmh?.let { "$it km/h" } ?: "-- km/h",
-            modifier = Modifier.fillMaxWidth(),
-            style =
-                MaterialTheme.typography.displayLarge.copy(
-                    color = strongContentColor,
-                    textAlign = TextAlign.Center,
-                ),
-            maxLines = 1,
-            autoSize =
-                TextAutoSize.StepBased(
-                    minFontSize = 18.sp,
-                    // Teto para "300 km/h" (8 glifos) caber quase em
-                    // tamanho cheio na coluna estreita do dashboard.
-                    maxFontSize = 52.sp,
-                    stepSize = 1.sp,
-                ),
-        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text =
+                    state.weather?.let { forecast ->
+                        val today = forecast.days.firstOrNull()
+                        if (today == null) {
+                            stringResource(R.string.weather_no_data)
+                        } else {
+                            "${forecast.currentTempC.toInt()}° · " +
+                                "${today.tempMinC.toInt()}° / ${today.tempMaxC.toInt()}°"
+                        }
+                    } ?: stringResource(R.string.weather_no_data),
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color.White,
+            )
+            state.weather?.let { forecast ->
+                Text(weatherConditionLabel(forecast.currentCondition), color = Color.White)
+                Text(
+                    stringResource(
+                        R.string.weather_updated_at,
+                        DateTimeFormatter
+                            .ofPattern("HH:mm", Locale.forLanguageTag("pt-BR"))
+                            .withZone(ZoneId.systemDefault())
+                            .format(java.time.Instant.ofEpochMilli(forecast.fetchedAtMs)),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White,
+                )
+                forecast.visibleDays(LocalDate.now().toString(), limit = 4).forEach { day ->
+                    val weekday =
+                        runCatching {
+                            DateTimeFormatter
+                                .ofPattern("EEE", Locale.forLanguageTag("pt-BR"))
+                                .format(LocalDate.parse(day.dateIso))
+                        }.getOrDefault(day.dateIso.takeLast(2))
+                    Text(
+                        "$weekday  ${weatherConditionLabel(
+                            day.condition,
+                        )}  ${day.tempMinC.toInt()}° / ${day.tempMaxC.toInt()}°",
+                        color = Color.White,
+                    )
+                }
+            }
+        }
     }
 }
+
+@Composable
+private fun weatherConditionLabel(condition: WeatherCondition): String =
+    stringResource(
+        when (condition) {
+            WeatherCondition.CLEAR -> R.string.weather_clear
+            WeatherCondition.PARTLY_CLOUDY -> R.string.weather_partly_cloudy
+            WeatherCondition.CLOUDY -> R.string.weather_cloudy
+            WeatherCondition.FOG -> R.string.weather_fog
+            WeatherCondition.DRIZZLE -> R.string.weather_drizzle
+            WeatherCondition.RAIN -> R.string.weather_rain
+            WeatherCondition.THUNDERSTORM -> R.string.weather_thunderstorm
+            WeatherCondition.SNOW -> R.string.weather_snow
+        },
+    )
 
 /** Card-botao que abre a gaveta de apps do launcher da unidade. */
 @Composable

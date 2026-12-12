@@ -21,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -132,7 +131,7 @@ fun OrganicMapsNavStrip(
 private fun VoiceToggle() {
     val voiceEnabled by OmTurnSpeaker.voiceEnabled.collectAsStateWithLifecycle()
     val voiceState by OmTurnSpeaker.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val voiceTestMessage = stringResource(R.string.om_voice_test)
     Box(
         modifier =
             Modifier
@@ -141,9 +140,7 @@ private fun VoiceToggle() {
                     enabled = voiceState.isReady,
                     onClick = OmTurnSpeaker::toggleVoice,
                     onLongClick = {
-                        OmTurnSpeaker.speak(
-                            context.getString(R.string.om_voice_test),
-                        )
+                        OmTurnSpeaker.speak(voiceTestMessage)
                     },
                 ),
         contentAlignment = Alignment.Center,

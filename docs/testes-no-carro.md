@@ -6,7 +6,17 @@
 
 ## Sessão: ____________  Data: ____/____/______  App: v____  Mapas: ____
 
+### Recuperação do launcher e navegação
+- [ ] Com navegação ativa, encerrar deliberadamente o processo do launcher;
+      abrir novamente e confirmar oferta de retomada para o destino correto
+- [ ] Recusar a retomada e confirmar que o próximo início não oferece o destino
+- [ ] Reiniciar a unidade durante navegação ativa e confirmar recuperação da HOME
+- [ ] Testar switches de evitar pedágio/estrada não pavimentada e verificar
+      o comportamento da rota na TS18
+
 ### Launcher (Etapa 2)
+- [ ] Barra inferior: adicionar quatro apps pelo botão `+`; confirmar que
+      não é possível adicionar um quinto e que tocar em cada favorito abre o app
 - [ ] Definir o app como launcher padrão e confirmar que Home abre a grade
 - [ ] Voltar ao launcher original pelos ajustes da unidade (registrar em
       `docs/recuperacao.md`)
@@ -110,22 +120,14 @@
       do mapa na Etapa 6+)
 
 ### Dashboard (Etapa 5)
-- [ ] Fileira de cards aparece abaixo da barra de status: mídia,
-      velocidade, relógio, viagem, clima (só na variante online) e os
-      medidores que o hardware tiver
-- [ ] Velocímetro acompanha o GPS de verdade; parando, zera ou some
-      conforme a suavização; número grande e legível, sem texto de
-      status embaixo
+- [ ] Card de clima permanece visível sem rede e mostra a previsão em cache
+- [ ] Com rede no início do boot, clima atualiza; sem rede, cache permanece
+- [ ] Uma atualização bem-sucedida encerra novas consultas nesse boot;
+      falhas podem tentar novamente durante a janela de cinco minutos
 - [ ] Ícone de GPS na barra de status (entre Bluetooth e volume):
       pin normal com GPS ligado, pin cortado com GPS desligado nas
       configurações do sistema; conferir também na gaveta de apps
 - [ ] Relógio 24h e data corretos; atualiza a cada segundo
-- [ ] Bússola: rumo casa com o sentido real de marcha (~dezenas de
-      graus de tolerância; calibração da bússola do carro ajuda)
-- [ ] Inclinômetro e força G respondem a curvas/freadadas/solavancos
-- [ ] Card de altitude bate com o GPS de referência (~±50 m)
-- [ ] Card de clima (variante online): temperatura e condição aparecem;
-      sem internet, mostra último valor com a hora da atualização
 - [ ] Gravação de viagem: acima de ~5 km/h por alguns segundos o card
       mostra "Gravando viagem" e a distância acumulada
 - [ ] Após ~5 min parado a viagem encerra; em Configurações → Viagens
@@ -134,8 +136,6 @@
       e a distância bate com o odômetro dentro de ~3%
 - [ ] Editor de cards (⚙ no fim da fileira): desligar/reordenar cards
       persiste após reiniciar o app
-- [ ] Cards de medidor somem quando o sensor não existe (sem cards
-      quebrados/"—" onde não deveria)
 - [ ] Tela apagada/ligada: GPS e sensores param e retomam (bateria)
 - [ ] Tema: manual claro/escuro aplica na hora; "Automático (sol)" troca
       claro↔escuro perto do nascer/pôr do sol reais
@@ -406,3 +406,6 @@
 
 ### Estabilidade
 - [ ] Sem crash no arranque (logcat limpo: `adb logcat | grep -i carlauncher`)
+
+#### Baseline Profile
+- [ ] Gerar o perfil da variante online release com ./gradlew :app:generateOnlineReleaseBaselineProfile em dispositivo conectado; a execu��o local n�o encontrou dispositivo conectado.

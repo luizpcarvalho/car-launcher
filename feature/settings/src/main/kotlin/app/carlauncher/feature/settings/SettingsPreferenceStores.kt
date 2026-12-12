@@ -2,10 +2,9 @@ package app.carlauncher.feature.settings
 
 import app.carlauncher.core.data.prefs.AppearancePreferences
 import app.carlauncher.core.data.prefs.AutoStartPreferences
-import app.carlauncher.core.data.prefs.IconPackPreferences
 import app.carlauncher.core.data.prefs.LocationPreferences
 import app.carlauncher.core.data.prefs.MediaPreferences
-import app.carlauncher.core.data.prefs.UnitsPreferences
+import app.carlauncher.core.data.prefs.RoutingPreferences
 import app.carlauncher.core.data.prefs.WallpaperPreferences
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -24,7 +23,6 @@ class SettingsPreferenceStores
         val media: MediaPreferences,
         val appearance: AppearancePreferences,
         val autoStart: AutoStartPreferences,
-        val iconPack: IconPackPreferences,
-        val units: UnitsPreferences,
         val wallpaper: WallpaperPreferences,
+        val routing: RoutingPreferences,
     )

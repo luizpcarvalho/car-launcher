@@ -56,4 +56,5 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
     testImplementation(libs.androidx.core.ktx)
+    testImplementation(libs.org.json)
 }

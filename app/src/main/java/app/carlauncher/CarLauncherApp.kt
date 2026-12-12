@@ -3,11 +3,13 @@ package app.carlauncher
 import android.app.Application
 import android.content.Intent
 import app.carlauncher.core.data.perf.StartupTimer
+import app.carlauncher.core.data.prefs.AutoStartSnapshot
 import app.carlauncher.safety.CrashGuard
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
@@ -51,5 +53,30 @@ class CarLauncherApp : Application() {
             StartupTimer.mark("om_init_done")
         }
         StartupTimer.mark("app_onCreate_end")
+    }
+
+    /** Schedule user-selected startup apps in the application-owned scope. */
+    fun scheduleAutoStart(snapshot: AutoStartSnapshot) {
+        if (!snapshot.enabled || snapshot.packageName.isBlank()) return
+        appScope.launch {
+            delay(snapshot.delaySeconds * 1_000L)
+            val launchIntent = packageManager.getLaunchIntentForPackage(snapshot.packageName)
+            if (launchIntent == null) {
+                Timber.w("auto-start: pacote sem launcher: %s", snapshot.packageName)
+                return@launch
+            }
+            runCatching {
+                startActivity(launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }.onFailure { Timber.w(it, "falha no auto-start de %s", snapshot.packageName) }
+            if (snapshot.returnToHomeEnabled) {
+                delay(snapshot.returnDelaySeconds * 1_000L)
+                runCatching {
+                    startActivity(
+                        Intent(this@CarLauncherApp, MainActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }.onFailure { Timber.w(it, "falha ao retornar para HOME") }
+            }
+        }
     }
 }

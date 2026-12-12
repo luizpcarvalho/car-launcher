@@ -1,13 +1,12 @@
 package app.carlauncher.feature.dashboard
 
+import app.carlauncher.core.common.weather.WeatherForecast
 import app.carlauncher.core.data.entity.TripEntity
 import app.carlauncher.core.model.DashboardCardId
 import app.carlauncher.core.model.GpsStatus
 import app.carlauncher.core.model.LatLon
 
 data class DashboardUiState(
-    // GPS / velocidade
-    val speedKmh: Int? = null,
     val hasFix: Boolean = false,
     val gpsStatus: GpsStatus = GpsStatus.PermissionMissing,
     // Posicao para o mini-mapa (Etapa 11, tarefa 11.1)
@@ -21,4 +20,5 @@ data class DashboardUiState(
     val lastTrip: TripEntity? = null,
     // Cards visiveis (editor, tarefa 5.5)
     val visibleCards: List<DashboardCardId> = DashboardCardId.entries,
+    val weather: WeatherForecast? = null,
 )

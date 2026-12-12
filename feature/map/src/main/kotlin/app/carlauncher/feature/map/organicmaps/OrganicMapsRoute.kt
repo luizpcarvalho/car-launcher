@@ -1,7 +1,13 @@
 package app.carlauncher.feature.map.organicmaps
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.location.Location
+import app.carlauncher.core.data.prefs.ActiveRouteDestination
+import app.carlauncher.core.data.prefs.ActiveRouteStore
+import app.carlauncher.core.data.prefs.RoutingOptionsState
+import app.carlauncher.core.data.prefs.RoutingPreferences
+import app.carlauncher.core.location.ui.hasLocationPermission
 import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.OrganicMaps
 import app.organicmaps.sdk.Router
@@ -10,9 +16,11 @@ import app.organicmaps.sdk.location.LocationListener
 import app.organicmaps.sdk.routing.CarDirection
 import app.organicmaps.sdk.routing.RoutingController
 import app.organicmaps.sdk.routing.RoutingInfo
+import app.organicmaps.sdk.routing.RoutingOptions
 import app.organicmaps.sdk.search.SearchEngine
 import app.organicmaps.sdk.search.SearchListener
 import app.organicmaps.sdk.search.SearchResult
+import app.organicmaps.sdk.settings.RoadType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,7 +28,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 
 /**
@@ -111,9 +122,49 @@ object OrganicMapsRoute {
     /** true apos a navegacao terminar por chegada ao destino (nao por cancelamento). */
     val arrived: StateFlow<Boolean> = mutableArrived.asStateFlow()
 
+    private val mutablePendingResume = MutableStateFlow<Place?>(null)
+    val pendingResume: StateFlow<Place?> = mutablePendingResume.asStateFlow()
+    private var activeRouteStore: ActiveRouteStore? = null
+    private var resumeObserverStarted = false
+
+    fun observePendingResume(context: Context) {
+        if (resumeObserverStarted) return
+        resumeObserverStarted = true
+        activeRouteStore = ActiveRouteStore(context.applicationContext)
+        scope.launch {
+            activeRouteStore?.destination?.collect { saved ->
+                mutablePendingResume.value = saved?.let { Place(it.title, it.subtitle, it.lat, it.lon) }
+            }
+        }
+    }
+
+    suspend fun awaitAttachAndResume() {
+        withTimeoutOrNull(10_000L) {
+            while (sdk == null) delay(50L)
+        } ?: return
+        withTimeoutOrNull(2_000L) { mutablePendingResume.first { it != null } } ?: return
+        resumeSavedDestination()
+    }
+
     /** Fecha o aviso de destino alcancado. */
     fun dismissArrived() {
         mutableArrived.value = false
+    }
+
+    fun discardResume() {
+        mutablePendingResume.value = null
+        if (sdk != null && RoutingController.get().isNavigating()) {
+            clearRoute()
+            return
+        }
+        scope.launch { activeRouteStore?.clear() }
+    }
+
+    fun resumeSavedDestination() {
+        if (sdk == null) return
+        val place = mutablePendingResume.value ?: return
+        mutablePendingResume.value = null
+        selectDestination(place)
     }
 
     // true somente no cancel() disparado por RouteFinished — distingue
@@ -125,6 +176,9 @@ object OrganicMapsRoute {
     // polling de Framework.nativeGetRouteFollowingInfo. Fazemos o mesmo,
     // so enquanto isNavigating().
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    @Volatile
+    private var routingOptions = RoutingOptionsState()
 
     @Volatile
     private var attached = false
@@ -150,6 +204,10 @@ object OrganicMapsRoute {
         if (attached) return
         attached = true
         appContext = context.applicationContext
+        observePendingResume(context)
+        scope.launch {
+            RoutingPreferences(context.applicationContext).options.collect { routingOptions = it }
+        }
         sdk = OrganicMapsRuntime.get(context)
         SearchEngine.INSTANCE.addListener(searchListener)
         sdk?.locationHelper?.addListener(locationListener)
@@ -167,7 +225,18 @@ object OrganicMapsRoute {
                 navLocationHeld = true
             }
         }
-        scope.launch { navInfoLoop() }
+        if (RoutingController.get().isNavigating()) {
+            mutableRouteState.value = RouteState.Navigating
+        }
+        scope.launch {
+            routeState.collectLatest { state ->
+                if (state is RouteState.Navigating) {
+                    navInfoLoop()
+                } else {
+                    mutableNavInfo.value = null
+                }
+            }
+        }
         Timber.d("OM route coordinator attached")
     }
 
@@ -180,7 +249,7 @@ object OrganicMapsRoute {
     private var navLocationHeld = false
 
     private suspend fun navInfoLoop() {
-        while (true) {
+        while (routeState.value is RouteState.Navigating) {
             val routing = RoutingController.get()
             navTicks++
             if (navTicks % NAV_LOG_EVERY == 0) {
@@ -313,7 +382,21 @@ object OrganicMapsRoute {
         mutableResults.value = emptyList()
         mutableDestination.value = place
         mutableRouteState.value = RouteState.Building
+        applyRoutingOptions()
         RoutingController.get().prepare(origin, destination, Router.Vehicle)
+    }
+
+    private fun applyRoutingOptions() {
+        applyRoutingOption(RoadType.Toll, routingOptions.avoidTolls)
+        applyRoutingOption(RoadType.Dirty, routingOptions.avoidUnpaved)
+    }
+
+    private fun applyRoutingOption(
+        type: RoadType,
+        avoid: Boolean,
+    ) {
+        if (!RoutingOptions.supportsOption(Router.Vehicle, type)) return
+        if (avoid) RoutingOptions.addOption(Router.Vehicle, type) else RoutingOptions.removeOption(Router.Vehicle, type)
     }
 
     /** Inicia a navegacao sobre a rota ja construida ([RouteState.Ready]). */
@@ -334,6 +417,7 @@ object OrganicMapsRoute {
         RoutingController.get().cancel()
         mutableDestination.value = null
         mutableRouteState.value = RouteState.Idle
+        scope.launch { activeRouteStore?.clear() }
     }
 
     // ------------------------------------------------------------------
@@ -445,6 +529,7 @@ object OrganicMapsRoute {
             }
         }
 
+    @SuppressLint("MissingPermission") // O restart é executado só após validar a permissão de localização.
     private val navigationListener =
         RoutingController.NavigationStateListener { active ->
             appContext?.let {
@@ -462,6 +547,21 @@ object OrganicMapsRoute {
             // na main e restartWithNewMode toca LocationManager.
             scope.launch {
                 runCatching {
+                    if (active) {
+                        mutableDestination.value?.let { place ->
+                            activeRouteStore?.save(
+                                ActiveRouteDestination(
+                                    place.title,
+                                    place.subtitle,
+                                    place.lat,
+                                    place.lon,
+                                    System.currentTimeMillis(),
+                                ),
+                            )
+                        }
+                    } else if (finishByArrival) {
+                        activeRouteStore?.clear()
+                    }
                     val ctx = appContext ?: return@runCatching
                     if (active && !navLocationHeld) {
                         OrganicMapsRuntime.acquireLocation(ctx)
@@ -470,11 +570,13 @@ object OrganicMapsRoute {
                         OrganicMapsRuntime.releaseLocation()
                         navLocationHeld = false
                     }
-                    OrganicMapsRuntime
-                        .get(ctx)
-                        .locationHelper
-                        .takeIf { it.isActive() }
-                        ?.restartWithNewMode()
+                    if (hasLocationPermission(ctx)) {
+                        OrganicMapsRuntime
+                            .get(ctx)
+                            .locationHelper
+                            .takeIf { it.isActive() }
+                            ?.restartWithNewMode()
+                    }
                 }
             }
             mutableRouteState.value =

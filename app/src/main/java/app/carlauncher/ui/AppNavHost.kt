@@ -3,21 +3,47 @@ package app.carlauncher.ui
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import app.carlauncher.core.data.perf.StartupTimer
 import app.carlauncher.feature.launcher.ui.LauncherActions
 import app.carlauncher.feature.launcher.ui.LauncherScreen
+import app.carlauncher.feature.map.organicmaps.OrganicMapsRoute
 import app.carlauncher.feature.media.ui.PlayerScreen
 import app.carlauncher.feature.settings.ui.SettingsScreen
+import app.carlauncher.feature.map.R as MapR
 
 @Composable
 fun AppNavHost(darkTheme: Boolean?) {
     val navController = rememberNavController()
     val isDark = darkTheme ?: isSystemInDarkTheme()
+    val resumeDestination by OrganicMapsRoute.pendingResume.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var resumeRequested by remember { mutableStateOf(false) }
+    LaunchedEffect(resumeRequested) {
+        if (resumeRequested) {
+            navController.navigate(Routes.MAP) { launchSingleTop = true }
+            OrganicMapsRoute.awaitAttachAndResume()
+            resumeRequested = false
+        }
+    }
+    LaunchedEffect(context) { OrganicMapsRoute.observePendingResume(context) }
     Box(modifier = Modifier.fillMaxSize()) {
         // Etapa 13 (13.2): papel de parede atras de toda a navegacao.
         WallpaperBackdrop()
@@ -58,6 +84,25 @@ fun AppNavHost(darkTheme: Boolean?) {
                     actions = homeActions(navController),
                 )
             }
+        }
+        resumeDestination?.let { place ->
+            AlertDialog(
+                onDismissRequest = OrganicMapsRoute::discardResume,
+                title = { Text(stringResource(MapR.string.om_resume_title)) },
+                text = { Text(stringResource(MapR.string.om_resume_message, place.title)) },
+                confirmButton = {
+                    TextButton(
+                        modifier = Modifier.heightIn(min = 56.dp),
+                        onClick = { resumeRequested = true },
+                    ) { Text(stringResource(MapR.string.om_resume_action)) }
+                },
+                dismissButton = {
+                    TextButton(
+                        modifier = Modifier.heightIn(min = 56.dp),
+                        onClick = OrganicMapsRoute::discardResume,
+                    ) { Text(stringResource(MapR.string.om_resume_discard)) }
+                },
+            )
         }
     }
 }

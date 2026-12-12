@@ -1,7 +1,10 @@
 package app.carlauncher.feature.launcher.ui
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -27,15 +31,20 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -70,6 +79,7 @@ fun AppsScreen(
 ) {
     val viewModel: LauncherViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     LaunchedEffect(state.isLoading) {
         if (!state.isLoading) StartupTimer.mark("apps_ready")
@@ -126,6 +136,15 @@ fun AppsScreen(
                             app = app,
                             iconSize = state.iconSize.iconDp.dp,
                             onClick = { viewModel.launch(app) },
+                            isFavorite = app.key in state.favoriteKeys,
+                            onToggleFavorite = { viewModel.toggleFavorite(app) },
+                            onHide = { viewModel.setHidden(app, true) },
+                            onAppInfo = {
+                                context.startActivity(
+                                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                        .setData(Uri.parse("package:${app.packageName}")),
+                                )
+                            },
                             loadIcon = { viewModel.iconFor(app) },
                         )
                     }
@@ -211,12 +230,18 @@ private fun AppsTopBar(
 }
 
 @Composable
+@Suppress("LongParameterList", "LongMethod")
 private fun AppCell(
     app: LauncherApp,
     iconSize: androidx.compose.ui.unit.Dp,
     onClick: () -> Unit,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit,
+    onHide: () -> Unit,
+    onAppInfo: () -> Unit,
     loadIcon: suspend () -> android.graphics.drawable.Drawable?,
 ) {
+    var menuOpen by remember(app.key) { mutableStateOf(false) }
     val density = LocalDensity.current
     // Decodifica ja no tamanho exibido: adaptive icons tem intrinseco
     // grande e um bitmap full-res por celula visivel pesa na unidade.
@@ -234,7 +259,7 @@ private fun AppCell(
             Modifier
                 .defaultMinSize(minHeight = 96.dp)
                 .fillMaxWidth()
-                .clickable(onClick = onClick),
+                .combinedClickable(onClick = onClick, onLongClick = { menuOpen = true }),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -265,5 +290,36 @@ private fun AppCell(
                 modifier = Modifier.padding(top = 6.dp),
             )
         }
+    }
+    if (menuOpen) {
+        AlertDialog(
+            onDismissRequest = { menuOpen = false },
+            title = { Text(app.label) },
+            text = {
+                Column {
+                    TextButton(onClick = {
+                        onToggleFavorite()
+                        menuOpen = false
+                    }) {
+                        Text(
+                            stringResource(if (isFavorite) R.string.app_remove_favorite else R.string.app_add_favorite),
+                        )
+                    }
+                    TextButton(onClick = {
+                        onHide()
+                        menuOpen = false
+                    }) { Text(stringResource(R.string.app_hide)) }
+                    TextButton(onClick = {
+                        onAppInfo()
+                        menuOpen = false
+                    }) { Text(stringResource(R.string.app_info)) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { menuOpen = false }) {
+                    Text(stringResource(R.string.favorite_close))
+                }
+            },
+        )
     }
 }

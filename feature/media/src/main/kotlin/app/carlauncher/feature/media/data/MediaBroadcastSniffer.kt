@@ -63,9 +63,10 @@ object MediaBroadcastSniffer {
 
     private var registered = false
 
-    private val logThread =
+    private val logThread by lazy {
         HandlerThread("media-sniffer").apply { start() }
-    private val logHandler = Handler(logThread.looper)
+    }
+    private val logHandler by lazy { Handler(logThread.looper) }
 
     private val dateFormat = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
 

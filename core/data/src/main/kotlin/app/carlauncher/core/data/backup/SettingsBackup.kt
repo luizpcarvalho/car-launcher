@@ -3,13 +3,10 @@ package app.carlauncher.core.data.backup
 import app.carlauncher.core.data.prefs.AppearancePreferences
 import app.carlauncher.core.data.prefs.AutoStartPreferences
 import app.carlauncher.core.data.prefs.DashboardPreferences
-import app.carlauncher.core.data.prefs.DistanceUnit
-import app.carlauncher.core.data.prefs.IconPackPreferences
 import app.carlauncher.core.data.prefs.LauncherPreferences
 import app.carlauncher.core.data.prefs.LocationPreferences
 import app.carlauncher.core.data.prefs.MediaPreferences
-import app.carlauncher.core.data.prefs.SpeedUnit
-import app.carlauncher.core.data.prefs.UnitsPreferences
+import app.carlauncher.core.data.prefs.RoutingPreferences
 import app.carlauncher.core.data.prefs.WallpaperPreferences
 import app.carlauncher.core.model.AppSortMode
 import app.carlauncher.core.model.AppThemeMode
@@ -36,12 +33,11 @@ class SettingsBackup
         private val appearance: AppearancePreferences,
         private val autoStart: AutoStartPreferences,
         private val dashboard: DashboardPreferences,
-        private val iconPack: IconPackPreferences,
         private val launcher: LauncherPreferences,
         private val location: LocationPreferences,
         private val media: MediaPreferences,
-        private val units: UnitsPreferences,
         private val wallpaper: WallpaperPreferences,
+        private val routing: RoutingPreferences,
     ) {
         suspend fun exportJson(): String {
             val (cardOrder, disabled) = dashboard.exportState()
@@ -58,13 +54,7 @@ class SettingsBackup
                         .put("accentArgb", appearance.accentArgb.first() ?: JSONObject.NULL)
                         .put("fontScale", appearance.fontScale.first().toDouble())
                         .put("iconSize", appearance.iconSize.first().name),
-                ).put(
-                    "units",
-                    JSONObject()
-                        .put("speedUnit", units.speedUnit.first().name)
-                        .put("distanceUnit", units.distanceUnit.first().name),
                 ).put("wallpaper", JSONObject().put("dim", wallpaper.dim.first().toDouble()))
-                .put("iconPack", JSONObject().put("package", iconPack.selectedPackage.first()))
                 .put(
                     "autoStart",
                     JSONObject()
@@ -79,7 +69,12 @@ class SettingsBackup
                         .put("cardOrder", cardOrder)
                         .put("disabledCards", disabled),
                 ).put("media", JSONObject().put("btAutoPlay", media.btAutoPlay.first()))
-                .put("launcher", JSONObject().put("sortMode", launcher.sortMode.first().name))
+                .put(
+                    "routing",
+                    routing.options.first().let { options ->
+                        JSONObject().put("avoidTolls", options.avoidTolls).put("avoidUnpaved", options.avoidUnpaved)
+                    },
+                ).put("launcher", JSONObject().put("sortMode", launcher.sortMode.first().name))
                 .put(
                     "location",
                     JSONObject()
@@ -136,22 +131,11 @@ class SettingsBackup
                         }.getOrNull()
                     }?.let { appearance.setIconSize(it) }
             }
-            root.optJSONObject("units")?.let { u ->
-                runCatching {
-                    SpeedUnit.valueOf(u.optString("speedUnit"))
-                }.getOrNull()?.let { units.setSpeedUnit(it) }
-                runCatching {
-                    DistanceUnit.valueOf(u.optString("distanceUnit"))
-                }.getOrNull()?.let { units.setDistanceUnit(it) }
-            }
             root.optJSONObject("wallpaper")?.let {
                 it
                     .optDouble("dim", Double.NaN)
                     .takeIf { d -> !d.isNaN() }
                     ?.let { d -> wallpaper.setDim(d.toFloat()) }
-            }
-            root.optJSONObject("iconPack")?.let {
-                iconPack.setSelectedPackage(it.optString("package"))
             }
             root.optJSONObject("autoStart")?.let { a ->
                 a.optBoolean("enabled", false).let { autoStart.setEnabled(it) }
@@ -169,6 +153,12 @@ class SettingsBackup
                 if (m.has("btAutoPlay")) {
                     media.setBtAutoPlay(m.getBoolean("btAutoPlay"))
                 }
+            }
+            root.optJSONObject("routing")?.let { r ->
+                routing.update(
+                    avoidTolls = r.optBoolean("avoidTolls", false),
+                    avoidUnpaved = r.optBoolean("avoidUnpaved", false),
+                )
             }
             root.optJSONObject("launcher")?.let { l ->
                 runCatching { AppSortMode.valueOf(l.optString("sortMode")) }

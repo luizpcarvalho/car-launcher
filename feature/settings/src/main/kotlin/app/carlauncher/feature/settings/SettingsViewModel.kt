@@ -8,9 +8,7 @@ import app.carlauncher.core.common.geo.GpxTrackPoint
 import app.carlauncher.core.common.geo.GpxWriter
 import app.carlauncher.core.data.backup.SettingsBackup
 import app.carlauncher.core.data.entity.TripEntity
-import app.carlauncher.core.data.prefs.DistanceUnit
 import app.carlauncher.core.data.prefs.IconSize
-import app.carlauncher.core.data.prefs.SpeedUnit
 import app.carlauncher.core.data.trips.TripRepository
 import app.carlauncher.core.data.wallpaper.WallpaperStore
 import app.carlauncher.core.model.AppSortMode
@@ -18,7 +16,6 @@ import app.carlauncher.core.model.AppThemeMode
 import app.carlauncher.core.model.LauncherApp
 import app.carlauncher.core.model.LocationSourceMode
 import app.carlauncher.core.model.MapThemeMode
-import app.carlauncher.feature.launcher.data.IconPackInfo
 import app.carlauncher.feature.launcher.data.LauncherRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -33,6 +30,11 @@ import javax.inject.Inject
 
 /** App oculto exibido na tela de Configuracoes (com rotulo quando ainda instalado). */
 data class HiddenAppItem(
+    val appKey: String,
+    val label: String,
+)
+
+data class FavoriteAppItem(
     val appKey: String,
     val label: String,
 )
@@ -54,16 +56,13 @@ data class AutoStartSettings(
     val returnDelaySeconds: Int = 30,
 )
 
-/** Personalizacao (Etapa 13): destaque, fonte, icones, unidades, wallpaper e pacote de icones. */
+/** Personalizacao (Etapa 13): destaque, fonte, icones e papel de parede. */
 data class PersonalizationSettings(
     val accentArgb: Int? = null,
     val fontScale: Float = 1f,
     val iconSize: IconSize = IconSize.NORMAL,
-    val speedUnit: SpeedUnit = SpeedUnit.KMH,
-    val distanceUnit: DistanceUnit = DistanceUnit.KM,
     val wallpaperDim: Float = 0.35f,
     val hasWallpaper: Boolean = false,
-    val iconPackPackage: String = "",
 )
 
 /** Fatia de preferencias simples (localizacao + tema + tema do mapa + autostart + personalizacao). */
@@ -78,6 +77,7 @@ private data class PrefsSlice(
 data class SettingsUiState(
     val sortMode: AppSortMode = AppSortMode.ALPHABETICAL,
     val hiddenApps: List<HiddenAppItem> = emptyList(),
+    val favoriteApps: List<FavoriteAppItem> = emptyList(),
     val location: LocationSettings = LocationSettings(),
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val mapTheme: MapThemeMode = MapThemeMode.AUTO,
@@ -88,9 +88,12 @@ data class SettingsUiState(
     val personalization: PersonalizationSettings = PersonalizationSettings(),
     /** Retomar a música BT/AVRCP pausada ao conectar (ADR 0010). */
     val btAutoPlay: Boolean = false,
+    val avoidTolls: Boolean = false,
+    val avoidUnpaved: Boolean = false,
 )
 
 @HiltViewModel
+@Suppress("TooManyFunctions")
 class SettingsViewModel
     @Inject
     constructor(
@@ -102,7 +105,6 @@ class SettingsViewModel
         internal val settingsBackup: SettingsBackup,
     ) : ViewModel() {
         private val allApps = MutableStateFlow<List<LauncherApp>>(emptyList())
-        private val iconPackCandidates = MutableStateFlow<List<IconPackInfo>>(emptyList())
         internal val hasWallpaper = MutableStateFlow(wallpaperStore.file.isFile)
 
         private val locationSettings =
@@ -133,20 +135,14 @@ class SettingsViewModel
                     prefs.appearance.fontScale,
                     prefs.appearance.iconSize,
                 ) { a, f, i -> Triple(a, f, i) },
-                combine(prefs.units.speedUnit, prefs.units.distanceUnit) { s, d -> s to d },
-                combine(prefs.wallpaper.dim, prefs.iconPack.selectedPackage) { d, p -> d to p },
-            ) { appearance, units, wallpaper ->
+                prefs.wallpaper.dim,
+            ) { appearance, dim ->
                 val (accent, font, icon) = appearance
-                val (speed, distance) = units
-                val (dim, pack) = wallpaper
                 PersonalizationSettings(
                     accentArgb = accent,
                     fontScale = font,
                     iconSize = icon,
-                    speedUnit = speed,
-                    distanceUnit = distance,
                     wallpaperDim = dim,
-                    iconPackPackage = pack,
                 )
             }
 
@@ -164,17 +160,15 @@ class SettingsViewModel
         /** Apps lancaveis para o seletor de auto-start (Etapa 12). */
         val availableApps: StateFlow<List<LauncherApp>> = allApps
 
-        /** Pacotes de icones instalados (Etapa 13, 13.3). */
-        val iconPacks: StateFlow<List<IconPackInfo>> = iconPackCandidates
-
         private val baseUiState: StateFlow<SettingsUiState> =
             combine(
-                repository.hiddenApps,
+                combine(repository.hiddenApps, repository.favorites) { hidden, favorites -> hidden to favorites },
                 allApps,
                 repository.sortMode,
                 prefsSlice,
                 tripRepository.trips,
-            ) { hidden, apps, mode, prefs, trips ->
+            ) { hiddenAndFavorites, apps, mode, prefs, trips ->
+                val (hidden, favorites) = hiddenAndFavorites
                 val byKey = apps.associateBy { it.key }
                 SettingsUiState(
                     sortMode = mode,
@@ -184,6 +178,10 @@ class SettingsViewModel
                     autoStart = prefs.autoStart,
                     personalization = prefs.personalization,
                     trips = trips,
+                    favoriteApps =
+                        favorites.mapNotNull { entity ->
+                            byKey[entity.appKey]?.let { FavoriteAppItem(entity.appKey, it.label) }
+                        },
                     hiddenApps =
                         hidden.map { entity ->
                             HiddenAppItem(
@@ -207,13 +205,16 @@ class SettingsViewModel
                     prefs.appearance.mapTimeOfDayTheme,
                     prefs.media.btAutoPlay,
                 ) { h, t, bt -> Triple(h, t, bt) },
-            ) { state, has, mapPrefs ->
+                prefs.routing.options,
+            ) { state, has, mapPrefs, routing ->
                 val (heading, timeOfDay, btAutoPlay) = mapPrefs
                 state.copy(
                     personalization = state.personalization.copy(hasWallpaper = has),
                     mapHeadingFollow = heading,
                     mapTimeOfDayTheme = timeOfDay,
                     btAutoPlay = btAutoPlay,
+                    avoidTolls = routing.avoidTolls,
+                    avoidUnpaved = routing.avoidUnpaved,
                 )
             }.stateIn(
                 scope = viewModelScope,
@@ -224,12 +225,29 @@ class SettingsViewModel
         init {
             viewModelScope.launch {
                 allApps.value = repository.loadApps()
-                iconPackCandidates.value = repository.iconPackCandidates()
             }
         }
 
         fun unhide(appKey: String) {
             viewModelScope.launch { repository.unhide(appKey) }
+        }
+
+        fun onRoutingOptionsChange(
+            avoidTolls: Boolean? = null,
+            avoidUnpaved: Boolean? = null,
+        ) {
+            viewModelScope.launch { prefs.routing.update(avoidTolls, avoidUnpaved) }
+        }
+
+        fun removeFavorite(appKey: String) {
+            viewModelScope.launch { repository.removeFavorite(appKey) }
+        }
+
+        fun moveFavorite(
+            appKey: String,
+            up: Boolean,
+        ) {
+            viewModelScope.launch { repository.moveFavorite(appKey, up) }
         }
 
         fun onSortModeChange(mode: AppSortMode) {

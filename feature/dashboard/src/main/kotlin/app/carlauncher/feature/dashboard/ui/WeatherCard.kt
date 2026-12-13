@@ -79,10 +79,13 @@ internal fun WeatherContent(state: DashboardUiState) {
     val condition = hour?.condition ?: display?.legacy?.currentCondition
     val conditionLabel = condition?.let { weatherConditionLabel(it) }
     val tempC = hour?.tempC ?: display?.legacy?.currentTempC
+    // Glifo acompanha dia/noite como o fundo do card: isDay null
+    // (sem previsao horaria) cai no visual diurno.
+    val isDay = display?.isDay ?: true
     val glyph =
         when (condition) {
-            WeatherCondition.CLEAR -> "☀"
-            WeatherCondition.PARTLY_CLOUDY -> "⛅"
+            WeatherCondition.CLEAR -> if (isDay) "☀" else "🌙"
+            WeatherCondition.PARTLY_CLOUDY -> if (isDay) "⛅" else "🌙"
             WeatherCondition.CLOUDY -> "☁"
             WeatherCondition.FOG -> "🌫"
             WeatherCondition.DRIZZLE -> "🌦"

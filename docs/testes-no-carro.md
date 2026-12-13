@@ -484,3 +484,25 @@
 - [ ] FieldLog `wallpaper`: anotar `state=`, `roots=[...]`,
       `filesStore=` para confirmar se o MediaScannerConnection
       indexou (`scanFile`/`callbacks=`).
+
+### Rodada de campo 12/2025 — seekOnly, storage legado, clima e mapa
+
+> APK `assembleOnlineDebug` mais recente. FieldLog em `files/fieldlog/`
+> e log nativo OM em `files/logs/`.
+
+- [ ] **Waker SEEK_ONLY (novo default):** boot com celular BT pareado e
+      música pausada — SWC/volante deve funcionar **sem** a música
+      iniciar (procurar `wake seekTo` no FieldLog). Sessão sem
+      `ACTION_SEEK_TO` cai no play+pause fixo.
+- [ ] **Wallpaper:** com `requestLegacyExternalStorage`, a grade do
+      picker deve listar fotos de DCIM/Pictures/Download direto do
+      filesystem (FieldLog `wallpaper`: `files>0`). Se a ROM ignorar a
+      flag, comportamento anterior permanece (indexação → fallback).
+- [ ] **Clima:** primeira campanha do dia ainda faz Overpass (raio
+      150 km); as seguintes no mesmo centro (<20 km, <1 ano) **não**
+      chamam Overpass — conferir no FieldLog/código que só saem
+      requests `open-meteo`. Card deve popular **durante** a campanha
+      (refresh a cada ~4 s), não só no fim.
+- [ ] **Mapa:** render deve estar mais fluido com 3D/camadas
+      vetoriais desligadas; conferir no `app.log` do OM se não há
+      erros nas chamadas `nativeSet*` (procurar por exceções JNI).

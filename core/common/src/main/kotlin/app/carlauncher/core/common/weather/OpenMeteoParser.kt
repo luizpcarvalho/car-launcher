@@ -7,6 +7,7 @@ import org.json.JSONObject
  * Parser/codec puro das respostas Open-Meteo e do cache de clima.
  * Nao faz I/O nem depende de Android (org.json e provido em runtime).
  */
+@Suppress("TooManyFunctions")
 object OpenMeteoParser {
     // ------------------------------------------------------------------
     // Codigos WMO -> WeatherCondition (grupos do plano do card de clima).
@@ -69,41 +70,18 @@ object OpenMeteoParser {
             parseLocation(JSONObject(json), lat, lon, nowMs)
         }.getOrNull()
 
+    @Suppress("ReturnCount")
     private fun parseLocation(
         root: JSONObject,
         requestedLat: Double,
         requestedLon: Double,
         nowMs: Long,
     ): LocationForecast? {
-        val hourly = root.optJSONObject("hourly") ?: return null
-        val times = hourly.optJSONArray("time") ?: return null
-        val temps = hourly.optJSONArray("temperature_2m") ?: return null
-        val codes = hourly.optJSONArray("weather_code") ?: return null
-        // Arrays devem estar alinhados: resposta parcial/invalida e descartada.
-        if (times.length() == 0 ||
-            times.length() != temps.length() ||
-            times.length() != codes.length()
-        ) {
-            return null
-        }
-        val length = times.length()
-
-        val hours = ArrayList<WeatherHour>(length)
-        for (i in 0 until length) {
-            val timeIso = times.optString(i)
-            if (timeIso.isEmpty()) return null
-            hours +=
-                WeatherHour(
-                    timeIso = timeIso,
-                    tempC = temps.optDouble(i, Double.NaN),
-                    condition = wmoCodeToCondition(codes.optInt(i, -1)),
-                )
-            if (!hours.last().tempC.isFinite()) return null
-        }
-
-        val daily = root.optJSONObject("daily")
-        val days = parseDays(daily)
-        val timeZone = root.optString("timezone", WEATHER_TIME_ZONE_ID).ifEmpty { WEATHER_TIME_ZONE_ID }
+        val hours = parseHours(root.optJSONObject("hourly")) ?: return null
+        val timeZone =
+            root
+                .optString("timezone", WEATHER_TIME_ZONE_ID)
+                .ifEmpty { WEATHER_TIME_ZONE_ID }
         // Valida que o fuso e interpretavel antes de produzir o modelo.
         runCatching { java.time.ZoneId.of(timeZone) }.getOrNull() ?: return null
 
@@ -116,13 +94,41 @@ object OpenMeteoParser {
             timeZone = timeZone,
             fetchedAtMs = nowMs,
             hours = hours,
-            days = days,
+            days = parseDays(root.optJSONObject("daily")),
         )
     }
 
+    /** Arrays horarios alinhados e validos; qualquer falha descarta o ponto. */
+    @Suppress("ReturnCount")
+    private fun parseHours(hourly: JSONObject?): List<WeatherHour>? {
+        val times = hourly?.optJSONArray("time") ?: return null
+        val temps = hourly.optJSONArray("temperature_2m") ?: return null
+        val codes = hourly.optJSONArray("weather_code") ?: return null
+        // Arrays devem estar alinhados: resposta parcial/invalida e descartada.
+        if (times.length() == 0 ||
+            times.length() != temps.length() ||
+            times.length() != codes.length()
+        ) {
+            return null
+        }
+        val length = times.length()
+        val hours = ArrayList<WeatherHour>(length)
+        for (i in 0 until length) {
+            val timeIso = times.optString(i)
+            if (timeIso.isEmpty()) return null
+            hours +=
+                WeatherHour(
+                    timeIso = timeIso,
+                    tempC = temps.optDouble(i, Double.NaN),
+                    condition = wmoCodeToCondition(codes.optInt(i, -1)),
+                )
+            if (!hours.last().tempC.isFinite()) return null
+        }
+        return hours
+    }
+
     private fun parseDays(daily: JSONObject?): List<WeatherDay> {
-        if (daily == null) return emptyList()
-        val times = daily.optJSONArray("time") ?: return emptyList()
+        val times = daily?.optJSONArray("time") ?: return emptyList()
         val sunrise = daily.optJSONArray("sunrise")
         val sunset = daily.optJSONArray("sunset")
         return (0 until times.length()).map { i ->
@@ -192,10 +198,20 @@ object OpenMeteoParser {
     ): LocationForecast? =
         runCatching {
             val root = JSONObject(json)
+            val embedded =
+                root.optJSONObject("location")?.let { l ->
+                    WeatherLocation(
+                        osmType = l.getString("osmType"),
+                        osmId = l.getLong("osmId"),
+                        name = l.getString("name"),
+                        lat = l.getDouble("lat"),
+                        lon = l.getDouble("lon"),
+                    )
+                }
             val hoursJson = root.getJSONArray("hours")
             val daysJson = root.optJSONArray("days") ?: JSONArray()
             LocationForecast(
-                location = location,
+                location = embedded ?: location,
                 requestedLat = root.getDouble("requestedLat"),
                 requestedLon = root.getDouble("requestedLon"),
                 gridLat = root.optDouble("gridLat", root.getDouble("requestedLat")),

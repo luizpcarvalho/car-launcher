@@ -32,18 +32,14 @@ object OverpassParser {
      */
     fun parse(json: String): List<WeatherLocation> =
         runCatching {
-            val root = JSONObject(json)
-            val elements = root.optJSONArray("elements") ?: return emptyList()
-            val seen = HashSet<String>()
-            val result = ArrayList<WeatherLocation>(elements.length())
-            for (i in 0 until elements.length()) {
-                val el = elements.optJSONObject(i) ?: continue
-                val location = parseElement(el) ?: continue
-                if (seen.add(location.key)) result += location
-            }
-            result
+            val elements = JSONObject(json).optJSONArray("elements") ?: return emptyList()
+            (0 until elements.length())
+                .mapNotNull { i -> elements.optJSONObject(i) }
+                .mapNotNull(::parseElement)
+                .distinctBy { it.key }
         }.getOrDefault(emptyList())
 
+    @Suppress("ReturnCount")
     private fun parseElement(el: JSONObject): WeatherLocation? {
         val type = el.optString("type")
         if (type != "node" && type != "way" && type != "relation") return null
@@ -57,16 +53,9 @@ object OverpassParser {
         if (name.isEmpty()) return null
 
         // `out center` devolve `center` para way/relation; node traz lat/lon.
-        val lat: Double
-        val lon: Double
-        val center = el.optJSONObject("center")
-        if (center != null) {
-            lat = center.optDouble("lat", Double.NaN)
-            lon = center.optDouble("lon", Double.NaN)
-        } else {
-            lat = el.optDouble("lat", Double.NaN)
-            lon = el.optDouble("lon", Double.NaN)
-        }
+        val point = el.optJSONObject("center") ?: el
+        val lat = point.optDouble("lat", Double.NaN)
+        val lon = point.optDouble("lon", Double.NaN)
         if (!lat.isFinite() || !lon.isFinite()) return null
         if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return null
 

@@ -76,64 +76,76 @@ class WeatherCampaignRunner(
         var current = state
         var round = 0
 
-        while (true) {
-            val pending =
-                points.filter { point ->
-                    point.key !in failedKeys &&
-                        !isDone(point) &&
-                        (attempts[point.key] ?: 0) < MAX_ATTEMPTS
-                }
-            if (pending.isEmpty()) break
-
+        var pending = pendingPoints(points, failedKeys, attempts, isDone)
+        while (pending.isNotEmpty()) {
             for (chunk in pending.chunked(BATCH_SIZE)) {
-                val results = fetchForecastBatch(chunk)
-                chunk.forEachIndexed { index, point ->
-                    val forecast = results.getOrNull(index)
-                    if (forecast != null && forecast.hours.isNotEmpty()) {
-                        persistForecast(point, forecast)
-                        succeeded += point
-                    } else {
-                        attempts[point.key] = (attempts[point.key] ?: 0) + 1
-                        if ((attempts[point.key] ?: 0) >= MAX_ATTEMPTS) {
-                            failedKeys += point.key
-                        }
-                    }
-                }
+                processChunk(chunk, attempts, failedKeys, succeeded)
             }
 
-            current =
-                current.copy(
-                    retries = attempts.toMap(),
-                    failedKeys = failedKeys.toList(),
-                )
+            current = checkpointOf(current, attempts, failedKeys)
             checkpoint(current)
 
-            val retryable =
-                points.any { point ->
-                    point.key !in failedKeys &&
-                        !isDone(point) &&
-                        (attempts[point.key] ?: 0) < MAX_ATTEMPTS
-                }
-            if (!retryable) break
-            round++
-            retryDelayMs(round)
+            pending = pendingPoints(points, failedKeys, attempts, isDone)
+            if (pending.isNotEmpty()) {
+                round++
+                retryDelayMs(round)
+            }
         }
 
         val failed =
             points.filter { point ->
                 point.key in failedKeys ||
-                    ((attempts[point.key] ?: 0) >= MAX_ATTEMPTS && !succeeded.contains(point))
+                    ((attempts[point.key] ?: 0) >= MAX_ATTEMPTS && point !in succeeded)
             }
         return ForecastRun(
-            checkpoint =
-                current.copy(
-                    retries = attempts.toMap(),
-                    failedKeys = failedKeys.toList(),
-                ),
+            checkpoint = checkpointOf(current, attempts, failedKeys),
             succeeded = succeeded,
             failed = failed,
         )
     }
+
+    /** Executa um lote e atualiza tentativas/falhas/sucessos por ponto. */
+    private suspend fun processChunk(
+        chunk: List<ForecastPoint>,
+        attempts: MutableMap<String, Int>,
+        failedKeys: MutableSet<String>,
+        succeeded: MutableList<ForecastPoint>,
+    ) {
+        val results = fetchForecastBatch(chunk)
+        chunk.forEachIndexed { index, point ->
+            val forecast = results.getOrNull(index)
+            if (forecast != null && forecast.hours.isNotEmpty()) {
+                persistForecast(point, forecast)
+                succeeded += point
+            } else {
+                val attempt = (attempts[point.key] ?: 0) + 1
+                attempts[point.key] = attempt
+                if (attempt >= MAX_ATTEMPTS) failedKeys += point.key
+            }
+        }
+    }
+
+    private fun pendingPoints(
+        points: List<ForecastPoint>,
+        failedKeys: Set<String>,
+        attempts: Map<String, Int>,
+        isDone: (ForecastPoint) -> Boolean,
+    ): List<ForecastPoint> =
+        points.filter { point ->
+            point.key !in failedKeys &&
+                !isDone(point) &&
+                (attempts[point.key] ?: 0) < MAX_ATTEMPTS
+        }
+
+    private fun checkpointOf(
+        base: WeatherCampaignCheckpoint,
+        attempts: Map<String, Int>,
+        failedKeys: Set<String>,
+    ): WeatherCampaignCheckpoint =
+        base.copy(
+            retries = attempts.toMap(),
+            failedKeys = failedKeys.toList(),
+        )
 
     private companion object {
         /** Retentativas apos a tentativa inicial, por lote/ponto. */

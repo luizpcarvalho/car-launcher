@@ -108,12 +108,17 @@ data class LocationForecast(
      * Null quando sunrise/sunset do dia corrente faltam ou sao invalidos.
      */
     fun isDayAt(nowMs: Long): Boolean? {
-        val todayIso = Instant.ofEpochMilli(nowMs).atZone(ZoneId.of(timeZone)).toLocalDate().toString()
-        val day = days.firstOrNull { it.dateIso == todayIso } ?: return null
         val zone = ZoneId.of(timeZone)
-        val sunrise = parseIso(day.sunriseIso, zone) ?: return null
-        val sunset = parseIso(day.sunsetIso, zone) ?: return null
-        return nowMs in sunrise..sunset
+        val todayIso =
+            Instant
+                .ofEpochMilli(nowMs)
+                .atZone(zone)
+                .toLocalDate()
+                .toString()
+        val day = days.firstOrNull { it.dateIso == todayIso } ?: return null
+        val sunrise = parseIso(day.sunriseIso, zone)
+        val sunset = parseIso(day.sunsetIso, zone)
+        return if (sunrise != null && sunset != null) nowMs in sunrise..sunset else null
     }
 
     private fun parseIso(
@@ -121,7 +126,15 @@ data class LocationForecast(
         zone: ZoneId,
     ): Long? =
         iso
-            ?.let { runCatching { LocalDateTime.parse(it).atZone(zone).toInstant().toEpochMilli() }.getOrNull() }
+            ?.let {
+                runCatching {
+                    LocalDateTime
+                        .parse(it)
+                        .atZone(zone)
+                        .toInstant()
+                        .toEpochMilli()
+                }.getOrNull()
+            }
 }
 
 /** Tipo de campanha persistida (automatico no boot ou manual). */
@@ -179,8 +192,7 @@ data class WeatherCacheIndex(
 }
 
 /** Chave de cache (SharedPreferences) de uma previsao por localidade. */
-fun forecastCacheKey(location: WeatherLocation?): String =
-    location?.key ?: "gps"
+fun forecastCacheKey(location: WeatherLocation?): String = location?.key ?: "gps"
 
 /**
  * Ponto a consultar no Open-Meteo: o GPS inicial da campanha

@@ -29,8 +29,7 @@ class WeatherCampaignRunnerTest {
             days = emptyList(),
         )
 
-    private fun checkpoint() =
-        WeatherCampaignCheckpoint(kind = WeatherCampaignKind.AUTO, startedAtMs = 0L)
+    private fun checkpoint() = WeatherCampaignCheckpoint(kind = WeatherCampaignKind.AUTO, startedAtMs = 0L)
 
     private fun runner(
         settlements: suspend (Double, Double) -> List<WeatherLocation>? = { _, _ -> emptyList() },

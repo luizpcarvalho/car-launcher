@@ -126,7 +126,19 @@ class OpenMeteoParserTest {
                 days = emptyList(),
             )
         // 2026-12-13T11:30 em Sao_Paulo = 14:30 UTC.
-        val nowMs = java.time.ZonedDateTime.of(2026, 12, 13, 11, 30, 0, 0, java.time.ZoneId.of("America/Sao_Paulo")).toInstant().toEpochMilli()
+        val nowMs =
+            java.time.ZonedDateTime
+                .of(
+                    2026,
+                    12,
+                    13,
+                    11,
+                    30,
+                    0,
+                    0,
+                    java.time.ZoneId.of("America/Sao_Paulo"),
+                ).toInstant()
+                .toEpochMilli()
         val current = forecast.currentHour(nowMs)
         assertNotNull(current)
         assertEquals(16.0, current!!.tempC, 0.001)
@@ -150,6 +162,7 @@ class OpenMeteoParserTest {
                         WeatherDay("2026-12-13", "2026-12-13T06:00", "2026-12-13T18:00"),
                     ),
             )
+
         fun at(hour: Int): Long =
             java.time.ZonedDateTime
                 .of(2026, 12, 13, hour, 0, 0, 0, java.time.ZoneId.of("America/Sao_Paulo"))

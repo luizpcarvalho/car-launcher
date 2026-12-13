@@ -1,0 +1,22 @@
+Vamos fazer alguns ajustes ao card de clima.
+
+Sobre o card de clima:
+ - Remova a label "Clima" que fica no canto superior esquerdo do card;
+ - Faça uma requisição ao Overpass API (OpenStreeMap) para buscar cidades perto da posição atual (raio de 300 km).
+ - A requisição ao open-meteo agora deve ser feita para receber o clima de hora a hora, dos próximos 7 dias, com sunrise e sunset (timezone America/Sao_Paulo), da posição atual (cidade atual) e de todas as cidades retornadas no step anterior, e toda essa informação será cacheada assim como já era feito;
+ - O card agora muda o visual a cada hora e/ou quando a posição atual muda de cidade;
+ - O weather_code deve seguir o mapeamento a seguir:
+    - 0 = Céu Limpo;
+    - 1, 2 = Parcialmente Nublado;
+    - 3 = Nublado;
+    - 45, 48 = Nevoeiro;
+    - 51, 53, 55, 61, 80 = Garoa e Chuva Leve;
+    - 63, 65, 81, 82 = Chuva Moderada a Forte;
+    - 95, 96, 99 = Tempestade;
+    - 56, 57, 66, 67, 71, 73, 75, 77, 85, 86 = Neve e Congelamento;
+ - Dependendo do "weather_code" da hora e cidade no momento, vamos ter uma estilização diferente para o card:
+   - No canto superior esquerdo sempre adicione um ícone (ícone que representa a condição climática) e uma descrição curta da condição climática no momento, por exemplo, ícone de sol + Céu Limpo;
+   - Abaixo do ícone + descrição curta da condição climática, vem em fonte grande a temperatura daquela hora, por exemplo, 25°;
+   - No canto direito do card vem hora, na linha abaixo a data, e na linha abaixo vem a cidade atual;
+   - O fundo do card de clima vai usar uma das imagens dentro de assets/imagens-clima, seguindo o mapeamento do weather_code já descrito anteriormente. Por exemplo, weather_code = 0, utiliza Céu Limpo (Dia).jpg ou Céu Limpo (Noite).jpg; A decisão entre Dia ou Noite será descrita a seguir;
+   - Para determinar se é dia ou noite, utilize o sunrise e o sunset do dia (e local atual) salvo no cache. Crie uma variável booleana "isDay" que receba true (é dia) caso o horário atual esteja entre os dois valores de sunrise e sunset, caso contrário recebe false (é noite).

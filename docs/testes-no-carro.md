@@ -448,3 +448,39 @@
       parcial no dia seguinte.
 - [ ] Alternar para outro app e voltar (onResume): card reavalia cache
       local sem iniciar rede.
+
+### Mídia BT/AVRCP e papel de parede — bugs de campo (`task-media-wallpaper-field-bugs-plan.md`)
+
+> Validar na TS18 (SPRD s9863a1h10, Android 10 / SDK 29). APK debug via
+> `assembleOnlineDebug` + instalação manual. O FieldLog fica em
+> `files/fieldlog/` do app — coletar após cada cenário.
+
+#### Bug 1 — música pausada "voltando" sozinha
+- [ ] Com música BT **pausada**, navegar entre páginas do launcher por
+      vários minutos: a música **não** pode retomar sozinha (btAutoPlay
+      desligado).
+- [ ] Reconectar o BT do celular (desligar/largar fone BT e religa):
+      probe de wake dispara uma vez (ver `wake` no FieldLog) e, com
+      btAutoPlay desligado, a música **volta a ficar pausada** após o
+      blip do probe — SWC/volante deve funcionar (troca de faixa).
+- [ ] Com btAutoPlay **ligado**, reconectar BT: música pausada retoma
+      (comportamento esperado) e não há probes repetidos.
+- [ ] Matar o processo do app com música tocando e reabrir: o wake de
+      PLAYING dispara uma vez e a música continua (sem dupla retomada).
+- [ ] Seletor "Variante do probe de wake" (só em build debug): testar
+      cada variante, anotar no FieldLog qual acorda o SWC com menor
+      áudio audível (`wake`/`seekTo`/`state=`).
+- [ ] Verificar no FieldLog se `ACL connect/disconnect` aparece —
+      confirma se a ROM emite ACTION_ACL_* (gate de conexão genuína).
+
+#### Bug 2 — picker de papel de parede vazio
+- [ ] Abrir Configurações → Papel de parede → Escolher imagem com fotos
+      em Download/DCIM/Pictures: a grade deve popular (via MediaStore
+      após indexação ou fallback).
+- [ ] Se a grade ficar vazia, aguardar ~15 s: estado "Indexando
+      imagens…" e depois fotos ou botão "Escolher na galeria".
+- [ ] Botão "Escolher na galeria": abre o seletor SAF da ROM e a imagem
+      escolhida vira wallpaper.
+- [ ] FieldLog `wallpaper`: anotar `state=`, `roots=[...]`,
+      `filesStore=` para confirmar se o MediaScannerConnection
+      indexou (`scanFile`/`callbacks=`).

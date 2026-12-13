@@ -8,24 +8,31 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
+import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.util.Size
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,12 +48,24 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import app.carlauncher.feature.settings.R
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 private const val GRID_COLUMNS = 4
 private const val MAX_IMAGES = 120
 private const val MAX_SCAN_DEPTH = 4
 private const val THUMB_SIZE_PX = 384
+
+/** Reconsulta do MediaStore enquanto o media scanner indexa (TS18). */
+private const val SCAN_POLL_MS = 600L
+private const val SCAN_POLL_ATTEMPTS = 25
+private const val SCAN_STABLE_POLLS = 2
+
+/** Estado do picker: grade atual + flag de indexacao em andamento. */
+private data class PickerImages(
+    val images: List<Uri>,
+    val indexing: Boolean,
+)
 
 /** Permissao de leitura de imagens exigida pela versao do Android. */
 internal fun storageImagesPermission(): String =
@@ -74,46 +93,103 @@ internal fun WallpaperPickerDialog(
     onPick: (Uri) -> Unit,
 ) {
     val context = LocalContext.current
-    val images by
-        produceState(initialValue = emptyList<Uri>(), context) {
-            value = withContext(Dispatchers.IO) { queryRecentImages(context) }
+    val picker by
+        produceState(PickerImages(emptyList(), false), context) {
+            var images = withContext(Dispatchers.IO) { queryRecentImages(context) }
+            if (images.isEmpty()) {
+                // MediaStore vazio + filesystem bloqueado (scoped
+                // storage na API 29): pede ao MediaProvider para
+                // indexar os diretorios conhecidos e reconsulta.
+                value = PickerImages(emptyList(), true)
+                images =
+                    scanMediaStoreAndRequery(context) { partial ->
+                        value = PickerImages(partial, true)
+                    }
+                value = PickerImages(images, false)
+            } else {
+                value = PickerImages(images, false)
+            }
         }
+    // Fallback para ROMs sem grade util: galeria do sistema via SAF.
+    val galleryPicker =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.GetContent(),
+        ) { uri -> uri?.let(onPick) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_wallpaper_pick_title)) },
         text = {
             Box(modifier = Modifier.height(420.dp).fillMaxWidth()) {
-                if (images.isEmpty()) {
+                PickerContent(
+                    picker = picker,
+                    onPick = onPick,
+                    onPickGallery = { galleryPicker.launch("image/*") },
+                )
+            }
+        },
+        confirmButton = {
+            Row {
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            }
+        },
+    )
+}
+
+/** Grade de imagens, estado de indexacao ou vazio + fallback SAF. */
+@Composable
+private fun PickerContent(
+    picker: PickerImages,
+    onPick: (Uri) -> Unit,
+    onPickGallery: () -> Unit,
+) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        when {
+            picker.images.isNotEmpty() -> {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(GRID_COLUMNS),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    items(picker.images, key = { it }) { uri ->
+                        WallpaperThumb(
+                            uri = uri,
+                            onClick = { onPick(uri) },
+                            modifier = Modifier.aspectRatio(1f),
+                        )
+                    }
+                }
+            }
+            picker.indexing -> {
+                Text(
+                    text = stringResource(R.string.settings_wallpaper_indexing),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.align(Alignment.Center),
+                )
+            }
+            else -> {
+                Column(
+                    modifier = Modifier.align(Alignment.Center),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
                     Text(
                         text = stringResource(R.string.settings_wallpaper_no_images),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.align(Alignment.Center),
                     )
-                } else {
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(GRID_COLUMNS),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                        modifier = Modifier.fillMaxSize(),
+                    OutlinedButton(
+                        onClick = onPickGallery,
+                        modifier = Modifier.padding(top = 12.dp),
                     ) {
-                        items(images, key = { it }) { uri ->
-                            WallpaperThumb(
-                                uri = uri,
-                                onClick = { onPick(uri) },
-                                modifier = Modifier.aspectRatio(1f),
-                            )
-                        }
+                        Text(stringResource(R.string.settings_wallpaper_pick_gallery))
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(android.R.string.cancel))
-            }
-        },
-    )
+        }
+    }
 }
 
 /** Grade de thumbnails via [ContentResolver.loadThumbnail] (API 29+). */
@@ -174,9 +250,101 @@ private fun queryRecentImages(context: Context): List<Uri> {
             "topDirs=${android.os.Environment
                 .getExternalStorageDirectory()
                 .listFiles()
-                ?.size ?: -1}",
+                ?.size ?: -1} " +
+            diagnoseStorage(context),
     )
     return if (fromFiles.size > fromStore.size) fromFiles else fromStore
+}
+
+/**
+ * Diagnostico round 2 (TS18, scoped storage na API 29): estado do
+ * storage externo, status de listagem das raizes conhecidas e contagem
+ * na tabela MediaStore.Files — distingue "indice vazio" de "indice
+ * populado mas consulta errada".
+ */
+private fun diagnoseStorage(context: Context): String {
+    val env = android.os.Environment.getExternalStorageDirectory()
+    val state = android.os.Environment.getExternalStorageState()
+    val roots =
+        imageScanRoots().joinToString(",") { dir ->
+            val listed = runCatching { dir.listFiles()?.size }.getOrNull()
+            "${dir.name}:${if (dir.isDirectory) "dir" else "?"}/$listed"
+        }
+    return "state=$state ext=${env.absolutePath} roots=[$roots] filesStore=${countFilesStoreImages(context)}"
+}
+
+/** Quantidade de linhas de imagem em MediaStore.Files (indice "cru"). */
+private fun countFilesStoreImages(context: Context): Int =
+    runCatching {
+        context.contentResolver
+            .query(
+                MediaStore.Files.getContentUri("external"),
+                arrayOf(MediaStore.Files.FileColumns._ID),
+                "${MediaStore.Files.FileColumns.MIME_TYPE} LIKE 'image/%'",
+                null,
+                null,
+            )?.use { cursor -> cursor.count } ?: -1
+    }.getOrDefault(-1)
+
+/**
+ * Pede ao MediaProvider (MediaScannerConnection) que indexe os
+ * diretorios publicos conhecidos e reconsulta o MediaStore ate a grade
+ * encher ou estabilizar. Em ROM sem media scanner isso pode nao
+ * surtir efeito — o chamador cai no fallback do [queryRecentImages].
+ */
+private suspend fun scanMediaStoreAndRequery(
+    context: Context,
+    onPartial: (List<Uri>) -> Unit,
+): List<Uri> {
+    val paths = imageScanRoots().map { it.absolutePath }.toTypedArray()
+    var scanned = 0
+    runCatching {
+        MediaScannerConnection.scanFile(
+            context,
+            paths,
+            null,
+        ) { _, uri ->
+            if (uri != null) scanned++
+        }
+    }.onFailure {
+        app.carlauncher.core.ui.debug.FieldLog.log(
+            context,
+            "wallpaper",
+            "scanFile falhou: ${it.message}",
+        )
+    }
+    app.carlauncher.core.ui.debug.FieldLog.log(
+        context,
+        "wallpaper",
+        "scanFile disparado: ${paths.size} raizes",
+    )
+    var lastSize = -1
+    var stable = 0
+    repeat(SCAN_POLL_ATTEMPTS) {
+        delay(SCAN_POLL_MS)
+        val found = queryMediaStore(context)
+        onPartial(found)
+        if (found.isNotEmpty() && found.size == lastSize) {
+            stable++
+            if (stable >= SCAN_STABLE_POLLS) {
+                app.carlauncher.core.ui.debug.FieldLog.log(
+                    context,
+                    "wallpaper",
+                    "scanFile: store=${found.size} callbacks=$scanned (estavel)",
+                )
+                return found
+            }
+        } else {
+            stable = 0
+        }
+        lastSize = found.size
+    }
+    app.carlauncher.core.ui.debug.FieldLog.log(
+        context,
+        "wallpaper",
+        "scanFile timeout: store=$lastSize callbacks=$scanned",
+    )
+    return queryRecentImages(context)
 }
 
 /** Uris content:// das imagens mais recentes do MediaStore (teto [MAX_IMAGES]). */
@@ -215,7 +383,7 @@ private fun queryMediaStore(context: Context): List<Uri> {
 }
 
 private val IMAGE_EXTENSIONS =
-    setOf("jpg", "jpeg", "png", "webp", "gif", "bmp", "heic", "heif")
+    setOf("jpg", "jpeg", "png", "webp", "gif", "bmp", "heic", "heif", "avif", "jfif")
 
 /** Raizes provaveis de fotos, varridas primeiro para nao perder a cota. */
 private fun imageScanRoots(): List<java.io.File> =

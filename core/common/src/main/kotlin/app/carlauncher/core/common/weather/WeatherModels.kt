@@ -124,6 +124,9 @@ data class LocationForecast(
             ?.let { runCatching { LocalDateTime.parse(it).atZone(zone).toInstant().toEpochMilli() }.getOrNull() }
 }
 
+/** Tipo de campanha persistida (automatico no boot ou manual). */
+enum class WeatherCampaignKind { AUTO, MANUAL }
+
 /** Estado persistido da campanha diaria. */
 enum class WeatherCampaignStatus {
     /** Nenhuma campanha reservada hoje. */
@@ -140,6 +143,20 @@ enum class WeatherCampaignStatus {
 }
 
 /**
+ * Checkpoint da campanha em andamento: permite retomar apos morte do
+ * processo/process killer sem reexecutar lotes ja concluidos e sem resetar
+ * o contador de retentativas por localidade.
+ */
+data class WeatherCampaignCheckpoint(
+    val kind: WeatherCampaignKind,
+    val startedAtMs: Long,
+    /** Contador de tentativas ja usadas por chave de localidade. */
+    val retries: Map<String, Int> = emptyMap(),
+    /** Chaves que esgotaram as retentativas (falha terminal neste fluxo). */
+    val failedKeys: List<String> = emptyList(),
+)
+
+/**
  * Indice do cache de clima: centro da busca, lista de localidades e estado
  * das campanhas. Os dados horarios ficam em chaves separadas por localidade.
  */
@@ -154,6 +171,7 @@ data class WeatherCacheIndex(
     val manualDay: String? = null,
     val manualStatus: WeatherCampaignStatus = WeatherCampaignStatus.NONE,
     val lastCompleteSuccessAtMs: Long? = null,
+    val activeCampaign: WeatherCampaignCheckpoint? = null,
 ) {
     companion object {
         const val WEATHER_CACHE_VERSION = 2
@@ -163,5 +181,17 @@ data class WeatherCacheIndex(
 /** Chave de cache (SharedPreferences) de uma previsao por localidade. */
 fun forecastCacheKey(location: WeatherLocation?): String =
     location?.key ?: "gps"
+
+/**
+ * Ponto a consultar no Open-Meteo: o GPS inicial da campanha
+ * ([location] == null) ou um assentamento OSM.
+ */
+data class ForecastPoint(
+    val location: WeatherLocation?,
+    val lat: Double,
+    val lon: Double,
+) {
+    val key: String get() = forecastCacheKey(location)
+}
 
 enum class WeatherCondition { CLEAR, PARTLY_CLOUDY, CLOUDY, FOG, DRIZZLE, RAIN, THUNDERSTORM, SNOW }

@@ -1,0 +1,148 @@
+package app.carlauncher.core.common.weather
+
+/**
+ * Motor puro da campanha de clima: descoberta Overpass e lotes Open-Meteo
+ * com retentativas limitadas e persistencia incremental via callbacks.
+ * Nao faz I/O direto — todo acesso a rede passa pelas funcoes injetadas,
+ * o que permite testar a politica completa em JVM com fakes.
+ */
+class WeatherCampaignRunner(
+    private val fetchSettlements: suspend (lat: Double, lon: Double) -> List<WeatherLocation>?,
+    private val fetchForecastBatch: suspend (points: List<ForecastPoint>) -> List<LocationForecast?>,
+    private val persistForecast: suspend (point: ForecastPoint, forecast: LocationForecast) -> Unit,
+    private val persistSettlements: suspend (lat: Double, lon: Double, settlements: List<WeatherLocation>) -> Unit,
+    private val checkpoint: suspend (WeatherCampaignCheckpoint) -> Unit = {},
+    private val retryDelayMs: suspend (attempt: Int) -> Unit = {},
+) {
+    /** Resultado de [fetchAll]: chaves concluidas e falhas terminais. */
+    data class ForecastRun(
+        val checkpoint: WeatherCampaignCheckpoint,
+        val succeeded: List<ForecastPoint>,
+        val failed: List<ForecastPoint>,
+    )
+
+    /**
+     * Consulta Overpass com ate [MAX_RETRIES] retentativas apos a primeira
+     * tentativa. Null = falha terminal (o chamador decide o fallback).
+     */
+    suspend fun discoverSettlements(
+        lat: Double,
+        lon: Double,
+    ): List<WeatherLocation>? {
+        var attempt = 0
+        while (true) {
+            fetchSettlements(lat, lon)?.let { return it }
+            if (attempt >= MAX_RETRIES) return null
+            attempt++
+            retryDelayMs(attempt)
+        }
+    }
+
+    /**
+     * Persiste as localidades descobertas e retorna a lista efetiva a usar:
+     * a recém-descoberta, ou [fallback] quando a descoberta falha.
+     * Lista vazia descoberta e resposta valida ("nenhuma cidade no raio").
+     */
+    suspend fun resolveSettlements(
+        lat: Double,
+        lon: Double,
+        fallback: List<WeatherLocation>,
+    ): List<WeatherLocation> {
+        val discovered = discoverSettlements(lat, lon)
+        return if (discovered != null) {
+            persistSettlements(lat, lon, discovered)
+            discovered
+        } else {
+            fallback
+        }
+    }
+
+    /**
+     * Busca previsoes para [points] em lotes, com ate [MAX_RETRIES]
+     * retentativas por ponto apos a primeira tentativa. Cada resposta
+     * valida e persistida imediatamente via [persistForecast]; pontos ja
+     * concluidos nesta campanha ([isDone]) ou em falha terminal sao
+     * ignorados. O [checkpoint] de entrada/saida carrega os contadores
+     * de tentativa e as chaves falhas, permitindo retomada sem reset.
+     */
+    suspend fun fetchAll(
+        points: List<ForecastPoint>,
+        state: WeatherCampaignCheckpoint,
+        isDone: (ForecastPoint) -> Boolean,
+    ): ForecastRun {
+        val succeeded = mutableListOf<ForecastPoint>()
+        val failedKeys = state.failedKeys.toMutableSet()
+        val attempts = state.retries.toMutableMap()
+        var current = state
+        var round = 0
+
+        while (true) {
+            val pending =
+                points.filter { point ->
+                    point.key !in failedKeys &&
+                        !isDone(point) &&
+                        (attempts[point.key] ?: 0) < MAX_ATTEMPTS
+                }
+            if (pending.isEmpty()) break
+
+            for (chunk in pending.chunked(BATCH_SIZE)) {
+                val results = fetchForecastBatch(chunk)
+                chunk.forEachIndexed { index, point ->
+                    val forecast = results.getOrNull(index)
+                    if (forecast != null && forecast.hours.isNotEmpty()) {
+                        persistForecast(point, forecast)
+                        succeeded += point
+                    } else {
+                        attempts[point.key] = (attempts[point.key] ?: 0) + 1
+                        if ((attempts[point.key] ?: 0) >= MAX_ATTEMPTS) {
+                            failedKeys += point.key
+                        }
+                    }
+                }
+            }
+
+            current =
+                current.copy(
+                    retries = attempts.toMap(),
+                    failedKeys = failedKeys.toList(),
+                )
+            checkpoint(current)
+
+            val retryable =
+                points.any { point ->
+                    point.key !in failedKeys &&
+                        !isDone(point) &&
+                        (attempts[point.key] ?: 0) < MAX_ATTEMPTS
+                }
+            if (!retryable) break
+            round++
+            retryDelayMs(round)
+        }
+
+        val failed =
+            points.filter { point ->
+                point.key in failedKeys ||
+                    ((attempts[point.key] ?: 0) >= MAX_ATTEMPTS && !succeeded.contains(point))
+            }
+        return ForecastRun(
+            checkpoint =
+                current.copy(
+                    retries = attempts.toMap(),
+                    failedKeys = failedKeys.toList(),
+                ),
+            succeeded = succeeded,
+            failed = failed,
+        )
+    }
+
+    private companion object {
+        /** Retentativas apos a tentativa inicial, por lote/ponto. */
+        const val MAX_RETRIES = 3
+
+        /** Tentativas totais por ponto (inicial + retentativas). */
+        const val MAX_ATTEMPTS = MAX_RETRIES + 1
+
+        /** Pontos por requisicao multi-coordenada. */
+        const val BATCH_SIZE = 50
+    }
+}

@@ -240,6 +240,20 @@ object OpenMeteoParser {
                 put("manualDay", index.manualDay ?: JSONObject.NULL)
                 put("manualStatus", index.manualStatus.name)
                 put(
+                    "active",
+                    index.activeCampaign?.let { cp ->
+                        JSONObject()
+                            .put("kind", cp.kind.name)
+                            .put("startedAtMs", cp.startedAtMs)
+                            .put(
+                                "retries",
+                                JSONObject().apply {
+                                    cp.retries.forEach { (k, v) -> put(k, v) }
+                                },
+                            ).put("failed", JSONArray(cp.failedKeys))
+                    } ?: JSONObject.NULL,
+                )
+                put(
                     "locations",
                     JSONArray().apply {
                         index.locations.forEach { loc ->
@@ -292,6 +306,24 @@ object OpenMeteoParser {
                     } else {
                         root.optLong("lastCompleteAt", 0L).takeIf { it > 0 }
                     },
+                activeCampaign = root.optJSONObject("active")?.let(::decodeCheckpoint),
+            )
+        }.getOrNull()
+
+    private fun decodeCheckpoint(cp: JSONObject): WeatherCampaignCheckpoint? =
+        runCatching {
+            val retriesJson = cp.optJSONObject("retries")
+            WeatherCampaignCheckpoint(
+                kind = WeatherCampaignKind.valueOf(cp.getString("kind")),
+                startedAtMs = cp.getLong("startedAtMs"),
+                retries =
+                    retriesJson?.let { r ->
+                        r.keys().asSequence().associateWith { r.getInt(it) }
+                    } ?: emptyMap(),
+                failedKeys =
+                    cp.optJSONArray("failed")?.let { arr ->
+                        (0 until arr.length()).map { arr.getString(it) }
+                    } ?: emptyList(),
             )
         }.getOrNull()
 

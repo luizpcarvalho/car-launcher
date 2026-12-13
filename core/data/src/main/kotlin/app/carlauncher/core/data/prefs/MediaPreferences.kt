@@ -41,14 +41,16 @@ class MediaPreferences
 
         /**
          * Variante do probe de wake AVRCP (experimento de campo, builds
-         * debug). Default [WakerProbeVariant.PLAY_PAUSE_FIXED] — o
-         * comportamento de producao.
+         * debug). Default [WakerProbeVariant.SEEK_ONLY] — unico probe
+         * que vinculou o SWC na TS18 sem iniciar a reproducao (teste de
+         * campo 12/2025); sessao sem ACTION_SEEK_TO cai no play+pause
+         * fixo via [app.carlauncher.core.common.media.AvrcpWakerPolicy].
          */
         val wakerProbeVariant: Flow<WakerProbeVariant> =
             context.mediaPreferencesDataStore.data.map {
                 it[WAKER_PROBE_VARIANT_KEY]
                     ?.let { name -> WakerProbeVariant.entries.firstOrNull { v -> v.name == name } }
-                    ?: WakerProbeVariant.PLAY_PAUSE_FIXED
+                    ?: WakerProbeVariant.SEEK_ONLY
             }
 
         suspend fun setWakerProbeVariant(value: WakerProbeVariant) {

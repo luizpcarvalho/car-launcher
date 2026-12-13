@@ -605,6 +605,12 @@ object OrganicMapsRuntime {
                                 .onFailure {
                                     Timber.w(it, "OM hide downloaded regions falhou")
                                 }
+                            // GPU de entrada das head units chinesas
+                            // (ex.: PowerVR Rogue GE8322 na TS18): 3D e
+                            // camadas vetoriais que o launcher nao usa
+                            // consomem o orcamento de render — desligar
+                            // deixa o drape responder melhor em movimento.
+                            applyLowPowerMapLayers()
                         }
                     }
                 } catch (e: IOException) {
@@ -612,6 +618,26 @@ object OrganicMapsRuntime {
                     mutableError.value = e.message
                 }
             }
+        }
+    }
+
+    /**
+     * Desativa recursos de render que o launcher nao expoe (3D,
+     * isolinhas, outdoors, hiking, ciclismo, transporte publico).
+     * Cada chamada e independente — uma falha nao impede as demais.
+     */
+    private fun applyLowPowerMapLayers() {
+        val toggles =
+            listOf<Pair<String, () -> Unit>>(
+                "3dMode" to { Framework.nativeSet3dMode(false, false) },
+                "isolines" to { Framework.nativeSetIsolinesLayerEnabled(false) },
+                "outdoors" to { Framework.nativeSetOutdoorsLayerEnabled(false) },
+                "hiking" to { Framework.nativeSetHikingLayerEnabled(false) },
+                "cycling" to { Framework.nativeSetCyclingLayerEnabled(false) },
+                "transit" to { Framework.nativeSetTransitSchemeEnabled(false) },
+            )
+        toggles.forEach { (name, call) ->
+            runCatching(call).onFailure { Timber.w(it, "OM layer $name falhou") }
         }
     }
 

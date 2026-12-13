@@ -91,7 +91,13 @@ fun DashboardHomeSection(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    val visible = state.visibleCards
+    // Temporario: data/hora + gaveta de apps fora do layout; o card de
+    // clima ocupa o espaço liberado na coluna. Se o relogio for o unico
+    // card visivel, o layout volta a mostra-lo para nao ficar vazio.
+    val visible =
+        state.visibleCards
+            .filterNot { it == DashboardCardId.CLOCK }
+            .ifEmpty { state.visibleCards }
     if (visible.isEmpty()) return
 
     var editorOpen by remember { mutableStateOf(false) }

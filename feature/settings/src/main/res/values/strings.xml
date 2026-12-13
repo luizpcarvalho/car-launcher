@@ -48,6 +48,8 @@
     <string name="settings_saf_unavailable">Este aparelho não tem um seletor de arquivos compatível</string>
     <string name="settings_wallpaper_pick_title">Escolher papel de parede</string>
     <string name="settings_wallpaper_no_images">Nenhuma imagem encontrada na galeria</string>
+    <string name="settings_wallpaper_indexing">Indexando imagens…</string>
+    <string name="settings_wallpaper_pick_gallery">Escolher na galeria</string>
     <string name="settings_wallpaper_permission_denied">Permissão para acessar imagens negada</string>
     <string name="settings_backup">Backup das configurações</string>
     <string name="settings_backup_hint">Exporta/importa preferências em JSON (não inclui apps ocultos, favoritos nem viagens)</string>
@@ -70,6 +72,13 @@
     <string name="location_sim_speed">Velocidade simulada</string>
     <string name="settings_bt_autoplay">Retomar música ao conectar Bluetooth</string>
     <string name="settings_bt_autoplay_hint">Ligado: a música pausada volta a tocar sozinha. Desligado: registra a sessão sem iniciar o som.</string>
+    <string name="settings_waker_probe_variant">Variante do probe de wake (debug)</string>
+    <string name="settings_waker_probe_variant_hint">Só em builds debug. Define como o app "acorda" a saída de áudio BT sem tocar música.</string>
+    <string name="waker_variant_play_pause_fixed">play + pause (1,2 s)</string>
+    <string name="waker_variant_seek_only">seek only</string>
+    <string name="waker_variant_play_pause_instant">play + pause imediato</string>
+    <string name="waker_variant_play_then_pause_on_playing">pause ao PLAYING</string>
+    <string name="waker_variant_play_once_per_boot">uma vez por boot</string>
     <string name="settings_appearance">Aparência</string>
     <string name="theme_system">Seguir o sistema</string>
     <string name="theme_light">Claro</string>

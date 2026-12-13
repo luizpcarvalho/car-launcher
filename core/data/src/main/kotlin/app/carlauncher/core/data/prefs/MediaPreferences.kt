@@ -3,7 +3,9 @@ package app.carlauncher.core.data.prefs
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import app.carlauncher.core.model.WakerProbeVariant
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -37,7 +39,26 @@ class MediaPreferences
             context.mediaPreferencesDataStore.edit { it[BT_AUTO_PLAY_KEY] = value }
         }
 
+        /**
+         * Variante do probe de wake AVRCP (experimento de campo, builds
+         * debug). Default [WakerProbeVariant.PLAY_PAUSE_FIXED] — o
+         * comportamento de producao.
+         */
+        val wakerProbeVariant: Flow<WakerProbeVariant> =
+            context.mediaPreferencesDataStore.data.map {
+                it[WAKER_PROBE_VARIANT_KEY]
+                    ?.let { name -> WakerProbeVariant.entries.firstOrNull { v -> v.name == name } }
+                    ?: WakerProbeVariant.PLAY_PAUSE_FIXED
+            }
+
+        suspend fun setWakerProbeVariant(value: WakerProbeVariant) {
+            context.mediaPreferencesDataStore.edit {
+                it[WAKER_PROBE_VARIANT_KEY] = value.name
+            }
+        }
+
         private companion object {
             val BT_AUTO_PLAY_KEY = booleanPreferencesKey("bt_auto_play")
+            val WAKER_PROBE_VARIANT_KEY = stringPreferencesKey("waker_probe_variant")
         }
     }

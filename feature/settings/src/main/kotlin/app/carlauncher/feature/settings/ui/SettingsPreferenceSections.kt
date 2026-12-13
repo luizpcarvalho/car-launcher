@@ -12,6 +12,7 @@ import app.carlauncher.feature.settings.onIconSizeChange
 import app.carlauncher.feature.settings.onMapHeadingFollowChange
 import app.carlauncher.feature.settings.onMapThemeChange
 import app.carlauncher.feature.settings.onMapTimeOfDayThemeChange
+import app.carlauncher.feature.settings.onWakerProbeVariantChange
 import app.carlauncher.feature.settings.onWallpaperDimChange
 import app.carlauncher.feature.settings.onWallpaperPicked
 import app.carlauncher.feature.settings.onWallpaperRemoved
@@ -39,6 +40,8 @@ internal fun LazyListScope.preferenceSections(
         MediaSection(
             btAutoPlay = state.btAutoPlay,
             onBtAutoPlayChange = viewModel::onBtAutoPlayChange,
+            wakerProbeVariant = state.wakerProbeVariant,
+            onWakerProbeVariantChange = viewModel::onWakerProbeVariantChange,
         )
     }
     item {

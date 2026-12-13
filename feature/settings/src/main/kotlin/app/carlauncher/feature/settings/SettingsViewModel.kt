@@ -16,6 +16,7 @@ import app.carlauncher.core.model.AppThemeMode
 import app.carlauncher.core.model.LauncherApp
 import app.carlauncher.core.model.LocationSourceMode
 import app.carlauncher.core.model.MapThemeMode
+import app.carlauncher.core.model.WakerProbeVariant
 import app.carlauncher.feature.dashboard.data.WeatherCampaignUiState
 import app.carlauncher.feature.dashboard.data.WeatherManualResult
 import app.carlauncher.feature.dashboard.data.WeatherRepository
@@ -77,6 +78,14 @@ private data class PrefsSlice(
     val personalization: PersonalizationSettings,
 )
 
+/** Preferencias de mapa + midia combinadas num unico fluxo do uiState. */
+private data class MediaMapPrefs(
+    val headingFollow: Boolean,
+    val timeOfDayTheme: Boolean,
+    val btAutoPlay: Boolean,
+    val probeVariant: WakerProbeVariant,
+)
+
 data class SettingsUiState(
     val sortMode: AppSortMode = AppSortMode.ALPHABETICAL,
     val hiddenApps: List<HiddenAppItem> = emptyList(),
@@ -91,6 +100,8 @@ data class SettingsUiState(
     val personalization: PersonalizationSettings = PersonalizationSettings(),
     /** Retomar a música BT/AVRCP pausada ao conectar (ADR 0010). */
     val btAutoPlay: Boolean = false,
+    /** Variante do probe de wake AVRCP (só editável em build debug). */
+    val wakerProbeVariant: WakerProbeVariant = WakerProbeVariant.PLAY_PAUSE_FIXED,
     val avoidTolls: Boolean = false,
     val avoidUnpaved: Boolean = false,
     /** Estado das campanhas de clima (card de clima, plano weather-card). */
@@ -214,16 +225,17 @@ class SettingsViewModel
                     prefs.appearance.mapHeadingFollow,
                     prefs.appearance.mapTimeOfDayTheme,
                     prefs.media.btAutoPlay,
-                ) { h, t, bt -> Triple(h, t, bt) },
+                    prefs.media.wakerProbeVariant,
+                ) { h, t, bt, variant -> MediaMapPrefs(h, t, bt, variant) },
                 prefs.routing.options,
                 weatherRepository.campaign,
             ) { state, has, mapPrefs, routing, weatherCampaign ->
-                val (heading, timeOfDay, btAutoPlay) = mapPrefs
                 state.copy(
                     personalization = state.personalization.copy(hasWallpaper = has),
-                    mapHeadingFollow = heading,
-                    mapTimeOfDayTheme = timeOfDay,
-                    btAutoPlay = btAutoPlay,
+                    mapHeadingFollow = mapPrefs.headingFollow,
+                    mapTimeOfDayTheme = mapPrefs.timeOfDayTheme,
+                    btAutoPlay = mapPrefs.btAutoPlay,
+                    wakerProbeVariant = mapPrefs.probeVariant,
                     avoidTolls = routing.avoidTolls,
                     avoidUnpaved = routing.avoidUnpaved,
                     weather = weatherCampaign,

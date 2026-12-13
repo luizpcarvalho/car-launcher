@@ -7,7 +7,9 @@ import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.provider.Settings
+import app.carlauncher.core.common.media.AvrcpWakerPolicy
 import app.carlauncher.core.data.prefs.MediaPreferences
+import app.carlauncher.core.model.WakerProbeVariant
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -65,10 +67,33 @@ class MediaSessionRegistry
         private val browserControllers = linkedSetOf<MediaController>()
 
         /** Despertar da saida de audio BT (ver [AvrcpAudioWaker], ADR 0010). */
-        private val audioWaker = AvrcpAudioWaker(context) { btAutoPlay }
+        private val audioWaker =
+            AvrcpAudioWaker(context, { btAutoPlay }, { probeVariant })
 
         /** Preferencia "retomar música ao conectar BT" (cache do DataStore). */
         private var btAutoPlay = false
+
+        /** Variante do probe de wake (experimento debug, DataStore). */
+        private var probeVariant = WakerProbeVariant.PLAY_PAUSE_FIXED
+
+        /**
+         * true quando o proximo attach do controller AVRCP deve ser
+         * tratado como conexao nova (reset completo do waker): primeiro
+         * attach do processo, fim de sessao ou borda de link BT.
+         * Re-bind transitorio (suspend/fail) preserva os latches.
+         */
+        private var pendingFreshAttach = true
+
+        /**
+         * Borda de link BT (ACTION_ACL_*): marca o proximo attach como
+         * conexao nova e, no connect, limpa o estado persistido do
+         * waker — sessao PAUSED apos reconexao BT merece probe de wake.
+         */
+        private val btLinkMonitor =
+            BtLinkMonitor(context) { connected ->
+                pendingFreshAttach = true
+                if (connected) audioWaker.onSessionGone()
+            }
 
         private val _sessions = MutableStateFlow<List<MediaController>>(emptyList())
         val sessions: StateFlow<List<MediaController>> = _sessions.asStateFlow()
@@ -138,15 +163,36 @@ class MediaSessionRegistry
             scope.launch {
                 audioWaker.prepare()
                 avrcpBrowser.start()
+                btLinkMonitor.start()
             }
             scope.launch {
                 mediaPreferences.btAutoPlay.collect { btAutoPlay = it }
             }
             scope.launch {
+                mediaPreferences.wakerProbeVariant.collect { probeVariant = it }
+            }
+            scope.launch {
+                // Fim real da sessao AVRCP: so conta como "conexao
+                // nova" se o link BT nao estiver comprovadamente vivo —
+                // sessao destruida com ACL de pe e provavel reciclagem
+                // do app de midia, nao desconexao (probe ali seria o
+                // blip fantasma do bug de campo).
+                avrcpBrowser.sessionEnded.collect {
+                    pendingFreshAttach =
+                        AvrcpWakerPolicy.sessionEndIsFreshAttach(btLinkMonitor.lastConnected)
+                    if (pendingFreshAttach) audioWaker.onSessionGone()
+                }
+            }
+            scope.launch {
                 avrcpBrowser.controller.collect { controller ->
                     if (controller != null) {
                         if (browserControllers.add(controller)) {
-                            audioWaker.reset()
+                            if (pendingFreshAttach) {
+                                pendingFreshAttach = false
+                                audioWaker.reset()
+                            } else {
+                                audioWaker.onReattach()
+                            }
                             controller.registerCallback(browserControllerCallback)
                             // registerCallback nao entrega o estado atual:
                             // semeia uma leitura para cobrir o caso da
@@ -160,10 +206,11 @@ class MediaSessionRegistry
                             }
                         }
                     } else if (browserControllers.isNotEmpty()) {
-                        // Sessao AVRCP encerrada de verdade: limpa o
-                        // estado persistido do waker para que a proxima
-                        // sessao conte como conexao BT nova.
-                        audioWaker.onSessionGone()
+                        // Controller caiu: pode ser fim de sessao real
+                        // (sessionEnded ja tratou) ou so re-bind de IPC
+                        // (suspend/fail) — neste caso os latches do
+                        // waker sobrevivem e o proximo attach e um
+                        // onReattach, sem novo probe.
                         browserControllers.forEach { detachBrowser(it) }
                     }
                     emitSessions()

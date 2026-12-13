@@ -13,8 +13,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -53,6 +56,15 @@ class AvrcpMediaBrowser
 
         /** Controller da sessao AVRCP; null enquanto nao ha conexao/token. */
         val controller: StateFlow<MediaController?> = _controller.asStateFlow()
+
+        private val _sessionEnded = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+        /**
+         * Emitido quando a sessao AVRCP e destruida de verdade
+         * (`onSessionDestroyed` -> [invalidate]) — fim real da sessao,
+         * diferente de suspend/fail de IPC que so derruba o bind.
+         */
+        val sessionEnded: SharedFlow<Unit> = _sessionEnded.asSharedFlow()
 
         private val connectionCallback =
             object : MediaBrowser.ConnectionCallback() {
@@ -98,6 +110,7 @@ class AvrcpMediaBrowser
          */
         fun invalidate() {
             _controller.value = null
+            _sessionEnded.tryEmit(Unit)
             runCatching { browser?.disconnect() }
             browser = null
             scheduleReconnect()

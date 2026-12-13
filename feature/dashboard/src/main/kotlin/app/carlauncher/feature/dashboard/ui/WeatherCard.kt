@@ -65,19 +65,6 @@ internal fun weatherBackgroundRes(
     }
 }
 
-private fun weatherGlyph(condition: WeatherCondition?): String =
-    when (condition) {
-        WeatherCondition.CLEAR -> "☀"
-        WeatherCondition.PARTLY_CLOUDY -> "⛅"
-        WeatherCondition.CLOUDY -> "☁"
-        WeatherCondition.FOG -> "🌫"
-        WeatherCondition.DRIZZLE -> "🌦"
-        WeatherCondition.RAIN -> "🌧"
-        WeatherCondition.THUNDERSTORM -> "⛈"
-        WeatherCondition.SNOW -> "❄"
-        null -> "·"
-    }
-
 @Composable
 internal fun WeatherContent(state: DashboardUiState) {
     val display = state.weather
@@ -86,6 +73,18 @@ internal fun WeatherContent(state: DashboardUiState) {
     val condition = hour?.condition ?: display?.legacy?.currentCondition
     val conditionLabel = condition?.let { weatherConditionLabel(it) }
     val tempC = hour?.tempC ?: display?.legacy?.currentTempC
+    val glyph =
+        when (condition) {
+            WeatherCondition.CLEAR -> "☀"
+            WeatherCondition.PARTLY_CLOUDY -> "⛅"
+            WeatherCondition.CLOUDY -> "☁"
+            WeatherCondition.FOG -> "🌫"
+            WeatherCondition.DRIZZLE -> "🌦"
+            WeatherCondition.RAIN -> "🌧"
+            WeatherCondition.THUNDERSTORM -> "⛈"
+            WeatherCondition.SNOW -> "❄"
+            null -> "·"
+        }
 
     Column(
         modifier =
@@ -96,7 +95,7 @@ internal fun WeatherContent(state: DashboardUiState) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
         ) {
             if (forecast != null) {
                 WeatherLocationLabel(display?.locationName)
@@ -114,7 +113,7 @@ internal fun WeatherContent(state: DashboardUiState) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = weatherGlyph(condition),
+                    text = glyph,
                     style = MaterialTheme.typography.headlineMedium,
                     modifier =
                         Modifier.semantics {
@@ -122,20 +121,18 @@ internal fun WeatherContent(state: DashboardUiState) {
                         },
                 )
                 Spacer(Modifier.width(12.dp))
-                Column {
+                Text(
+                    text = tempC?.let { "${it.roundToInt()}°" } ?: "--°",
+                    style = MaterialTheme.typography.displayLarge,
+                    color = Color.White,
+                )
+                if (conditionLabel != null) {
+                    Spacer(Modifier.width(10.dp))
                     Text(
-                        text = tempC?.let { "${it.roundToInt()}°" } ?: "--°",
-                        style = MaterialTheme.typography.displayLarge,
-                        color = Color.White,
+                        text = conditionLabel,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = Color.White.copy(alpha = 0.9f),
                     )
-                    if (conditionLabel != null) {
-                        Text(
-                            text = conditionLabel,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = Color.White,
-                            modifier = Modifier.padding(top = 2.dp),
-                        )
-                    }
                 }
             }
         }
@@ -186,7 +183,7 @@ private fun WeatherLocationLabel(name: String?) {
     }
 }
 
-/** Data e hora correntes em linha unica; cache legado ganha linha extra. */
+/** Coluna lateral: data e hora corrente empilhadas; cache legado ganha linha extra. */
 @Composable
 private fun WeatherSideInfo(
     display: WeatherDisplay?,
@@ -196,13 +193,17 @@ private fun WeatherSideInfo(
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
+        Text(
+            text = formatWeatherDate(nowMs),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.White,
+        )
         // Relogio corrente: o ticker do dashboard atualiza a cada segundo,
         // entao os minutos mudam sem esperar a virada de hora da previsao.
         Text(
-            text = "${formatWeatherDate(nowMs)} • ${formatWeatherTime(nowMs)}",
-            style = MaterialTheme.typography.titleMedium,
+            text = formatWeatherTime(nowMs),
+            style = MaterialTheme.typography.titleLarge,
             color = Color.White,
-            maxLines = 1,
         )
         if (display?.forecast == null && display?.legacy != null) {
             Text(
@@ -227,35 +228,37 @@ private fun WeatherAttribution() {
         horizontalArrangement = Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = stringResource(R.string.weather_attribution_prefix),
-            style = MaterialTheme.typography.labelSmall,
-            color = Color.White.copy(alpha = 0.65f),
-        )
-        Text(
+        AttributionItem(stringResource(R.string.weather_attribution_prefix))
+        AttributionItem(
             text = "Open-Meteo",
-            style = MaterialTheme.typography.labelSmall,
-            color = Color.White.copy(alpha = 0.65f),
-            modifier =
-                Modifier
-                    .clickable { uriHandler.openUri(OPEN_METEO_URL) }
-                    .heightIn(min = 48.dp)
-                    .padding(horizontal = 4.dp),
+            onClick = { uriHandler.openUri(OPEN_METEO_URL) },
         )
-        Text(
-            text = "·",
-            style = MaterialTheme.typography.labelSmall,
-            color = Color.White.copy(alpha = 0.65f),
-        )
-        Text(
+        AttributionItem("·")
+        AttributionItem(
             text = "OpenStreetMap",
+            onClick = { uriHandler.openUri(OSM_URL) },
+        )
+    }
+}
+
+/** Item do rodape: alvo de toque de 48dp (quando clicavel) com texto centrado. */
+@Composable
+private fun AttributionItem(
+    text: String,
+    onClick: (() -> Unit)? = null,
+) {
+    Box(
+        modifier =
+            Modifier
+                .heightIn(min = 48.dp)
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                .padding(horizontal = 4.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
             style = MaterialTheme.typography.labelSmall,
             color = Color.White.copy(alpha = 0.65f),
-            modifier =
-                Modifier
-                    .clickable { uriHandler.openUri(OSM_URL) }
-                    .heightIn(min = 48.dp)
-                    .padding(horizontal = 4.dp),
         )
     }
 }

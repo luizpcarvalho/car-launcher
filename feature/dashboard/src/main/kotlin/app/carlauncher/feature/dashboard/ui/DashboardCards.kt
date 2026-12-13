@@ -3,6 +3,7 @@ package app.carlauncher.feature.dashboard.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -310,6 +311,10 @@ private fun WeatherDashboardCard(
     DashboardCard(
         title = null,
         background = weatherBg?.let { painterResource(it) },
+        // Padding uniforme menor que o padrao: o card divide a coluna
+        // com a midia e precisa de espaco vertical para data/hora
+        // empilhados + bloco de condicao.
+        contentPadding = PaddingValues(12.dp),
         modifier = modifier,
     ) {
         WeatherContent(state)

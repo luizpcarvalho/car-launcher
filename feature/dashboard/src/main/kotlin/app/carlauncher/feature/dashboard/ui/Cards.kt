@@ -3,6 +3,7 @@ package app.carlauncher.feature.dashboard.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.carlauncher.core.ui.components.CarCard
+import app.carlauncher.core.ui.components.CarDimens
 import app.carlauncher.feature.dashboard.R
 
 /** Moldura comum dos cards do dashboard (titulo opcional + conteudo). */
@@ -27,9 +29,14 @@ internal fun DashboardCard(
     title: String?,
     modifier: Modifier = Modifier,
     background: Painter? = null,
+    contentPadding: PaddingValues = PaddingValues(CarDimens.CardPadding),
     content: @Composable () -> Unit,
 ) {
-    CarCard(modifier = modifier, background = background) {
+    CarCard(
+        modifier = modifier,
+        background = background,
+        contentPadding = contentPadding,
+    ) {
         if (title != null) {
             Text(
                 text = title,

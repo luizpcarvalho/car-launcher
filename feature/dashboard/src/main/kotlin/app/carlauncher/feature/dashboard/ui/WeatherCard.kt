@@ -85,7 +85,11 @@ internal fun WeatherContent(state: DashboardUiState) {
     val glyph =
         when (condition) {
             WeatherCondition.CLEAR -> if (isDay) "☀" else "🌙"
-            WeatherCondition.PARTLY_CLOUDY -> if (isDay) "⛅" else "🌙"
+            // Nao ha glifo Unicode de "parcialmente nublado a noite":
+            // a noite ja vem do fundo do card, entao a nuvem neutra
+            // representa a condicao sem implicar ceu limpo (lua) nem
+            // mostrar sol (⛅).
+            WeatherCondition.PARTLY_CLOUDY -> if (isDay) "⛅" else "☁"
             WeatherCondition.CLOUDY -> "☁"
             WeatherCondition.FOG -> "🌫"
             WeatherCondition.DRIZZLE -> "🌦"

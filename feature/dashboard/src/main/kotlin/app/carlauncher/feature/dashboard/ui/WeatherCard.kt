@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -135,7 +136,10 @@ internal fun WeatherContent(state: DashboardUiState) {
                 modifier =
                     Modifier
                         .align(Alignment.BottomStart)
-                        .fillMaxWidth(),
+                        .fillMaxWidth()
+                        // Aproxima a fonte da borda inferior do card sem
+                        // sair da area de padding interna.
+                        .offset(y = 8.dp),
             ) {
                 WeatherAttribution()
             }
@@ -153,7 +157,10 @@ private fun WeatherNowBlock(
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = glyph,
-            style = MaterialTheme.typography.headlineMedium,
+            style =
+                MaterialTheme.typography.headlineMedium.copy(
+                    shadow = WeatherTextShadow,
+                ),
             modifier =
                 Modifier.semantics {
                     contentDescription = conditionLabel ?: ""
@@ -163,7 +170,10 @@ private fun WeatherNowBlock(
         Column {
             Text(
                 text = tempC?.let { "${it.roundToInt()}°" } ?: "--°",
-                style = MaterialTheme.typography.displayLarge,
+                style =
+                    MaterialTheme.typography.displayLarge.copy(
+                        shadow = WeatherTextShadow,
+                    ),
                 color = Color.White,
             )
             if (conditionLabel != null) {

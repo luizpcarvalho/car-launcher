@@ -409,3 +409,42 @@
 
 #### Baseline Profile
 - [ ] Gerar o perfil da variante online release com ./gradlew :app:generateOnlineReleaseBaselineProfile em dispositivo conectado; a execu��o local n�o encontrou dispositivo conectado.
+
+### Card de clima — campanha diária e previsões horárias (`task-weather-card-adjustments-plan.md`)
+
+> Tudo que depende de GPS/rede real na TS18. Os testes automatizados usam
+> fakes de relógio, GPS, conectividade e HTTP; nada disso comprova o
+> comportamento físico.
+
+#### Primeira atualização do dia (boot)
+- [ ] Com internet validada e GPS fix, dar boot: em até ~10 min o card de
+      clima deve mostrar temperatura/condição do timestep atual, nome da
+      cidade mais próxima e fundo temático (dia/noite).
+- [ ] Sem internet ou sem fix: o card mostra o último cache (ou "Sem dados
+      de clima") e **não** consome a tentativa do dia — ligar a internet
+      ainda dentro da janela de 10 min deve disparar a atualização.
+- [ ] Dar boot de novo no mesmo dia: nenhuma nova chamada de rede deve
+      ocorrer (verificar em logcat/mitm ou ausência de spinner no Settings).
+
+#### Atualização manual (Configurações → Clima)
+- [ ] Botão "Atualizar clima agora" dispara a campanha e o status mostra
+      "Última atualização completa em …".
+- [ ] Segundo clique no mesmo dia mostra "Atualização manual já usada hoje."
+- [ ] Sem GPS válido: mensagem de posição indisponível; sem internet
+      validada: mensagem de conexão.
+
+#### Cache local e reavaliação (sem rede)
+- [ ] Em túnel/sem internet, dirigir >5 km ou cruzar para área de outra
+      cidade do raio de 300 km: o card troca a localidade/previsão usando
+      apenas o cache, sem chamadas de rede.
+- [ ] Virada de hora e transição dia/noite (amanhecer/entardecer): o card
+      atualiza temperatura/condição e o fundo sem nova consulta.
+- [ ] Matar o app durante a campanha e reabrir: a campanha retoma só os
+      pontos pendentes (status permanece "em andamento" até concluir).
+
+#### Recuperação do launcher
+- [ ] Forçar parada do processo no meio da campanha de clima e reabrir:
+      launcher volta ao dashboard sem travar; campanha retoma ou marca
+      parcial no dia seguinte.
+- [ ] Alternar para outro app e voltar (onResume): card reavalia cache
+      local sem iniciar rede.

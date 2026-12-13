@@ -283,7 +283,10 @@ private fun BoxScope.MiniMapCornerButtons(onOpenFullscreen: () -> Unit) {
                     // Desce o centro dela para logo abaixo dos botoes.
                     val gap = with(density) { OM_COMPASS_CENTER_GAP.roundToPx() }
                     OrganicMapsRuntime.setCompassCenterYPx(context, size.height + gap)
-                }.padding(4.dp),
+                    // Padding horizontal 8 dp alinha o centro dos icones
+                    // (48 dp de largura) com o da bussola (~32 dp da
+                    // borda direita, anchor CENTER do SDK).
+                }.padding(horizontal = 8.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Surface(

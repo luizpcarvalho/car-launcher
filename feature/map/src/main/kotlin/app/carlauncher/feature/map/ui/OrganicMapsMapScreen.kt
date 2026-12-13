@@ -185,8 +185,11 @@ private fun BoxScope.MapCornerActions(onOpenRegions: () -> Unit) {
                 .onSizeChanged { size ->
                     val gap = with(density) { OM_COMPASS_CENTER_GAP.roundToPx() }
                     OrganicMapsRuntime.setCompassCenterYPx(context, size.height + gap)
+                    // Padding direito 8 dp alinha o centro dos icones
+                    // (48 dp de largura) com o da bussola (~32 dp da
+                    // borda direita, anchor CENTER do SDK).
                 }.statusBarsPadding()
-                .padding(12.dp),
+                .padding(start = 12.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Surface(

@@ -3,6 +3,7 @@
 **Generated**: 2026-12-13
 **Fonte**: `docs/specs/task-weather-layout-revised.txt` + `docs/specs/exemplo-card-clima.png`
 **Complexity**: Baixa (somente UI Compose, um arquivo principal)
+**Status**: implementado e verificado no emulador
 
 ## Overview
 
@@ -10,148 +11,128 @@ Reorganizar o conteúdo do card de clima (`WeatherContent`) conforme a
 estrutura aprovada: cabeçalho em duas colunas (localidade+pin à esquerda,
 data/hora à direita), bloco de condição atual (ícone + temperatura +
 rótulo) na área central/esquerda, rodapé de atribuição discreto à
-esquerda, e gradiente escuro sutil atrás dos textos para legibilidade
-sobre o fundo ilustrado.
+esquerda, e realce de legibilidade sobre o fundo ilustrado.
 
 Decisões confirmadas com o usuário:
 - Data e hora em **duas linhas** à direita (`dom, 13 dez` / `15:37`).
 - Localidade com **ícone de pin** + nome; indisponível → texto de
   fallback sem pin.
-- **Gradiente/scrim** sutil aplicado.
-- Atribuição alinhada à **esquerda**, opacidade 60–70%.
+- Atribuição alinhada à **esquerda**, opacidade ~65%.
+- Legibilidade via **sombra sutil nos textos** (segunda sugestão do
+  spec), não gradiente.
 
-## Prerequisites
+## Layout final implementado
 
-- Card de clima já implementado (`WeatherCard.kt`, commit `c59a880`).
-- Strings existentes: `weather_location_unavailable`,
-  `weather_attribution_prefix`, `weather_updated_at`.
-- `Icons.Filled.LocationOn` está no conjunto core do
-  `material-icons-core` (verificar no compile; fallback: glifo "📍").
+```
++--------------------------------------+
+| Patrocínio               dom, 13 dez |
+|                                15:37 |
+|  [Ícone]  29°                        |
+|           Garoa                      |
+|                                      |
+| Dados: Open-Meteo · OpenStreetMap    |
++--------------------------------------+
+```
 
-## Sprint 1: Novo arranjo do card
+- **Topo esquerdo**: `Icon(Icons.Filled.LocationOn, 16dp)` + nome da
+  localidade (`bodyMedium`, branco, `maxLines=1`+ellipsis); sem pin
+  quando `locationName == null` (fallback `weather_location_unavailable`).
+- **Topo direito**: data (`bodyMedium`) e hora corrente (`titleLarge`)
+  empilhadas, alinhadas à direita. A hora usa `nowMs` do ticker de 1s
+  do dashboard — atualiza sem esperar a virada de hora da previsão.
+  Cache legado mantém a linha extra "Atualizado às HH:mm".
+- **Centro**: `Row` com glifo (`headlineMedium`, `contentDescription`
+  = rótulo da condição para a11y) + `Spacer(12dp)` + `Column` com
+  temperatura `displayLarge` e rótulo da condição (`labelLarge`) logo
+  abaixo — bloco coeso, alinhado à esquerda (`CenterStart`).
+- **Rodapé**: `Dados: Open-Meteo · OpenStreetMap` em texto simples
+  (`labelSmall`, branco alpha 0.65, sombra), alinhado à esquerda,
+  margem inferior igual à do topo (~15px).
 
-**Goal**: card de clima com hierarquia visual aprovada, legível sobre
-qualquer fundo temático.
+## Desvios do plano original (e por quê)
 
-**Demo/Validation**:
-- `./gradlew :app:assembleOnlineDebug` + install no emulador.
-- Dashboard mostra: `📍 Patrocínio` topo-esq; `dom, 13 dez` / `15:37`
-  topo-dir; `🌦 29°` + `Garoa` bloco central-esq; atribuição pequena à
-  esquerda no rodapé.
-- Trocar condição/dia-noite (cache ou debug) não quebra o layout.
+1. **Gradiente substituído por sombra.** O scrim
+   `Brush.verticalGradient` (alpha 0.35→0.30) foi implementado e
+   depois **removido a pedido do usuário** ("ficou ruim"). No lugar,
+   `WeatherTextShadow` (`Shadow` preto alpha 0.6, offset 1px,
+   blurRadius 3px) aplicado via `TextStyle.copy(shadow=...)` em todos
+   os textos: localidade, data, hora, condição, temperatura, glifo e
+   atribuição — segunda sugestão de legibilidade do spec.
 
-### Task 1.1: Reestruturar `WeatherContent`
+2. **Atribuição sem links.** Os links clicáveis (Open-Meteo,
+   OpenStreetMap, alvos de 48dp) foram removidos — "o card de clima
+   não deve ter nenhum elemento clicável". Virou um único `Text`.
+   URLs `OPEN_METEO_URL`/`OSM_URL` removidas do arquivo.
 
-- **Location**: `feature/dashboard/src/main/kotlin/app/carlauncher/feature/dashboard/ui/WeatherCard.kt`
-- **Description**: reorganizar o `Column(fillMaxSize)` em três faixas:
-  1. `Row` topo (`SpaceBetween`, `Alignment.Top`):
-     - Esquerda: `Row` com `Icon(Icons.Filled.LocationOn, ~16dp)` +
-       `Text(locationName ?: weather_location_unavailable)` em
-       `labelMedium`/`bodyMedium` branco.
-     - Direita: reutilizar `WeatherSideInfo` **sem** a linha de
-       localidade (ela sobe para o topo esquerdo); manter hora
-       (`titleLarge`) e data (`bodyMedium`) — remover a coluna de
-       localidade de `WeatherSideInfo` ou parametrizar.
-  2. Área central (`weight(1f)`): `Row`/`Box` com glifo grande
-     (`titleLarge`→`headlineMedium`), temperatura (`displayLarge`)
-     e rótulo da condição (`labelLarge`) formando bloco único
-     coeso — ex.: `Row(baseline)` com glifo+temp e condição abaixo,
-     ou coluna `[glifo temp]` + `Garoa` embaixo.
-  3. Rodapé: `WeatherAttribution` alinhado à esquerda.
-- **Dependencies**: nenhuma.
-- **Acceptance Criteria**:
-  - Nenhum elemento centralizado verticalmente na coluna inteira;
-    condição+temperatura formam bloco único.
-  - Sem pin quando `locationName == null` (só fallback textual).
-  - `contentDescription` do glifo preservado (a11y).
-- **Validation**: `ktlintCheck`, `detekt`, compilação; inspeção visual
-  no emulador via `uiautomator dump` (bounds dos textos).
+3. **Rodapé em overlay.** O `Box(weight(1f))` central tinha ~78px
+   úteis; `displayLarge` + rótulo (~96px) era **clipado** na borda do
+   peso (bug descoberto via uiautomator: nó de texto sumia e pixels
+   não renderizavam). Solução: `WeatherAttribution` saiu do fluxo e
+   virou overlay `align(BottomStart)` dentro de um `Box` raiz, com
+   `padding(bottom = 16.dp)` no bloco central reservando a faixa do
+   rodapé. `offset(y = 2.dp)` calibra a margem inferior.
 
-### Task 1.2: Gradiente de legibilidade
+4. **Padding uniforme de 12dp.** `DashboardCard` ganhou parâmetro
+   `contentPadding`; o card de clima usa `PaddingValues(12.dp)` (vs
+   16dp padrão) — mesmo padding nos 4 lados, como o spec pede, e
+   devolve ~15px verticais necessários ao layout.
 
-- **Location**: `WeatherCard.kt` (mesmo composable)
-- **Description**: aplicar scrim sutil sobre o conteúdo do card —
-  `Modifier.background(Brush.verticalGradient(...))` na `Column`
-  raiz de `WeatherContent`, mais escuro no topo e no rodapé
-  (ex.: `Black.copy(alpha=0.35f)` → `Transparent` → `Black.copy(alpha=0.30f)`),
-  mantendo o meio mais aberto. Não interferir no painter de fundo do
-  `CarCard`. Ajustar opacidade para não "sujar" a ilustração.
-- **Dependencies**: Task 1.1.
-- **Acceptance Criteria**:
-  - Textos brancos legíveis sobre todas as 16 imagens
-    `weather_*_day/night` (amostra visual).
-  - Gradiente não cobre/clipe o conteúdo (draw: scrim atrás do
-    texto, dentro do padding do card).
-- **Validation**: comparação visual em emulador com fundos claro/
-  escuro/chuvoso; screenshot.
+5. **Tentativa intermediária revertida.** Data/hora em linha única
+   (`dom, 13 dez • 15:37`, `titleMedium`) foi testada para ganhar
+   espaço, mas o usuário rejeitou ("nem consigo ver a hora") —
+   voltou ao empilhado com hora `titleLarge`.
 
-### Task 1.3: Rodapé de atribuição discreto
+## Mudanças correlatas (mesma rodada)
 
-- **Location**: `WeatherCard.kt` (`WeatherAttribution`)
-- **Description**: alinhar à esquerda (`Arrangement.Start`), reduzir
-  opacidade do texto para ~0.65f (dentro da faixa 60–70% pedida) e
-  manter links clicáveis com alvo de toque ≥ 56dp de altura
-  (`padding(vertical = 8.dp)` já garante ~32dp+texto; avaliar
-  `heightIn(min = 48.dp)` se necessário — regra 12 do AGENTS).
-- **Dependencies**: Task 1.1.
-- **Acceptance Criteria**:
-  - `Dados: Open-Meteo · OpenStreetMap` à esquerda, translúcido.
-  - Links continuam abrindo as URLs (`OPEN_METEO_URL`, `OSM_URL`).
-- **Validation**: teste manual de toque no emulador; `uiautomator dump`
-  para bounds.
+- **Card de hora removido de vez**: `DashboardCardId.CLOCK` saiu do
+  enum (prefs antigas com "CLOCK" são descartadas pelo
+  `valueOf`+`runCatching`), junto com `AppsCard`, `ClockContent`,
+  `formatClock`/`formatDate`, strings `card_clock`/`card_apps` e o
+  filtro temporário em `DashboardHomeSection`. O clima ocupa a
+  coluna sozinho. `CLOCK_TICK_MS` → `NOW_TICK_MS`.
+- **Gaveta de apps na barra inferior**: `StatusBar` trocou o ícone
+  de mapa por `Icons.Apps` (`onOpenApps`); mapa segue acessível pelo
+  mini-mapa. `status_open_map` removida; descrição usa
+  `open_apps` existente.
 
-### Task 1.4: Verificação e commit
+## Commits
 
-- **Location**: repo
-- **Description**: rodar `./gradlew :feature:dashboard:testDebugUnitTest
-  ktlintCheck detekt` e `:app:assembleOnlineDebug`; instalar no
-  emulador e validar os 3 cenários: com previsão horária, só cache
-  legado e sem dados (`--°`/`·`).
-- **Dependencies**: Tasks 1.1–1.3.
-- **Acceptance Criteria**: build verde; card íntegro nos 3 estados.
-- **Validation**: relatório de verificação no commit.
+- `c59a880` — arranjo inicial do card (glifo+condição topo-esq,
+  hora/data/localidade topo-dir, temp central).
+- `7efa455` — layout revisado: pin+localidade, data/hora única,
+  bloco coeso, atribuição à esquerda, scrim.
+- `3605c9d` — data/hora empilhados de volta (`titleLarge`), condição
+  ao lado da temperatura, padding 12dp, rodapé alinhado.
+- `9f4a892` — condição abaixo da temperatura (atribuição vira
+  overlay), scrim → sombra.
+- `0d0cbf3` — sombra também em temperatura/glifo; rodapé 8dp acima.
+- `d1c73db` — margem inferior do rodapé igual à do topo (offset 16dp).
+- `143fa82` — remoção do card CLOCK + apps na barra inferior.
+- `6f42d94` — atribuição sem links, texto simples.
 
-## Sprint 2: Ajustes finos (se necessário)
+## Verificação
 
-**Goal**: calibrar espaçamento/tamanhos após feedback visual.
+- `./gradlew :app:assembleOnlineDebug ktlintCheck detekt` verde.
+- `:feature:dashboard:testDebugUnitTest`, `:feature:launcher:
+  testDebugUnitTest`, `:core:model:test` verdes.
+- Emulador (`emulator-5554`): uiautomator confirma todos os textos
+  nas posições esperadas; nenhuma sobreposição; card sem elementos
+  clicáveis.
+- Pendência de carro (regra 9 do AGENTS): legibilidade com sol/
+  reflexo no painel real → `docs/testes-no-carro.md`.
 
-### Task 2.1: Calibração visual
-- **Location**: `WeatherCard.kt`
-- **Description**: ajustar `spacedBy`, `padding`, tamanhos de
-  tipografia (`titleLarge` do relógio vs `headlineMedium` da condição)
-  conforme print/screenshot do usuário. Iterar sem mudar a estrutura.
-- **Dependencies**: Sprint 1 completo + APK no emulador.
-- **Acceptance Criteria**: usuário aprova o visual.
-- **Validation**: nova instalação no emulador + confirmação.
+## Gotchas registrados
 
-## Testing Strategy
-
-- Sem testes unitários novos (mudança puramente visual); validação por
-  `ktlintCheck`/`detekt`/build e inspeção no emulador.
-- Estados a cobrir manualmente: previsão horária, legado, sem dados,
-  dia/noite (16 fundos).
-- Registrar item em `docs/testes-no-carro.md` se houver verificação
-  pendente no carro (regra 9 do AGENTS — ex.: legibilidade com
-  reflejos/sol).
-
-## Potential Risks & Gotchas
-
-- **`Icons.Filled.LocationOn` pode não existir** no artifacts core —
-  fallback para glifo "📍" (consistente com os demais glifos do card).
-- **Gradiente forte demais** pode "embacar" a ilustração — manter
-  alpha ≤ 0.35 e validar nas 16 imagens; alternativa: scrim só atrás
-  das faixas de texto (topo/rodapé) em vez de gradiente full-height.
-- **Card sem dados** (`--°`, `·`, fallback de localidade): o novo
-  layout não deve ficar desequilibrado — bloco central continua
-  reservando espaço.
-- **Cache legado**: `WeatherSideInfo` hoje mostra "Atualizado às" —
-  decidir se permanece no novo cabeçalho (abaixo da data) ou sai;
-  spec não menciona — manter por ora (não inventar dados).
-- **Texto longo de localidade**: `maxLines = 1` + `ellipsis` para não
-  empurrar a coluna direita.
-
-## Rollback Plan
-
-- Revert do commit da Sprint 1 (`git revert`); o layout anterior está
-  em `c59a880`. Nenhum dado/contrato afetado — mudança só em
-  `WeatherCard.kt`.
+- **Espaço vertical é o recurso escasso**: header (~55px) + rodapé
+  (~20px) + bloco central (~96px) ≈ 171px dentro de ~193px úteis do
+  card — qualquer aumento de padding/tipografia volta a clipar.
+  Ao mexer no layout, medir bounds via `uiautomator dump` antes de
+  assumir que renderizou.
+- **`weight(1f)` clipa conteúdo excedente**: filhos maiores que a
+  faixa ponderada perdem a parte inferior sem erro de compilação —
+  sintoma: texto some da árvore de semântica e da tela.
+- **`Text` com `heightIn` desenha no topo da caixa**: para centralizar
+  rótulo em alvo de toque alto, usar `Box(contentAlignment = Center)`.
+- **Baseline profiles** (`app/src/*/generated/`) ainda referenciam
+  `AppsCard`/`ClockContent` — regenerar com
+  `./gradlew :app:generate<Variante>ReleaseBaselineProfile` (regra 14).

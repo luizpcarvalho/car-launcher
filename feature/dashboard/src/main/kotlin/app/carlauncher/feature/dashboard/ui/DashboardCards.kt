@@ -45,9 +45,6 @@ import java.util.Locale
 /** Fracao da largura ocupada pelo card grande (mini-mapa/midia) — ~3/4. */
 private const val LARGE_CARD_WEIGHT = 0.72f
 
-/** Peso da midia na coluna direita: o dobro dos demais cards. */
-private const val MEDIA_CARD_WEIGHT = 2f
-
 /** Opacidade dos cards translucidos (apps). */
 private const val TRANSLUCENT_CARD_ALPHA = 0.85f
 
@@ -180,10 +177,10 @@ private fun DashboardCardRow(
                         actions = actions,
                         modifier =
                             Modifier
-                                .weight(
-                                    // Midia ocupa o dobro: "dois cards" de altura.
-                                    if (card == DashboardCardId.MEDIA) MEDIA_CARD_WEIGHT else 1f,
-                                ).fillMaxWidth(),
+                                // Todos os cards empilhados dividem o espaco
+                                // vertical igualmente (midia = clima).
+                                .weight(1f)
+                                .fillMaxWidth(),
                     )
                 }
             }

@@ -506,3 +506,9 @@
 - [ ] **Mapa:** render deve estar mais fluido com 3D/camadas
       vetoriais desligadas; conferir no `app.log` do OM se não há
       erros nas chamadas `nativeSet*` (procurar por exceções JNI).
+- [ ] **Bussola do mapa:** com o mapa girado (heading follow ligado),
+      a bussola deve aparecer abaixo dos botoes do canto superior
+      direito — mini-mapa: abaixo de recentralizar+tela cheia; tela
+      cheia: abaixo de recentralizar+regioes. Se ficar sobreposta ou
+      muito baixa, ajustar OM_COMPASS_CENTER_GAP (32 dp assumido ~48 dp
+      de widget).

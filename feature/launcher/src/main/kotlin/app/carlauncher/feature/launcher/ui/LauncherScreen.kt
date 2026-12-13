@@ -18,8 +18,8 @@ import app.carlauncher.feature.dashboard.ui.DashboardHomeSection
  * toda a area util; a barra de status fica ancorada na base, abaixo de
  * todos os cards.
  *
- * O card de apps abre a gaveta de apps do proprio launcher
- * ([AppsScreen] via [LauncherActions.onOpenApps]).
+ * O atalho de apps da barra inferior abre a gaveta de apps do proprio
+ * launcher ([AppsScreen] via [LauncherActions.onOpenApps]).
  */
 @Composable
 fun LauncherScreen(
@@ -37,13 +37,12 @@ fun LauncherScreen(
                         onOpenPlayer = actions.onOpenPlayer,
                         onOpenMap = actions.onOpenMap,
                         onOpenNavigate = actions.onOpenNavigate,
-                        onOpenAppsDrawer = actions.onOpenApps,
                     ),
             )
         }
         StatusBar(
             onOpenSettings = actions.onOpenSettings,
-            onOpenMap = actions.onOpenMap,
+            onOpenApps = actions.onOpenApps,
         )
     }
 }

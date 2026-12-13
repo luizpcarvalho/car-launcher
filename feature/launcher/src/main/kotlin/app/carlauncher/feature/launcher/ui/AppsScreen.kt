@@ -153,7 +153,7 @@ fun AppsScreen(
         }
         StatusBar(
             onOpenSettings = actions.onOpenSettings,
-            onOpenMap = actions.onOpenMap,
+            onOpenApps = actions.onOpenApps,
         )
     }
 }

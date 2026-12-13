@@ -4,6 +4,5 @@ package app.carlauncher.core.model
 enum class DashboardCardId {
     MEDIA,
     WEATHER,
-    CLOCK,
     MINIMAP,
 }

@@ -25,7 +25,6 @@
     <string name="menu_hide_app">Ocultar app</string>
     <string name="menu_app_info">Informações do app</string>
     <string name="status_open_settings">Configurações</string>
-    <string name="status_open_map">Mapa</string>
     <string name="status_open_search">Buscar destino</string>
     <string name="status_wifi_on">Wi-Fi conectado</string>
     <string name="status_wifi_off">Wi-Fi desconectado</string>

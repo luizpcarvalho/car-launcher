@@ -19,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -28,7 +27,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.carlauncher.core.common.time.TimeOfDay
 import app.carlauncher.core.model.DashboardCardId
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.dashboard.DashboardUiState
@@ -38,23 +36,15 @@ import app.carlauncher.feature.media.ui.MediaCard
 import app.carlauncher.feature.navigation.ui.MiniMapCallbacks
 import app.carlauncher.feature.navigation.ui.MiniMapTarget
 import app.carlauncher.feature.navigation.ui.OrganicMapsMiniMapCard
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /** Fracao da largura ocupada pelo card grande (mini-mapa/midia) — ~3/4. */
 private const val LARGE_CARD_WEIGHT = 0.72f
-
-/** Opacidade dos cards translucidos (apps). */
-private const val TRANSLUCENT_CARD_ALPHA = 0.85f
 
 /** Callbacks de navegacao dos cards do dashboard (agrupados p/ detekt). */
 data class DashboardCardsActions(
     val onOpenPlayer: () -> Unit,
     val onOpenMap: () -> Unit,
     val onOpenNavigate: () -> Unit,
-    val onOpenAppsDrawer: () -> Unit,
 )
 
 /**
@@ -89,13 +79,7 @@ fun DashboardHomeSection(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    // Temporario: data/hora + gaveta de apps fora do layout; o card de
-    // clima ocupa o espaço liberado na coluna. Se o relogio for o unico
-    // card visivel, o layout volta a mostra-lo para nao ficar vazio.
-    val visible =
-        state.visibleCards
-            .filterNot { it == DashboardCardId.CLOCK }
-            .ifEmpty { state.visibleCards }
+    val visible = state.visibleCards
     if (visible.isEmpty()) return
 
     var editorOpen by remember { mutableStateOf(false) }
@@ -241,50 +225,10 @@ private fun DashboardCardSlot(
                     ),
                 modifier = modifier,
             )
-        DashboardCardId.CLOCK ->
-            // Data/hora dividida em dois cards lado a lado: o primeiro e o
-            // relogio, o segundo e o botao de apps, que abre a gaveta do
-            // launcher da unidade.
-            Row(
-                modifier = modifier,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                DashboardCard(
-                    title = null,
-                    background =
-                        painterResource(
-                            when (TimeOfDay.of(state.nowMs)) {
-                                TimeOfDay.MADRUGADA -> R.drawable.madrugada
-                                TimeOfDay.MANHA -> R.drawable.manha
-                                TimeOfDay.TARDE -> R.drawable.tarde
-                                TimeOfDay.NOITE -> R.drawable.noite
-                            },
-                        ),
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .fillMaxHeight(),
-                ) {
-                    ClockContent(state.nowMs)
-                }
-                AppsCard(
-                    onClick = actions.onOpenAppsDrawer,
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .alpha(TRANSLUCENT_CARD_ALPHA),
-                )
-            }
         DashboardCardId.WEATHER -> WeatherDashboardCard(state, modifier)
         else ->
             DashboardCard(
-                title =
-                    if (card == DashboardCardId.CLOCK) {
-                        null
-                    } else {
-                        cardTitle(card)
-                    },
+                title = cardTitle(card),
                 // Sem imagem de fundo: translucido, deixando o papel
                 // de parede aparecer de leve.
                 modifier = modifier,
@@ -328,7 +272,6 @@ private fun CardContent(
 ) {
     when (card) {
         DashboardCardId.WEATHER -> WeatherContent(state)
-        DashboardCardId.CLOCK -> ClockContent(state.nowMs)
         DashboardCardId.MEDIA,
         DashboardCardId.MINIMAP,
         -> Unit // tratados a parte
@@ -341,17 +284,6 @@ internal fun cardTitle(card: DashboardCardId): String =
         when (card) {
             DashboardCardId.MEDIA -> R.string.card_media
             DashboardCardId.WEATHER -> R.string.card_weather
-            DashboardCardId.CLOCK -> R.string.card_clock
             DashboardCardId.MINIMAP -> R.string.card_minimap
         },
     )
-
-internal fun formatClock(nowMs: Long): String {
-    val time = Instant.ofEpochMilli(nowMs).atZone(ZoneId.systemDefault())
-    return DateTimeFormatter.ofPattern("HH:mm", Locale("pt", "BR")).format(time)
-}
-
-internal fun formatDate(nowMs: Long): String {
-    val time = Instant.ofEpochMilli(nowMs).atZone(ZoneId.systemDefault())
-    return DateTimeFormatter.ofPattern("EEE, d MMM", Locale("pt", "BR")).format(time)
-}

@@ -25,7 +25,6 @@ import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.LocationOff
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.WifiOff
@@ -71,13 +70,13 @@ private val FavoriteDockVerticalPadding = 2.dp
 /**
  * Barra de status propria do launcher, ancorada na base da home
  * (abaixo de todos os cards): conectividade/GPS a esquerda, favoritos
- * centralizados e atalhos de mapa/configuracoes a direita.
+ * centralizados e atalhos de apps/configuracoes a direita.
  */
 @Composable
 @Suppress("LongMethod")
 fun StatusBar(
     onOpenSettings: () -> Unit,
-    onOpenMap: () -> Unit = {},
+    onOpenApps: () -> Unit = {},
 ) {
     val viewModel: LauncherViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -105,10 +104,10 @@ fun StatusBar(
                 modifier = Modifier.align(Alignment.CenterEnd),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CarIconButton(onClick = onOpenMap) {
+                CarIconButton(onClick = onOpenApps) {
                     Icon(
-                        imageVector = Icons.Default.Map,
-                        contentDescription = stringResource(R.string.status_open_map),
+                        imageVector = Icons.Default.Apps,
+                        contentDescription = stringResource(R.string.open_apps),
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }

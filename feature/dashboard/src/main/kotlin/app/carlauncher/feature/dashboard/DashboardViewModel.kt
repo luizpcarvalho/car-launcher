@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-private const val CLOCK_TICK_MS = 1_000L
+private const val NOW_TICK_MS = 1_000L
 
 @HiltViewModel
 class DashboardViewModel
@@ -146,7 +146,7 @@ class DashboardViewModel
             tickerJob =
                 viewModelScope.launch {
                     while (true) {
-                        delay(CLOCK_TICK_MS)
+                        delay(NOW_TICK_MS)
                         nowMs.value = System.currentTimeMillis()
                         // Dispara reavaliacao local do clima na virada de
                         // hora/dia-noite e apos deslocamento > 5 km.

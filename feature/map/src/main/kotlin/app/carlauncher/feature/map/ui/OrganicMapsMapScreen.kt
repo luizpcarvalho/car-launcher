@@ -44,6 +44,7 @@ import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.map.R
 import app.carlauncher.feature.map.organicmaps.LocalOmMapDark
 import app.carlauncher.feature.map.organicmaps.NAV_STRIP_QUARTER_WIDTH
+import app.carlauncher.feature.map.organicmaps.OM_COMPASS_CENTER_GAP
 import app.carlauncher.feature.map.organicmaps.OrganicMapsFavoritesMenu
 import app.carlauncher.feature.map.organicmaps.OrganicMapsNavStrip
 import app.carlauncher.feature.map.organicmaps.OrganicMapsRoute
@@ -172,10 +173,20 @@ fun OrganicMapsMapScreen(
 /** Botoes flutuantes no canto superior direito: regioes + recentralizar. */
 @Composable
 private fun BoxScope.MapCornerActions(onOpenRegions: () -> Unit) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
     // Botoes no canto superior direito: recentralizar em cima,
-    // regioes do mapa logo abaixo.
+    // regioes do mapa logo abaixo. A bussola nativa do OM desce para
+    // baixo desta coluna (mesmo lugar padrao dela no SDK).
     Column(
-        modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp),
+        modifier =
+            Modifier
+                .align(Alignment.TopEnd)
+                .onSizeChanged { size ->
+                    val gap = with(density) { OM_COMPASS_CENTER_GAP.roundToPx() }
+                    OrganicMapsRuntime.setCompassCenterYPx(context, size.height + gap)
+                }.statusBarsPadding()
+                .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Surface(

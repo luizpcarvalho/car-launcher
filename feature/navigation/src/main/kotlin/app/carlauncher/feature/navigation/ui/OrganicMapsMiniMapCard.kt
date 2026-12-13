@@ -26,7 +26,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -36,6 +38,7 @@ import app.carlauncher.core.model.LatLon
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.map.organicmaps.LocalOmMapDark
 import app.carlauncher.feature.map.organicmaps.NAV_STRIP_QUARTER_WIDTH
+import app.carlauncher.feature.map.organicmaps.OM_COMPASS_CENTER_GAP
 import app.carlauncher.feature.map.organicmaps.OrganicMapsFavoritesMenu
 import app.carlauncher.feature.map.organicmaps.OrganicMapsNavStrip
 import app.carlauncher.feature.map.organicmaps.OrganicMapsRoute
@@ -268,8 +271,19 @@ private fun BoxScope.MiniMapTopOverlay() {
 /** Botoes flutuantes do mini-mapa: recentralizar + tela cheia. */
 @Composable
 private fun BoxScope.MiniMapCornerButtons(onOpenFullscreen: () -> Unit) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
     Column(
-        modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
+        modifier =
+            Modifier
+                .align(Alignment.TopEnd)
+                .onSizeChanged { size ->
+                    // A bussola nativa do OM fica no canto superior
+                    // direito por padrao — mesmo lugar desta coluna.
+                    // Desce o centro dela para logo abaixo dos botoes.
+                    val gap = with(density) { OM_COMPASS_CENTER_GAP.roundToPx() }
+                    OrganicMapsRuntime.setCompassCenterYPx(context, size.height + gap)
+                }.padding(4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Surface(

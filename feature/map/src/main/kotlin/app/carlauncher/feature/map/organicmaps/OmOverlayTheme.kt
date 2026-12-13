@@ -3,6 +3,7 @@ package app.carlauncher.feature.map.organicmaps
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
 /**
  * Tema efetivo do mapa (claro/escuro) exposto aos overlays do mapa OM.
@@ -15,6 +16,14 @@ import androidx.compose.ui.graphics.Color
  * do launcher, para manter contraste sobre o mapa.
  */
 val LocalOmMapDark = compositionLocalOf { false }
+
+/**
+ * Distancia do centro da bússola nativa do OM para baixo da coluna de
+ * ações do canto superior direito (~metade do widget + folga). O SDK
+ * ancora a bússola pelo centro (ANCHOR_CENTER); os hosts medem a altura
+ * da coluna de botões e somam esta folga ao posicionar.
+ */
+val OM_COMPASS_CENTER_GAP = 32.dp
 
 // Pares container/conteudo no padrao Material baseline (superficie
 // escura #141218 / clara #FEF7FF), independentes do tema do app.

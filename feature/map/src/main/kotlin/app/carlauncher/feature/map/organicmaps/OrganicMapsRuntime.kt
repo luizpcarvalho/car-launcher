@@ -18,7 +18,9 @@ import app.organicmaps.sdk.MapController
 import app.organicmaps.sdk.MapRenderingListener
 import app.organicmaps.sdk.MapView
 import app.organicmaps.sdk.OrganicMaps
+import app.organicmaps.sdk.R
 import app.organicmaps.sdk.location.LocationState
+import app.organicmaps.sdk.util.Utils
 import app.organicmaps.sdk.util.log.LogsManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -265,6 +267,7 @@ object OrganicMapsRuntime {
         sharedView = view
         sharedController = controller
         if (navPuckOffsetPx > 0) controller.updateMyPositionRoutingOffset(navPuckOffsetPx)
+        if (compassCenterYPx > 0) applyCompassCenterOffset(context)
         return view
     }
 
@@ -283,6 +286,39 @@ object OrganicMapsRuntime {
         if (navPuckOffsetPx == px) return
         navPuckOffsetPx = px
         sharedController?.updateMyPositionRoutingOffset(px)
+    }
+
+    // Bússola nativa do SDK: por padrão o widget fica no canto superior
+    // direito — o mesmo lugar dos botões flutuantes do mini-mapa
+    // (recentralizar + tela cheia) e da tela cheia (recentralizar +
+    // regiões). Cada host informa a posição final desejada do CENTRO da
+    // bússola em px a partir do topo; o SDK soma margin_compass_top +
+    // nav_frame_padding ao offset, compensado aqui.
+    @Volatile
+    private var compassCenterYPx = 0
+
+    /** Desce a bússola para o centro a [centerYPx] px do topo do mapa. */
+    @Synchronized
+    fun setCompassCenterYPx(
+        context: Context,
+        centerYPx: Int,
+    ) {
+        if (compassCenterYPx == centerYPx) return
+        compassCenterYPx = centerYPx
+        applyCompassCenterOffset(context)
+    }
+
+    private fun compassOffsetYPx(context: Context): Int {
+        val marginYPx =
+            Utils.dimen(context, R.dimen.margin_compass_top) +
+                Utils.dimen(context, R.dimen.nav_frame_padding)
+        // offsetY < 0 no SDK significa "manter o anterior"; 0 e o
+        // deslocamento minimo (posicao padrao do widget).
+        return (compassCenterYPx - marginYPx).coerceAtLeast(0)
+    }
+
+    private fun applyCompassCenterOffset(context: Context) {
+        sharedController?.updateCompassOffset(-1, compassOffsetYPx(context))
     }
 
     private fun Context.findActivity(): Activity? {

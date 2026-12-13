@@ -1,0 +1,33 @@
+O objetivo é fazer um ajuste no layout do card de clima, revisando as posições e espaçamento dos elementos.
+
+Principais ajustes visuais:
+ - Agrupe tempo e local em um cabeçalho limpo: hoje 15:37, dom, 13 dez e Patrocínio formam uma pilha de três linhas alinhadas à direita que disputa atenção com o restante do card. Colocar local + data/hora em uma linha superior (ou Patrocínio em destaque discreto e dom, 13 dez • 15:37 logo abaixo) reduz a altura vertical desse bloco.
+
+ - Conecte ícone, condição e temperatura: o ícone de garoa com o texto Garoa fica no topo esquerdo, enquanto 29° fica bem embaixo, criando um vazio no centro. Aproximar Garoa da temperatura (ou deixar o ícone maior ao lado do 29°) torna a leitura do clima mais coesa.
+
+ - Suavize o rodapé de atribuição: Dados: Open-Meteo · OpenStreetMap está centralizado e com bastante contraste. Deixar essa linha menor, com um pouco mais de transparência (60%–70% de opacidade) e alinhada à esquerda ou à direita libera o centro inferior para o fundo ilustrado respirar.
+
+ - Padronize margens e alinhamentos: mantenha o mesmo padding interno em todos os lados e evite misturar alinhamentos diferentes sem um propósito claro (por exemplo, clima/temperatura à esquerda, hora/local à direita e fonte ao centro).
+
+Sugestão de estrutura (2 colunas + rodapé discreto):
++--------------------------------------+
+| Patrocínio               dom, 13 dez |
+|                                15:37 |
+|  [Ícone]  29°                        |
+|           Garoa                      |
+|                                      |
+| Dados: Open-Meteo · OpenStreetMap    |
++--------------------------------------+
+
+ - Topo esquerdo: Patrocínio (com um pequeno ícone de pino/localização, se fizer sentido).
+
+ - Topo direito: dom, 13 dez e 15:37 (ou dom, 13 dez • 15:37 em uma única linha para economizar espaço).
+
+ - Centro/baixo esquerdo: ícone de garoa ao lado de 29°, com Garoa logo abaixo (ou ao lado em tamanho menor) para formar um bloco único de condição atual.
+
+ - Rodapé: Dados: Open-Meteo · OpenStreetMap discreto na base.
+
+Dica extra de legibilidade: 
+Como o fundo tem nuvens de tons variados e linhas de chuva, vale aplicar um leve gradiente escuro sutil (por exemplo, mais escuro atrás dos textos e mais aberto no meio) ou uma leve sombra/contraste nos textos menores (Patrocínio, dom, 13 dez e a fonte dos dados) para garantir leitura fácil em qualquer parte da ilustração.   
+
+Use a imagem em /docs/specs/exemplo-card-clima.png como exemplo.

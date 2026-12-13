@@ -13,6 +13,8 @@
     <string name="weather_rain">Chuva</string>
     <string name="weather_thunderstorm">Tempestade</string>
     <string name="weather_snow">Neve</string>
+    <string name="weather_location_unavailable">Localização não disponível</string>
+    <string name="weather_attribution_prefix">Dados:</string>
     <string name="card_clock">Hora</string>
     <string name="card_minimap">Mapa</string>
     <string name="card_apps">Apps</string>

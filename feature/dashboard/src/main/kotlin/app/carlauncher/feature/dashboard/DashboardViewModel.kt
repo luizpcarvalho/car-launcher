@@ -73,7 +73,7 @@ class DashboardViewModel
                 tripRecorder.state,
                 lastTripSlice,
                 dashboardPreferences.visibleCards,
-                weatherRepository.forecast,
+                weatherRepository.display,
             ) { loc, trip, lastTrip, visibleCards, weather ->
                 DashboardUiState(
                     hasFix = loc.hasFix,
@@ -111,6 +111,8 @@ class DashboardViewModel
 
                 tripRecorder.start()
                 startTicker()
+                // Volta ao primeiro plano: reavalia o cache de clima local.
+                viewModelScope.launch { weatherRepository.reevaluate() }
             } else {
                 locationSource.stop()
                 tripRecorder.stop()
@@ -146,6 +148,9 @@ class DashboardViewModel
                     while (true) {
                         delay(CLOCK_TICK_MS)
                         nowMs.value = System.currentTimeMillis()
+                        // Dispara reavaliacao local do clima na virada de
+                        // hora/dia-noite e apos deslocamento > 5 km.
+                        weatherRepository.reevaluate()
                     }
                 }
         }

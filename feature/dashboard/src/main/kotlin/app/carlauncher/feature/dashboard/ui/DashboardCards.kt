@@ -272,10 +272,7 @@ private fun DashboardCardSlot(
                             .alpha(TRANSLUCENT_CARD_ALPHA),
                 )
             }
-        DashboardCardId.WEATHER ->
-            DashboardCard(title = cardTitle(card), modifier = modifier) {
-                WeatherContent(state)
-            }
+        DashboardCardId.WEATHER -> WeatherDashboardCard(state, modifier)
         else ->
             DashboardCard(
                 title =
@@ -290,6 +287,29 @@ private fun DashboardCardSlot(
             ) {
                 CardContent(card = card, state = state)
             }
+    }
+}
+
+/** Card de clima sem titulo: fundo tematico por condicao + dia/noite. */
+@Composable
+private fun WeatherDashboardCard(
+    state: DashboardUiState,
+    modifier: Modifier = Modifier,
+) {
+    val weather = state.weather
+    val weatherBg =
+        weatherBackgroundRes(
+            condition =
+                weather?.forecast?.currentHour(state.nowMs)?.condition
+                    ?: weather?.legacy?.currentCondition,
+            isDay = weather?.isDay,
+        )
+    DashboardCard(
+        title = null,
+        background = weatherBg?.let { painterResource(it) },
+        modifier = modifier,
+    ) {
+        WeatherContent(state)
     }
 }
 

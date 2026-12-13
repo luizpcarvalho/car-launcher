@@ -1,10 +1,10 @@
 package app.carlauncher.feature.dashboard
 
-import app.carlauncher.core.common.weather.WeatherForecast
 import app.carlauncher.core.data.entity.TripEntity
 import app.carlauncher.core.model.DashboardCardId
 import app.carlauncher.core.model.GpsStatus
 import app.carlauncher.core.model.LatLon
+import app.carlauncher.feature.dashboard.data.WeatherDisplay
 
 data class DashboardUiState(
     val hasFix: Boolean = false,
@@ -20,5 +20,5 @@ data class DashboardUiState(
     val lastTrip: TripEntity? = null,
     // Cards visiveis (editor, tarefa 5.5)
     val visibleCards: List<DashboardCardId> = DashboardCardId.entries,
-    val weather: WeatherForecast? = null,
+    val weather: WeatherDisplay? = null,
 )

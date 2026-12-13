@@ -1,10 +1,13 @@
 package app.carlauncher.feature.dashboard.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
@@ -16,16 +19,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.carlauncher.core.common.weather.WEATHER_ZONE_ID
 import app.carlauncher.core.common.weather.WeatherCondition
 import app.carlauncher.core.ui.components.CarCard
 import app.carlauncher.feature.dashboard.DashboardUiState
 import app.carlauncher.feature.dashboard.R
-import java.time.LocalDate
-import java.time.ZoneId
+import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /** Moldura comum dos cards do dashboard (titulo opcional + conteudo). */
 @Composable
@@ -47,58 +54,173 @@ internal fun DashboardCard(
     }
 }
 
+/** Fundo tematico do card de clima; null = fundo neutro do card. */
+internal fun weatherBackgroundRes(
+    condition: WeatherCondition?,
+    isDay: Boolean?,
+): Int? {
+    if (condition == null || isDay == null) return null
+    return when (condition) {
+        WeatherCondition.CLEAR ->
+            if (isDay) R.drawable.weather_clear_day else R.drawable.weather_clear_night
+        WeatherCondition.PARTLY_CLOUDY ->
+            if (isDay) R.drawable.weather_partly_cloudy_day else R.drawable.weather_partly_cloudy_night
+        WeatherCondition.CLOUDY ->
+            if (isDay) R.drawable.weather_cloudy_day else R.drawable.weather_cloudy_night
+        WeatherCondition.FOG ->
+            if (isDay) R.drawable.weather_fog_day else R.drawable.weather_fog_night
+        WeatherCondition.DRIZZLE ->
+            if (isDay) R.drawable.weather_drizzle_day else R.drawable.weather_drizzle_night
+        WeatherCondition.RAIN ->
+            if (isDay) R.drawable.weather_rain_day else R.drawable.weather_rain_night
+        WeatherCondition.THUNDERSTORM ->
+            if (isDay) R.drawable.weather_thunderstorm_day else R.drawable.weather_thunderstorm_night
+        WeatherCondition.SNOW ->
+            if (isDay) R.drawable.weather_snow_day else R.drawable.weather_snow_night
+    }
+}
+
+private fun weatherGlyph(condition: WeatherCondition?): String =
+    when (condition) {
+        WeatherCondition.CLEAR -> "☀"
+        WeatherCondition.PARTLY_CLOUDY -> "⛅"
+        WeatherCondition.CLOUDY -> "☁"
+        WeatherCondition.FOG -> "🌫"
+        WeatherCondition.DRIZZLE -> "🌦"
+        WeatherCondition.RAIN -> "🌧"
+        WeatherCondition.THUNDERSTORM -> "⛈"
+        WeatherCondition.SNOW -> "❄"
+        null -> "·"
+    }
+
 @Composable
 internal fun WeatherContent(state: DashboardUiState) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text =
-                    state.weather?.let { forecast ->
-                        val today = forecast.days.firstOrNull()
-                        if (today == null) {
-                            stringResource(R.string.weather_no_data)
-                        } else {
-                            "${forecast.currentTempC.toInt()}° · " +
-                                "${today.tempMinC.toInt()}° / ${today.tempMaxC.toInt()}°"
-                        }
-                    } ?: stringResource(R.string.weather_no_data),
-                style = MaterialTheme.typography.bodyLarge,
-                color = Color.White,
-            )
-            state.weather?.let { forecast ->
-                Text(weatherConditionLabel(forecast.currentCondition), color = Color.White)
+    val display = state.weather
+    val forecast = display?.forecast
+    val hour = forecast?.currentHour(state.nowMs)
+    val condition = hour?.condition ?: display?.legacy?.currentCondition
+    val conditionLabel = condition?.let { weatherConditionLabel(it) }
+    val tempC = hour?.tempC ?: display?.legacy?.currentTempC
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Top,
+        ) {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = weatherGlyph(condition),
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier =
+                            Modifier.semantics {
+                                contentDescription = conditionLabel ?: ""
+                            },
+                    )
+                    if (conditionLabel != null) {
+                        Text(
+                            text = conditionLabel,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = Color.White,
+                            modifier = Modifier.padding(start = 6.dp),
+                        )
+                    }
+                }
                 Text(
-                    stringResource(
-                        R.string.weather_updated_at,
-                        DateTimeFormatter
-                            .ofPattern("HH:mm", Locale.forLanguageTag("pt-BR"))
-                            .withZone(ZoneId.systemDefault())
-                            .format(java.time.Instant.ofEpochMilli(forecast.fetchedAtMs)),
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
+                    text = tempC?.let { "${it.roundToInt()}°" } ?: "--°",
+                    style = MaterialTheme.typography.displayMedium,
                     color = Color.White,
                 )
-                forecast.visibleDays(LocalDate.now().toString(), limit = 4).forEach { day ->
-                    val weekday =
-                        runCatching {
-                            DateTimeFormatter
-                                .ofPattern("EEE", Locale.forLanguageTag("pt-BR"))
-                                .format(LocalDate.parse(day.dateIso))
-                        }.getOrDefault(day.dateIso.takeLast(2))
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                if (forecast != null && hour != null) {
                     Text(
-                        "$weekday  ${weatherConditionLabel(
-                            day.condition,
-                        )}  ${day.tempMinC.toInt()}° / ${day.tempMaxC.toInt()}°",
+                        text = forecast.hourInstantMs(hour)?.let(::formatWeatherTime) ?: "--:--",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Color.White,
+                    )
+                    Text(
+                        text = formatWeatherDate(state.nowMs),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White,
+                    )
+                    Text(
+                        text =
+                            display?.locationName
+                                ?: stringResource(R.string.weather_location_unavailable),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White,
+                        maxLines = 1,
+                    )
+                } else if (display?.legacy != null) {
+                    Text(
+                        text = formatWeatherTime(display.legacy!!.fetchedAtMs),
+                        style = MaterialTheme.typography.bodyMedium,
                         color = Color.White,
                     )
                 }
             }
         }
+        if (forecast != null) {
+            WeatherAttribution()
+        }
     }
 }
+
+@Composable
+private fun WeatherAttribution() {
+    val uriHandler = LocalUriHandler.current
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.weather_attribution_prefix),
+            style = MaterialTheme.typography.labelSmall,
+            color = Color.White.copy(alpha = 0.8f),
+        )
+        Text(
+            text = "Open-Meteo",
+            style = MaterialTheme.typography.labelSmall,
+            color = Color.White,
+            modifier =
+                Modifier
+                    .clickable { uriHandler.openUri(OPEN_METEO_URL) }
+                    .padding(horizontal = 4.dp, vertical = 8.dp),
+        )
+        Text(
+            text = "·",
+            style = MaterialTheme.typography.labelSmall,
+            color = Color.White.copy(alpha = 0.8f),
+        )
+        Text(
+            text = "OpenStreetMap",
+            style = MaterialTheme.typography.labelSmall,
+            color = Color.White,
+            modifier =
+                Modifier
+                    .clickable { uriHandler.openUri(OSM_URL) }
+                    .padding(horizontal = 4.dp, vertical = 8.dp),
+        )
+    }
+}
+
+private fun formatWeatherTime(epochMs: Long): String =
+    DateTimeFormatter
+        .ofPattern("HH:mm", Locale.forLanguageTag("pt-BR"))
+        .withZone(WEATHER_ZONE_ID)
+        .format(Instant.ofEpochMilli(epochMs))
+
+private fun formatWeatherDate(epochMs: Long): String =
+    DateTimeFormatter
+        .ofPattern("EEE, d MMM", Locale.forLanguageTag("pt-BR"))
+        .withZone(WEATHER_ZONE_ID)
+        .format(Instant.ofEpochMilli(epochMs))
+
+private const val OPEN_METEO_URL = "https://open-meteo.com"
+private const val OSM_URL = "https://www.openstreetmap.org/copyright"
 
 @Composable
 private fun weatherConditionLabel(condition: WeatherCondition): String =

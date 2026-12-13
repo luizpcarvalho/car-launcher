@@ -204,6 +204,43 @@ class WeatherRepositoryTest {
         }
 
     @Test
+    fun `descoberta recente no mesmo centro pula a consulta overpass`() =
+        runTest {
+            val prefs = FakeSharedPreferences()
+            // Indice com busca anterior no mesmo centro do fix.
+            prefs
+                .edit()
+                .putString(
+                    INDEX_KEY,
+                    OpenMeteoParser.encodeIndex(
+                        WeatherCacheIndex(
+                            searchCenterLat = -23.5505,
+                            searchCenterLon = -46.6305,
+                            searchedAtMs = nowMs,
+                            locations = listOf(cityA, cityB),
+                        ),
+                    ),
+                ).commit()
+            val http = happyHttp(prefs)
+            val repo =
+                newRepo(
+                    prefs,
+                    FakeFixSource(fix()),
+                    FakeClock(nowMs, TODAY),
+                    FakeConnectivity(online = true),
+                    http,
+                )
+
+            repo.loadCacheAndRefresh()
+
+            assertTrue(http.calls.none { it.contains("overpass-api") })
+            assertTrue(http.calls.any { it.contains("open-meteo") })
+            // Localidades reutilizadas: previsoes persistidas por cidade.
+            assertNotNull(prefs.getString("wx_fc_${cityA.key}", null))
+            assertNotNull(prefs.getString("wx_fc_${cityB.key}", null))
+        }
+
+    @Test
     fun `reavaliacao local usa cache sem rede`() =
         runTest {
             val prefs = FakeSharedPreferences()

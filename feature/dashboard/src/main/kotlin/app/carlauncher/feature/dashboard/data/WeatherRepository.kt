@@ -96,6 +96,9 @@ class WeatherRepository
         private var lastEvalNearestKey: String? = null
         private var lastEvalForecastKey: String? = null
 
+        /** Throttle do refresh incremental do card durante a campanha. */
+        private var lastDisplayRefreshMs = Long.MIN_VALUE
+
         /** Intervalos da janela de boot; ajustaveis apenas em testes JVM. */
         internal var pollIntervalMs: Long = POLL_INTERVAL_MS
         internal var windowMs: Long = WINDOW_MS
@@ -261,6 +264,7 @@ class WeatherRepository
                         persistForecast = { point, forecast ->
                             writeForecast(point, forecast)
                             doneKeys += point.key
+                            refreshDisplayThrottled()
                         },
                         persistSettlements = { lat, lon, settlements ->
                             commitIndex(
@@ -276,8 +280,15 @@ class WeatherRepository
                         retryDelayMs = { attempt -> delay(retryDelayBaseMs * attempt) },
                     )
 
+                // Cache de descoberta de 1 ano: mesmo centro (raio de
+                // reuso) pula a consulta Overpass e usa as localidades
+                // ja persistidas — a parte mais lenta da campanha.
                 val settlements =
-                    runner.resolveSettlements(center.lat, center.lon, idx.locations)
+                    if (WeatherSelector.canReuseDiscovery(idx, center.lat, center.lon, clock.nowMs())) {
+                        idx.locations
+                    } else {
+                        runner.resolveSettlements(center.lat, center.lon, idx.locations)
+                    }
                 val points =
                     listOf(ForecastPoint(location = null, lat = center.lat, lon = center.lon)) +
                         settlements.map { ForecastPoint(location = it, lat = it.lat, lon = it.lon) }
@@ -362,7 +373,7 @@ class WeatherRepository
                     "?latitude=$lats&longitude=$lons" +
                     "&hourly=temperature_2m,weather_code" +
                     "&daily=sunrise,sunset" +
-                    "&forecast_days=7&timezone=$WEATHER_TIME_ZONE_ID"
+                    "&forecast_days=3&timezone=$WEATHER_TIME_ZONE_ID"
             val response = http.get(url)
             val body = response?.body?.takeIf { response.code in 200..299 }
             val parsed =
@@ -458,6 +469,18 @@ class WeatherRepository
             }
         }
 
+        /**
+         * Reavalia o card no maximo a cada [DISPLAY_REFRESH_MIN_INTERVAL_MS]
+         * durante a campanha: cada lote persistido ja reflete no card sem
+         * esperar o fim de todos os lotes do Open-Meteo.
+         */
+        private suspend fun refreshDisplayThrottled() {
+            val now = clock.monotonicMs()
+            if (now - lastDisplayRefreshMs < DISPLAY_REFRESH_MIN_INTERVAL_MS) return
+            lastDisplayRefreshMs = now
+            refreshDisplay(force = true)
+        }
+
         @Suppress("CyclomaticComplexMethod")
         private suspend fun refreshDisplay(force: Boolean) {
             val index = currentIndex()
@@ -547,10 +570,11 @@ class WeatherRepository
             const val PREFS_NAME = "weather_cache"
             const val KEY_INDEX = "wx_index_v2"
             const val KEY_LEGACY = "forecast_json"
-            const val SEARCH_RADIUS_M = 300_000
+            const val SEARCH_RADIUS_M = 150_000
             const val WINDOW_MS = 10 * 60 * 1000L
             const val POLL_INTERVAL_MS = 5_000L
             const val RETRY_DELAY_BASE_MS = 5_000L
+            const val DISPLAY_REFRESH_MIN_INTERVAL_MS = 4_000L
             const val OVERPASS_ENDPOINT = "https://overpass-api.de/api/interpreter"
             val OVERPASS_FALLBACK_ENDPOINTS =
                 listOf(

@@ -17,6 +17,35 @@ object WeatherSelector {
     /** Deslocamento que dispara reavaliacao do cache local. */
     const val MOVE_THRESHOLD_M = 5_000.0
 
+    /** Raio de reuso da descoberta Overpass: novo centro a ate esta
+     *  distancia do ultimo centro pesquisado reaproveita a lista de
+     *  localidades (raio de busca de 150 km torna a diferenca irrelevante). */
+    const val DISCOVERY_REUSE_RADIUS_M = 20_000.0
+
+    /** Validade do cache de localidades descobertas via Overpass. */
+    const val DISCOVERY_MAX_AGE_MS = 365L * 24 * 60 * 60 * 1000
+
+    /**
+     * A lista de localidades pode ser reutilizada sem nova consulta
+     * Overpass quando o indice tem uma busca anterior bem-sucedida
+     * ([WeatherCacheIndex.searchedAtMs] > 0), com menos de 1 ano, e o
+     * novo centro esta a ate [DISCOVERY_REUSE_RADIUS_M] do centro da
+     * ultima busca. Lista vazia descoberta tambem e resposta valida e
+     * e reutilizada.
+     */
+    fun canReuseDiscovery(
+        index: WeatherCacheIndex,
+        lat: Double,
+        lon: Double,
+        nowMs: Long,
+    ): Boolean {
+        val searchedAt = index.searchedAtMs
+        val fresh = searchedAt > 0L && nowMs >= searchedAt && nowMs - searchedAt <= DISCOVERY_MAX_AGE_MS
+        return fresh &&
+            GeoMath.distanceMeters(lat, lon, index.searchCenterLat, index.searchCenterLon) <=
+            DISCOVERY_REUSE_RADIUS_M
+    }
+
     /** Fix utilizavel para selecionar localidade: finito, dentro de WGS84, recente e preciso. */
     fun isFixUsable(
         fix: GeoFix?,

@@ -88,6 +88,51 @@ class WeatherSelectorTest {
         )
     }
 
+    @Test
+    fun `descoberta e reutilizada dentro do raio e validade`() {
+        // Mesmo centro da ultima busca.
+        assertTrue(WeatherSelector.canReuseDiscovery(index(), cityA.lat, cityA.lon, NOW))
+        // ~10 km do centro: dentro do raio de reuso.
+        assertTrue(WeatherSelector.canReuseDiscovery(index(), -23.64, -46.63, NOW))
+        // Quase 1 ano depois: ainda valida.
+        assertTrue(
+            WeatherSelector.canReuseDiscovery(
+                index(),
+                cityA.lat,
+                cityA.lon,
+                NOW + WeatherSelector.DISCOVERY_MAX_AGE_MS,
+            ),
+        )
+    }
+
+    @Test
+    fun `descoberta nao e reutilizada fora do raio ou vencida`() {
+        // ~30 km do centro: fora do raio de reuso.
+        assertFalse(WeatherSelector.canReuseDiscovery(index(), -23.82, -46.63, NOW))
+        // Mais de 1 ano desde a busca.
+        assertFalse(
+            WeatherSelector.canReuseDiscovery(
+                index(),
+                cityA.lat,
+                cityA.lon,
+                NOW + WeatherSelector.DISCOVERY_MAX_AGE_MS + 1,
+            ),
+        )
+        // Sem busca anterior (searchedAtMs = 0).
+        assertFalse(
+            WeatherSelector.canReuseDiscovery(
+                index().copy(searchedAtMs = 0L),
+                cityA.lat,
+                cityA.lon,
+                NOW,
+            ),
+        )
+        // Relogio antes da busca (clock skew).
+        assertFalse(
+            WeatherSelector.canReuseDiscovery(index(), cityA.lat, cityA.lon, NOW - 1),
+        )
+    }
+
     private companion object {
         const val NOW = 1_767_700_000_000L
     }

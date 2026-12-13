@@ -6,6 +6,8 @@ import app.carlauncher.core.data.dao.AppUsageDao
 import app.carlauncher.core.data.dao.FavoriteAppDao
 import app.carlauncher.core.data.dao.HiddenAppDao
 import app.carlauncher.core.data.dao.TripDao
+import app.carlauncher.core.data.location.LastLocationStore
+import app.carlauncher.core.data.location.LocationFixSource
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -33,4 +35,8 @@ object DataModule {
 
     @Provides
     fun provideTripDao(database: CarDatabase): TripDao = database.tripDao()
+
+    @Provides
+    @Singleton
+    fun provideLocationFixSource(store: LastLocationStore): LocationFixSource = store
 }

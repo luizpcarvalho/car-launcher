@@ -1,13 +1,23 @@
 package app.carlauncher.feature.dashboard.data
 
 import android.content.Context
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
-import android.os.SystemClock
-import android.provider.Settings
+import app.carlauncher.core.common.geo.GeoMath
+import app.carlauncher.core.common.weather.ForecastPoint
+import app.carlauncher.core.common.weather.LocationForecast
 import app.carlauncher.core.common.weather.OpenMeteoParser
+import app.carlauncher.core.common.weather.OverpassParser
+import app.carlauncher.core.common.weather.WEATHER_TIME_ZONE_ID
+import app.carlauncher.core.common.weather.WeatherCacheIndex
+import app.carlauncher.core.common.weather.WeatherCampaignCheckpoint
+import app.carlauncher.core.common.weather.WeatherCampaignKind
+import app.carlauncher.core.common.weather.WeatherCampaignRunner
+import app.carlauncher.core.common.weather.WeatherCampaignStatus
 import app.carlauncher.core.common.weather.WeatherForecast
-import app.carlauncher.core.data.location.LastLocationStore
+import app.carlauncher.core.common.weather.WeatherLocation
+import app.carlauncher.core.common.weather.WeatherSelector
+import app.carlauncher.core.common.weather.forecastCacheKey
+import app.carlauncher.core.data.location.LocationFixSource
+import app.carlauncher.core.model.LatLon
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -17,116 +27,513 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.net.HttpURLConnection
-import java.net.URL
+import java.net.URLEncoder
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Estado de exibicao do card de clima (selecao local, sem rede). */
+data class WeatherDisplay(
+    /** Nome do assentamento mais proximo; null = sem lista de localidades. */
+    val locationName: String?,
+    /** Previsao horaria selecionada; null = so ha cache legado ou nada. */
+    val forecast: LocationForecast?,
+    /** Dia/noite do local; null = fallback neutro. */
+    val isDay: Boolean?,
+    /** Instante do ultimo fetch da previsao exibida. */
+    val updatedAtMs: Long?,
+    /** Cache legado diario (somente quando nao ha previsao horaria). */
+    val legacy: WeatherForecast?,
+)
+
+/** Estado observavel das cotas/execucao das campanhas para o Settings. */
+data class WeatherCampaignUiState(
+    val busy: Boolean = false,
+    val autoDay: String? = null,
+    val autoStatus: WeatherCampaignStatus = WeatherCampaignStatus.NONE,
+    val manualDay: String? = null,
+    val manualStatus: WeatherCampaignStatus = WeatherCampaignStatus.NONE,
+    val lastCompleteAtMs: Long? = null,
+)
+
+/** Resultado da acao manual de atualizacao. */
+enum class WeatherManualResult {
+    STARTED,
+    ALREADY_USED,
+    NO_FIX,
+    OFFLINE,
+    BUSY,
+    ERROR,
+}
+
 @Singleton
-@Suppress("MaxLineLength")
+@Suppress("LongParameterList", "TooManyFunctions")
 class WeatherRepository
     @Inject
     constructor(
         @ApplicationContext private val context: Context,
-        private val locations: LastLocationStore,
+        private val locations: LocationFixSource,
+        private val clock: WeatherClock,
+        private val connectivity: WeatherConnectivity,
+        private val http: WeatherHttp,
     ) {
-        private val prefs = context.getSharedPreferences("weather_cache", Context.MODE_PRIVATE)
-        private val mutableForecast = MutableStateFlow<WeatherForecast?>(null)
+        private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         private val updateMutex = Mutex()
-        val forecast: StateFlow<WeatherForecast?> = mutableForecast
 
+        private val mutableIndex = MutableStateFlow<WeatherCacheIndex?>(null)
+        val index: StateFlow<WeatherCacheIndex?> = mutableIndex
+
+        private val mutableDisplay = MutableStateFlow<WeatherDisplay?>(null)
+        val display: StateFlow<WeatherDisplay?> = mutableDisplay
+
+        private val mutableCampaign = MutableStateFlow(WeatherCampaignUiState())
+        val campaign: StateFlow<WeatherCampaignUiState> = mutableCampaign
+
+        // Estado da ultima reavaliacao local (dispara so quando algo muda).
+        private var lastEvalLat: Double? = null
+        private var lastEvalLon: Double? = null
+        private var lastEvalHourMs: Long? = null
+        private var lastEvalIsDay: Boolean? = null
+        private var lastEvalNearestKey: String? = null
+        private var lastEvalForecastKey: String? = null
+
+        /** Intervalos da janela de boot; ajustaveis apenas em testes JVM. */
+        internal var pollIntervalMs: Long = POLL_INTERVAL_MS
+        internal var windowMs: Long = WINDOW_MS
+        internal var retryDelayBaseMs: Long = RETRY_DELAY_BASE_MS
+
+        /** Endpoint Overpass; substituivel em testes (nunca fixar espelho publico). */
+        internal var overpassEndpoint: String = OVERPASS_ENDPOINT
+
+        // ------------------------------------------------------------------
+        // Ciclo de vida
+        // ------------------------------------------------------------------
+
+        /** Carrega cache, exibe estado e dispara a campanha automatica elegivel. */
         suspend fun loadCacheAndRefresh() {
-            withContext(Dispatchers.IO) { mutableForecast.value = loadCache() }
-            refreshDuringBootWindow()
+            withContext(Dispatchers.IO) {
+                reloadIndex()
+                refreshDisplay(force = true)
+                refreshDaily()
+            }
         }
 
-        @Suppress("NestedBlockDepth", "ComplexCondition", "MaxLineLength")
-        suspend fun refreshDuringBootWindow() =
+        /** Reavalia o cache local com a posicao atual (sem rede). */
+        suspend fun reevaluate() {
+            withContext(Dispatchers.IO) { refreshDisplay(force = false) }
+        }
+
+        /** Atualizacao manual a partir do GPS atual, uma vez por dia. */
+        suspend fun refreshManual(): WeatherManualResult =
             withContext(Dispatchers.IO) {
-                updateMutex.withLock {
-                    val bootCount = currentBootId()
-                    if (prefs.getLong(KEY_UPDATED_BOOT, Long.MIN_VALUE) == bootCount) return@withLock
-                    while (SystemClock.elapsedRealtime() < UPDATE_WINDOW_MS) {
-                        val location = locations.lastFix.first()
-                        val manager = context.getSystemService(ConnectivityManager::class.java)
-                        val network = manager?.activeNetwork
-                        val online =
-                            network
-                                ?.let(
-                                    manager::getNetworkCapabilities,
-                                )?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) ==
-                                true
-                        if (online && location != null && location.lat.isFinite() && location.lon.isFinite()) {
-                            val updated = fetch(location.lat, location.lon)
-                            if (updated != null) {
-                                val saved =
-                                    prefs
-                                        .edit()
-                                        .putString(
-                                            KEY_CACHE,
-                                            OpenMeteoParser.encode(updated),
-                                        ).putLong(KEY_UPDATED_BOOT, bootCount)
-                                        .commit()
-                                if (saved) {
-                                    mutableForecast.value = updated
-                                    return@withLock
-                                }
+                if (currentIndex()?.activeCampaign != null) return@withContext WeatherManualResult.BUSY
+                // Reserva e checagens sob mutex; a campanha trava o proprio mutex.
+                val early =
+                    updateMutex.withLock {
+                        val today = clock.civilDate()
+                        val idx = currentIndex()
+                        when {
+                            idx.manualDay == today && idx.manualStatus != WeatherCampaignStatus.NONE ->
+                                WeatherManualResult.ALREADY_USED
+                            idx.activeCampaign != null -> WeatherManualResult.BUSY
+                            usableFix() == null -> WeatherManualResult.NO_FIX
+                            !connectivity.isOnlineValidated() -> WeatherManualResult.OFFLINE
+                            else -> {
+                                val reserved =
+                                    commitIndex(
+                                        idx.copy(
+                                            manualDay = today,
+                                            manualStatus = WeatherCampaignStatus.IN_PROGRESS,
+                                            activeCampaign =
+                                                WeatherCampaignCheckpoint(
+                                                    kind = WeatherCampaignKind.MANUAL,
+                                                    startedAtMs = clock.nowMs(),
+                                                ),
+                                        ),
+                                    )
+                                if (reserved) null else WeatherManualResult.ERROR
                             }
                         }
-                        delay(RETRY_INTERVAL_MS)
+                    }
+                if (early != null) return@withContext early
+                val fix = usableFix() ?: return@withContext WeatherManualResult.NO_FIX
+                runCampaign(fix, WeatherCampaignKind.MANUAL, enforceWindow = false)
+                WeatherManualResult.STARTED
+            }
+
+        // ------------------------------------------------------------------
+        // Campanha automatica diaria
+        // ------------------------------------------------------------------
+
+        private suspend fun refreshDaily() {
+            val today = clock.civilDate()
+            val idx = currentIndex()
+            val checkpoint = idx.activeCampaign
+
+            when {
+                // Retomada: campanha interrompida hoje continua so com pendentes.
+                checkpoint != null &&
+                    checkpoint.kind == WeatherCampaignKind.AUTO &&
+                    idx.autoDay == today &&
+                    idx.autoStatus == WeatherCampaignStatus.IN_PROGRESS ->
+                    resumeAutoCampaign()
+                // Ja reservada/concluida hoje: nada a fazer.
+                idx.autoDay == today && idx.autoStatus != WeatherCampaignStatus.NONE -> Unit
+                else -> startAutoCampaignWindow(today)
+            }
+        }
+
+        /** Sem fix para retomar, mantem IN_PROGRESS para o proximo boot. */
+        private suspend fun resumeAutoCampaign() {
+            usableFix()?.let { runCampaign(it, WeatherCampaignKind.AUTO, enforceWindow = false) }
+        }
+
+        /**
+         * Janela de 10 min (relogio monotonico) para reservar e executar a
+         * campanha automatica: reserva persistida antes da primeira chamada
+         * e retomada de checkpoint se o processo morrer no meio.
+         */
+        private suspend fun startAutoCampaignWindow(today: String) {
+            var reserved = false
+            while (clock.monotonicMs() < windowMs) {
+                if (!reserved && connectivity.isOnlineValidated()) {
+                    // Reserva persistida antes de qualquer chamada: falha,
+                    // ausencia de GPS ou crash nao liberam nova campanha.
+                    reserved =
+                        commitIndex(
+                            currentIndex().copy(
+                                autoDay = today,
+                                autoStatus = WeatherCampaignStatus.IN_PROGRESS,
+                                activeCampaign =
+                                    WeatherCampaignCheckpoint(
+                                        kind = WeatherCampaignKind.AUTO,
+                                        startedAtMs = clock.nowMs(),
+                                    ),
+                            ),
+                        )
+                    if (!reserved) return
+                }
+                if (reserved) {
+                    usableFix()?.let { fix ->
+                        runCampaign(fix, WeatherCampaignKind.AUTO, enforceWindow = true)
+                        return
                     }
                 }
+                delay(pollIntervalMs)
             }
 
-        private suspend fun fetch(
-            lat: Double,
-            lon: Double,
-        ): WeatherForecast? =
-            withContext(Dispatchers.IO) {
-                runCatching {
-                    val url =
-                        URL(
-                            "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=16&timezone=auto",
-                        )
-                    (url.openConnection() as HttpURLConnection).run {
-                        connectTimeout = 8_000
-                        readTimeout = 8_000
-                        requestMethod = "GET"
-                        try {
-                            if (responseCode !in 200..299) return@runCatching null
-                            OpenMeteoParser.parse(
-                                inputStream.bufferedReader().use { it.readText() },
-                                lat,
-                                lon,
-                                System.currentTimeMillis(),
+            if (reserved) {
+                // Janela expirou sem fix valido: tentativa consumida como incompleta.
+                finishCampaign(WeatherCampaignKind.AUTO, WeatherCampaignStatus.PARTIAL)
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Execucao da campanha
+        // ------------------------------------------------------------------
+
+        private suspend fun runCampaign(
+            center: LatLon,
+            kind: WeatherCampaignKind,
+            enforceWindow: Boolean,
+        ) {
+            if (enforceWindow && clock.monotonicMs() >= windowMs) {
+                finishCampaign(kind, WeatherCampaignStatus.PARTIAL)
+                return
+            }
+            updateMutex.withLock {
+                val idx = currentIndex()
+                val checkpoint =
+                    idx.activeCampaign?.takeIf { it.kind == kind }
+                        ?: WeatherCampaignCheckpoint(kind, clock.nowMs())
+                val doneKeys = mutableSetOf<String>()
+
+                val runner =
+                    WeatherCampaignRunner(
+                        fetchSettlements = { lat, lon -> overpassFetch(lat, lon) },
+                        fetchForecastBatch = { points -> forecastBatchFetch(points) },
+                        persistForecast = { point, forecast ->
+                            writeForecast(point, forecast)
+                            doneKeys += point.key
+                        },
+                        persistSettlements = { lat, lon, settlements ->
+                            commitIndex(
+                                currentIndex().copy(
+                                    searchCenterLat = lat,
+                                    searchCenterLon = lon,
+                                    searchedAtMs = clock.nowMs(),
+                                    locations = settlements,
+                                ),
                             )
-                        } finally {
-                            disconnect()
+                        },
+                        checkpoint = { cp -> commitIndex(currentIndex().copy(activeCampaign = cp)) },
+                        retryDelayMs = { attempt -> delay(retryDelayBaseMs * attempt) },
+                    )
+
+                val settlements =
+                    runner.resolveSettlements(center.lat, center.lon, idx.locations)
+                val points =
+                    listOf(ForecastPoint(location = null, lat = center.lat, lon = center.lon)) +
+                        settlements.map { ForecastPoint(location = it, lat = it.lat, lon = it.lon) }
+
+                // Ja concluidos nesta campanha (retomada apos morte do processo):
+                // previsao persistida com fetchedAtMs >= inicio da campanha.
+                points.forEach { point ->
+                    readForecast(point.location)?.let { forecast ->
+                        if (forecast.fetchedAtMs >= checkpoint.startedAtMs) {
+                            doneKeys += point.key
                         }
                     }
-                }.getOrNull()
+                }
+
+                runner.fetchAll(points, checkpoint, isDone = { it.key in doneKeys })
+
+                val complete = points.all { it.key in doneKeys }
+                finishCampaign(
+                    kind,
+                    if (complete) WeatherCampaignStatus.COMPLETE else WeatherCampaignStatus.PARTIAL,
+                )
+                refreshDisplay(force = true)
             }
+        }
 
-        private fun loadCache(): WeatherForecast? = prefs.getString(KEY_CACHE, null)?.let(OpenMeteoParser::decode)
+        private suspend fun finishCampaign(
+            kind: WeatherCampaignKind,
+            status: WeatherCampaignStatus,
+        ) {
+            val today = clock.civilDate()
+            val idx = currentIndex()
+            val complete = status == WeatherCampaignStatus.COMPLETE
+            commitIndex(
+                idx.copy(
+                    activeCampaign = null,
+                    autoDay = if (kind == WeatherCampaignKind.AUTO) today else idx.autoDay,
+                    autoStatus = if (kind == WeatherCampaignKind.AUTO) status else idx.autoStatus,
+                    manualDay = if (kind == WeatherCampaignKind.MANUAL) today else idx.manualDay,
+                    manualStatus = if (kind == WeatherCampaignKind.MANUAL) status else idx.manualStatus,
+                    lastCompleteSuccessAtMs =
+                        if (complete) clock.nowMs() else idx.lastCompleteSuccessAtMs,
+                ),
+            )
+        }
 
-        private fun currentBootId(): Long {
-            val count =
-                runCatching {
-                    Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
-                }.getOrDefault(-1)
-            return if (count >=
-                0
-            ) {
-                count.toLong()
+        // ------------------------------------------------------------------
+        // Rede (somente dentro de campanhas)
+        // ------------------------------------------------------------------
+
+        private suspend fun overpassFetch(
+            lat: Double,
+            lon: Double,
+        ): List<WeatherLocation>? {
+            val query = OverpassParser.query(lat, lon, SEARCH_RADIUS_M)
+            val url =
+                "$overpassEndpoint?data=" +
+                    URLEncoder.encode(query, "UTF-8")
+            val response = http.get(url)
+            // Lista vazia e resposta valida ("nenhuma cidade no raio").
+            return response
+                ?.body
+                ?.takeIf { response.code in 200..299 }
+                ?.let(OverpassParser::parse)
+        }
+
+        private suspend fun forecastBatchFetch(points: List<ForecastPoint>): List<LocationForecast?> {
+            if (points.isEmpty()) return emptyList()
+            val lats = points.joinToString(",") { "%.6f".format(it.lat) }
+            val lons = points.joinToString(",") { "%.6f".format(it.lon) }
+            val url =
+                "https://api.open-meteo.com/v1/forecast" +
+                    "?latitude=$lats&longitude=$lons" +
+                    "&hourly=temperature_2m,weather_code" +
+                    "&daily=sunrise,sunset" +
+                    "&forecast_days=7&timezone=$WEATHER_TIME_ZONE_ID"
+            val response = http.get(url)
+            val body = response?.body?.takeIf { response.code in 200..299 }
+            val parsed =
+                body?.let {
+                    OpenMeteoParser.parseBatch(
+                        it,
+                        points.map { point -> point.lat to point.lon },
+                        clock.nowMs(),
+                    )
+                }
+            // Associa a identidade da localidade a cada previsao pelo indice.
+            return parsed?.mapIndexed { index, forecast ->
+                forecast?.copy(location = points[index].location)
+            } ?: List(points.size) { null }
+        }
+
+        // ------------------------------------------------------------------
+        // Cache local
+        // ------------------------------------------------------------------
+
+        private fun reloadIndex() {
+            val index = loadIndex()
+            mutableIndex.value = index
+            publishCampaign(index)
+        }
+
+        private fun currentIndex(): WeatherCacheIndex =
+            mutableIndex.value ?: WeatherCacheIndex(
+                searchCenterLat = 0.0,
+                searchCenterLon = 0.0,
+                searchedAtMs = 0L,
+                locations = emptyList(),
+            )
+
+        private fun commitIndex(index: WeatherCacheIndex): Boolean {
+            val saved =
+                prefs
+                    .edit()
+                    .putString(KEY_INDEX, OpenMeteoParser.encodeIndex(index))
+                    .commit()
+            if (saved) {
+                mutableIndex.value = index
+                publishCampaign(index)
+            }
+            return saved
+        }
+
+        private fun loadIndex(): WeatherCacheIndex? =
+            prefs.getString(KEY_INDEX, null)?.let(OpenMeteoParser::decodeIndex)
+
+        private fun forecastPrefKey(location: WeatherLocation?): String = "wx_fc_${forecastCacheKey(location)}"
+
+        private fun readForecast(location: WeatherLocation?): LocationForecast? =
+            prefs
+                .getString(forecastPrefKey(location), null)
+                ?.let { OpenMeteoParser.decodeLocation(it, location) }
+
+        private fun writeForecast(
+            point: ForecastPoint,
+            forecast: LocationForecast,
+        ) {
+            val withLocation = forecast.copy(location = point.location)
+            prefs
+                .edit()
+                .putString(forecastPrefKey(point.location), OpenMeteoParser.encodeLocation(withLocation))
+                .commit()
+        }
+
+        private fun readLegacy(): WeatherForecast? = prefs.getString(KEY_LEGACY, null)?.let(OpenMeteoParser::decode)
+
+        private fun publishCampaign(index: WeatherCacheIndex?) {
+            mutableCampaign.value =
+                WeatherCampaignUiState(
+                    busy = index?.activeCampaign != null,
+                    autoDay = index?.autoDay,
+                    autoStatus = index?.autoStatus ?: WeatherCampaignStatus.NONE,
+                    manualDay = index?.manualDay,
+                    manualStatus = index?.manualStatus ?: WeatherCampaignStatus.NONE,
+                    lastCompleteAtMs = index?.lastCompleteSuccessAtMs,
+                )
+        }
+
+        // ------------------------------------------------------------------
+        // Selecao/exibicao local
+        // ------------------------------------------------------------------
+
+        private suspend fun usableFix(): LatLon? {
+            val fix = locations.lastFix.first() ?: return null
+            return if (WeatherSelector.isFixUsable(fix, clock.nowMs())) {
+                LatLon(fix.lat, fix.lon)
             } else {
-                (System.currentTimeMillis() - SystemClock.elapsedRealtime()) / 60_000L
+                null
             }
+        }
+
+        @Suppress("CyclomaticComplexMethod")
+        private suspend fun refreshDisplay(force: Boolean) {
+            val index = currentIndex()
+            val now = clock.nowMs()
+            val fix = locations.lastFix.first()
+            val hasUsableFix = WeatherSelector.isFixUsable(fix, now)
+
+            // Sem fix utilizavel nao se troca a selecao (regra de jitter).
+            val position =
+                if (hasUsableFix && fix != null) {
+                    LatLon(fix.lat, fix.lon)
+                } else if (index.locations.isNotEmpty() || index.searchedAtMs > 0) {
+                    LatLon(index.searchCenterLat, index.searchCenterLon)
+                } else {
+                    null
+                }
+
+            val forecastKey =
+                position?.let { WeatherSelector.selectedForecastKey(index, it.lat, it.lon) }
+                    ?: forecastCacheKey(null)
+            val nearest =
+                position?.let { WeatherSelector.displayLocation(index, it.lat, it.lon) }
+            val selectedLocation =
+                nearest?.takeIf { it.key == forecastKey }
+                    ?: index.locations.firstOrNull { it.key == forecastKey }
+            // Sem mudanca de chave, reusa a previsao ja em memoria: evita
+            // decodificar o JSON do cache a cada reavaliacao por tick.
+            val forecast =
+                if (!force && forecastKey == lastEvalForecastKey) {
+                    mutableDisplay.value?.forecast
+                } else {
+                    readForecast(selectedLocation)
+                }
+            val currentHour = forecast?.currentHour(now)
+            val hourMs = currentHour?.let { forecast.hourInstantMs(it) }
+            val isDay = forecast?.isDayAt(now)
+
+            val moved =
+                position != null &&
+                    lastEvalLat != null &&
+                    GeoMath.distanceMeters(
+                        position.lat,
+                        position.lon,
+                        lastEvalLat!!,
+                        lastEvalLon!!,
+                    ) > WeatherSelector.MOVE_THRESHOLD_M
+            val changed =
+                force ||
+                    hourMs != lastEvalHourMs ||
+                    isDay != lastEvalIsDay ||
+                    nearest?.key != lastEvalNearestKey ||
+                    forecastKey != lastEvalForecastKey ||
+                    moved ||
+                    mutableDisplay.value == null
+
+            if (!changed) return
+
+            lastEvalLat = position?.lat
+            lastEvalLon = position?.lon
+            lastEvalHourMs = hourMs
+            lastEvalIsDay = isDay
+            lastEvalNearestKey = nearest?.key
+            lastEvalForecastKey = forecastKey
+
+            val hasHourly = forecast != null && forecast.hours.isNotEmpty()
+            mutableDisplay.value =
+                WeatherDisplay(
+                    locationName = nearest?.name,
+                    forecast = if (hasHourly) forecast else null,
+                    isDay = isDay,
+                    updatedAtMs = forecast?.fetchedAtMs,
+                    legacy = if (hasHourly) null else readLegacy(),
+                )
+        }
+
+        /** Para testes: zera o estado de reavaliacao. */
+        internal fun resetEvalState() {
+            lastEvalLat = null
+            lastEvalLon = null
+            lastEvalHourMs = null
+            lastEvalIsDay = null
+            lastEvalNearestKey = null
+            lastEvalForecastKey = null
         }
 
         private companion object {
-            const val UPDATE_WINDOW_MS = 5 * 60 * 1000L
-            const val RETRY_INTERVAL_MS = 20_000L
-            const val KEY_CACHE = "forecast_json"
-            const val KEY_UPDATED_BOOT = "updated_boot_id"
+            const val PREFS_NAME = "weather_cache"
+            const val KEY_INDEX = "wx_index_v2"
+            const val KEY_LEGACY = "forecast_json"
+            const val SEARCH_RADIUS_M = 300_000
+            const val WINDOW_MS = 10 * 60 * 1000L
+            const val POLL_INTERVAL_MS = 5_000L
+            const val RETRY_DELAY_BASE_MS = 5_000L
+            const val OVERPASS_ENDPOINT = "https://overpass-api.de/api/interpreter"
         }
     }

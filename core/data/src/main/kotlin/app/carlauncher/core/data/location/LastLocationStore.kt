@@ -25,9 +25,9 @@ class LastLocationStore
     @Inject
     constructor(
         @ApplicationContext private val context: Context,
-    ) {
+    ) : LocationFixSource {
         /** Ultimo fix conhecido, ou null se nunca houve fix. */
-        val lastFix: Flow<GeoFix?> =
+        override val lastFix: Flow<GeoFix?> =
             context.lastLocationDataStore.data.map { prefs ->
                 val lat = prefs[LAT_KEY] ?: return@map null
                 val lon = prefs[LON_KEY] ?: return@map null

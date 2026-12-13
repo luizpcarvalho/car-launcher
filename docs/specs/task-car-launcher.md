@@ -56,11 +56,11 @@ Um app Android que funciona como **launcher padrão** da multimídia do carro e 
 | RF-11 | Navegação turn-by-turn com voz em pt-BR, recálculo automático e limite de velocidade |
 | RF-12 | Retomar a navegação após desligar e ligar a ignição |
 | RF-13 | Personalização: cor de destaque, papel de parede e cards do dashboard |
-| RF-14 | Card de clima sempre visível; atualização opcional do cache Open-Meteo com internet nos primeiros 5 min após boot, encerrando a janela após atualização bem-sucedida |
+| RF-14 | Card de clima sempre visível; no máximo uma campanha diária de atualização do cache (Open-Meteo + assentamentos OSM num raio de 300 km) iniciada se a primeira requisição começar nos primeiros 10 min após boot; campanha manual adicional 1x/dia; cache local reavaliado sem rede em hora, deslocamento > 5 km, transição dia/noite e inicializações |
 
 ### 1.4 Requisitos não funcionais (RNF)
 
-- **RNF-01 Navegação offline:** mapas, busca e roteamento não dependem de rede. A única variante do app declara `INTERNET` exclusivamente para a atualização opcional do clima nos primeiros minutos do boot; após sucesso, não há novas consultas nesse boot.
+- **RNF-01 Navegação offline:** mapas, busca e roteamento não dependem de rede. A única variante do app declara `INTERNET` exclusivamente para a atualização opcional do clima (campanha diária iniciada na janela de 10 min do boot ou manual); reavaliações do cache são sempre locais.
 - **RNF-02 Estabilidade:** o launcher nunca pode deixar a unidade sem tela inicial. Deve existir modo de segurança (Etapa 2 e 12).
 - **RNF-03 Desempenho (metas iniciais, calibrar na Etapa 0):** abertura a frio do launcher ≤ 2 s; mapa fluido (≥ 25 fps) em navegação; busca ≤ 300 ms; recálculo de rota urbana ≤ 3 s.
 - **RNF-04 Segurança ao dirigir:** alvos de toque grandes (≥ 56 dp), alto contraste, nada que exija digitação em movimento.
@@ -88,7 +88,7 @@ Mão inglesa, múltiplas regiões, transporte público, trânsito em tempo real,
 | Busca offline | SQLite **FTS5** gerado por pipeline a partir do OSM | Pelias/Photon (pesados demais) | Índice próprio |
 | Voz | `TextToSpeech` do Android, pt-BR | Motor offline embarcado | Ver risco R3 |
 | Mídia | `MediaSessionManager` + `NotificationListenerService` | — | Mesmo mecanismo do Mini AA |
-| Clima | Open-Meteo (gratuita, sem chave), atualização opcional do cache na janela inicial do boot | Sem atualização remota; card ainda mostra o cache | Requisições encerram após sucesso ou após 5 min |
+| Clima | Open-Meteo (gratuita, sem chave) + assentamentos via Overpass/OSM; campanha diária na janela de 10 min do boot e manual 1x/dia | Sem atualização remota; card ainda mostra o cache | Uma campanha automática por dia; término após todos os lotes ou esgotar retentativas |
 | Dados | Pipeline em PC (Docker) → `.pmtiles` + tiles Valhalla + `places.db` + `manifest.json` | — | Instalado via `adb push` ou importação USB |
 
 **Referências de implementação para consultar (não copiar):**
@@ -467,11 +467,11 @@ As Etapas 4, 6 e 3 podem andar em paralelo depois da Etapa 1 (a 6 é majoritaria
 └──────────────────────────────────────────────────────┘
 ```
 
-5.2 🤖 Cards: `MediaCard`, `ClockCard`, `TripCard` e `WeatherCard` sempre visível, com atualização opcional do cache Open-Meteo na janela de até cinco minutos após boot.
+5.2 🤖 Cards: `MediaCard`, `ClockCard`, `TripCard` e `WeatherCard` sempre visível, com campanha diária de atualização do cache iniciada na janela de até dez minutos após boot.
 5.4 🤖 **Gravação de trajetos:** Room (`trips`, `track_points`); início automático ao passar de ~5 km/h por N segundos; fim após ~5 min parado; gravação em lote e com decimação (por distância/tempo mínimos); lista de viagens; **exportação GPX** para pasta escolhida pelo usuário (SAF).
 5.5 🤖 Editor de cards (ligar/desligar e reordenar) salvo em DataStore.
 5.6 🤖 Tema claro/escuro: manual, automático por `SunCalc`, ou seguir a unidade.
-5.7 🤖 Clima: Open-Meteo com cache; a janela termina após atualização bem-sucedida e salva; falhas permitem retry apenas até cinco minutos após boot.
+5.7 🤖 Clima: Open-Meteo horário (7 dias) + cidades OSM até 300 km; campanha diária reservada antes da primeira chamada, iniciada só se a primeira requisição começar nos 10 min após boot e podendo concluir depois; falhas preservam cache anterior e não liberam nova campanha no dia.
 
 **Entregáveis:** dashboard completo, `feature:dashboard` testado, `docs/testes-no-carro.md` com roteiro do Marco 1.
 

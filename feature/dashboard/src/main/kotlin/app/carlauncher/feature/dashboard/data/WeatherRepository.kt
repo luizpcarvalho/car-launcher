@@ -104,6 +104,13 @@ class WeatherRepository
         /** Endpoint Overpass; substituivel em testes (nunca fixar espelho publico). */
         internal var overpassEndpoint: String = OVERPASS_ENDPOINT
 
+        /**
+         * Espelhos Overpass tentados em sequencia quando o principal falha.
+         * A instancia publica tem instabilidade/limite de taxa frequente;
+         * os espelhos seguem a mesma API e o mesmo formato de resposta.
+         */
+        internal var overpassFallbackEndpoints: List<String> = OVERPASS_FALLBACK_ENDPOINTS
+
         // ------------------------------------------------------------------
         // Ciclo de vida
         // ------------------------------------------------------------------
@@ -325,15 +332,25 @@ class WeatherRepository
             lon: Double,
         ): List<WeatherLocation>? {
             val query = OverpassParser.query(lat, lon, SEARCH_RADIUS_M)
-            val url =
-                "$overpassEndpoint?data=" +
-                    URLEncoder.encode(query, "UTF-8")
-            val response = http.get(url)
-            // Lista vazia e resposta valida ("nenhuma cidade no raio").
-            return response
-                ?.body
-                ?.takeIf { response.code in 200..299 }
-                ?.let(OverpassParser::parse)
+            // Tenta o endpoint principal e depois os espelhos, na ordem.
+            for (endpoint in listOf(overpassEndpoint) + overpassFallbackEndpoints) {
+                val url =
+                    "$endpoint?data=" +
+                        URLEncoder.encode(query, "UTF-8")
+                val response = http.get(url)
+                // Somente JSON valido conta como resposta: paginas de erro
+                // HTML com HTTP 200 nao podem virar "zero localidades".
+                // Lista vazia em JSON e resposta valida ("nenhuma cidade
+                // no raio").
+                val parsed =
+                    response
+                        ?.takeIf { it.code in 200..299 }
+                        ?.body
+                        ?.takeIf { it.trimStart().startsWith("{") }
+                        ?.let(OverpassParser::parse)
+                if (parsed != null) return parsed
+            }
+            return null
         }
 
         private suspend fun forecastBatchFetch(points: List<ForecastPoint>): List<LocationForecast?> {
@@ -535,5 +552,10 @@ class WeatherRepository
             const val POLL_INTERVAL_MS = 5_000L
             const val RETRY_DELAY_BASE_MS = 5_000L
             const val OVERPASS_ENDPOINT = "https://overpass-api.de/api/interpreter"
+            val OVERPASS_FALLBACK_ENDPOINTS =
+                listOf(
+                    "https://maps.vk.com/osm/tools/overpass/api/interpreter",
+                    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+                )
         }
     }

@@ -12,6 +12,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDate
@@ -66,6 +67,8 @@ private class AndroidWeatherConnectivity(
 private class WeatherHttpTransport : WeatherHttp {
     override suspend fun get(url: String): WeatherHttpResponse? =
         withContext(Dispatchers.IO) {
+            // So o host vai para o log: a URL carrega coordenadas (RNF-01).
+            val host = runCatching { URL(url).host }.getOrDefault("?")
             runCatching {
                 val connection = URL(url).openConnection() as HttpURLConnection
                 connection.connectTimeout = CONNECT_TIMEOUT_MS
@@ -74,6 +77,9 @@ private class WeatherHttpTransport : WeatherHttp {
                 connection.setRequestProperty("User-Agent", USER_AGENT)
                 try {
                     val code = connection.responseCode
+                    if (code !in 200..299) {
+                        Timber.w("WeatherHttp: %s respondeu HTTP %d", host, code)
+                    }
                     val body =
                         if (code in 200..299) {
                             connection.inputStream.bufferedReader().use { it.readText() }
@@ -88,13 +94,19 @@ private class WeatherHttpTransport : WeatherHttp {
                 } finally {
                     connection.disconnect()
                 }
-            }.getOrNull()
+            }.onFailure { Timber.w(it, "WeatherHttp GET %s", host) }.getOrNull()
         }
 
     private companion object {
         const val CONNECT_TIMEOUT_MS = 10_000
-        const val READ_TIMEOUT_MS = 15_000
-        const val USER_AGENT = "CarLauncher/1.0 (weather)"
+
+        // Overpass pode levar ~25 s+ sob carga; Open-Meteo responde em
+        // <1 s e o timeout e so um teto, nao um atraso fixo.
+        const val READ_TIMEOUT_MS = 60_000
+
+        // Overpass exige UA identificavel com contato; agentes sem URL de
+        // contato recebem 502/406 (politica de uso da API publica).
+        const val USER_AGENT = "CarLauncher/1.0 (weather; +https://github.com/luizpcarvalho/car-launcher)"
     }
 }
 

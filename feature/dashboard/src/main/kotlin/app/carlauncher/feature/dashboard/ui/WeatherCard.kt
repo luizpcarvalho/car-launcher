@@ -2,6 +2,7 @@ package app.carlauncher.feature.dashboard.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -78,39 +79,42 @@ internal fun WeatherContent(state: DashboardUiState) {
 
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
         ) {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = weatherGlyph(condition),
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier =
-                            Modifier.semantics {
-                                contentDescription = conditionLabel ?: ""
-                            },
-                    )
-                    if (conditionLabel != null) {
-                        Text(
-                            text = conditionLabel,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = Color.White,
-                            modifier = Modifier.padding(start = 6.dp),
-                        )
-                    }
-                }
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = tempC?.let { "${it.roundToInt()}°" } ?: "--°",
-                    style = MaterialTheme.typography.displayMedium,
-                    color = Color.White,
+                    text = weatherGlyph(condition),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier =
+                        Modifier.semantics {
+                            contentDescription = conditionLabel ?: ""
+                        },
                 )
+                if (conditionLabel != null) {
+                    Text(
+                        text = conditionLabel,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = Color.White,
+                        modifier = Modifier.padding(start = 6.dp),
+                    )
+                }
             }
             WeatherSideInfo(
                 display = display,
                 hasForecast = forecast != null,
                 nowMs = state.nowMs,
+            )
+        }
+        Box(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Text(
+                text = tempC?.let { "${it.roundToInt()}°" } ?: "--°",
+                style = MaterialTheme.typography.displayLarge,
+                color = Color.White,
             )
         }
         if (forecast != null) {

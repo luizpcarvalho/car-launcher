@@ -137,9 +137,9 @@ internal fun WeatherContent(state: DashboardUiState) {
                     Modifier
                         .align(Alignment.BottomStart)
                         .fillMaxWidth()
-                        // Aproxima a fonte da borda inferior do card sem
-                        // sair da area de padding interna.
-                        .offset(y = 8.dp),
+                        // Aproxima a fonte da borda inferior ate igualar a
+                        // margem do topo (padding interno do card).
+                        .offset(y = 16.dp),
             ) {
                 WeatherAttribution()
             }

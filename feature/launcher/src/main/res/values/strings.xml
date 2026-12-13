@@ -32,6 +32,4 @@
     <string name="status_bluetooth_on">Bluetooth ligado</string>
     <string name="status_gps_on">GPS ativo</string>
     <string name="status_gps_off">GPS inativo</string>
-    <string name="status_volume_down">Diminuir volume</string>
-    <string name="status_volume_up">Aumentar volume</string>
 </resources>

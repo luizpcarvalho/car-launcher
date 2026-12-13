@@ -5,20 +5,23 @@ import android.bluetooth.BluetoothAdapter
 import android.content.Context
 import android.content.pm.PackageManager
 import android.location.LocationManager
-import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeDown
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.LocationOff
 import androidx.compose.material.icons.filled.LocationOn
@@ -40,23 +43,38 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.carlauncher.core.model.LauncherApp
 import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.launcher.LauncherViewModel
 import app.carlauncher.feature.launcher.R
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 
+private val FavoriteDockBackground = Color(0xFF9EA1BB)
+private val FavoriteTargetSize = 56.dp
+private val FavoriteIconSize = 32.dp
+private val FavoriteItemSpacing = 4.dp
+private val FavoriteDockHorizontalPadding = 2.dp
+private val FavoriteDockVerticalPadding = 2.dp
+
 /**
  * Barra de status propria do launcher, ancorada na base da home
- * (abaixo de todos os cards): Wi-Fi/Bluetooth e volume a esquerda;
- * mapa e configuracoes a direita.
+ * (abaixo de todos os cards): conectividade/GPS a esquerda, favoritos
+ * centralizados e atalhos de mapa/configuracoes a direita.
  */
 @Composable
+@Suppress("LongMethod")
 fun StatusBar(
     onOpenSettings: () -> Unit,
     onOpenMap: () -> Unit = {},
@@ -68,42 +86,76 @@ fun StatusBar(
     // Fundo opaco: sem ele os icones renderizam sobre o papel de parede e
     // perdem contraste quando o tema claro usa cores escuras.
     Surface(color = MaterialTheme.colorScheme.surface) {
-        Row(
+        BoxWithConstraints(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
                     .padding(horizontal = 8.dp, vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
         ) {
-            WifiStatus(context)
-            BluetoothStatus(context)
-            GpsStatusIcon(context)
-            VolumeControls(context)
-            state.dockApps.take(4).forEach { app ->
-                CarIconButton(onClick = { viewModel.launch(app) }) {
-                    Text(app.label.take(1), color = MaterialTheme.colorScheme.onSurface)
+            Row(
+                modifier = Modifier.align(Alignment.CenterStart),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                WifiStatus(context)
+                BluetoothStatus(context)
+                GpsStatusIcon(context)
+            }
+            Row(
+                modifier = Modifier.align(Alignment.CenterEnd),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CarIconButton(onClick = onOpenMap) {
+                    Icon(
+                        imageVector = Icons.Default.Map,
+                        contentDescription = stringResource(R.string.status_open_map),
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                CarIconButton(onClick = onOpenSettings) {
+                    Icon(
+                        imageVector = Icons.Default.Settings,
+                        contentDescription = stringResource(R.string.status_open_settings),
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
                 }
             }
-            if (state.canAddMoreFavorites) {
-                CarIconButton(onClick = { showAddFavorite = true }) {
-                    Text("+", color = MaterialTheme.colorScheme.onSurface)
+
+            val favoriteApps = state.dockApps.take(4)
+            val canAddFavorite = state.canAddMoreFavorites
+            val dockItemCount = favoriteApps.size + if (canAddFavorite) 1 else 0
+            if (dockItemCount > 0) {
+                Surface(
+                    modifier = Modifier.align(Alignment.Center).widthIn(max = maxWidth),
+                    shape = RoundedCornerShape(18.dp),
+                    color = FavoriteDockBackground,
+                ) {
+                    Row(
+                        modifier =
+                            Modifier.padding(
+                                horizontal = FavoriteDockHorizontalPadding,
+                                vertical = FavoriteDockVerticalPadding,
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(FavoriteItemSpacing),
+                    ) {
+                        favoriteApps.forEach { app ->
+                            FavoriteAppButton(
+                                app = app,
+                                loadIcon = { viewModel.iconFor(app) },
+                                onClick = { viewModel.launch(app) },
+                            )
+                        }
+                        if (canAddFavorite) {
+                            CarIconButton(
+                                onClick = { showAddFavorite = true },
+                                modifier = Modifier.size(FavoriteTargetSize),
+                            ) {
+                                Text("+", color = MaterialTheme.colorScheme.onSurface)
+                            }
+                        }
+                    }
                 }
-            }
-            Spacer(Modifier.weight(1f))
-            CarIconButton(onClick = onOpenMap) {
-                Icon(
-                    imageVector = Icons.Default.Map,
-                    contentDescription = stringResource(R.string.status_open_map),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-            CarIconButton(onClick = onOpenSettings) {
-                Icon(
-                    imageVector = Icons.Default.Settings,
-                    contentDescription = stringResource(R.string.status_open_settings),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                )
             }
         }
     }
@@ -128,6 +180,46 @@ fun StatusBar(
                     onClick = { showAddFavorite = false },
                 ) { Text(stringResource(R.string.favorite_close)) }
             },
+        )
+    }
+}
+
+@Composable
+private fun FavoriteAppButton(
+    app: LauncherApp,
+    loadIcon: suspend () -> android.graphics.drawable.Drawable?,
+    onClick: () -> Unit,
+) {
+    val density = LocalDensity.current
+    val icon by
+        produceState<ImageBitmap?>(initialValue = null, app.key, density) {
+            val iconSizePx = with(density) { FavoriteIconSize.roundToPx() }.coerceAtLeast(1)
+            value =
+                try {
+                    loadIcon()
+                        ?.toBitmap(iconSizePx, iconSizePx)
+                        ?.asImageBitmap()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    null
+                }
+        }
+    CarIconButton(
+        onClick = onClick,
+        modifier = Modifier.size(FavoriteTargetSize),
+    ) {
+        icon?.let { bitmap ->
+            Image(
+                bitmap = bitmap,
+                contentDescription = app.label,
+                modifier = Modifier.size(FavoriteIconSize),
+            )
+        } ?: Icon(
+            imageVector = Icons.Default.Apps,
+            contentDescription = app.label,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(FavoriteIconSize),
         )
     }
 }
@@ -239,42 +331,4 @@ private fun gpsEnabled(context: Context): Boolean {
             context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
             PackageManager.PERMISSION_GRANTED
     return permitted && locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
-}
-
-@Composable
-private fun VolumeControls(context: Context) {
-    val audioManager =
-        remember(context) { context.getSystemService(AudioManager::class.java) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        CarIconButton(
-            onClick = {
-                audioManager?.adjustStreamVolume(
-                    AudioManager.STREAM_MUSIC,
-                    AudioManager.ADJUST_LOWER,
-                    0,
-                )
-            },
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.VolumeDown,
-                contentDescription = stringResource(R.string.status_volume_down),
-                tint = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-        CarIconButton(
-            onClick = {
-                audioManager?.adjustStreamVolume(
-                    AudioManager.STREAM_MUSIC,
-                    AudioManager.ADJUST_RAISE,
-                    0,
-                )
-            },
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.VolumeUp,
-                contentDescription = stringResource(R.string.status_volume_up),
-                tint = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-    }
 }

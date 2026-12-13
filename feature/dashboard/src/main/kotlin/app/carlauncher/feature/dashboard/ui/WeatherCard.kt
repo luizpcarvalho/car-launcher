@@ -1,6 +1,5 @@
 package app.carlauncher.feature.dashboard.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,8 +20,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -38,6 +38,14 @@ import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
+
+/** Sombra sutil dos textos menores para leitura sobre a arte do fundo. */
+private val WeatherTextShadow =
+    Shadow(
+        color = Color.Black.copy(alpha = 0.6f),
+        offset = Offset(0f, 1f),
+        blurRadius = 3f,
+    )
 
 /** Fundo tematico do card de clima; null = fundo neutro do card. */
 internal fun weatherBackgroundRes(
@@ -86,79 +94,92 @@ internal fun WeatherContent(state: DashboardUiState) {
             null -> "·"
         }
 
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .weatherScrim(condition = condition, isDay = display?.isDay),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top,
-        ) {
-            if (forecast != null) {
-                WeatherLocationLabel(display?.locationName)
-            } else {
-                Spacer(Modifier.weight(1f))
-            }
-            WeatherSideInfo(
-                display = display,
-                nowMs = state.nowMs,
-            )
-        }
-        Box(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = glyph,
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier =
-                        Modifier.semantics {
-                            contentDescription = conditionLabel ?: ""
-                        },
-                )
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    text = tempC?.let { "${it.roundToInt()}°" } ?: "--°",
-                    style = MaterialTheme.typography.displayLarge,
-                    color = Color.White,
-                )
-                if (conditionLabel != null) {
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        text = conditionLabel,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Color.White.copy(alpha = 0.9f),
-                    )
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top,
+            ) {
+                if (forecast != null) {
+                    WeatherLocationLabel(display?.locationName)
+                } else {
+                    Spacer(Modifier.weight(1f))
                 }
+                WeatherSideInfo(
+                    display = display,
+                    nowMs = state.nowMs,
+                )
+            }
+            Box(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        // Reserva a faixa do rodape (overlay) para o bloco
+                        // de condicao nao sobrepor a atribuicao.
+                        .padding(
+                            bottom = if (forecast != null) 34.dp else 0.dp,
+                        ),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                WeatherNowBlock(
+                    glyph = glyph,
+                    conditionLabel = conditionLabel,
+                    tempC = tempC,
+                )
             }
         }
         if (forecast != null) {
-            WeatherAttribution()
+            Box(
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth(),
+            ) {
+                WeatherAttribution()
+            }
         }
     }
 }
 
-/** Scrim escuro sutil no topo/rodape quando ha fundo ilustrado. */
-private fun Modifier.weatherScrim(
-    condition: WeatherCondition?,
-    isDay: Boolean?,
-): Modifier =
-    if (weatherBackgroundRes(condition, isDay) != null) {
-        background(
-            Brush.verticalGradient(
-                0.0f to Color.Black.copy(alpha = 0.35f),
-                0.30f to Color.Transparent,
-                0.72f to Color.Transparent,
-                1.0f to Color.Black.copy(alpha = 0.30f),
-            ),
+/** Bloco central: glifo + temperatura + condicao logo abaixo. */
+@Composable
+private fun WeatherNowBlock(
+    glyph: String,
+    conditionLabel: String?,
+    tempC: Double?,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = glyph,
+            style = MaterialTheme.typography.headlineMedium,
+            modifier =
+                Modifier.semantics {
+                    contentDescription = conditionLabel ?: ""
+                },
         )
-    } else {
-        this
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text(
+                text = tempC?.let { "${it.roundToInt()}°" } ?: "--°",
+                style = MaterialTheme.typography.displayLarge,
+                color = Color.White,
+            )
+            if (conditionLabel != null) {
+                Text(
+                    text = conditionLabel,
+                    style =
+                        MaterialTheme.typography.labelLarge.copy(
+                            shadow = WeatherTextShadow,
+                        ),
+                    color = Color.White,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+        }
     }
+}
 
 /** Localidade no topo esquerdo: pin + nome, ou fallback sem pin. */
 @Composable
@@ -175,7 +196,10 @@ private fun WeatherLocationLabel(name: String?) {
         }
         Text(
             text = name ?: stringResource(R.string.weather_location_unavailable),
-            style = MaterialTheme.typography.bodyMedium,
+            style =
+                MaterialTheme.typography.bodyMedium.copy(
+                    shadow = WeatherTextShadow,
+                ),
             color = Color.White,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -195,14 +219,20 @@ private fun WeatherSideInfo(
     ) {
         Text(
             text = formatWeatherDate(nowMs),
-            style = MaterialTheme.typography.bodyMedium,
+            style =
+                MaterialTheme.typography.bodyMedium.copy(
+                    shadow = WeatherTextShadow,
+                ),
             color = Color.White,
         )
         // Relogio corrente: o ticker do dashboard atualiza a cada segundo,
         // entao os minutos mudam sem esperar a virada de hora da previsao.
         Text(
             text = formatWeatherTime(nowMs),
-            style = MaterialTheme.typography.titleLarge,
+            style =
+                MaterialTheme.typography.titleLarge.copy(
+                    shadow = WeatherTextShadow,
+                ),
             color = Color.White,
         )
         if (display?.forecast == null && display?.legacy != null) {
@@ -212,7 +242,10 @@ private fun WeatherSideInfo(
                         R.string.weather_updated_at,
                         formatWeatherTime(display.legacy!!.fetchedAtMs),
                     ),
-                style = MaterialTheme.typography.labelMedium,
+                style =
+                    MaterialTheme.typography.labelMedium.copy(
+                        shadow = WeatherTextShadow,
+                    ),
                 color = Color.White.copy(alpha = 0.85f),
                 maxLines = 1,
             )
@@ -257,7 +290,10 @@ private fun AttributionItem(
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.labelSmall,
+            style =
+                MaterialTheme.typography.labelSmall.copy(
+                    shadow = WeatherTextShadow,
+                ),
             color = Color.White.copy(alpha = 0.65f),
         )
     }

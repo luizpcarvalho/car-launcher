@@ -37,6 +37,7 @@ dependencies {
     api(project(":core:ui"))
     implementation(project(":core:location"))
     implementation(project(":feature:launcher"))
+    implementation(project(":feature:dashboard"))
 
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.ui)

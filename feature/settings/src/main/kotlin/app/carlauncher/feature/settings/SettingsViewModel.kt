@@ -16,6 +16,9 @@ import app.carlauncher.core.model.AppThemeMode
 import app.carlauncher.core.model.LauncherApp
 import app.carlauncher.core.model.LocationSourceMode
 import app.carlauncher.core.model.MapThemeMode
+import app.carlauncher.feature.dashboard.data.WeatherCampaignUiState
+import app.carlauncher.feature.dashboard.data.WeatherManualResult
+import app.carlauncher.feature.dashboard.data.WeatherRepository
 import app.carlauncher.feature.launcher.data.LauncherRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -90,10 +93,12 @@ data class SettingsUiState(
     val btAutoPlay: Boolean = false,
     val avoidTolls: Boolean = false,
     val avoidUnpaved: Boolean = false,
+    /** Estado das campanhas de clima (card de clima, plano weather-card). */
+    val weather: WeatherCampaignUiState = WeatherCampaignUiState(),
 )
 
 @HiltViewModel
-@Suppress("TooManyFunctions")
+@Suppress("TooManyFunctions", "LongParameterList")
 class SettingsViewModel
     @Inject
     constructor(
@@ -103,9 +108,14 @@ class SettingsViewModel
         private val tripRepository: TripRepository,
         internal val wallpaperStore: WallpaperStore,
         internal val settingsBackup: SettingsBackup,
+        private val weatherRepository: WeatherRepository,
     ) : ViewModel() {
         private val allApps = MutableStateFlow<List<LauncherApp>>(emptyList())
         internal val hasWallpaper = MutableStateFlow(wallpaperStore.file.isFile)
+
+        /** Resultado da ultima acao manual de clima (consumido pela UI). */
+        private val mutableWeatherResult = MutableStateFlow<WeatherManualResult?>(null)
+        val weatherResult: StateFlow<WeatherManualResult?> = mutableWeatherResult
 
         private val locationSettings =
             combine(
@@ -206,7 +216,8 @@ class SettingsViewModel
                     prefs.media.btAutoPlay,
                 ) { h, t, bt -> Triple(h, t, bt) },
                 prefs.routing.options,
-            ) { state, has, mapPrefs, routing ->
+                weatherRepository.campaign,
+            ) { state, has, mapPrefs, routing, weatherCampaign ->
                 val (heading, timeOfDay, btAutoPlay) = mapPrefs
                 state.copy(
                     personalization = state.personalization.copy(hasWallpaper = has),
@@ -215,6 +226,7 @@ class SettingsViewModel
                     btAutoPlay = btAutoPlay,
                     avoidTolls = routing.avoidTolls,
                     avoidUnpaved = routing.avoidUnpaved,
+                    weather = weatherCampaign,
                 )
             }.stateIn(
                 scope = viewModelScope,
@@ -269,6 +281,14 @@ class SettingsViewModel
 
         fun onSimulatedSpeedChange(speedMps: Float) {
             viewModelScope.launch { prefs.location.setSimulatedSpeedMps(speedMps) }
+        }
+
+        /** Dispara a campanha manual de clima (uma vez por dia). */
+        fun onWeatherRefresh() {
+            viewModelScope.launch {
+                mutableWeatherResult.value = null
+                mutableWeatherResult.value = weatherRepository.refreshManual()
+            }
         }
 
         fun onThemeModeChange(mode: AppThemeMode) {

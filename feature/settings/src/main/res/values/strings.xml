@@ -89,4 +89,15 @@
     <string name="settings_maps_hint">Baixar e gerenciar regiões de mapa</string>
     <string name="settings_about">Sobre</string>
     <string name="settings_about_hint">Versão, pacote de mapas e licenças</string>
+    <string name="settings_weather_title">Clima</string>
+    <string name="settings_weather_refresh">Atualizar clima agora</string>
+    <string name="settings_weather_status_none">Nenhuma atualização ainda.</string>
+    <string name="settings_weather_status_complete">Última atualização completa em %1$s</string>
+    <string name="settings_weather_status_partial">Última atualização incompleta em %1$s</string>
+    <string name="settings_weather_manual_used">Atualização manual já usada hoje.</string>
+    <string name="settings_weather_no_fix">Sem posição de GPS válida. Saia do estacionamento e tente de novo.</string>
+    <string name="settings_weather_offline">Sem conexão validada. O clima só atualiza com internet.</string>
+    <string name="settings_weather_busy">Já existe uma atualização em andamento.</string>
+    <string name="settings_weather_error">Falha ao iniciar a atualização. Tente novamente.</string>
+    <string name="settings_weather_refreshing">Atualizando…</string>
 </resources>

@@ -57,6 +57,7 @@ fun SettingsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val apps by viewModel.availableApps.collectAsStateWithLifecycle()
+    val weatherResult by viewModel.weatherResult.collectAsStateWithLifecycle()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -107,6 +108,13 @@ fun SettingsScreen(
                 apps = apps,
                 viewModel = viewModel,
             )
+            item {
+                WeatherSection(
+                    weather = state.weather,
+                    result = weatherResult,
+                    onRefresh = viewModel::onWeatherRefresh,
+                )
+            }
             item {
                 RoutingOptionsSection(
                     avoidTolls = state.avoidTolls,

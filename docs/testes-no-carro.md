@@ -706,7 +706,7 @@ Correcoes da auditoria de performance/energia. Validar na TS18:
 
 #### Medicao: init do OM vs primeiro frame (instrumentacao)
 
-- [ ] Coletar `files/startup-metrics.jsonl` de 2-3 boots na TS18 e
+- [ ] Coletar `files/startup_metrics.jsonl` de 2-3 boots na TS18 e
       comparar os marcos `om_main_block_start`/`om_loadlib_done`/
       `om_main_block_end` com `first_frame`/`home_ready`: quanto a main
       fica bloqueada no init nativo e se sobrepoe o primeiro frame.

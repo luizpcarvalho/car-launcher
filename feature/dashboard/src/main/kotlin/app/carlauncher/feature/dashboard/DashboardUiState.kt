@@ -12,8 +12,6 @@ data class DashboardUiState(
     // Posicao para o mini-mapa (Etapa 11, tarefa 11.1)
     val position: LatLon? = null,
     val bearingDeg: Float? = null,
-    // Relogio (ticker de 1 s)
-    val nowMs: Long = System.currentTimeMillis(),
     // Viagem
     val isRecording: Boolean = false,
     val tripDistanceM: Double = 0.0,

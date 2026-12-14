@@ -32,6 +32,7 @@ import app.carlauncher.core.ui.components.CarIconButton
 import app.carlauncher.feature.dashboard.DashboardUiState
 import app.carlauncher.feature.dashboard.DashboardViewModel
 import app.carlauncher.feature.dashboard.R
+import app.carlauncher.feature.dashboard.data.WeatherDisplay
 import app.carlauncher.feature.media.ui.MediaCard
 import app.carlauncher.feature.navigation.ui.MiniMapCallbacks
 import app.carlauncher.feature.navigation.ui.MiniMapTarget
@@ -225,7 +226,7 @@ private fun DashboardCardSlot(
                     ),
                 modifier = modifier,
             )
-        DashboardCardId.WEATHER -> WeatherDashboardCard(state, modifier)
+        DashboardCardId.WEATHER -> WeatherDashboardCard(state.weather, modifier)
         else ->
             DashboardCard(
                 title = cardTitle(card),
@@ -238,17 +239,25 @@ private fun DashboardCardSlot(
     }
 }
 
-/** Card de clima sem titulo: fundo tematico por condicao + dia/noite. */
+/**
+ * Card de clima sem titulo: fundo tematico por condicao + dia/noite.
+ *
+ * Recebe APENAS o slice de clima — nunca o `DashboardUiState` inteiro:
+ * fixes de GPS a 1 Hz (dirigindo) reemitiam o estado agregado e
+ * arrastavam este card (fundo tematico, relogio) numa recomposicao
+ * inutil por segundo. O relogio interno ticka por minuto via
+ * [rememberMinuteNowMs] — o mostrador e HH:MM.
+ */
 @Composable
 private fun WeatherDashboardCard(
-    state: DashboardUiState,
+    weather: WeatherDisplay?,
     modifier: Modifier = Modifier,
 ) {
-    val weather = state.weather
+    val nowMs = rememberMinuteNowMs()
     val weatherBg =
         weatherBackgroundRes(
             condition =
-                weather?.forecast?.currentHour(state.nowMs)?.condition
+                weather?.forecast?.currentHour(nowMs)?.condition
                     ?: weather?.legacy?.currentCondition,
             isDay = weather?.isDay,
         )
@@ -261,7 +270,7 @@ private fun WeatherDashboardCard(
         contentPadding = PaddingValues(12.dp),
         modifier = modifier,
     ) {
-        WeatherContent(state)
+        WeatherContent(weather, nowMs)
     }
 }
 
@@ -271,7 +280,7 @@ private fun CardContent(
     state: DashboardUiState,
 ) {
     when (card) {
-        DashboardCardId.WEATHER -> WeatherContent(state)
+        DashboardCardId.WEATHER -> WeatherContent(state.weather, rememberMinuteNowMs())
         DashboardCardId.MEDIA,
         DashboardCardId.MINIMAP,
         -> Unit // tratados a parte

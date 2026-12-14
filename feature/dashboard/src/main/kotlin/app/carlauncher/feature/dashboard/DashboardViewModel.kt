@@ -23,7 +23,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-private const val NOW_TICK_MS = 1_000L
+private const val MINUTE_MS = 60_000L
+private const val WAKE_SLACK_MS = 50L
 
 @HiltViewModel
 class DashboardViewModel
@@ -36,7 +37,6 @@ class DashboardViewModel
         private val weatherRepository: WeatherRepository,
     ) : ViewModel() {
         private val latestFix = MutableStateFlow<GeoFix?>(null)
-        private val nowMs = MutableStateFlow(System.currentTimeMillis())
 
         private var active = false
         private var tickerJob: Job? = null
@@ -46,21 +46,18 @@ class DashboardViewModel
             val hasFix: Boolean,
             val position: LatLon?,
             val bearingDeg: Float?,
-            val nowMs: Long,
         )
 
         private val locationSlice =
             combine(
                 locationSource.status,
                 latestFix,
-                nowMs,
-            ) { status, fix, now ->
+            ) { status, fix ->
                 LocationSlice(
                     status = status,
                     hasFix = fix != null,
                     position = fix?.position,
                     bearingDeg = fix?.bearingDeg,
-                    nowMs = now,
                 )
             }
 
@@ -80,7 +77,6 @@ class DashboardViewModel
                     gpsStatus = loc.status,
                     position = loc.position,
                     bearingDeg = loc.bearingDeg,
-                    nowMs = loc.nowMs,
                     isRecording = trip.isRecording,
                     tripDistanceM = trip.distanceM,
                     lastTrip = lastTrip,
@@ -145,11 +141,22 @@ class DashboardViewModel
         private fun startTicker() {
             tickerJob =
                 viewModelScope.launch {
+                    // Primeira reavaliacao imediata (paridade com o
+                    // ticker de 1 s anterior); as seguintes alinham na
+                    // virada de minuto.
+                    weatherRepository.reevaluate()
                     while (true) {
-                        delay(NOW_TICK_MS)
-                        nowMs.value = System.currentTimeMillis()
-                        // Dispara reavaliacao local do clima na virada de
-                        // hora/dia-noite e apos deslocamento > 5 km.
+                        // Reavaliacao local do clima: virada de hora,
+                        // transicao dia/noite e deslocamento > 5 km —
+                        // granularidade de minuto e mais que suficiente
+                        // para os tres gatilhos. O relogio do card NAO
+                        // passa por aqui: ticka por minuto dentro do
+                        // composable (rememberMinuteNowMs) — manter
+                        // nowMs neste estado reemitia o uiState inteiro
+                        // a cada segundo e arrastava recomposicao da
+                        // home sem necessidade.
+                        val now = System.currentTimeMillis()
+                        delay(MINUTE_MS - now % MINUTE_MS + WAKE_SLACK_MS)
                         weatherRepository.reevaluate()
                     }
                 }

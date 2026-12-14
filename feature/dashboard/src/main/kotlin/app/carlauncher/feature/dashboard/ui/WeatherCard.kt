@@ -29,7 +29,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.carlauncher.core.common.weather.WEATHER_ZONE_ID
 import app.carlauncher.core.common.weather.WeatherCondition
-import app.carlauncher.feature.dashboard.DashboardUiState
 import app.carlauncher.feature.dashboard.R
 import app.carlauncher.feature.dashboard.data.WeatherDisplay
 import java.time.Instant
@@ -72,10 +71,12 @@ internal fun weatherBackgroundRes(
 }
 
 @Composable
-internal fun WeatherContent(state: DashboardUiState) {
-    val display = state.weather
+internal fun WeatherContent(
+    display: WeatherDisplay?,
+    nowMs: Long,
+) {
     val forecast = display?.forecast
-    val hour = forecast?.currentHour(state.nowMs)
+    val hour = forecast?.currentHour(nowMs)
     val condition = hour?.condition ?: display?.legacy?.currentCondition
     val conditionLabel = condition?.let { weatherConditionLabel(it) }
     val tempC = hour?.tempC ?: display?.legacy?.currentTempC
@@ -113,7 +114,7 @@ internal fun WeatherContent(state: DashboardUiState) {
                 }
                 WeatherSideInfo(
                     display = display,
-                    nowMs = state.nowMs,
+                    nowMs = nowMs,
                 )
             }
             Box(

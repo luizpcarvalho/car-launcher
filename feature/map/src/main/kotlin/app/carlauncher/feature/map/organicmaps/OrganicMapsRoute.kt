@@ -388,6 +388,9 @@ object OrganicMapsRoute {
         mutableResults.value = emptyList()
         mutableDestination.value = place
         mutableRouteState.value = RouteState.Building
+        // Pre-aquece o TTS: o planejamento antecede a primeira manobra
+        // em minutos — o modelo sobe com folga sem custar boot.
+        OmTurnSpeaker.warmUp()
         applyRoutingOptions()
         RoutingController.get().prepare(origin, destination, Router.Vehicle)
     }
@@ -554,6 +557,9 @@ object OrganicMapsRoute {
             scope.launch {
                 runCatching {
                     if (active) {
+                        // Rede de seguranca do warm-up do TTS (rota
+                        // restaurada/retomada nao passa por selectDestination).
+                        OmTurnSpeaker.warmUp()
                         mutableDestination.value?.let { place ->
                             activeRouteStore?.save(
                                 ActiveRouteDestination(

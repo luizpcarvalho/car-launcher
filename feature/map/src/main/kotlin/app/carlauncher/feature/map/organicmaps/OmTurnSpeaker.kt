@@ -109,7 +109,7 @@ object OmTurnSpeaker {
     @Volatile
     private var appContext: Context? = null
 
-    /** Registra e inicializa o sintetizador. Idempotente. */
+    /** Registra o sintetizador. Idempotente; NAO carrega o modelo — ver [warmUp]. */
     @Synchronized
     fun attach(context: Context) {
         if (attached) return
@@ -117,10 +117,41 @@ object OmTurnSpeaker {
         appContext = context.applicationContext
         mutableVoiceEnabled.value = Config.TTS.isEnabled()
         applyNotificationLocale(context)
-        scope.launch(initDispatcher) { initEngine(context.applicationContext) }
         scope.launch { playbackLoop() }
         Timber.d("OM turn speaker attached (embedded TTS)")
     }
+
+    /**
+     * Pre-aquece o engine TTS (~19 MB de modelo onnx + libs nativas).
+     * Idempotente: uma carga por vez; repetida so apos falha.
+     *
+     * O init era feito no boot (primeiro frame da HOME), mas a voz so
+     * e usada em navegacao ativa — uma fracao pequena do tempo de uso.
+     * O carregamento passa a ser disparado pelo planejamento de rota
+     * ([OrganicMapsRoute.selectDestination]/inicio da navegacao), que
+     * antecede a primeira manobra em minutos: tempo de sobra para o
+     * modelo subir sem custar memoria/IO de boot nos usos sem rota.
+     */
+    fun warmUp() {
+        val ctx = appContext ?: return
+        val shouldInit =
+            synchronized(this) {
+                val idle = !initInFlight && tts == null
+                if (idle) initInFlight = true
+                idle
+            }
+        if (!shouldInit) return
+        scope.launch(initDispatcher) {
+            try {
+                initEngine(ctx)
+            } finally {
+                initInFlight = false
+            }
+        }
+    }
+
+    @Volatile
+    private var initInFlight = false
 
     /**
      * Fixa o locale dos textos de anuncio em pt-BR. O core OM gera as

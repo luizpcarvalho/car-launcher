@@ -23,6 +23,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -54,6 +55,14 @@ fun OrganicMapsRegionsScreen(onBack: () -> Unit) {
         OrganicMapsRegions.attach(context)
         // attach e idempotente: garante dados frescos a cada abertura.
         OrganicMapsRegions.refresh()
+    }
+
+    // Lease de GPS apenas com a tela visivel: alimenta a secao "perto
+    // de voce" e a ordenacao por proximidade sem deixar o GNSS ligado
+    // pelo resto do processo (antes era lease permanente no attach).
+    DisposableEffect(Unit) {
+        OrganicMapsRuntime.acquireLocation(context)
+        onDispose { OrganicMapsRuntime.releaseLocation() }
     }
 
     val items by OrganicMapsRegions.items.collectAsState()

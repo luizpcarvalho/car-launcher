@@ -202,13 +202,19 @@ object OrganicMapsRoute {
     @Synchronized
     fun attach(context: Context) {
         if (attached) return
+        // O flag so sobe DEPOIS do get(): se o clinit do SDK falhar
+        // (boot azarado, engine ainda nao inicializado), o attach
+        // precisa poder ser tentado de novo pelo proximo host — antes
+        // uma excecao aqui selava busca/rota/navegacao pelo resto do
+        // processo.
+        val om = runCatching { OrganicMapsRuntime.get(context) }.getOrNull() ?: return
         attached = true
         appContext = context.applicationContext
         observePendingResume(context)
         scope.launch {
             RoutingPreferences(context.applicationContext).options.collect { routingOptions = it }
         }
-        sdk = OrganicMapsRuntime.get(context)
+        sdk = om
         SearchEngine.INSTANCE.addListener(searchListener)
         sdk?.locationHelper?.addListener(locationListener)
         OmTurnSpeaker.attach(context)

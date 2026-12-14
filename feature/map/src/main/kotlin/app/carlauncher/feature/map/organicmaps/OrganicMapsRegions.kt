@@ -1,6 +1,5 @@
 package app.carlauncher.feature.map.organicmaps
 
-import android.annotation.SuppressLint
 import android.content.Context
 import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.downloader.CountryItem
@@ -91,18 +90,18 @@ object OrganicMapsRegions {
     @Volatile
     private var currentParentId: String? = null
 
-    // Permissao verificada em runtime via hasLocationPermission.
-    @SuppressLint("MissingPermission")
     @Synchronized
     fun attach(context: Context) {
         if (attached) return
         attached = true
         appContext = context.applicationContext
-        // LocationHelper ativo para a secao "Perto de voce" e para a
-        // ordenacao por proximidade do catalogo. Lease permanente (o
-        // manager vive pelo processo); a contagem evita que o dispose
-        // de cards/telas derrube este GPS.
-        runCatching { OrganicMapsRuntime.acquireLocation(context) }
+        // Sem lease de GPS aqui: a tela adquire/libera no proprio
+        // ciclo de vida (acquireLocation e contado). Uma lease
+        // permanente neste attach — que basta disparar uma vez —
+        // deixava o GNSS ligado pelo resto do processo (semanas, com
+        // o keep-alive), violando RNF-06 e anulando o desenho de
+        // holds dos demais hosts. A ordenacao por proximidade usa o
+        // savedLocation como fallback enquanto nao ha fix.
         MapManager.nativeSubscribe(storageCallback)
         scope.launch { refresh() }
         // A versao so existe depois do engine subir; quando chegar,

@@ -234,17 +234,19 @@ class MediaSessionRegistry
         }
 
         /**
-         * true quando o usuario autorizou o listener de notificacoes
-         * (tarefa 3.7). No boot o SettingsProvider pode responder null
-         * por alguns instantes — uma releitura evita o flash de
-         * "permissao ausente" no card de midia.
+         * Estado do acesso ao listener de notificacoes (tarefa 3.7):
+         * - `true`/`false`: resposta definitiva da Settings.Secure;
+         * - `null`: leitura indisponivel (provider ainda subindo no
+         *   boot). Callers devem ser otimistas — tratar null como
+         *   "assumir acesso" evita o flash de "permissao ausente" no
+         *   card; o getActiveSessions falha em silencio se negado.
          */
-        suspend fun hasNotificationAccess(): Boolean {
+        suspend fun hasNotificationAccess(): Boolean? {
             val raw =
                 readNotificationListeners() ?: run {
                     delay(ACCESS_RETRY_MS)
                     readNotificationListeners()
-                } ?: return false
+                } ?: return null
             return raw.split(':').any { entry ->
                 runCatching {
                     val cn = ComponentName.unflattenFromString(entry)
@@ -278,7 +280,9 @@ class MediaSessionRegistry
         private suspend fun refreshSessions() {
             val msm = mediaSessionManager
             val hasAccess = withContext(Dispatchers.IO) { hasNotificationAccess() }
-            if (msm == null || !hasAccess) {
+            // null = leitura indisponivel: tenta mesmo assim — o
+            // getActiveSessions falha em silencio se o acesso faltar.
+            if (msm == null || hasAccess == false) {
                 controllers.forEach(::detach)
                 emitSessions()
                 return

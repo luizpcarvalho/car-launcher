@@ -70,7 +70,10 @@ class MediaRepository
             // Leituras binder (Settings.Secure, playbackState/metadata dos
             // controllers) fora da main — Sprint 2.4.
             val hasAccess = withContext(Dispatchers.IO) { registry.hasNotificationAccess() }
-            if (MediaAccessPolicy.requiresNotificationAccess(hasAccess, sessions.isNotEmpty())) {
+            // null (provider indisponivel no boot) e otimista: o card
+            // fica no estado "Desconhecido" em vez de piscar
+            // PermissionMissing; so nega quando a leitura e definitiva.
+            if (MediaAccessPolicy.requiresNotificationAccess(hasAccess != false, sessions.isNotEmpty())) {
                 _uiState.value = MediaUiState.PermissionMissing
                 return
             }

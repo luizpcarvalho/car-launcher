@@ -125,7 +125,9 @@ probe do waker ativa o caminho de áudio, não por roteamento de sessão.
 Conclusão: o toggle fica desligado por padrão e o `SwcProxySession`
 permanece no código apenas como instrumento de diagnóstico; o mecanismo
 real do SWC continua sendo o waker. Adicional: corrigido flash de
-"permissão ausente" no card de mídia no boot (SettingsProvider pode
-responder null por instantes — `hasNotificationAccess` agora relê uma
-vez após 400 ms) e bug de locale que quebrava o batch Open-Meteo em
+"permissão ausente" no card de mídia no boot — `hasNotificationAccess`
+agora é tri-state (`null` = provider indisponível) e o card fica
+otimista no estado "Desconhecido" até a leitura ser definitiva; só
+mostra PermissionMissing quando a Settings.Secure responde de fato sem
+o nosso listener. E bug de locale que quebrava o batch Open-Meteo em
 aparelhos pt-BR (`%.6f` gerava vírgula decimal → HTTP 400).

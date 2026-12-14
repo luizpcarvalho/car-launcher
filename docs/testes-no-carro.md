@@ -540,3 +540,26 @@
 
 > Resultado (13/12): bussola do mapa **validada** - aparece na posicao
 > esperada (abaixo dos botoes do canto) quando ha rotacao do mapa.
+
+> Resultado (14/12): clima **validado** - campaign AUTO ok=132 failed=0,
+> open-meteo http=200 em batches, card de clima exibindo corretamente.
+> PROBE VARIANTS: PLAY_PAUSE_INSTANT e PLAY_THEN_PAUSE_ON_PLAYING NAO
+> acordaram o caminho SWC nesta ROM (so PLAY_THEN_PAUSE_FIXED/SEEK_ONLY
+> via play() funcionam).
+> BUG: card de midia fica dessincronizado apos pause - progresso e
+> botao play/pause continuam como PLAYING por alguns segundos ate
+> recuperar. Investigar.
+> SUSPEITA: PermissionMissing pode ter aparecido no boot mesmo com
+> permissao concedida - verificar se o fix tri-state cobriu todos os
+> caminhos.
+
+> Update (14/12): dessincronia do card - causa provavel: callbacks
+> zumbis de MediaControllers duplicados da sessao AVRCP + callbacks de
+> PlaybackState perdidos/atrasados pela ROM. Fix: semantica de
+> substituicao no AvrcpMediaBrowser + poll de 2s no MediaRepository.
+> Retestar: pause no celular deve refletir no card em <=2s. Se ainda
+> dessincronizar, o FieldLog "MediaRepository: sessoes=..." mostra as
+> sessoes e a selecionada.
+> PermissionMissing: improvavel com permissao concedida (so aparece
+> com leitura definitiva sem o listener); agora loga hasAccess/sessions
+> no Timber se ocorrer.

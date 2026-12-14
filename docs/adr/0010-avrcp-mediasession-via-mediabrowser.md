@@ -131,3 +131,28 @@ otimista no estado "Desconhecido" até a leitura ser definitiva; só
 mostra PermissionMissing quando a Settings.Secure responde de fato sem
 o nosso listener. E bug de locale que quebrava o batch Open-Meteo em
 aparelhos pt-BR (`%.6f` gerava vírgula decimal → HTTP 400).
+
+Oitava emenda (resultado de campo, 14/12): clima **validado** na TS18
+(campaign ok=132 failed=0, http=200). Variantes do probe
+`PLAY_PAUSE_INSTANT` e `PLAY_THEN_PAUSE_ON_PLAYING` **nao acordaram**
+o SWC nesta ROM — hipotese: o `pause()` chega antes da pilha BT
+requisitar AudioFocus/vincular o MCU (INSTANT e no-op liquido;
+ON_PLAYING pausa ~250 ms apos PLAYING, curto demais). O
+`PLAY_THEN_PAUSE_FIXED` (~1,2 s) segue sendo o unico probe que funciona
+e permanece o default de producao.
+
+Novo bug de campo: **dessincronia do card de midia** — apos pause no
+celular (ou pause do probe), o card seguia exibindo PLAYING com
+progresso avancando por alguns segundos ate se recuperar. Duas
+contramedidas: (a) `AvrcpMediaBrowser` passou a ter semantica de
+substituicao — um novo `MediaController` substitui os anteriores no
+registry, eliminando callbacks zumbis com estado congelado (o log de
+campo mostrava ~4 eventos identicos por transicao, sugerindo
+controllers duplicados); (b) `MediaRepository` ganhou releitura
+periodica (2 s) do estado da sessao ativa — a sessao AVRCP e remota e
+a ROM pode atrasar/perder callbacks de `PlaybackState`, entao o poll
+limita a dessincronia e corrige a deriva da posicao estimada.
+Diagnostico adicionado: `MediaRepository` loga a assinatura
+`pkg:estado->selecionada` quando muda, e `PermissionMissing` agora
+registra `hasAccess`/`sessions` no Timber para confirmar em campo se o
+flash ainda ocorre com permissao concedida.

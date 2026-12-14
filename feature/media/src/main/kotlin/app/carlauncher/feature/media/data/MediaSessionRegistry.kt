@@ -189,6 +189,14 @@ class MediaSessionRegistry
             scope.launch {
                 avrcpBrowser.controller.collect { controller ->
                     if (controller != null) {
+                        // Semantica de substituicao: um novo MediaController
+                        // substitui os anteriores. Acumular controllers da
+                        // mesma sessao AVRCP deixa callbacks zumbis com
+                        // estado congelado — o card podia ficar preso num
+                        // PLAYING antigo enquanto o audio ja estava pausado.
+                        browserControllers
+                            .filter { it !== controller }
+                            .forEach(::detachBrowser)
                         if (browserControllers.add(controller)) {
                             if (pendingFreshAttach) {
                                 pendingFreshAttach = false

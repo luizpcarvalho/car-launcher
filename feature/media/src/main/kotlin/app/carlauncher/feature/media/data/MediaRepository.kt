@@ -19,6 +19,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -48,6 +49,7 @@ class MediaRepository
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
         private var lastActivePackage: String? = null
+        private var lastSignature: String? = null
 
         private val _uiState = MutableStateFlow<MediaUiState>(MediaUiState.Empty)
         val uiState: StateFlow<MediaUiState> = _uiState.asStateFlow()
@@ -60,6 +62,19 @@ class MediaRepository
             }
             scope.launch {
                 registry.updates.collectLatest { rebuild(registry.sessions.value) }
+            }
+            scope.launch {
+                // A sessao AVRCP e remota: a ROM pode atrasar ou perder
+                // callbacks de PlaybackState (bug de campo — o card
+                // ficava em PLAYING por segundos apos pause no celular).
+                // Releitura periodica limita a dessincronia e ainda
+                // corrige a deriva da posicao estimada.
+                while (true) {
+                    delay(POLL_INTERVAL_MS)
+                    if (_uiState.value is MediaUiState.Active) {
+                        rebuild(registry.sessions.value)
+                    }
+                }
             }
         }
 
@@ -74,6 +89,12 @@ class MediaRepository
             // fica no estado "Desconhecido" em vez de piscar
             // PermissionMissing; so nega quando a leitura e definitiva.
             if (MediaAccessPolicy.requiresNotificationAccess(hasAccess != false, sessions.isNotEmpty())) {
+                if (_uiState.value !is MediaUiState.PermissionMissing) {
+                    Timber.w(
+                        "MediaRepository: PermissionMissing emitido " +
+                            "(hasAccess=$hasAccess, sessions=${sessions.size})",
+                    )
+                }
                 _uiState.value = MediaUiState.PermissionMissing
                 return
             }
@@ -91,10 +112,22 @@ class MediaRepository
                     }
                 }
             val selected = MediaSessionSelector.selectActive(snapshots, lastActivePackage)
+            // Diagnostico de campo: registra a assinatura das sessoes so
+            // quando muda — evidencia sessoes duplicadas/zumbis e a
+            // sessao efetivamente escolhida para o card.
+            val signature =
+                snapshots.joinToString(",") {
+                    "${it.packageName}:${it.playState}"
+                } + "->${selected ?: "-"}"
+            if (signature != lastSignature) {
+                lastSignature = signature
+                Timber.d("MediaRepository: sessoes=%s", signature)
+            }
             val controller =
                 selected?.let { pkg -> sessions.firstOrNull { it.packageName == pkg } }
             if (controller == null) {
                 lastActivePackage = null
+                lastSignature = null
                 _uiState.value = MediaUiState.Empty
                 return
             }
@@ -165,6 +198,10 @@ class MediaRepository
         /** Comando adb equivalente a tela de acesso (fallback da tarefa 3.7). */
         fun listenerAdbCommand(): String =
             "adb shell cmd notification allow_listener ${registry.listenerComponent.flattenToString()}"
+
+        private companion object {
+            const val POLL_INTERVAL_MS = 2_000L
+        }
     }
 
 private fun PlaybackState?.toMediaPlayState(): MediaPlayState =

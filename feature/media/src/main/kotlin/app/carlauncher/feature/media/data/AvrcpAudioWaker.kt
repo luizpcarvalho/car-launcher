@@ -204,13 +204,24 @@ internal class AvrcpAudioWaker(
         state: PlaybackState?,
         where: String,
     ) {
-        when (
+        val variant = probeVariant()
+        val autoplay = btAutoPlay()
+        val canSeek = state?.canSeek() == true
+        val action =
             AvrcpWakerPolicy.resolveProbeAction(
-                variant = probeVariant(),
-                btAutoPlay = btAutoPlay(),
-                canSeek = state?.canSeek() == true,
+                variant = variant,
+                btAutoPlay = autoplay,
+                canSeek = canSeek,
             )
-        ) {
+        // Diagnostico de campo: distingue SEEK_ONLY real do fallback
+        // play+pause (sessao sem ACTION_SEEK_TO ou APK antigo).
+        FieldLog.log(
+            context,
+            TAG,
+            "probe decide ($where): variant=$variant autoplay=$autoplay " +
+                "canSeek=$canSeek -> $action",
+        )
+        when (action) {
             WakerProbeAction.PLAY_ONLY -> {
                 send(controller, play = true, reason = "probe autoplay ($where)")
             }

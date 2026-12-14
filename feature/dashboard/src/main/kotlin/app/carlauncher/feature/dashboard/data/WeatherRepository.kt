@@ -18,6 +18,7 @@ import app.carlauncher.core.common.weather.WeatherSelector
 import app.carlauncher.core.common.weather.forecastCacheKey
 import app.carlauncher.core.data.location.LocationFixSource
 import app.carlauncher.core.model.LatLon
+import app.carlauncher.core.ui.debug.FieldLog
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -27,6 +28,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.net.URL
 import java.net.URLEncoder
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -221,6 +223,7 @@ class WeatherRepository
                             ),
                         )
                     if (!reserved) return
+                    fieldLog("auto campaign reservada; aguardando fix utilizavel")
                 }
                 if (reserved) {
                     usableFix()?.let { fix ->
@@ -251,6 +254,10 @@ class WeatherRepository
                 return
             }
             updateMutex.withLock {
+                fieldLog(
+                    "campaign ${kind.name} inicio: " +
+                        "center=%.4f,%.4f".format(center.lat, center.lon),
+                )
                 val idx = currentIndex()
                 val checkpoint =
                     idx.activeCampaign?.takeIf { it.kind == kind }
@@ -283,12 +290,19 @@ class WeatherRepository
                 // Cache de descoberta de 1 ano: mesmo centro (raio de
                 // reuso) pula a consulta Overpass e usa as localidades
                 // ja persistidas — a parte mais lenta da campanha.
+                val reuseDiscovery =
+                    WeatherSelector.canReuseDiscovery(idx, center.lat, center.lon, clock.nowMs())
+                val campaignStartMs = clock.monotonicMs()
                 val settlements =
-                    if (WeatherSelector.canReuseDiscovery(idx, center.lat, center.lon, clock.nowMs())) {
+                    if (reuseDiscovery) {
                         idx.locations
                     } else {
                         runner.resolveSettlements(center.lat, center.lon, idx.locations)
                     }
+                fieldLog(
+                    "campaign ${kind.name}: reuseDiscovery=$reuseDiscovery " +
+                        "settlements=${settlements.size}",
+                )
                 val points =
                     listOf(ForecastPoint(location = null, lat = center.lat, lon = center.lon)) +
                         settlements.map { ForecastPoint(location = it, lat = it.lat, lon = it.lon) }
@@ -303,7 +317,12 @@ class WeatherRepository
                     }
                 }
 
-                runner.fetchAll(points, checkpoint, isDone = { it.key in doneKeys })
+                val run = runner.fetchAll(points, checkpoint, isDone = { it.key in doneKeys })
+                fieldLog(
+                    "campaign ${kind.name}: ok=${run.succeeded.size} " +
+                        "failed=${run.failed.size} total=${points.size} " +
+                        "em ${clock.monotonicMs() - campaignStartMs}ms",
+                )
 
                 val complete = points.all { it.key in doneKeys }
                 finishCampaign(
@@ -348,7 +367,13 @@ class WeatherRepository
                 val url =
                     "$endpoint?data=" +
                         URLEncoder.encode(query, "UTF-8")
+                val startedMs = clock.monotonicMs()
                 val response = http.get(url)
+                // So o host vai para o log: a URL carrega coordenadas.
+                fieldLog(
+                    "overpass ${runCatching { URL(url).host }.getOrDefault("?")}: " +
+                        "http=${response?.code} em ${clock.monotonicMs() - startedMs}ms",
+                )
                 // Somente JSON valido conta como resposta: paginas de erro
                 // HTML com HTTP 200 nao podem virar "zero localidades".
                 // Lista vazia em JSON e resposta valida ("nenhuma cidade
@@ -374,7 +399,12 @@ class WeatherRepository
                     "&hourly=temperature_2m,weather_code" +
                     "&daily=sunrise,sunset" +
                     "&forecast_days=3&timezone=$WEATHER_TIME_ZONE_ID"
+            val startedMs = clock.monotonicMs()
             val response = http.get(url)
+            fieldLog(
+                "open-meteo batch n=${points.size}: http=${response?.code} " +
+                    "em ${clock.monotonicMs() - startedMs}ms",
+            )
             val body = response?.body?.takeIf { response.code in 200..299 }
             val parsed =
                 body?.let {
@@ -566,8 +596,18 @@ class WeatherRepository
             lastEvalForecastKey = null
         }
 
+        /**
+         * FieldLog fora do caminho critico: context de teste e mock e
+         * [FieldLog.log] avaliaria `applicationContext` fora de
+         * runCatching — falharia o teste JVM sem afetar o device.
+         */
+        private fun fieldLog(message: String) {
+            runCatching { FieldLog.log(context, WX_TAG, message) }
+        }
+
         private companion object {
             const val PREFS_NAME = "weather_cache"
+            const val WX_TAG = "WxRepo"
             const val KEY_INDEX = "wx_index_v2"
             const val KEY_LEGACY = "forecast_json"
             const val SEARCH_RADIUS_M = 150_000

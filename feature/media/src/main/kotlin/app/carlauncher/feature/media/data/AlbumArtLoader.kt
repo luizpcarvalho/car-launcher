@@ -16,6 +16,14 @@ import javax.inject.Singleton
  * Carga de capa de midia (Etapa 3, tarefa 3.8): tenta os bitmaps diretos
  * (`ALBUM_ART`, `ART`) e depois `ART_URI` com decodificacao reduzida
  * (max. [MAX_COVER_PX] px por lado) para nao estourar a memoria da unidade.
+ *
+ * Cache de entrada unica por faixa: o poll de 2 s do `MediaRepository`
+ * refaz o rebuild para sempre enquanto ha sessao ativa — sem cache,
+ * cada ciclo redecodificava a mesma capa (2x decode por URI: bounds +
+ * pixels) numa CPU de head unit. Alem do custo, devolver a MESMA
+ * instancia de Bitmap permite a dedupe por igualdade do StateFlow
+ * (Bitmap nao sobrescreve equals) — o card nao recompoe quando nada
+ * mudou.
  */
 @Singleton
 class AlbumArtLoader
@@ -23,11 +31,49 @@ class AlbumArtLoader
     constructor(
         @ApplicationContext private val context: Context,
     ) {
+        private var cacheKey: String? = null
+        private var cacheBitmap: Bitmap? = null
+
         suspend fun load(metadata: MediaMetadata?): Bitmap? {
             if (metadata == null) return null
-            return metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
-                ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_ART)
-                ?: loadFromUri(metadata.getString(MediaMetadata.METADATA_KEY_ART_URI))
+            val key = cacheKeyOf(metadata)
+            val bitmap =
+                if (key != null && key == cacheKey) {
+                    cacheBitmap
+                } else {
+                    (
+                        metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+                            ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_ART)
+                            ?: loadFromUri(metadata.getString(MediaMetadata.METADATA_KEY_ART_URI))
+                    ).also { loaded ->
+                        if (key != null) {
+                            cacheKey = key
+                            cacheBitmap = loaded
+                        }
+                    }
+                }
+            return bitmap
+        }
+
+        /**
+         * Chave estavel da arte: ART_URI quando existe; senao a tripla
+         * faixa/artista/album (bitmap direto nao tem identidade estavel
+         * entre parcels — a tripla cobre a troca de faixa, que e o caso
+         * em que a capa realmente muda).
+         */
+        private fun cacheKeyOf(metadata: MediaMetadata): String? {
+            val uri = metadata.getString(MediaMetadata.METADATA_KEY_ART_URI)
+            val title = metadata.getString(MediaMetadata.METADATA_KEY_TITLE)
+            return when {
+                !uri.isNullOrEmpty() -> uri
+                title.isNullOrEmpty() -> null
+                else ->
+                    listOf(
+                        title,
+                        metadata.getString(MediaMetadata.METADATA_KEY_ARTIST).orEmpty(),
+                        metadata.getString(MediaMetadata.METADATA_KEY_ALBUM).orEmpty(),
+                    ).joinToString("|")
+            }
         }
 
         private suspend fun loadFromUri(uriString: String?): Bitmap? {

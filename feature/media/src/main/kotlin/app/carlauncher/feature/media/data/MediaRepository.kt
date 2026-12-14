@@ -10,12 +10,14 @@ import app.carlauncher.core.common.media.MediaAccessPolicy
 import app.carlauncher.core.common.media.MediaPlayState
 import app.carlauncher.core.common.media.MediaSessionSelector
 import app.carlauncher.core.common.media.MediaSessionSnapshot
+import app.carlauncher.core.common.media.NotificationAccessTrust
 import app.carlauncher.core.common.media.PlaybackPosition
 import app.carlauncher.core.common.media.playbackPositionMs
 import app.carlauncher.feature.media.MediaAction
 import app.carlauncher.feature.media.MediaInfo
 import app.carlauncher.feature.media.MediaUiState
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -50,6 +52,7 @@ class MediaRepository
 
         private var lastActivePackage: String? = null
         private var lastSignature: String? = null
+        private var accessTrust = NotificationAccessTrust.State()
 
         private val _uiState = MutableStateFlow<MediaUiState>(MediaUiState.Empty)
         val uiState: StateFlow<MediaUiState> = _uiState.asStateFlow()
@@ -69,11 +72,16 @@ class MediaRepository
                 // ficava em PLAYING por segundos apos pause no celular).
                 // Releitura periodica limita a dessincronia e ainda
                 // corrige a deriva da posicao estimada.
+                //
+                // O rebuild roda em QUALQUER estado, nao so Active: o
+                // PermissionMissing precisa se autocorrigir quando a
+                // leitura do settings se estabiliza (ou a permissao e
+                // concedida) — antes ele era um estado terminal ate
+                // alguma sessao aparecer, e o flash falso do boot
+                // ficava preso na tela.
                 while (true) {
                     delay(POLL_INTERVAL_MS)
-                    if (_uiState.value is MediaUiState.Active) {
-                        rebuild(registry.sessions.value)
-                    }
+                    rebuild(registry.sessions.value)
                 }
             }
         }
@@ -81,14 +89,35 @@ class MediaRepository
         /** Forca releitura das sessoes (ex.: botao "ativar" ou abertura de tela). */
         fun refresh() = registry.refresh()
 
+        /**
+         * Rebuild protegido: excecao de binder/transiente NUNCA pode
+         * escapar — ela mataria a coroutine coletora (poll ou updates)
+         * e congelaria o card de midia pelo resto do processo.
+         */
         private suspend fun rebuild(sessions: List<MediaController>) {
+            try {
+                rebuildUnsafe(sessions)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (
+                @Suppress("TooGenericExceptionCaught") e: Exception,
+            ) {
+                Timber.w(e, "MediaRepository: rebuild falhou")
+            }
+        }
+
+        private suspend fun rebuildUnsafe(sessions: List<MediaController>) {
             // Leituras binder (Settings.Secure, playbackState/metadata dos
             // controllers) fora da main — Sprint 2.4.
             val hasAccess = withContext(Dispatchers.IO) { registry.hasNotificationAccess() }
-            // null (provider indisponivel no boot) e otimista: o card
-            // fica no estado "Desconhecido" em vez de piscar
-            // PermissionMissing; so nega quando a leitura e definitiva.
-            if (MediaAccessPolicy.requiresNotificationAccess(hasAccess != false, sessions.isNotEmpty())) {
+            // Ceticismo com negativas: o settings e re-escrito
+            // incrementalmente no boot e uma leitura azarada ve a lista
+            // sem o nosso listener — falso negativo definitivo. So
+            // negativas CONSECUTIVAS suficientes exibem o aviso
+            // (NotificationAccessTrust); null segue otimista.
+            val (newTrust, trusted) = NotificationAccessTrust.evaluate(accessTrust, hasAccess)
+            accessTrust = newTrust
+            if (MediaAccessPolicy.requiresNotificationAccess(trusted, sessions.isNotEmpty())) {
                 if (_uiState.value !is MediaUiState.PermissionMissing) {
                     Timber.w(
                         "MediaRepository: PermissionMissing emitido " +
@@ -96,43 +125,95 @@ class MediaRepository
                     )
                 }
                 _uiState.value = MediaUiState.PermissionMissing
-                return
-            }
-            val snapshots =
-                withContext(Dispatchers.IO) {
-                    sessions.map { controller ->
-                        MediaSessionSnapshot(
-                            packageName = controller.packageName,
-                            playState = controller.playbackState.toMediaPlayState(),
-                            hasMetadata =
-                                controller.metadata
-                                    ?.getString(MediaMetadata.METADATA_KEY_TITLE)
-                                    ?.isNotBlank() == true,
-                        )
+            } else {
+                val snapshots =
+                    withContext(Dispatchers.IO) {
+                        sessions.map { controller ->
+                            MediaSessionSnapshot(
+                                packageName = controller.packageName,
+                                playState = controller.playbackState.toMediaPlayState(),
+                                hasMetadata =
+                                    controller.metadata
+                                        ?.getString(MediaMetadata.METADATA_KEY_TITLE)
+                                        ?.isNotBlank() == true,
+                            )
+                        }
+                    }
+                val selected = MediaSessionSelector.selectActive(snapshots, lastActivePackage)
+                // Diagnostico de campo: registra a assinatura das sessoes so
+                // quando muda — evidencia sessoes duplicadas/zumbis e a
+                // sessao efetivamente escolhida para o card.
+                val signature =
+                    snapshots.joinToString(",") {
+                        "${it.packageName}:${it.playState}"
+                    } + "->${selected ?: "-"}"
+                if (signature != lastSignature) {
+                    lastSignature = signature
+                    Timber.d("MediaRepository: sessoes=%s", signature)
+                }
+                val controller =
+                    selected?.let { pkg -> sessions.firstOrNull { it.packageName == pkg } }
+                if (controller == null) {
+                    lastActivePackage = null
+                    lastSignature = null
+                    _uiState.value = MediaUiState.Empty
+                } else {
+                    lastActivePackage = controller.packageName
+                    val newInfo = buildMediaInfo(controller)
+                    // Dedupe semantica: o poll de 2 s existe para cobrir
+                    // callbacks perdidos e corrigir deriva de posicao — nao
+                    // para recompor o card quando nada mudou. Se o conteudo e
+                    // identico e a posicao lida bate com a extrapolacao local
+                    // (drift abaixo da tolerancia), a emissao e pulada: a UI
+                    // ja interpola o progresso sozinha. Posicao congelada
+                    // (pausado) nunca recompoe; seeks e dessincronias reais
+                    // excedem a tolerancia e emitem normalmente.
+                    val currentInfo = (_uiState.value as? MediaUiState.Active)?.info
+                    val stale =
+                        currentInfo == null ||
+                            !currentInfo.contentEquals(newInfo) ||
+                            driftExceeded(currentInfo, newInfo)
+                    if (stale) {
+                        _uiState.value = MediaUiState.Active(newInfo)
                     }
                 }
-            val selected = MediaSessionSelector.selectActive(snapshots, lastActivePackage)
-            // Diagnostico de campo: registra a assinatura das sessoes so
-            // quando muda — evidencia sessoes duplicadas/zumbis e a
-            // sessao efetivamente escolhida para o card.
-            val signature =
-                snapshots.joinToString(",") {
-                    "${it.packageName}:${it.playState}"
-                } + "->${selected ?: "-"}"
-            if (signature != lastSignature) {
-                lastSignature = signature
-                Timber.d("MediaRepository: sessoes=%s", signature)
             }
-            val controller =
-                selected?.let { pkg -> sessions.firstOrNull { it.packageName == pkg } }
-            if (controller == null) {
-                lastActivePackage = null
-                lastSignature = null
-                _uiState.value = MediaUiState.Empty
-                return
-            }
-            lastActivePackage = controller.packageName
-            _uiState.value = MediaUiState.Active(buildMediaInfo(controller))
+        }
+
+        /** Mesma faixa/estado/controles/capa — ignora os campos de tempo. */
+        private fun MediaInfo.contentEquals(other: MediaInfo): Boolean =
+            packageName == other.packageName &&
+                title == other.title &&
+                artist == other.artist &&
+                album == other.album &&
+                durationMs == other.durationMs &&
+                isPlaying == other.isPlaying &&
+                playbackSpeed == other.playbackSpeed &&
+                supportedActions == other.supportedActions &&
+                cover == other.cover
+
+        /**
+         * true quando a posicao lida diverge da extrapolacao do ultimo
+         * estado emitido alem de [DRIFT_TOLERANCE_MS] — sinal de seek,
+         * dessincronia da ROM ou velocidade errada; abaixo disso a
+         * emissao seria redundante (a UI extrapola sozinha).
+         */
+        private fun driftExceeded(
+            current: MediaInfo,
+            new: MediaInfo,
+        ): Boolean {
+            val expectedMs =
+                playbackPositionMs(
+                    PlaybackPosition(
+                        positionMs = current.positionMs,
+                        lastUpdateElapsedMs = current.positionUpdatedAtElapsedMs,
+                        playbackSpeed = current.playbackSpeed,
+                        isPlaying = current.isPlaying,
+                        durationMs = current.durationMs,
+                    ),
+                    nowElapsedMs = new.positionUpdatedAtElapsedMs,
+                )
+            return kotlin.math.abs(new.positionMs - expectedMs) > DRIFT_TOLERANCE_MS
         }
 
         private suspend fun buildMediaInfo(controller: MediaController): MediaInfo =
@@ -201,6 +282,7 @@ class MediaRepository
 
         private companion object {
             const val POLL_INTERVAL_MS = 2_000L
+            const val DRIFT_TOLERANCE_MS = 1_500L
         }
     }
 

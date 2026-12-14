@@ -9,6 +9,7 @@ import android.media.session.PlaybackState
 import android.provider.Settings
 import app.carlauncher.core.common.media.AvrcpWakerPolicy
 import app.carlauncher.core.data.prefs.MediaPreferences
+import app.carlauncher.core.ui.debug.FieldLog
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -67,8 +68,12 @@ class MediaSessionRegistry
         private val browserControllers = linkedSetOf<MediaController>()
 
         /** Despertar da saida de audio BT (ver [AvrcpAudioWaker], ADR 0010). */
-        private val audioWaker =
-            AvrcpAudioWaker(context, { btAutoPlay })
+        private val audioWaker: AvrcpAudioWaker =
+            AvrcpAudioWaker(
+                context,
+                { btAutoPlay },
+                { btLinkMonitor.lastConnected == true },
+            )
 
         /** Preferencia "retomar música ao conectar BT" (cache do DataStore). */
         private var btAutoPlay = false
@@ -85,11 +90,21 @@ class MediaSessionRegistry
          * Borda de link BT (ACTION_ACL_*): marca o proximo attach como
          * conexao nova e, no connect, limpa o estado persistido do
          * waker — sessao PAUSED apos reconexao BT merece probe de wake.
+         *
+         * O connect tambem invalida o browser AVRCP: se o callback
+         * `onSessionDestroyed` se perdeu no ciclo anterior (a ROM perde
+         * callbacks — e o motivo do poll do repository), o controller
+         * ficaria preso num token morto — metadados vazios ("Not
+         * provided") e transporte/SWC sem efeito, os dois sintomas do
+         * episodio de campo. O rebind garante token fresco na conexao.
          */
-        private val btLinkMonitor =
+        private val btLinkMonitor: BtLinkMonitor =
             BtLinkMonitor(context) { connected ->
                 pendingFreshAttach = true
-                if (connected) audioWaker.onSessionGone()
+                if (connected) {
+                    audioWaker.onSessionGone()
+                    avrcpBrowser.invalidate(freshAttach = true)
+                }
             }
 
         private val _sessions = MutableStateFlow<List<MediaController>>(emptyList())
@@ -139,6 +154,15 @@ class MediaSessionRegistry
                             audioWaker.onPlaybackState(controller, state)
                         }
                     }
+                    // Diagnostico do episodio "Not provided": titulo
+                    // ausente com sessao viva indica player morto no
+                    // celular (estado NONE) ou token obsoleto.
+                    FieldLog.log(
+                        context,
+                        TAG,
+                        "metadata: titulo=${metadata?.getString(MediaMetadata.METADATA_KEY_TITLE) ?: "null"} " +
+                            "ctrl=#${System.identityHashCode(controller)}",
+                    )
                     notifyChanged()
                 }
 
@@ -170,9 +194,13 @@ class MediaSessionRegistry
                 // nova" se o link BT nao estiver comprovadamente vivo —
                 // sessao destruida com ACL de pe e provavel reciclagem
                 // do app de midia, nao desconexao (probe ali seria o
-                // blip fantasma do bug de campo).
-                avrcpBrowser.sessionEnded.collect {
+                // blip fantasma do bug de campo). Excecao: invalidacao
+                // disparada pela propria borda ACL de conexao (fresh=true)
+                // — o link acabou de subir, o attach e genuino por
+                // definicao e a regra do "ACL de pe" nao se aplica.
+                avrcpBrowser.sessionEnded.collect { fresh ->
                     pendingFreshAttach =
+                        fresh ||
                         AvrcpWakerPolicy.sessionEndIsFreshAttach(btLinkMonitor.lastConnected)
                     if (pendingFreshAttach) audioWaker.onSessionGone()
                 }
@@ -189,6 +217,16 @@ class MediaSessionRegistry
                             .filter { it !== controller }
                             .forEach(::detachBrowser)
                         if (browserControllers.add(controller)) {
+                            // Diagnostico de campo: a identidade do
+                            // controller distingue token morto (mesma
+                            // identidade entre reconexoes) de rebind
+                            // genuino — chave do bug "Not provided".
+                            FieldLog.log(
+                                context,
+                                TAG,
+                                "controller attach #${System.identityHashCode(controller)} " +
+                                    "fresh=$pendingFreshAttach",
+                            )
                             if (pendingFreshAttach) {
                                 pendingFreshAttach = false
                                 audioWaker.reset()
@@ -246,15 +284,30 @@ class MediaSessionRegistry
                     delay(ACCESS_RETRY_MS)
                     readNotificationListeners()
                 } ?: return null
-            return raw.split(':').any { entry ->
-                runCatching {
-                    val cn = ComponentName.unflattenFromString(entry)
-                    cn != null &&
-                        cn.packageName == listenerComponent.packageName &&
-                        cn.className == listenerComponent.className
-                }.getOrDefault(false)
+            val granted =
+                raw.split(':').any { entry ->
+                    runCatching {
+                        val cn = ComponentName.unflattenFromString(entry)
+                        cn != null &&
+                            cn.packageName == listenerComponent.packageName &&
+                            cn.className == listenerComponent.className
+                    }.getOrDefault(false)
+                }
+            // Diagnostico do falso negativo de boot: registra a string
+            // crua na PRIMEIRA negativa de cada sequencia — em campo
+            // mostra se o settings estava sendo re-escrito (lista sem
+            // o nosso componente) ou se o parse falhou.
+            if (!granted && !negativeLogged) {
+                negativeLogged = true
+                FieldLog.log(context, TAG, "listener AUSENTE no settings: [$raw]")
+                Timber.w("MediaSessionRegistry: listener ausente no settings")
+            } else if (granted) {
+                negativeLogged = false
             }
+            return granted
         }
+
+        private var negativeLogged = false
 
         /**
          * enabled_notification_listeners e uma lista separada por ':' de
@@ -333,6 +386,7 @@ class MediaSessionRegistry
         }
 
         private companion object {
+            const val TAG = "AvrcpMedia"
             const val ACCESS_RETRY_MS = 400L
         }
     }

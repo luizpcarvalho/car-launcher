@@ -57,14 +57,16 @@ class AvrcpMediaBrowser
         /** Controller da sessao AVRCP; null enquanto nao ha conexao/token. */
         val controller: StateFlow<MediaController?> = _controller.asStateFlow()
 
-        private val _sessionEnded = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+        private val _sessionEnded = MutableSharedFlow<Boolean>(extraBufferCapacity = 1)
 
         /**
-         * Emitido quando a sessao AVRCP e destruida de verdade
-         * (`onSessionDestroyed` -> [invalidate]) — fim real da sessao,
-         * diferente de suspend/fail de IPC que so derruba o bind.
+         * Emitido quando a sessao AVRCP e descartada — fim real da sessao
+         * (`onSessionDestroyed`) ou invalidacao forcada por nova conexao
+         * BT. O valor e o hint de fresh attach: true quando a invalidacao
+         * nasceu de uma borda ACL de conexao — o proximo attach e uma
+         * conexao genuina independente do estado do link no instante.
          */
-        val sessionEnded: SharedFlow<Unit> = _sessionEnded.asSharedFlow()
+        val sessionEnded: SharedFlow<Boolean> = _sessionEnded.asSharedFlow()
 
         private val connectionCallback =
             object : MediaBrowser.ConnectionCallback() {
@@ -107,13 +109,21 @@ class AvrcpMediaBrowser
          * Descarta o controller atual e reconecta: usado quando a sessao
          * AVRCP morre (`onSessionDestroyed`) — o token pode ficar obsoleto
          * e uma reconexao entrega um token fresco.
+         *
+         * [freshAttach] marca invalidacoes por borda de conexao BT: o
+         * proximo attach e uma conexao genuina. Nesse caso a reconexao
+         * e rapida ([RECONNECT_FRESH_MS]) — a premissa e o card sincronizar
+         * assim que o BT conecta; as retentativas seguintes caem no ritmo
+         * normal de [RECONNECT_MS] se a sessao ainda nao existir.
          */
-        fun invalidate() {
+        fun invalidate(freshAttach: Boolean = false) {
             _controller.value = null
-            _sessionEnded.tryEmit(Unit)
+            _sessionEnded.tryEmit(freshAttach)
             runCatching { browser?.disconnect() }
             browser = null
-            scheduleReconnect()
+            scheduleReconnect(
+                if (freshAttach) RECONNECT_FRESH_MS else RECONNECT_MS,
+            )
         }
 
         private fun connect() {
@@ -135,11 +145,11 @@ class AvrcpMediaBrowser
                 }
         }
 
-        private fun scheduleReconnect() {
+        private fun scheduleReconnect(delayMs: Long = RECONNECT_MS) {
             if (reconnectJob?.isActive == true) return
             reconnectJob =
                 scope.launch {
-                    delay(RECONNECT_MS)
+                    delay(delayMs)
                     Timber.d("AvrcpMediaBrowser: tentando reconectar")
                     FieldLog.log(context, TAG, "reconnect")
                     connect()
@@ -149,6 +159,7 @@ class AvrcpMediaBrowser
         private companion object {
             const val TAG = "AvrcpMedia"
             const val RECONNECT_MS = 10_000L
+            const val RECONNECT_FRESH_MS = 2_000L
             val AVRCP_COMPONENT =
                 ComponentName(
                     "com.android.bluetooth",

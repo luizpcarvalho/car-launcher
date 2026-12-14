@@ -11,8 +11,11 @@ import javax.inject.Singleton
 
 /**
  * Telemetria local de falhas (Etapa 12, tarefa 12.5): anexa cada crash
- * nao tratado em `filesDir/crash-log.txt` para diagnostico posterior —
- * sem rede, sem analytics. O arquivo e rotacionado para nao crescer sem
+ * nao tratado em `getExternalFilesDir/crash-log.txt` para diagnostico
+ * posterior — sem rede, sem analytics. External primeiro (copiavel por
+ * `adb pull`/USB sem root); cai para o filesDir interno se o crash
+ * acontecer antes do storage montar — o crash em si e mais importante
+ * que o destino. O arquivo e rotacionado para nao crescer sem
  * limite (mantem as ultimas [MAX_LINES] linhas).
  */
 @Singleton
@@ -21,7 +24,22 @@ class CrashLog
     constructor(
         @ApplicationContext context: Context,
     ) {
-        private val file = File(context.filesDir, FILE_NAME)
+        private val appContext = context.applicationContext
+
+        @Volatile
+        private var resolvedFile: File? = null
+
+        private val file: File
+            get() {
+                resolvedFile?.let { return it }
+                val external = appContext.getExternalFilesDir(null)
+                // Sem cache no fallback interno: o proximo crash tenta
+                // o external de novo (o FUSE pode ter montado entre um
+                // crash de boot e o seguinte).
+                val dir = external ?: appContext.filesDir
+                return File(dir, FILE_NAME).also { if (external != null) resolvedFile = it }
+            }
+
         private val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US)
 
         @Synchronized

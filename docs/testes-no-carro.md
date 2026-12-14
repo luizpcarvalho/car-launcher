@@ -706,12 +706,15 @@ Correcoes da auditoria de performance/energia. Validar na TS18:
 
 #### Medicao: init do OM vs primeiro frame (instrumentacao)
 
-- [ ] Coletar `files/startup_metrics.jsonl` de 2-3 boots na TS18 e
+- [ ] Coletar `Android/data/app.carlauncher.debug/files/startup_metrics.jsonl`
+      de 2-3 boots na TS18 (adb pull direto, sem run-as) e
       comparar os marcos `om_main_block_start`/`om_loadlib_done`/
       `om_main_block_end` com `first_frame`/`home_ready`: quanto a main
       fica bloqueada no init nativo e se sobrepoe o primeiro frame.
       Decide o experimento de postergar o init do OM para depois do
-      primeiro frame (trade-off: mapa pronto mais tarde).
+      primeiro frame (trade-off: mapa pronto mais tarde). Antes da
+      medicao apagar o arquivo (append-only entre boots); o
+      field-debug.log trunca em 256 KB — coletar cedo.
 
 #### Poll de midia ocioso (backoff)
 

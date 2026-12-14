@@ -79,9 +79,28 @@ class MediaRepository
                 // concedida) — antes ele era um estado terminal ate
                 // alguma sessao aparecer, e o flash falso do boot
                 // ficava preso na tela.
+                //
+                // Backoff ocioso: sem nenhuma sessao por varios ciclos
+                // (tipico: celular longe do carro por dias), o poll
+                // relaxa — os eventos (attach, callback, ACL) seguem
+                // disparando rebuild imediato, o poll aqui e so a rede
+                // de seguranca. PermissionMissing e Active mantem o
+                // ritmo cheio: um espera autocorrecao, o outro corrige
+                // deriva de posicao/dessincronia.
+                var quietCycles = 0
                 while (true) {
-                    delay(POLL_INTERVAL_MS)
-                    rebuild(registry.sessions.value)
+                    val idle =
+                        quietCycles >= QUIET_CYCLES_FOR_BACKOFF &&
+                            _uiState.value is MediaUiState.Empty
+                    delay(if (idle) IDLE_POLL_INTERVAL_MS else POLL_INTERVAL_MS)
+                    val sessions = registry.sessions.value
+                    quietCycles =
+                        if (sessions.isEmpty() && _uiState.value is MediaUiState.Empty) {
+                            quietCycles + 1
+                        } else {
+                            0
+                        }
+                    rebuild(sessions)
                 }
             }
         }
@@ -286,6 +305,12 @@ class MediaRepository
         private companion object {
             const val POLL_INTERVAL_MS = 2_000L
             const val DRIFT_TOLERANCE_MS = 1_500L
+
+            /** Poll ocioso: sem sessoes por tanto tempo, relaxa para este passo. */
+            const val IDLE_POLL_INTERVAL_MS = 15_000L
+
+            /** Ciclos vazios consecutivos antes do backoff (~1 min a 2 s). */
+            const val QUIET_CYCLES_FOR_BACKOFF = 30
         }
     }
 

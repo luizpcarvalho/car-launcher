@@ -42,7 +42,10 @@ import java.util.Locale
 internal fun rememberPlaybackPositionMs(info: MediaInfo): Long {
     var nowElapsed by remember { mutableLongStateOf(android.os.SystemClock.elapsedRealtime()) }
     LaunchedEffect(info.isPlaying, info.positionUpdatedAtElapsedMs) {
-        while (true) {
+        // Pausado a posicao nao avanca: sem ticker — o write periodico
+        // recompunha os leitores sem nenhuma mudanca visual. A key
+        // isPlaying religa o loop quando a reproducao volta.
+        while (info.isPlaying) {
             delay(500)
             nowElapsed = android.os.SystemClock.elapsedRealtime()
         }

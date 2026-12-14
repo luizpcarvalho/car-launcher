@@ -113,3 +113,19 @@ conectar o controller (possível handshake exigido pela firmware). A
 sessão é filtrada por `packageName` no `MediaSessionRegistry` para não
 virar fonte de mídia no card. Se o campo confirmar, o probe do waker
 pode ser desligado; se não, o toggle volta ao estado desligado.
+
+Sétima emenda (resultado de campo, TS18): **hipótese refutada**. Com o
+toggle ligado, a sessão proxy ativou normalmente (`sessao criada`,
+`controller AVRCP attach`, `focus handshake result=1` — a ROM concedeu
+o foco transitório), mas **nenhum** `KEYCODE_MEDIA_*` chegou ao
+callback durante o uso do volante — as teclas são entregues
+-diretamente- à sessão AVRCP do `com.android.bluetooth`, que também é
+uma MediaSession ativa e tem precedência. O SWC funciona porque o
+probe do waker ativa o caminho de áudio, não por roteamento de sessão.
+Conclusão: o toggle fica desligado por padrão e o `SwcProxySession`
+permanece no código apenas como instrumento de diagnóstico; o mecanismo
+real do SWC continua sendo o waker. Adicional: corrigido flash de
+"permissão ausente" no card de mídia no boot (SettingsProvider pode
+responder null por instantes — `hasNotificationAccess` agora relê uma
+vez após 400 ms) e bug de locale que quebrava o batch Open-Meteo em
+aparelhos pt-BR (`%.6f` gerava vírgula decimal → HTTP 400).

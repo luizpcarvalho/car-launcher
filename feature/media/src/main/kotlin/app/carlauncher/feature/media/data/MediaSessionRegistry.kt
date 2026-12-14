@@ -14,6 +14,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -232,15 +233,18 @@ class MediaSessionRegistry
             }
         }
 
-        /** true quando o usuario autorizou o listener de notificacoes (tarefa 3.7). */
-        fun hasNotificationAccess(): Boolean {
-            // enabled_notification_listeners e uma lista separada por ':' de
-            // componentes achatados; aceitamos "pkg/pkg.Classe" e "pkg/.Classe".
+        /**
+         * true quando o usuario autorizou o listener de notificacoes
+         * (tarefa 3.7). No boot o SettingsProvider pode responder null
+         * por alguns instantes — uma releitura evita o flash de
+         * "permissao ausente" no card de midia.
+         */
+        suspend fun hasNotificationAccess(): Boolean {
             val raw =
-                Settings.Secure.getString(
-                    context.contentResolver,
-                    "enabled_notification_listeners",
-                ) ?: return false
+                readNotificationListeners() ?: run {
+                    delay(ACCESS_RETRY_MS)
+                    readNotificationListeners()
+                } ?: return false
             return raw.split(':').any { entry ->
                 runCatching {
                     val cn = ComponentName.unflattenFromString(entry)
@@ -250,6 +254,17 @@ class MediaSessionRegistry
                 }.getOrDefault(false)
             }
         }
+
+        /**
+         * enabled_notification_listeners e uma lista separada por ':' de
+         * componentes achatados; aceitamos "pkg/pkg.Classe" e "pkg/.Classe".
+         */
+        private fun readNotificationListeners(): String? =
+            Settings.Secure
+                .getString(
+                    context.contentResolver,
+                    "enabled_notification_listeners",
+                )?.takeIf { it.isNotBlank() }
 
         private fun ensureListener() {
             if (listenerRegistered) return
@@ -314,5 +329,9 @@ class MediaSessionRegistry
 
         private fun notifyChanged() {
             _updates.tryEmit(Unit)
+        }
+
+        private companion object {
+            const val ACCESS_RETRY_MS = 400L
         }
     }

@@ -653,3 +653,68 @@ emendas das ADRs 0009/0010). Instalar `assembleOnlineDebug` e capturar
 - [ ] Pause no celular deve refletir no card em <= 2 s (poll). O card
       NAO deve mais recompor sem mudanca real — progresso congelado
       quando pausado, avancando quando tocando, seek refletindo.
+
+### Rodada de campo — energia, recomposicao e boot (auditoria estatica)
+
+Correcoes da auditoria de performance/energia. Validar na TS18:
+
+#### GPS volta ao ligar a tela (bug: morria no primeiro screen-off)
+
+- [ ] Com a HOME visivel e GPS ativo (satelites na barra/OM), apagar a
+      tela sem navegacao; ligar de volta: os satelites/fix devem voltar
+      sozinhos. Antes: ficavam mortos ate reiniciar o app ou iniciar
+      navegacao — conferir tambem clima/trips atualizando apos o ciclo.
+- [ ] Apagar a tela DENTRO de outro app (GPS nunca rodou): ligar de
+      volta — o GPS NAO deve ligar sem consumidor (sem icone de fix
+      na barra). Confirma o gate `producing` do receiver.
+- [ ] Apagar a tela durante navegacao ativa: a navegacao e os anuncios
+      continuam (GPS nunca para em rota).
+
+#### Tela de regioes sem lease permanente de GPS
+
+- [ ] Abrir Mapas offline (regioes), voltar para a HOME e aguardar ~1 min:
+      o GPS do OM deve desligar (sem outra tela consumindo). Antes ficava
+      ligado para sempre apos a primeira visita — observar consumo/
+      aquecimento da unidade em uso prolongado.
+- [ ] Dentro da tela de regioes: a secao de proximidade/ordenacao
+      continua funcionando enquanto a tela esta aberta.
+
+#### Botao play/pause consistente com o icone
+
+- [ ] Alternar play/pause varias vezes seguidas pelo card e pelo SWC:
+      a acao deve sempre corresponder ao icone exibido (nunca pausar
+      quando o icone mostra pause-recente-invertido). Antes a decisao
+      lia o controller por binder e podia inverter a direcao.
+
+#### TTS pre-aquecido na rota (lazy)
+
+- [ ] Planejar uma rota e iniciar navegacao: o primeiro anuncio de voz
+      deve sair normalmente (o modelo sobe durante o planejamento). Se
+      o primeiro anuncio atrasar ou se perder, registrar — sinal de
+      que o warm-up nao teve tempo suficiente.
+- [ ] Boot SEM navegacao: o launcher nao deve carregar o modelo TTS
+      (memoria). No logcat/FieldLog, `engine READY` so deve aparecer
+      apos o primeiro planejamento de rota — nunca no boot puro.
+
+#### Recomposicao da HOME (performance perceptivel)
+
+- [ ] HOME parada (sem dirigir): a interface deve estar estatica —
+      relogio muda so na virada do minuto. Nao ha teste visual direto;
+      observar fluidez geral e temperatura/consumo em uso longo.
+- [ ] Dirigindo: o mini-mapa acompanha normalmente (posicao 1 Hz) e o
+      clima/relogio nao piscam nem resetam scroll/estado.
+
+#### Medicao: init do OM vs primeiro frame (instrumentacao)
+
+- [ ] Coletar `files/startup-metrics.jsonl` de 2-3 boots na TS18 e
+      comparar os marcos `om_main_block_start`/`om_loadlib_done`/
+      `om_main_block_end` com `first_frame`/`home_ready`: quanto a main
+      fica bloqueada no init nativo e se sobrepoe o primeiro frame.
+      Decide o experimento de postergar o init do OM para depois do
+      primeiro frame (trade-off: mapa pronto mais tarde).
+
+#### Poll de midia ocioso (backoff)
+
+- [ ] Sem celular conectado por > 1 min: nenhum comportamento visivel
+      muda; ao conectar o BT, a sessao AVRCP aparece no card normalmente
+      (eventos imediatos, sem depender do poll).

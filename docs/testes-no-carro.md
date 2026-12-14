@@ -570,3 +570,11 @@
 > PLAYING - serve para estimar se os 1,2s podem ser reduzidos num
 > proximo teste (a falha e silenciosa: SWC morre sem aviso).
 > Configuracoes > Midia agora so tem o toggle btAutoPlay.
+
+> Novo item (14/12): botao HOME deve SEMPRE voltar para a home do
+> launcher. Antes, HOME -> pagina de apps -> abrir app externo ->
+> botao home retornava para a pagina de apps (singleTask mantem a
+> back stack do NavController). Fix: onNewIntent detecta intent
+> ACTION_MAIN+CATEGORY_HOME e faz popBackStack para Routes.HOME.
+> Validar: de qualquer pagina (apps, mapa, player, ajustes), abrir um
+> app externo e apertar o botao home do carro -> deve cair na home.

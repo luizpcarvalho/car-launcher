@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -27,11 +28,16 @@ import app.carlauncher.feature.launcher.ui.LauncherScreen
 import app.carlauncher.feature.map.organicmaps.OrganicMapsRoute
 import app.carlauncher.feature.media.ui.PlayerScreen
 import app.carlauncher.feature.settings.ui.SettingsScreen
+import kotlinx.coroutines.flow.SharedFlow
 import app.carlauncher.feature.map.R as MapR
 
 @Composable
-fun AppNavHost(darkTheme: Boolean?) {
+fun AppNavHost(
+    darkTheme: Boolean?,
+    homeRequests: SharedFlow<Unit>,
+) {
     val navController = rememberNavController()
+    HomeResetEffect(navController, homeRequests)
     val isDark = darkTheme ?: isSystemInDarkTheme()
     val resumeDestination by OrganicMapsRoute.pendingResume.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -103,6 +109,25 @@ fun AppNavHost(darkTheme: Boolean?) {
                     ) { Text(stringResource(MapR.string.om_resume_discard)) }
                 },
             )
+        }
+    }
+}
+
+/**
+ * Botao home / retorno do launcher: volta sempre para a home,
+ * independente da pagina em que o usuario estava (singleTask mantem a
+ * back stack — sem isto voltava para apps/mapa/etc.).
+ */
+@Composable
+private fun HomeResetEffect(
+    navController: NavHostController,
+    homeRequests: SharedFlow<Unit>,
+) {
+    LaunchedEffect(navController) {
+        homeRequests.collect {
+            if (!navController.popBackStack(Routes.HOME, inclusive = false)) {
+                navController.navigate(Routes.HOME) { popUpTo(0) { inclusive = true } }
+            }
         }
     }
 }

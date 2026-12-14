@@ -20,6 +20,8 @@ import app.carlauncher.safety.CrashGuard
 import app.carlauncher.ui.AppNavHost
 import app.carlauncher.ui.SafetyScreen
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -28,6 +30,24 @@ class MainActivity : ComponentActivity() {
     lateinit var crashGuard: CrashGuard
 
     private val themeViewModel: ThemeViewModel by viewModels()
+
+    /**
+     * Emitido quando o sistema entrega um intent HOME (botao home /
+     * troca de app): a Activity e singleTask e o NavController manteria
+     * a ultima pagina visitada — o app deve sempre voltar para a home.
+     */
+    private val _homeRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val homeRequests: SharedFlow<Unit> = _homeRequests
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (isHomeIntent(intent)) _homeRequests.tryEmit(Unit)
+    }
+
+    private fun isHomeIntent(intent: Intent): Boolean =
+        intent.action == Intent.ACTION_MAIN &&
+            intent.categories?.contains(Intent.CATEGORY_HOME) == true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableStrictModeInDebug()
@@ -60,7 +80,7 @@ class MainActivity : ComponentActivity() {
                             },
                         )
                     } else {
-                        AppNavHost(darkTheme = darkTheme)
+                        AppNavHost(darkTheme = darkTheme, homeRequests = homeRequests)
                     }
                 }
             }

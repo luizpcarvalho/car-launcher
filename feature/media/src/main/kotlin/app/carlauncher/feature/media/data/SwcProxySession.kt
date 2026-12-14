@@ -91,6 +91,9 @@ class SwcProxySession
                 session?.isActive = true
                 syncPlaybackState()
                 syncMetadata()
+                // Toggle ligado com o celular ja conectado: o controller
+                // nao muda, entao o handshake precisa ser disparado aqui.
+                controller?.let { requestFocusHandshakeIfNeeded(it) }
                 FieldLog.log(context, TAG, "proxy session ativada")
             } else {
                 session?.isActive = false
@@ -104,6 +107,15 @@ class SwcProxySession
                 runCatching { previous.unregisterCallback(mirrorCallback) }
             }
             controller = next
+            FieldLog.log(
+                context,
+                TAG,
+                if (next != null) {
+                    "controller AVRCP attach: ${next.packageName}"
+                } else {
+                    "controller AVRCP detach"
+                },
+            )
             if (next != null) {
                 runCatching { next.registerCallback(mirrorCallback) }
                 // Semeia metadata/estado atuais (registerCallback nao
@@ -130,6 +142,7 @@ class SwcProxySession
                 }
             session = created
             Timber.d("SwcProxySession: sessao criada")
+            FieldLog.log(context, TAG, "sessao criada")
         }
 
         // ---- Espelhamento ----
@@ -229,6 +242,7 @@ class SwcProxySession
                 }
             }
             focusListener = null
+            FieldLog.log(context, TAG, "focus abandon")
         }
 
         // ---- Teclas do volante ----
@@ -295,7 +309,12 @@ class SwcProxySession
                 -> forward("key previous") { it.skipToPrevious() }
                 KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> forward("key ff") { it.fastForward() }
                 KeyEvent.KEYCODE_MEDIA_REWIND -> forward("key rw") { it.rewind() }
-                else -> return false
+                else -> {
+                    // Chegou ate nos, mas nao e tecla que repassamos —
+                    // distingue "ROM nao entregou" de "entregou e ignoro".
+                    FieldLog.log(context, TAG, "swc keycode=$keyCode nao tratado")
+                    return false
+                }
             }
             return true
         }

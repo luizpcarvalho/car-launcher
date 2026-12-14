@@ -13,3 +13,8 @@ fun SettingsViewModel.onBtAutoPlayChange(enabled: Boolean) {
 fun SettingsViewModel.onWakerProbeVariantChange(variant: WakerProbeVariant) {
     viewModelScope.launch { prefs.media.setWakerProbeVariant(variant) }
 }
+
+/** Toggle da sessao de midia proxy para as teclas do volante (experimental). */
+fun SettingsViewModel.onSwcProxyChange(enabled: Boolean) {
+    viewModelScope.launch { prefs.media.setSwcProxyEnabled(enabled) }
+}

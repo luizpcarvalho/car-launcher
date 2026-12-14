@@ -28,12 +28,15 @@ import app.carlauncher.core.ui.components.CarCard
 import app.carlauncher.feature.settings.R
 
 /** Secao Mídia: comportamento do wake da sessao Bluetooth/AVRCP (ADR 0010). */
+@Suppress("LongParameterList")
 @Composable
 internal fun MediaSection(
     btAutoPlay: Boolean,
     onBtAutoPlayChange: (Boolean) -> Unit,
     wakerProbeVariant: WakerProbeVariant,
     onWakerProbeVariantChange: (WakerProbeVariant) -> Unit,
+    swcProxyEnabled: Boolean,
+    onSwcProxyChange: (Boolean) -> Unit,
 ) {
     CarCard {
         Row(
@@ -51,6 +54,25 @@ internal fun MediaSection(
         }
         Text(
             text = stringResource(R.string.settings_bt_autoplay_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = stringResource(R.string.settings_swc_proxy),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Switch(checked = swcProxyEnabled, onCheckedChange = onSwcProxyChange)
+        }
+        Text(
+            text = stringResource(R.string.settings_swc_proxy_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = 8.dp),

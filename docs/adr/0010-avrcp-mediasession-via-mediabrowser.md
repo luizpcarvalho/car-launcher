@@ -101,3 +101,15 @@ O `MediaSessionSnapshot` ganhou `hasMetadata` e o
 `MediaSessionSelector` passou a exibir sessão PAUSADA com metadados
 mesmo sem histórico — o card mostra a faixa pausada e o play já
 funciona.
+
+Sexta emenda (experimento, toggle `swcProxyEnabled`): `SwcProxySession`
+cria uma `MediaSession` local ativa em `STATE_PAUSED` com máscara de
+transporte — hipótese de que o MCU da TS18 consulta a pilha de sessões
+do Android antes de encaminhar `KEYCODE_MEDIA_*` do volante. O callback
+repassa as teclas ao `transportControls` do controller AVRCP (play real
+abre o A2DP/MCU, dispensando o blip do probe), espelha metadata/estado
+do remoto e faz um pedido de audio focus transitório + abandono ao
+conectar o controller (possível handshake exigido pela firmware). A
+sessão é filtrada por `packageName` no `MediaSessionRegistry` para não
+virar fonte de mídia no card. Se o campo confirmar, o probe do waker
+pode ser desligado; se não, o toggle volta ao estado desligado.

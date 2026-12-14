@@ -50,6 +50,7 @@ class MediaSessionRegistry
         @ApplicationContext private val context: Context,
         private val avrcpBrowser: AvrcpMediaBrowser,
         private val mediaPreferences: MediaPreferences,
+        private val swcProxySession: SwcProxySession,
     ) {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -164,6 +165,7 @@ class MediaSessionRegistry
                 audioWaker.prepare()
                 avrcpBrowser.start()
                 btLinkMonitor.start()
+                swcProxySession.start(mediaPreferences.swcProxyEnabled)
             }
             scope.launch {
                 mediaPreferences.btAutoPlay.collect { btAutoPlay = it }
@@ -271,6 +273,11 @@ class MediaSessionRegistry
                     runCatching { msm.getActiveSessions(listenerComponent) }
                         .onFailure { Timber.w(it, "getActiveSessions falhou") }
                         .getOrDefault(emptyList())
+                        // A sessao proxy de SWC e infraestrutura de
+                        // roteamento de teclas, nao fonte de midia —
+                        // nunca deve aparecer no card nem disputar a
+                        // selecao de sessao ativa.
+                        .filter { it.packageName != context.packageName }
                 }
             controllers.filter { it !in active }.forEach(::detach)
             active.forEach { controller ->

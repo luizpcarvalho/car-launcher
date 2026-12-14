@@ -512,3 +512,24 @@
       cheia: abaixo de recentralizar+regioes. Se ficar sobreposta ou
       muito baixa, ajustar OM_COMPASS_CENTER_GAP (32 dp assumido ~48 dp
       de widget).
+
+### Rodada de campo - sessao proxy de SWC (experimental)
+
+> Toggle "Controles do volante via sessao de midia (experimental)" em
+> Configuracoes > Midia. Desligado por padrao. FieldLog tag `SwcProxy`.
+
+- [ ] Ligar o toggle e conectar o celular BT com musica **pausada**:
+      FieldLog deve mostrar `proxy session ativada`; se houver
+      controller AVRCP, `focus handshake result=`.
+- [ ] Volante SWC **sem** nenhum play previo: play/pause/prox/anterior
+      devem aparecer no FieldLog como `swc key ... -> <pkg>` e a musica
+      deve responder (play abre o som sozinho).
+- [ ] PLAY_PAUSE com musica tocando deve pausar (estado real do remoto
+      decide, nao o da sessao proxy).
+- [ ] Card de midia continua mostrando a faixa do celular (a sessao
+      proxy nao pode aparecer como fonte "CarLauncher" - filtro por
+      packageName no registry).
+- [ ] Desligar o toggle: SWC volta ao comportamento anterior (probe do
+      waker); religar: sessao reativa sem restart.
+- [ ] Sem celular conectado e toggle ligado: teclas nao podem quebrar
+      radio/outros players (`swc ... ignorado: sem controller AVRCP`).

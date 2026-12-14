@@ -59,8 +59,23 @@ class MediaPreferences
             }
         }
 
+        /**
+         * Sessao de midia "proxy" em STATE_PAUSED para rotear as teclas
+         * do volante (SWC) ao controller AVRCP sem tocar som — experimento
+         * de campo na TS18. Default false.
+         */
+        val swcProxyEnabled: Flow<Boolean> =
+            context.mediaPreferencesDataStore.data.map {
+                it[SWC_PROXY_ENABLED_KEY] ?: false
+            }
+
+        suspend fun setSwcProxyEnabled(value: Boolean) {
+            context.mediaPreferencesDataStore.edit { it[SWC_PROXY_ENABLED_KEY] = value }
+        }
+
         private companion object {
             val BT_AUTO_PLAY_KEY = booleanPreferencesKey("bt_auto_play")
             val WAKER_PROBE_VARIANT_KEY = stringPreferencesKey("waker_probe_variant")
+            val SWC_PROXY_ENABLED_KEY = booleanPreferencesKey("swc_proxy_enabled")
         }
     }

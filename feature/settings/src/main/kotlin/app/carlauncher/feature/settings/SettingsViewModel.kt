@@ -84,6 +84,7 @@ private data class MediaMapPrefs(
     val timeOfDayTheme: Boolean,
     val btAutoPlay: Boolean,
     val probeVariant: WakerProbeVariant,
+    val swcProxy: Boolean,
 )
 
 data class SettingsUiState(
@@ -102,6 +103,8 @@ data class SettingsUiState(
     val btAutoPlay: Boolean = false,
     /** Variante do probe de wake AVRCP (só editável em build debug). */
     val wakerProbeVariant: WakerProbeVariant = WakerProbeVariant.PLAY_PAUSE_FIXED,
+    /** Sessão de mídia proxy para rotear as teclas do volante (experimental). */
+    val swcProxyEnabled: Boolean = false,
     val avoidTolls: Boolean = false,
     val avoidUnpaved: Boolean = false,
     /** Estado das campanhas de clima (card de clima, plano weather-card). */
@@ -226,7 +229,8 @@ class SettingsViewModel
                     prefs.appearance.mapTimeOfDayTheme,
                     prefs.media.btAutoPlay,
                     prefs.media.wakerProbeVariant,
-                ) { h, t, bt, variant -> MediaMapPrefs(h, t, bt, variant) },
+                    prefs.media.swcProxyEnabled,
+                ) { h, t, bt, variant, swc -> MediaMapPrefs(h, t, bt, variant, swc) },
                 prefs.routing.options,
                 weatherRepository.campaign,
             ) { state, has, mapPrefs, routing, weatherCampaign ->
@@ -236,6 +240,7 @@ class SettingsViewModel
                     mapTimeOfDayTheme = mapPrefs.timeOfDayTheme,
                     btAutoPlay = mapPrefs.btAutoPlay,
                     wakerProbeVariant = mapPrefs.probeVariant,
+                    swcProxyEnabled = mapPrefs.swcProxy,
                     avoidTolls = routing.avoidTolls,
                     avoidUnpaved = routing.avoidUnpaved,
                     weather = weatherCampaign,

@@ -156,3 +156,22 @@ Diagnostico adicionado: `MediaRepository` loga a assinatura
 `pkg:estado->selecionada` quando muda, e `PermissionMissing` agora
 registra `hasAccess`/`sessions` no Timber para confirmar em campo se o
 flash ainda ocorre com permissao concedida.
+
+Nona emenda (limpeza pos-campo, 14/12): apos a 8a rodada confirmar que
+somente `PLAY_THEN_PAUSE_FIXED` funciona na TS18, todas as variantes de
+probe foram removidas — `WakerProbeVariant`, `WakerProbeAction`,
+`AvrcpWakerPolicy.resolveProbeAction`, o seletor debug em Configuracoes
+e as prefs `waker_probe_variant`/`swc_proxy_enabled`. O waker agora tem
+um unico comportamento: `play()` + `pause()` fixo em PAUSED/STOPPED
+(~1,2 s), ou `play()` puro com `btAutoPlay`. A feat experimental
+`SwcProxySession` (refutada na 7a emenda) foi removida por completo —
+classe, wiring no registry, toggle e strings. Sobre reduzir os 1,2 s:
+o delay cobre play()->AVRCP->audio no celular->pedido de AudioFocus->
+vinculo SWC no MCU, e o evento de vinculo nao e observavel pelo app
+(a TS18 nao expoe A2DP via AudioDeviceInfo). As variantes curtas
+(INSTANT, ON_PLAYING+250 ms) falharam exatamente por pausar antes do
+vinculo completar. Novo log `probe: play->PLAYING em Xms` no
+FieldLog mede a primeira perna do pipeline; com esse numero em campo
+da para estimar a margem real e so entao tentar reduzir
+`PROBE_PAUSE_MS` — a falha e silenciosa (SWC morre sem aviso), entao
+cada reducao precisa de validacao no carro.

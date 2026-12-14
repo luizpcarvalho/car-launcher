@@ -9,7 +9,6 @@ import android.media.session.PlaybackState
 import android.provider.Settings
 import app.carlauncher.core.common.media.AvrcpWakerPolicy
 import app.carlauncher.core.data.prefs.MediaPreferences
-import app.carlauncher.core.model.WakerProbeVariant
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -51,7 +50,6 @@ class MediaSessionRegistry
         @ApplicationContext private val context: Context,
         private val avrcpBrowser: AvrcpMediaBrowser,
         private val mediaPreferences: MediaPreferences,
-        private val swcProxySession: SwcProxySession,
     ) {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -70,13 +68,10 @@ class MediaSessionRegistry
 
         /** Despertar da saida de audio BT (ver [AvrcpAudioWaker], ADR 0010). */
         private val audioWaker =
-            AvrcpAudioWaker(context, { btAutoPlay }, { probeVariant })
+            AvrcpAudioWaker(context, { btAutoPlay })
 
         /** Preferencia "retomar música ao conectar BT" (cache do DataStore). */
         private var btAutoPlay = false
-
-        /** Variante do probe de wake (experimento debug, DataStore). */
-        private var probeVariant = WakerProbeVariant.PLAY_PAUSE_FIXED
 
         /**
          * true quando o proximo attach do controller AVRCP deve ser
@@ -166,13 +161,9 @@ class MediaSessionRegistry
                 audioWaker.prepare()
                 avrcpBrowser.start()
                 btLinkMonitor.start()
-                swcProxySession.start(mediaPreferences.swcProxyEnabled)
             }
             scope.launch {
                 mediaPreferences.btAutoPlay.collect { btAutoPlay = it }
-            }
-            scope.launch {
-                mediaPreferences.wakerProbeVariant.collect { probeVariant = it }
             }
             scope.launch {
                 // Fim real da sessao AVRCP: so conta como "conexao
@@ -300,10 +291,8 @@ class MediaSessionRegistry
                     runCatching { msm.getActiveSessions(listenerComponent) }
                         .onFailure { Timber.w(it, "getActiveSessions falhou") }
                         .getOrDefault(emptyList())
-                        // A sessao proxy de SWC e infraestrutura de
-                        // roteamento de teclas, nao fonte de midia —
-                        // nunca deve aparecer no card nem disputar a
-                        // selecao de sessao ativa.
+                        // Nunca listamos sessoes do proprio pacote —
+                        // infraestrutura local nao e fonte de midia.
                         .filter { it.packageName != context.packageName }
                 }
             controllers.filter { it !in active }.forEach(::detach)

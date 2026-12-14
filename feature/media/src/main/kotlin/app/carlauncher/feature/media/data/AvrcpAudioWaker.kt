@@ -11,8 +11,6 @@ import android.os.SystemClock
 import android.provider.Settings
 import app.carlauncher.core.common.media.AvrcpWakerPolicy
 import app.carlauncher.core.common.media.BootSessionPolicy
-import app.carlauncher.core.common.media.WakerProbeAction
-import app.carlauncher.core.model.WakerProbeVariant
 import app.carlauncher.core.ui.debug.FieldLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -32,16 +30,16 @@ import timber.log.Timber
  * Regras:
  * - `STATE_PLAYING`: envia `play()` uma vez por ativacao da sessao
  *   ([wakePending], rearmado em STOPPED/NONE/ERROR ou [reset]).
- * - `STATE_PAUSED`/`STATE_STOPPED`: probe unico. Com `btAutoPlay`
- *   ligado envia `play()` e a musica comeca. Desligado, envia `play()`
- *   seguido de `pause()` apos [PROBE_PAUSE_MS] — o curto fluxo de
- *   audio registra a sessao e vincula o SWC sem deixar a musica tocando.
+ * - `STATE_PAUSED`/`STATE_STOPPED`: probe unico `play()` + `pause()`
+ *   apos [PROBE_PAUSE_MS]. Com `btAutoPlay` ligado envia so `play()` e
+ *   a musica comeca. O delay fixo e o unico que vinculou o SWC na
+ *   TS18 em campo — variantes mais curtas (pause imediato ou reativo
+ *   ao PLAYING) nao acordaram o MCU nesta ROM (ADR 0010).
  */
 @Suppress("TooManyFunctions")
 internal class AvrcpAudioWaker(
     private val context: Context,
     private val btAutoPlay: () -> Boolean,
-    private val probeVariant: () -> WakerProbeVariant,
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val stateStore = WakerStateStore(context)
@@ -52,10 +50,8 @@ internal class AvrcpAudioWaker(
     private var lastState: Int? = null
     private var pendingPause: Runnable? = null
 
-    /** PLAY_THEN_PAUSE_ON_PLAYING: play() enviado, aguardando PLAYING. */
-    private var probePlayArmed = false
-    private var probePlayController: MediaController? = null
-    private var probePlayDeadline = 0L
+    /** Timestamp do play() do probe — mede a latencia ate PLAYING. */
+    private var probePlaySentAtMs = 0L
 
     /** true apos o primeiro onPlaybackState do attach atual (semeia flags). */
     private var seeded = false
@@ -94,7 +90,7 @@ internal class AvrcpAudioWaker(
                 // PAUSED/STOPPED nao pode mais disparar — senao um
                 // pause do usuario seria revertido por um play().
                 seenPlaying = true
-                maybePauseAfterProbePlay()
+                logProbePlayLatency()
                 if (wakePending) {
                     wakePending = false
                     send(controller, play = true, reason = "STATE_PLAYING")
@@ -108,7 +104,7 @@ internal class AvrcpAudioWaker(
                 // ativacao e nao e uma sessao pre-existente.
                 if (AvrcpWakerPolicy.shouldProbe(preexistingSession, probeSent, seenPlaying)) {
                     probeSent = true
-                    runProbe(controller, state, "PAUSED")
+                    runProbe(controller, "PAUSED")
                 }
             }
             PlaybackState.STATE_STOPPED -> {
@@ -116,7 +112,7 @@ internal class AvrcpAudioWaker(
                 // rearma o wake de play (nova ativacao adiante).
                 if (AvrcpWakerPolicy.shouldProbe(preexistingSession, probeSent, seenPlaying)) {
                     probeSent = true
-                    runProbe(controller, state, "STOPPED")
+                    runProbe(controller, "STOPPED")
                 }
                 wakePending = true
             }
@@ -132,7 +128,7 @@ internal class AvrcpAudioWaker(
                     seenPlaying = false
                 }
                 cancelProbePause()
-                disarmProbePlay()
+                probePlaySentAtMs = 0L
             }
         }
         if (!devicesLogged) {
@@ -143,15 +139,10 @@ internal class AvrcpAudioWaker(
 
     /**
      * Rearma os disparos: attach tratado como conexao nova (primeiro
-     * attach, fim de sessao, borda de link BT). Com
-     * [WakerProbeVariant.PLAY_ONCE_PER_BOOT], uma vez acordada
-     * ([seenPlaying]) os latches de probe sobrevivem ao reset — nunca
-     * mais probe enquanto o processo viver.
+     * attach, fim de sessao, borda de link BT).
      */
     fun reset() {
-        val keepLatch =
-            probeVariant() == WakerProbeVariant.PLAY_ONCE_PER_BOOT && seenPlaying
-        clearFlags(keepLatch)
+        clearFlags()
     }
 
     /**
@@ -165,123 +156,61 @@ internal class AvrcpAudioWaker(
         lastState = null
         seeded = false
         cancelProbePause()
-        disarmProbePlay()
+        probePlaySentAtMs = 0L
     }
 
     /**
      * Sessao AVRCP encerrada (BT desconectado / token destruido) ou
      * borda de link BT: limpa o estado persistido para que a proxima
      * sessao seja tratada como conexao nova — probes e btAutoPlay
-     * voltam a valer, mesmo com PLAY_ONCE_PER_BOOT.
+     * voltam a valer.
      */
     fun onSessionGone() {
         stateStore.clear()
-        clearFlags(keepLatch = false)
+        clearFlags()
     }
 
-    private fun clearFlags(keepLatch: Boolean) {
+    private fun clearFlags() {
         wakePending = true
-        if (!keepLatch) {
-            probeSent = false
-            seenPlaying = false
-        }
+        probeSent = false
+        seenPlaying = false
         devicesLogged = false
         lastState = null
         seeded = false
         preexistingSession = false
         cancelProbePause()
-        disarmProbePlay()
+        probePlaySentAtMs = 0L
     }
 
     /**
-     * Executa o probe conforme a [WakerProbeVariant] selecionada —
-     * a decisao pura fica em [AvrcpWakerPolicy.resolveProbeAction].
-     * `btAutoPlay` ligado sempre significa play() puro (a musica deve
-     * continuar), independente da variante.
+     * Executa o probe fixo — unico que vinculou o SWC na TS18 em campo:
+     * `play()` seguido de `pause()` apos [PROBE_PAUSE_MS]. Com
+     * `btAutoPlay` ligado e so `play()` (a musica deve continuar).
      */
     private fun runProbe(
         controller: MediaController,
-        state: PlaybackState?,
         where: String,
     ) {
-        val variant = probeVariant()
-        val autoplay = btAutoPlay()
-        val canSeek = state?.canSeek() == true
-        val action =
-            AvrcpWakerPolicy.resolveProbeAction(
-                variant = variant,
-                btAutoPlay = autoplay,
-                canSeek = canSeek,
-            )
-        // Diagnostico de campo: distingue SEEK_ONLY real do fallback
-        // play+pause (sessao sem ACTION_SEEK_TO ou APK antigo).
+        if (btAutoPlay()) {
+            probePlaySentAtMs = SystemClock.elapsedRealtime()
+            send(controller, play = true, reason = "probe autoplay ($where)")
+            return
+        }
+        probePlaySentAtMs = SystemClock.elapsedRealtime()
+        send(controller, play = true, reason = "probe ($where)")
+        scheduleProbePause(controller, PROBE_PAUSE_MS)
+    }
+
+    /** Mede play()->PLAYING do probe — dado para avaliar reduzir o delay fixo. */
+    private fun logProbePlayLatency() {
+        val sentAt = probePlaySentAtMs
+        probePlaySentAtMs = 0L
+        if (sentAt == 0L) return
         FieldLog.log(
             context,
             TAG,
-            "probe decide ($where): variant=$variant autoplay=$autoplay " +
-                "canSeek=$canSeek -> $action",
+            "probe: play->PLAYING em ${SystemClock.elapsedRealtime() - sentAt}ms",
         )
-        when (action) {
-            WakerProbeAction.PLAY_ONLY -> {
-                send(controller, play = true, reason = "probe autoplay ($where)")
-            }
-            WakerProbeAction.SEEK_ONLY -> {
-                val position = state?.position ?: 0L
-                runCatching {
-                    controller.transportControls.seekTo(position)
-                }.onFailure {
-                    Timber.w(it, "AvrcpMedia: seek de wake falhou")
-                }
-                FieldLog.log(
-                    context,
-                    TAG,
-                    "wake seekTo($position): probe ($where)",
-                )
-            }
-            WakerProbeAction.PLAY_THEN_PAUSE_INSTANT -> {
-                send(controller, play = true, reason = "probe instant ($where)")
-                send(controller, play = false, reason = "probe instant ($where)")
-            }
-            WakerProbeAction.PLAY_THEN_PAUSE_ON_PLAYING -> {
-                send(controller, play = true, reason = "probe reactive ($where)")
-                armProbePlay(controller)
-                scheduleProbePause(controller, PROBE_FALLBACK_MS)
-            }
-            WakerProbeAction.PLAY_THEN_PAUSE_FIXED -> {
-                send(controller, play = true, reason = "probe ($where)")
-                scheduleProbePause(controller, PROBE_PAUSE_MS)
-            }
-        }
-    }
-
-    /**
-     * Variante PLAY_THEN_PAUSE_ON_PLAYING: arma o pause reativo — o
-     * pause() sai [PROBE_ON_PLAYING_DELAY_MS] depois do primeiro
-     * STATE_PLAYING, dentro da janela [PROBE_FALLBACK_MS]. Se PLAYING
-     * nunca chegar (ou chegar depois do deadline, ex.: play do
-     * usuario), o fallback de [scheduleProbePause] ja cobre ou a flag
-     * expira sem efeito.
-     */
-    private fun armProbePlay(controller: MediaController) {
-        probePlayArmed = true
-        probePlayController = controller
-        probePlayDeadline = SystemClock.elapsedRealtime() + PROBE_FALLBACK_MS
-    }
-
-    private fun disarmProbePlay() {
-        probePlayArmed = false
-        probePlayController = null
-    }
-
-    private fun maybePauseAfterProbePlay() {
-        if (!probePlayArmed) return
-        val controller = probePlayController
-        if (controller == null || SystemClock.elapsedRealtime() >= probePlayDeadline) {
-            disarmProbePlay()
-            return
-        }
-        disarmProbePlay()
-        scheduleProbePause(controller, PROBE_ON_PLAYING_DELAY_MS)
     }
 
     /**
@@ -377,16 +306,8 @@ internal class AvrcpAudioWaker(
     private companion object {
         const val TAG = "AvrcpMedia"
         const val PROBE_PAUSE_MS = 1_200L
-
-        /** Fallback do pause reativo (PLAY_THEN_PAUSE_ON_PLAYING). */
-        const val PROBE_FALLBACK_MS = 2_000L
-
-        /** Delay entre o STATE_PLAYING observado e o pause() reativo. */
-        const val PROBE_ON_PLAYING_DELAY_MS = 250L
     }
 }
-
-private fun PlaybackState.canSeek(): Boolean = (actions and PlaybackState.ACTION_SEEK_TO.toLong()) != 0L
 
 private fun stateName(state: Int?): String =
     when (state) {

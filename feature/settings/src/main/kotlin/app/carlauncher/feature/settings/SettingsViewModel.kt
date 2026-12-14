@@ -16,7 +16,6 @@ import app.carlauncher.core.model.AppThemeMode
 import app.carlauncher.core.model.LauncherApp
 import app.carlauncher.core.model.LocationSourceMode
 import app.carlauncher.core.model.MapThemeMode
-import app.carlauncher.core.model.WakerProbeVariant
 import app.carlauncher.feature.dashboard.data.WeatherCampaignUiState
 import app.carlauncher.feature.dashboard.data.WeatherManualResult
 import app.carlauncher.feature.dashboard.data.WeatherRepository
@@ -83,8 +82,6 @@ private data class MediaMapPrefs(
     val headingFollow: Boolean,
     val timeOfDayTheme: Boolean,
     val btAutoPlay: Boolean,
-    val probeVariant: WakerProbeVariant,
-    val swcProxy: Boolean,
 )
 
 data class SettingsUiState(
@@ -101,10 +98,6 @@ data class SettingsUiState(
     val personalization: PersonalizationSettings = PersonalizationSettings(),
     /** Retomar a música BT/AVRCP pausada ao conectar (ADR 0010). */
     val btAutoPlay: Boolean = false,
-    /** Variante do probe de wake AVRCP (só editável em build debug). */
-    val wakerProbeVariant: WakerProbeVariant = WakerProbeVariant.PLAY_PAUSE_FIXED,
-    /** Sessão de mídia proxy para rotear as teclas do volante (experimental). */
-    val swcProxyEnabled: Boolean = false,
     val avoidTolls: Boolean = false,
     val avoidUnpaved: Boolean = false,
     /** Estado das campanhas de clima (card de clima, plano weather-card). */
@@ -228,9 +221,7 @@ class SettingsViewModel
                     prefs.appearance.mapHeadingFollow,
                     prefs.appearance.mapTimeOfDayTheme,
                     prefs.media.btAutoPlay,
-                    prefs.media.wakerProbeVariant,
-                    prefs.media.swcProxyEnabled,
-                ) { h, t, bt, variant, swc -> MediaMapPrefs(h, t, bt, variant, swc) },
+                ) { h, t, bt -> MediaMapPrefs(h, t, bt) },
                 prefs.routing.options,
                 weatherRepository.campaign,
             ) { state, has, mapPrefs, routing, weatherCampaign ->
@@ -239,8 +230,6 @@ class SettingsViewModel
                     mapHeadingFollow = mapPrefs.headingFollow,
                     mapTimeOfDayTheme = mapPrefs.timeOfDayTheme,
                     btAutoPlay = mapPrefs.btAutoPlay,
-                    wakerProbeVariant = mapPrefs.probeVariant,
-                    swcProxyEnabled = mapPrefs.swcProxy,
                     avoidTolls = routing.avoidTolls,
                     avoidUnpaved = routing.avoidUnpaved,
                     weather = weatherCampaign,

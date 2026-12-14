@@ -563,3 +563,10 @@
 > PermissionMissing: improvavel com permissao concedida (so aparece
 > com leitura definitiva sem o listener); agora loga hasAccess/sessions
 > no Timber se ocorrer.
+
+> Update (14/12): variantes de probe e feat swcProxy REMOVIDAS do
+> codigo. O probe agora e sempre play()+pause() fixo ~1,2s. Novo log
+> "probe: play->PLAYING em Xms" no FieldLog mede a latencia ate o
+> PLAYING - serve para estimar se os 1,2s podem ser reduzidos num
+> proximo teste (a falha e silenciosa: SWC morre sem aviso).
+> Configuracoes > Midia agora so tem o toggle btAutoPlay.

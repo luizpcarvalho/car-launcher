@@ -110,36 +110,141 @@ object OrganicMapsRuntime {
     // anuncios de voz nunca eram gerados (bug observado na TS18).
     // ------------------------------------------------------------------
 
+    @Volatile
     private var locationHolds = 0
-    private var locationStarted = false
+
     private var locationAppContext: Context? = null
+
+    // ------------------------------------------------------------------
+    // Ressurreicao do LocationHelper
+    //
+    // O helper do SDK tem caminhos de morte sem retorno: quando TODOS
+    // os providers ficam disabled mesmo por um instante (flicker de
+    // power management do GNSS, comum na TS18) o AndroidNativeProvider
+    // dispara onLocationDisabled -> o helper chama stop() em si mesmo
+    // e manda ERROR_GPS_OFF ao core (puck some, modo cai para
+    // NOT_FOLLOW_NO_POSITION, rotas ficam impossiveis). Alem disso o
+    // provider nativo so se inscreve nos providers habilitados NO
+    // INSTANTE do start — GPS que liga depois (corrida de boot) nunca
+    // entrega fixes. Nada no SDK religa o helper: sem este watchdog a
+    // morte era permanente enquanto o processo vivesse (bug de campo).
+    // ------------------------------------------------------------------
+
+    private var watchdogJob: Job? = null
+
+    /** true enquanto o episodio de morte atual ja foi logado (anti-spam). */
+    @Volatile
+    private var helperDeathLogged = false
+
+    /** Listener de morte do helper: registra episodio e acorda o watchdog. */
+    private val locationDeathListener =
+        object : app.organicmaps.sdk.location.LocationListener {
+            override fun onLocationUpdated(location: android.location.Location) = Unit
+
+            override fun onLocationUpdateTimeout() {
+                logHelperDeath("timeout de 30s sem fix aceito")
+            }
+
+            override fun onLocationDisabled() {
+                logHelperDeath("providers disabled (flicker ou GPS desligado)")
+            }
+        }
+
+    private var deathListenerRegistered = false
+
+    /** Registra episodio de morte uma vez por ocorrencia (o watchdog reage). */
+    private fun logHelperDeath(reason: String) {
+        if (helperDeathLogged) return
+        helperDeathLogged = true
+        val ctx = locationAppContext ?: return
+        FieldLog.log(ctx, TAG_LOC, "helper morto: $reason (holds=$locationHolds)")
+        Timber.w("OM location: helper morto — %s", reason)
+    }
+
+    /**
+     * Start idempotente do helper com diagnostico. Retorna true se o
+     * helper termina a chamada ativo (ou ja estava).
+     */
+    @SuppressLint("MissingPermission") // Permissao verificada pelos callers.
+    private fun startHelperLocked(ctx: Context): Boolean {
+        val helper = runCatching { get(ctx).locationHelper }.getOrNull() ?: return false
+        if (!deathListenerRegistered) {
+            deathListenerRegistered = true
+            runCatching { helper.addListener(locationDeathListener) }
+        }
+        val started =
+            helper.isActive ||
+                runCatching {
+                    helper.start()
+                    true
+                }.onFailure { Timber.w(it, "OM location: start falhou") }
+                    .getOrDefault(false)
+        if (started) helperDeathLogged = false
+        return started
+    }
+
+    /**
+     * Watchdog auto-curativo: enquanto houver consumidor (holds > 0) e
+     * o helper estiver morto, religa. Cobre todos os caminhos de morte
+     * do SDK de uma vez; com o GPS desligado de verdade o ciclo
+     * start/fail e barato (sem providers, falha na hora) e logado uma
+     * unica vez por episodio.
+     */
+    private fun ensureLocationWatchdog() {
+        if (watchdogJob?.isActive == true) return
+        watchdogJob =
+            scope.launch {
+                while (true) {
+                    delay(LOCATION_WATCHDOG_MS)
+                    reconcileLocationOnce()
+                }
+            }
+    }
+
+    /** Um passo do watchdog: helper morto com consumidores vivos e religado. */
+    private fun reconcileLocationOnce() {
+        val ctx = locationAppContext ?: return
+        if (locationHolds <= 0 || !hasLocationPermission(ctx)) return
+        val active =
+            runCatching { sdk?.locationHelper?.isActive == true }
+                .getOrDefault(false)
+        if (active) {
+            helperDeathLogged = false
+        } else if (startHelperLocked(ctx) && sdk?.locationHelper?.isActive == true) {
+            FieldLog.log(ctx, TAG_LOC, "watchdog: helper ressuscitado")
+            Timber.d("OM location: watchdog ressuscitou o helper")
+        }
+    }
 
     /** Retem o GPS enquanto houver consumidor. Idempotente por chamada. */
     @SuppressLint("MissingPermission") // A permissão é validada antes de chegar a start().
     @Synchronized
     fun acquireLocation(context: Context) {
         locationAppContext = context.applicationContext
+        ensureLocationWatchdog()
         // O hold e contado mesmo sem permissao/start — callers pareiam
-        // acquire/release. Mas !locationStarted forca nova tentativa a
-        // cada acquire: permissao concedida depois (ou start que falhou)
-        // nao deixa o GPS desligado enquanto houver consumidores.
-        val needsStart = locationHolds == 0 || !locationStarted
+        // acquire/release. Helper morto (ou nunca iniciado) forca nova
+        // tentativa a cada acquire: permissao concedida depois, start
+        // que falhou ou morte interna do SDK nao deixam o GPS desligado
+        // enquanto houver consumidores.
         locationHolds++
-        val ctx = locationAppContext
-        if (ctx == null || !needsStart || !hasLocationPermission(ctx)) return
+        val ctx = locationAppContext ?: return
+        FieldLog.log(ctx, TAG_LOC, "acquire holds=$locationHolds")
+        if (!hasLocationPermission(ctx)) return
         // Garante a instancia: consumidores podem adquirir o lease antes
         // de qualquer chamada a get() (ex.: card mini-mapa na home).
-        runCatching { get(ctx).locationHelper.start() }
-            .onSuccess { locationStarted = true }
-            .onFailure { Timber.w(it, "OM location: start falhou") }
+        startHelperLocked(ctx)
     }
 
     /** Libera uma retencao; so para o GPS quando a ultima e liberada. */
     @Synchronized
     fun releaseLocation() {
         if (locationHolds <= 0) return
-        if (--locationHolds > 0) return
-        locationStarted = false
+        if (--locationHolds > 0) {
+            locationAppContext?.let { FieldLog.log(it, TAG_LOC, "release holds=$locationHolds") }
+            return
+        }
+        locationAppContext?.let { FieldLog.log(it, TAG_LOC, "release holds=0: gps parado") }
         runCatching { sdk?.locationHelper?.stop() }
             .onFailure { Timber.w(it, "OM location: stop falhou") }
     }
@@ -148,6 +253,10 @@ object OrganicMapsRuntime {
     fun notifySurfaceCreated(hostId: String) {
         mutableSurfaceOwner.value = hostId
         mutableSurfaceBusy.value = true
+        // Trilha de render do bug "mapa nao renderiza no boot": se a
+        // surface nunca aparece no log, o problema e o contrato de
+        // surface; se aparece e o "engine ready" mostra mwm=0, e o scan.
+        locationAppContext?.let { FieldLog.log(it, TAG_MAP, "surface created: $hostId") }
     }
 
     /**
@@ -157,6 +266,7 @@ object OrganicMapsRuntime {
     fun notifySurfaceDestroyed() {
         mutableSurfaceOwner.value = null
         mutableSurfaceBusy.value = false
+        locationAppContext?.let { FieldLog.log(it, TAG_MAP, "surface destroyed") }
     }
 
     // ------------------------------------------------------------------
@@ -597,7 +707,7 @@ object OrganicMapsRuntime {
         if (mutableReady.value) return
         initMutex.withLock {
             if (mutableReady.value) return
-            awaitExternalStorage()
+            awaitExternalStorage(context)
             withContext(Dispatchers.Main) {
                 // get() dispara o <clinit> do OrganicMaps → loadLibrary na
                 // thread chamadora. O ThreadChecker do downloader e
@@ -628,6 +738,16 @@ object OrganicMapsRuntime {
                     // e a unica parte que toca a main.
                     om.init {
                         mutableReady.value = true
+                        // Diagnostico do scan de mapas: se o init rodou
+                        // antes do FUSE expor os .mwm, o engine sobe sem
+                        // nenhum mapa e o campo ve "mapa nao renderiza"
+                        // — este log mostra quantos arquivos estavam
+                        // visiveis no instante do init.
+                        scope.launch {
+                            val visible =
+                                withContext(Dispatchers.IO) { countVisibleMaps(context) }
+                            FieldLog.log(context, TAG_MAP, "engine ready: mwm visiveis=$visible")
+                        }
                         // Semeia o viewport com a ultima posicao conhecida:
                         // sem isso o engine abre no zoom maximo (mundo
                         // inteiro) ate o primeiro fix de GPS e o FOLLOW
@@ -744,27 +864,74 @@ object OrganicMapsRuntime {
     }
 
     /**
-     * Espera `MEDIA_MOUNTED` (poll de 500 ms, teto de [STORAGE_WAIT_TIMEOUT_MS]).
-     * No boot do emulador a montagem leva ~25 s; na unidade/carregador o
-     * storage interno ja esta montado e retorna na hora. Se estourar o
-     * timeout, prossegue mesmo assim — melhor init sem mapas do que nunca.
+     * Espera o storage externo ficar REALMENTE visivel antes do init.
+     *
+     * O scan de mapas `.mwm` do OM roda uma unica vez no init nativo —
+     * se o `/sdcard` (FUSE) ainda nao expoe os arquivos, o engine fica
+     * sem nenhum mapa pelo resto do processo (bug de campo: mapa nao
+     * renderiza apos o boot mesmo com a regiao baixada; o SDK nunca
+     * re-escaneia — o watcher de storage dele so atende a tela de
+     * settings). `MEDIA_MOUNTED` sozinho nao basta: o estado sobe
+     * antes do FUSE terminar de expor `/sdcard/Android/data`. A
+     * condicao real e o diretorio do app existir/ser criavel, e a
+     * espera nao tem mais teto: storage que nunca monta significa
+     * unidade quebrada em qualquer cenario — melhor o mapa subir
+     * tarde do que nunca.
      */
-    private suspend fun awaitExternalStorage() {
-        val deadline = SystemClock.elapsedRealtime() + STORAGE_WAIT_TIMEOUT_MS
-        while (Environment.getExternalStorageState() != Environment.MEDIA_MOUNTED) {
-            if (SystemClock.elapsedRealtime() >= deadline) {
-                Timber.w("OM init: storage externo nao montou; prosseguindo")
-                return
+    private suspend fun awaitExternalStorage(context: Context) {
+        val startedAt = SystemClock.elapsedRealtime()
+        var lastLogAt = 0L
+        while (!externalStorageVisible(context)) {
+            val now = SystemClock.elapsedRealtime()
+            if (now - lastLogAt >= STORAGE_LOG_EVERY_MS) {
+                lastLogAt = now
+                val state = Environment.getExternalStorageState()
+                Timber.w("OM init: aguardando storage (%s) ha %ds", state, (now - startedAt) / 1000)
+                FieldLog.log(context, TAG_MAP, "aguardando storage: state=$state")
             }
             delay(STORAGE_POLL_MS)
         }
-        // Margem curta para o FUSE terminar de expor /sdcard/Android/data.
+        // Margem curta extra para o FUSE terminar de expor os arquivos
+        // de outros diretorios alem do sandbox do app.
         delay(STORAGE_SETTLE_MS)
+        val waitedMs = SystemClock.elapsedRealtime() - startedAt
+        if (waitedMs > STORAGE_POLL_MS) {
+            FieldLog.log(context, TAG_MAP, "storage visivel apos ${waitedMs}ms")
+        }
+    }
+
+    /** true quando o sandbox do app no storage externo existe ou pode ser criado. */
+    private fun externalStorageVisible(context: Context): Boolean {
+        if (Environment.getExternalStorageState() != Environment.MEDIA_MOUNTED) return false
+        val dir = context.getExternalFilesDir(null)
+        return dir != null && runCatching { dir.isDirectory || dir.mkdirs() }.getOrDefault(false)
+    }
+
+    /** Conta arquivos .mwm visiveis sob o sandbox (diagnostico do scan de mapas). */
+    private fun countVisibleMaps(context: Context): Int {
+        val root = context.getExternalFilesDir(null) ?: return 0
+        var count = 0
+        val queue = ArrayDeque<java.io.File>()
+        runCatching { root.listFiles() }.getOrNull()?.forEach { queue.addLast(it) }
+        var iterations = 0
+        while (queue.isNotEmpty() && iterations < 256) {
+            iterations++
+            val file = queue.removeFirst()
+            if (file.isDirectory) {
+                runCatching { file.listFiles() }.getOrNull()?.forEach { queue.addLast(it) }
+            } else if (file.name.endsWith(".mwm")) {
+                count++
+            }
+        }
+        return count
     }
 }
 
-private const val STORAGE_WAIT_TIMEOUT_MS = 90_000L
 private const val STORAGE_POLL_MS = 500L
+private const val STORAGE_LOG_EVERY_MS = 15_000L
+private const val LOCATION_WATCHDOG_MS = 5_000L
+private const val TAG_LOC = "OmLoc"
+private const val TAG_MAP = "OmMap"
 private const val ENGINE_WAIT_TRIES = 240
 private const val ENGINE_WAIT_MS = 500L
 private const val MODE_STEP_DEBOUNCE_MS = 80L

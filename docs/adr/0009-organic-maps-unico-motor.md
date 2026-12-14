@@ -51,3 +51,37 @@ TTS), `MapPackScreen`/`MapPackRepository` e preferências
 - Licenças na tela "Sobre" citam Organic Maps (MIT) + OSM (ODbL).
 - Itens pendentes de validação em carro (TTS/foreground) devem ser
   reavaliados — ver `docs/testes-no-carro.md`.
+
+## Emenda (14/12) — morte do LocationHelper e corrida de storage no boot
+
+Dois bugs de campo intermitentes com causa raiz no SDK
+(`organicmaps-sdk:0.3.1`, fontes lidas do sources jar):
+
+1. **GPS da navegacao morre e nunca volta** (seta some, follow quebra,
+   rotas acusam "Aguardando sinal de GPS" — enquanto a barra de status,
+   alimentada pelo `SystemLocationSource` proprio, seguia ok):
+   - quando TODOS os providers ficam disabled mesmo por um instante
+     (flicker de power management do GNSS), `AndroidNativeProvider`
+     dispara `onLocationDisabled` -> o `LocationHelper` chama `stop()`
+     em si mesmo e manda `ERROR_GPS_OFF` ao core. Nada religa: a flag
+     `locationStarted` do runtime ficava obsoleta e os
+     `restartWithNewMode` sao gated por `isActive()`;
+   - o provider nativo so inscreve `requestLocationUpdates` para os
+     providers habilitados NO INSTANTE do start — GPS que liga depois
+     (corrida de boot) nunca entrega fixes ao OM.
+   Contramedida (sem mexer no SDK): **watchdog auto-curativo** no
+   `OrganicMapsRuntime` — a cada 5 s, havendo holds e o helper morto,
+   religa; `acquireLocation` passa a tentar o start a cada acquire
+   (idempotente); um `LocationListener` registra
+   `onLocationDisabled`/`onLocationUpdateTimeout` no FieldLog
+   (tag `OmLoc`), junto com acquire/release dos holds.
+2. **Mapa nao renderiza apos o boot** mesmo com a regiao baixada: o
+   scan de `.mwm` roda uma unica vez no init nativo e o SDK nunca
+   re-escaneia (o watcher de storage dele so atende a tela de
+   settings). `MEDIA_MOUNTED` sobe antes do FUSE expor
+   `/sdcard/Android/data`, entao a espera anterior (state + 500 ms)
+   nao bastava. Nova condicao de espera: sandbox do app existir/ser
+   criavel de verdade, SEM teto de tempo — melhor mapa tarde do que
+   nunca. Diagnostico (tag `OmMap`): espera de storage, `engine ready:
+   mwm visiveis=N` e trilha de `surface created/destroyed` — distingue
+   scan de surface na proxima rodada de campo.

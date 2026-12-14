@@ -1,7 +1,6 @@
 package app.carlauncher.feature.media.data
 
 import android.media.session.MediaController
-import android.media.session.PlaybackState
 
 /**
  * Controles de transporte sobre o `MediaController` ativo (Etapa 3,
@@ -10,12 +9,16 @@ import android.media.session.PlaybackState
  */
 class MediaTransport(
     private val activeController: () -> MediaController?,
+    private val isPlaying: () -> Boolean,
 ) {
     fun playPause() {
         val controller = activeController() ?: return
-        val state = controller.playbackState ?: return
-        // TransportControls nao tem playPause(): decide pelo estado atual.
-        if (state.state == PlaybackState.STATE_PLAYING) {
+        // TransportControls nao tem playPause(): decide pelo estado em
+        // memoria (o mesmo que pinta o icone do botao — a acao sempre
+        // corresponde ao que o usuario ve). Ler controller.playbackState
+        // aqui era binder sincrono na main e podia estar mais velho que
+        // o estado do card, invertendo a direcao do toggle.
+        if (isPlaying()) {
             controller.transportControls.pause()
         } else {
             controller.transportControls.play()

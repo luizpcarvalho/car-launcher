@@ -265,7 +265,10 @@ class MediaRepository
         }
 
         /** Acoes de transporte delegadas ao controller ativo. */
-        val transport = MediaTransport { activeController() }
+        val transport =
+            MediaTransport({ activeController() }) {
+                (_uiState.value as? MediaUiState.Active)?.info?.isPlaying == true
+            }
 
         /** Abre o app de origem da midia (toque na capa, tarefa 3.6). */
         fun openSourceApp() {

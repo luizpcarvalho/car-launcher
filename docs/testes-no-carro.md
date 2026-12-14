@@ -578,3 +578,78 @@
 > ACTION_MAIN+CATEGORY_HOME e faz popBackStack para Routes.HOME.
 > Validar: de qualquer pagina (apps, mapa, player, ajustes), abrir um
 > app externo e apertar o botao home do carro -> deve cair na home.
+
+### Rodada de campo 14/12 — GPS auto-curativo, BT consistente e probe silencioso
+
+Contexto: pacote de correcoes da analise de midia/GPS/render (ver
+emendas das ADRs 0009/0010). Instalar `assembleOnlineDebug` e capturar
+`field-debug.log` ao final.
+
+#### GPS da navegacao (prioridade maxima)
+
+- [ ] Cenario base (regressao): puck/seta visivel no mapa, follow com
+      rotacao funcionando, rota traca e navega com manobras.
+- [ ] **Intermitencia de campo**: se a seta sumir ou a rota acusar
+      "Aguardando sinal de GPS", observar se recupera SOZINHO em ~5 s
+      (watchdog). No FieldLog, procurar `OmLoc: helper morto:` seguido
+      de `watchdog: helper ressuscitado`. Antes do fix a morte era
+      permanente — recuperacao espontanea confirma o watchdog.
+- [ ] Boot com mapa aberto na home: GPS da navegacao sobe mesmo se o
+      servico de localizacao da ROM ligar depois do launcher (corrida
+      de boot — o SDK nunca inscrevia providers que habilitam depois
+      do start).
+- [ ] Barra de status vs navegacao: nao devem mais divergir (barra ok
+      + nav sem sinal). Se divergir, capturar log.
+
+#### Mapa nao renderiza no boot
+
+- [ ] Boot com regiao baixada: o mapa deve renderizar sempre. No
+      FieldLog: `OmMap: aguardando storage` (se houve espera),
+      `storage visivel apos Xms`, `engine ready: mwm visiveis=N`
+      (N deve ser > 0) e `surface created: <host>`.
+- [ ] Se o mapa NAO renderizar: o log distingue a causa — sem
+      `surface created` e o contrato de surface; `mwm visiveis=0` e
+      o scan de storage; os dois presentes e ainda assim sem render
+      indica terceira causa (novo ciclo de investigacao).
+
+#### Midia BT — conexao e metadados
+
+- [ ] Ciclo de conexao: desligar BT do celular por 30 s, religar —
+      o card deve sincronizar metadados SEM abrir o player de fabrica.
+      No FieldLog: `ACL connect`, `reconnect`, `controller attach #N
+      fresh=true` (o #N DEVE mudar entre reconexoes — mesma identidade
+      indica token morto, causa do "Not provided").
+- [ ] Episodio "Not provided": se acontecer, o log `metadata: titulo=`
+      + `state=` mostram se havia sessao viva sem faixa (player morto
+      no celular — o probe de NONE deve reavivar) ou token velho.
+- [ ] PermissionMissing: nao deve mais aparecer no boot com a permissao
+      concedida. Se aparecer, o log `listener AUSENTE no settings: [...]`
+      mostra a string crua do settings no instante da negativa.
+
+#### Probe silencioso (experimento de volume zero)
+
+- [ ] Boot com celular conectado e musica pausada: o blip do probe
+      deve estar INAUDIVEL ou muito mais curto. No FieldLog:
+      `probe mute: volume X -> 0` seguido de `probe restore: volume
+      0 -> X`. Se o blip continua igual: o audio BT da TS18 nao passa
+      pelo mixer do Android — documentar e avaliar remocao do mute.
+- [ ] Volume do sistema: conferir que o volume volta ao nivel anterior
+      (nao fica zerado) mesmo quando o probe e abortado no meio.
+- [ ] SWC: continua vinculando normalmente apos o probe com mute.
+- [ ] Latencia: coletar `probe: play->PLAYING em Xms` para avaliar
+      reducao futura dos 1,2 s.
+
+#### Probe de NONE (player morto no celular)
+
+- [ ] Com o app de musica do celular morto (fechado/swipe), conectar
+      BT: o play() do probe de NONE pode reavivar o player. Observar
+      se a musica aparece no card sem intervencao. No log:
+      `wake play(): probe (NONE)`.
+- [ ] Sem celular conectado: nao pode haver probe de NONE (gate ACL)
+      — procurar ausencia de `probe (NONE)` no log.
+
+#### Regressao dessincronia do card
+
+- [ ] Pause no celular deve refletir no card em <= 2 s (poll). O card
+      NAO deve mais recompor sem mudanca real — progresso congelado
+      quando pausado, avancando quando tocando, seek refletindo.

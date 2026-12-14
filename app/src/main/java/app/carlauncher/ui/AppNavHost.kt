@@ -85,9 +85,10 @@ fun AppNavHost(
                     .OrganicMapsRegionsScreen(onBack = { navController.popBackStack() })
             }
             composable(Routes.APPS) {
+                val actions = remember(navController) { homeActions(navController) }
                 app.carlauncher.feature.launcher.ui.AppsScreen(
                     onBack = { navController.popBackStack() },
-                    actions = homeActions(navController),
+                    actions = actions,
                 )
             }
         }
@@ -137,9 +138,12 @@ private fun androidx.navigation.NavGraphBuilder.homeRoute(
     isDark: Boolean,
 ) {
     composable(Routes.HOME) {
+        // Estabilidade de entrada: uma instancia nova por recomposicao
+        // derruba o skipping da arvore da home inteira.
+        val actions = remember(navController) { homeActions(navController) }
         LauncherScreen(
             darkTheme = isDark,
-            actions = homeActions(navController),
+            actions = actions,
         )
     }
 }

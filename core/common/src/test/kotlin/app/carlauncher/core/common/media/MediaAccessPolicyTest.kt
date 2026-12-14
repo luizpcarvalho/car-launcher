@@ -26,4 +26,13 @@ class MediaAccessPolicyTest {
         assertTrue(AvrcpWakerPolicy.sessionEndIsFreshAttach(false))
         assertFalse(AvrcpWakerPolicy.sessionEndIsFreshAttach(true))
     }
+
+    @Test
+    fun noneProbeRequiresAclLinkUp() {
+        assertTrue(AvrcpWakerPolicy.shouldProbeOnNone(true, false, false, false))
+        assertFalse(AvrcpWakerPolicy.shouldProbeOnNone(false, false, false, false))
+        assertFalse(AvrcpWakerPolicy.shouldProbeOnNone(true, true, false, false))
+        assertFalse(AvrcpWakerPolicy.shouldProbeOnNone(true, false, true, false))
+        assertFalse(AvrcpWakerPolicy.shouldProbeOnNone(true, false, false, true))
+    }
 }

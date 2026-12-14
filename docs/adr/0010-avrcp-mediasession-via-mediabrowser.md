@@ -175,3 +175,40 @@ FieldLog mede a primeira perna do pipeline; com esse numero em campo
 da para estimar a margem real e so entao tentar reduzir
 `PROBE_PAUSE_MS` — a falha e silenciosa (SWC morre sem aviso), entao
 cada reducao precisa de validacao no carro.
+
+Decima emenda (analise + pacote de correcoes, 14/12): tres sintomas de
+campo novos e as contramedidas implementadas:
+
+1. **"Not provided" + SWC morto no mesmo episodio**: hipotese unificadora
+   — callback `onSessionDestroyed` perdido (a ROM ja provou perder
+   callbacks) deixa o `MediaController` preso num token morto: metadados
+   vazios e transporte sem efeito. Contramedida: a borda `ACL_CONNECT`
+   agora **invalida o browser** (`invalidate(freshAttach=true)`, rebind
+   em ~2 s) — token fresco garantido na conexao, que e a premissa de
+   sincronia imediata. Diagnostico: FieldLog registra a identidade do
+   controller em cada attach e a presenca de titulo a cada metadata.
+2. **PermissionMissing intermitente no boot**: o settings e re-escrito
+   incrementalmente no boot e uma leitura azarada ve a lista sem o nosso
+   listener — falso negativo "definitivo". Novo `NotificationAccessTrust`
+   (core:common): so 3 negativas CONSECUTIVAS exibem o aviso; null nao
+   zera a evidencia mas segue otimista. O poll de 2 s passa a rodar em
+   qualquer estado (PermissionMissing nunca mais congela — se autocorrige)
+   e o rebuild e protegido por try/catch: excecao de binder nao mata mais
+   os coletores. Diagnostico: primeira negativa de cada sequencia loga a
+   string crua do settings no FieldLog.
+3. **Probe silencioso (experimento)**: durante o probe play/pause o
+   volume do stream MUSIC vai a zero e volta ~400 ms apos o pause. Se o
+   vinculo do SWC acontece a montante do mixer do Android (hipotese), o
+   blip fica fisicamente inaudivel. Invariantes: o valor original so e
+   salvo uma vez por janela (probes sobrepostos nao corrompem) e "sem
+   pause pendente, sem mute pendente". Validar em campo: se o blip
+   continuar, o audio BT da TS18 nao passa pelo mixer e o mute sai.
+4. **Probe de NONE (hipotese H2)**: sessao viva sem faixa com ACL de pe
+   indica player morto no celular; um unico probe por conexao (latch
+   proprio, nao rearma no churn NONE/ERROR) — o play() AVRCP pode
+   reavivar o player via media-button dispatch. Gate: so com borda ACL
+   observada; ROM que nao emite ACL mantem comportamento anterior.
+5. **Cache de capas + dedupe semantica**: `AlbumArtLoader` cacheia a
+   capa por ART_URI/faixa (antes redecodificava a cada poll de 2 s) e o
+   rebuild so emite quando conteudo muda ou a deriva de posicao excede
+   1,5 s — a UI extrapola o progresso sozinha.

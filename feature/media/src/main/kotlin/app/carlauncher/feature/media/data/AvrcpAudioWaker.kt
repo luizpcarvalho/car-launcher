@@ -35,11 +35,24 @@ import timber.log.Timber
  *   a musica comeca. O delay fixo e o unico que vinculou o SWC na
  *   TS18 em campo — variantes mais curtas (pause imediato ou reativo
  *   ao PLAYING) nao acordaram o MCU nesta ROM (ADR 0010).
+ * - `STATE_NONE` com link BT de pe: probe extra, uma unica vez por
+ *   conexao — sessao sem faixa carregada indica player morto no
+ *   celular (episodio "Not provided" de campo) e o play() AVRCP pode
+ *   reavivar o player via media-button dispatch do Android.
+ *
+ * Experimento de blip inaudivel: durante o probe o volume do stream
+ * MUSIC vai a zero e volta depois do pause — a hipotese (validar em
+ * campo) e que o vinculo do SWC acontece na camada BT/MCU, a montante
+ * do mixer do Android, entao o blip fica fisicamente inaudivel sem
+ * afetar o vinculo. Se o audio BT da TS18 nao passar pelo mixer do
+ * Android, o mute e inofensivo e o blip continua — o FieldLog mostra
+ * os valores de volume para interpretar o resultado.
  */
 @Suppress("TooManyFunctions")
 internal class AvrcpAudioWaker(
     private val context: Context,
     private val btAutoPlay: () -> Boolean,
+    private val btLinkUp: () -> Boolean = { false },
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val stateStore = WakerStateStore(context)
@@ -49,6 +62,17 @@ internal class AvrcpAudioWaker(
     private var devicesLogged = false
     private var lastState: Int? = null
     private var pendingPause: Runnable? = null
+
+    /**
+     * Probe de NONE ja disparou nesta conexao: latch separado que NAO
+     * e rearmado pelo churn de NONE/ERROR (diferente de [probeSent]) —
+     * senao a sequencia ERROR->NONE->PAUSED do boot dispararia varios.
+     */
+    private var noneProbeSent = false
+
+    /** Volume do stream MUSIC salvo no inicio do probe (experimento de blip inaudivel). */
+    private var probeSavedVolume: Int? = null
+    private var pendingVolumeRestore: Runnable? = null
 
     /** Timestamp do play() do probe — mede a latencia ate PLAYING. */
     private var probePlaySentAtMs = 0L
@@ -129,6 +153,26 @@ internal class AvrcpAudioWaker(
                 }
                 cancelProbePause()
                 probePlaySentAtMs = 0L
+                // Probe de NONE (depois do housekeeping — o cancel acima
+                // nao pode matar o pause que este probe agenda): sessao
+                // viva sem faixa carregada com o link BT comprovadamente
+                // de pe indica player morto no celular — o play() AVRCP
+                // chega ao media-button dispatch do Android e pode
+                // reavivar o ultimo player (hipotese H2 do episodio
+                // "Not provided"). Uma unica vez por conexao; sem borda
+                // ACL observada (ROM nao emite) o gate fecha e o
+                // comportamento fica como antes.
+                if (state?.state == PlaybackState.STATE_NONE &&
+                    AvrcpWakerPolicy.shouldProbeOnNone(
+                        btLinkUp(),
+                        preexistingSession,
+                        noneProbeSent,
+                        seenPlaying,
+                    )
+                ) {
+                    noneProbeSent = true
+                    runProbe(controller, "NONE")
+                }
             }
         }
         if (!devicesLogged) {
@@ -178,6 +222,7 @@ internal class AvrcpAudioWaker(
         lastState = null
         seeded = false
         preexistingSession = false
+        noneProbeSent = false
         cancelProbePause()
         probePlaySentAtMs = 0L
     }
@@ -196,9 +241,58 @@ internal class AvrcpAudioWaker(
             send(controller, play = true, reason = "probe autoplay ($where)")
             return
         }
+        muteForProbe()
         probePlaySentAtMs = SystemClock.elapsedRealtime()
         send(controller, play = true, reason = "probe ($where)")
         scheduleProbePause(controller, PROBE_PAUSE_MS)
+    }
+
+    /**
+     * Zera o volume do stream MUSIC durante o probe (experimento de
+     * blip inaudivel — ver kdoc da classe). O valor original volta no
+     * restore, executado depois do pause do probe ou imediatamente se
+     * o probe for cancelado — invariante: sem pause pendente, nao ha
+     * mute pendente.
+     */
+    private fun muteForProbe() {
+        // Probes sobrepostos (NONE seguido de PAUSED na mesma rajada de
+        // transicoes): se ja esta mutado, o valor ORIGINAL salvo e
+        // preservado — salvar de novo guardaria o zero do mute anterior.
+        if (probeSavedVolume != null) return
+        val am = audioManager() ?: return
+        runCatching {
+            val current = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+            probeSavedVolume = current
+            am.setStreamVolume(AudioManager.STREAM_MUSIC, 0, 0)
+            FieldLog.log(context, TAG, "probe mute: volume $current -> 0")
+        }.onFailure { Timber.w(it, "AvrcpMedia: mute do probe falhou") }
+    }
+
+    /** Restaura o volume salvo; idempotente e seguro de chamar a qualquer momento. */
+    private fun restoreProbeVolumeNow() {
+        pendingVolumeRestore?.let(mainHandler::removeCallbacks)
+        pendingVolumeRestore = null
+        // Um probe mais novo ainda tem pause pendente: o mute continua
+        // valendo para ele — a conclusao do pause dele faz o restore.
+        if (pendingPause != null) return
+        val saved = probeSavedVolume ?: return
+        probeSavedVolume = null
+        runCatching {
+            audioManager()?.setStreamVolume(AudioManager.STREAM_MUSIC, saved, 0)
+            FieldLog.log(context, TAG, "probe restore: volume 0 -> $saved")
+        }.onFailure { Timber.w(it, "AvrcpMedia: restore de volume falhou") }
+    }
+
+    /** Restore com folga: o pause precisa de algumas centenas de ms para calar o fluxo. */
+    private fun scheduleProbeVolumeRestore() {
+        pendingVolumeRestore?.let(mainHandler::removeCallbacks)
+        val runnable =
+            Runnable {
+                pendingVolumeRestore = null
+                restoreProbeVolumeNow()
+            }
+        pendingVolumeRestore = runnable
+        mainHandler.postDelayed(runnable, VOLUME_RESTORE_MS)
     }
 
     /** Mede play()->PLAYING do probe — dado para avaliar reduzir o delay fixo. */
@@ -244,7 +338,10 @@ internal class AvrcpAudioWaker(
         controller: MediaController,
         delayMs: Long,
     ) {
-        cancelProbePause()
+        // Apenas desagenda um pause anterior — NAO restaura o volume:
+        // o mute do probe atual precisa sobreviver ate o novo pause.
+        pendingPause?.let(mainHandler::removeCallbacks)
+        pendingPause = null
         val runnable =
             Runnable {
                 pendingPause = null
@@ -253,6 +350,10 @@ internal class AvrcpAudioWaker(
                 ) {
                     send(controller, play = false, reason = "probe pause()")
                 }
+                // Com ou sem pause enviado (estado NONE/ERROR pula o
+                // pause porque nada esta tocando), o volume volta —
+                // com folga para o fluxo de audio calar antes.
+                scheduleProbeVolumeRestore()
             }
         pendingPause = runnable
         mainHandler.postDelayed(runnable, delayMs)
@@ -261,6 +362,10 @@ internal class AvrcpAudioWaker(
     private fun cancelProbePause() {
         pendingPause?.let(mainHandler::removeCallbacks)
         pendingPause = null
+        // Probe abortado no meio: nada deveria estar tocando, entao o
+        // volume volta na hora — invariante "sem pause pendente, sem
+        // mute pendente".
+        restoreProbeVolumeNow()
     }
 
     private fun send(
@@ -306,6 +411,7 @@ internal class AvrcpAudioWaker(
     private companion object {
         const val TAG = "AvrcpMedia"
         const val PROBE_PAUSE_MS = 1_200L
+        const val VOLUME_RESTORE_MS = 400L
     }
 }
 

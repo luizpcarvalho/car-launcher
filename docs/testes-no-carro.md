@@ -533,3 +533,7 @@
       waker); religar: sessao reativa sem restart.
 - [ ] Sem celular conectado e toggle ligado: teclas nao podem quebrar
       radio/outros players (`swc ... ignorado: sem controller AVRCP`).
+
+> Resultado (13/12): picker de papel de parede **validado** - as fotos
+> de DCIM/Pictures/Download aparecem de cara na grade ao abrir
+> "Escolher imagem" (scan legado + MediaStore ok).

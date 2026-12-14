@@ -30,6 +30,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.net.URL
 import java.net.URLEncoder
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -391,8 +392,10 @@ class WeatherRepository
 
         private suspend fun forecastBatchFetch(points: List<ForecastPoint>): List<LocationForecast?> {
             if (points.isEmpty()) return emptyList()
-            val lats = points.joinToString(",") { "%.6f".format(it.lat) }
-            val lons = points.joinToString(",") { "%.6f".format(it.lon) }
+            // Locale.US obrigatorio: em pt-BR "%.6f" gera virgula decimal
+            // e a lista "lat,lat,..." chega quebrada ao Open-Meteo (400).
+            val lats = points.joinToString(",") { "%.6f".format(Locale.US, it.lat) }
+            val lons = points.joinToString(",") { "%.6f".format(Locale.US, it.lon) }
             val url =
                 "https://api.open-meteo.com/v1/forecast" +
                     "?latitude=$lats&longitude=$lons" +

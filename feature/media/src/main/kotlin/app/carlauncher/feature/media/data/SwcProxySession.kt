@@ -107,15 +107,19 @@ class SwcProxySession
                 runCatching { previous.unregisterCallback(mirrorCallback) }
             }
             controller = next
-            FieldLog.log(
-                context,
-                TAG,
-                if (next != null) {
-                    "controller AVRCP attach: ${next.packageName}"
-                } else {
-                    "controller AVRCP detach"
-                },
-            )
+            // So loga transicoes reais: o StateFlow emite null na
+            // coleta inicial e "detach" no boot seria ruido.
+            if (next != null || previous != null) {
+                FieldLog.log(
+                    context,
+                    TAG,
+                    if (next != null) {
+                        "controller AVRCP attach: ${next.packageName}"
+                    } else {
+                        "controller AVRCP detach"
+                    },
+                )
+            }
             if (next != null) {
                 runCatching { next.registerCallback(mirrorCallback) }
                 // Semeia metadata/estado atuais (registerCallback nao

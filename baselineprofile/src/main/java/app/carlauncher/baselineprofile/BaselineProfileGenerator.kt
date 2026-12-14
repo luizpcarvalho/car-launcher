@@ -16,8 +16,16 @@ import org.junit.runner.RunWith
 // processo do teste ao force-stop. As tasks generate*BaselineProfile
 // sempre miram a variante nonMinifiedRelease do :app (sem sufixo).
 private const val PACKAGE_NAME = "app.carlauncher"
-private const val DESC_MAP = "Mapa"
-private const val DESC_APPS = "Apps"
+
+// Ancoras estaveis da UI atual (contentDescription real — textos de
+// titulo NAO casam com By.desc):
+// - HOME: botao "Aplicativos" da status bar (open_apps);
+// - mini-mapa da home: botao "Tela cheia" (card_minimap_fullscreen)
+//   abre o mapa fullscreen;
+// - mapa fullscreen: botao "Centralizar no veiculo" (map_recenter);
+// - gaveta de apps: botao "Voltar" (apps_back).
+private const val DESC_HOME_APPS = "Aplicativos"
+private const val DESC_MINIMAP_FULLSCREEN = "Tela cheia"
 
 // Ancoras especificas de cada destino — By.pkg().depth(0) casa
 // qualquer no do app e retornaria antes da tela abrir de fato.
@@ -66,14 +74,14 @@ class BaselineProfileGenerator {
             waitForHome()
 
             // HOME -> mapa fullscreen (OM) -> HOME
-            tapDesc(DESC_MAP)
+            tapDesc(DESC_MINIMAP_FULLSCREEN)
             waitForDesc(DESC_MAP_RECENTER)
             device.waitForIdle()
             device.pressBack()
             waitForHome()
 
             // HOME -> gaveta de apps -> HOME
-            tapDesc(DESC_APPS)
+            tapDesc(DESC_HOME_APPS)
             waitForDesc(DESC_APPS_BACK)
             device.waitForIdle()
             device.pressBack()
@@ -92,8 +100,8 @@ class BaselineProfileGenerator {
     }
 
     private fun androidx.benchmark.macro.MacrobenchmarkScope.waitForHome() {
-        // Ancora estavel da HOME: botao "Mapa" da barra de status.
-        waitForDesc(DESC_MAP)
+        // Ancora estavel da HOME: botao "Aplicativos" da barra de status.
+        waitForDesc(DESC_HOME_APPS)
         device.waitForIdle()
     }
 

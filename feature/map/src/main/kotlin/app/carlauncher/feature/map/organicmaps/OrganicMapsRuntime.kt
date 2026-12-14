@@ -10,6 +10,7 @@ import android.os.SystemClock
 import android.view.SurfaceHolder
 import android.view.ViewGroup
 import app.carlauncher.core.common.map.LocationModeMachine
+import app.carlauncher.core.data.perf.StartupTimer
 import app.carlauncher.core.location.ui.hasLocationPermission
 import app.carlauncher.core.ui.debug.FieldLog
 import app.organicmaps.sdk.Framework
@@ -707,7 +708,16 @@ object OrganicMapsRuntime {
         if (mutableReady.value) return
         initMutex.withLock {
             if (mutableReady.value) return
+            StartupTimer.mark("om_storage_wait_start")
             awaitExternalStorage(context)
+            StartupTimer.mark("om_storage_visible", sinceLast = true)
+            // Instrumentacao do experimento "init OM vs primeiro frame"
+            // (medir na TS18, nao no emulador): estes marcos mostram
+            // quanto tempo a main fica bloqueada no loadLibrary+init
+            // nativo e se isso sobrepoe first_frame/home_ready. Se o
+            // bloqueio for grande, avaliar postergar o inicio do init
+            // para depois do primeiro frame.
+            StartupTimer.mark("om_main_block_start")
             withContext(Dispatchers.Main) {
                 // get() dispara o <clinit> do OrganicMaps → loadLibrary na
                 // thread chamadora. O ThreadChecker do downloader e
@@ -715,6 +725,7 @@ object OrganicMapsRuntime {
                 // chamadas na thread que carregou a lib — precisa ser a
                 // main, onde ficam todas as chamadas do OrganicMapsRegions.
                 val om = get(context)
+                StartupTimer.mark("om_loadlib_done", sinceLast = true)
                 // Log em arquivo do core OM nativo (logs/app.log,
                 // rotativo em externalFilesDir/logs): unico canal que
                 // enxerga erros do engine nativo — CrashGuard so ve
@@ -773,6 +784,9 @@ object OrganicMapsRuntime {
                     Timber.e(e, "OrganicMaps init falhou")
                     mutableError.value = e.message
                 }
+                // Fim do trecho bloqueante na main (loadLibrary + init
+                // nativo). Comparar com first_frame/home_ready no jsonl.
+                StartupTimer.mark("om_main_block_end", sinceLast = true)
             }
         }
     }

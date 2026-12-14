@@ -537,3 +537,6 @@
 > Resultado (13/12): picker de papel de parede **validado** - as fotos
 > de DCIM/Pictures/Download aparecem de cara na grade ao abrir
 > "Escolher imagem" (scan legado + MediaStore ok).
+
+> Resultado (13/12): bussola do mapa **validada** - aparece na posicao
+> esperada (abaixo dos botoes do canto) quando ha rotacao do mapa.

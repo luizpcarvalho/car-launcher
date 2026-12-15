@@ -907,9 +907,13 @@ interessa observar:
       ha muito tempo e conferir que o clima atualiza.
 - [ ] Cache nao cresce sem limite: depois de semanas de uso (viagens a
       outras regioes), as previsoes de localidades fora do indice atual
-      sao removidas ao fim de cada campanha. Sintoma visivel: sem
-      travamentos/engasgos no card durante a campanha (o I/O de escrita
-      caiu de potencialmente ~1 GB para ~1-2 MB por campanha).
+      sao removidas ao fim de cada campanha — atencao: so as fora do
+      raio de 150 km da regiao atual; as vizinhas dentro do raio sao
+      preservadas de proposito (a politica do card e reusar previsao
+      antiga de localidade conhecida). Sintoma visivel: sem
+      travamentos/engasgos no card durante a campanha — o I/O de
+      escrita caiu de centenas de MB (127 commits de um XML de ~2 MB,
+      medido) para poucos MB por campanha.
 - [ ] Clima com 7 dias de grade (antes 3): ficar varios dias sem ligar a
       unidade/sem rede e o card continuar mostrando previsao valida no
       retorno, sem precisar de campanha manual.

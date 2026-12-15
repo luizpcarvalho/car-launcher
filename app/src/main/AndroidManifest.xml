@@ -60,7 +60,8 @@
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:screenOrientation="landscape">
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.CarLauncher.BootSplash">
             <!-- HOME: torna o app selecionavel como launcher padrao (tarefa 2.1, RF-01). -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

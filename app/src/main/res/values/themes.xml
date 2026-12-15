@@ -1,8 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.CarLauncher" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@drawable/boot_splash</item>
+        <item name="android:windowBackground">@android:color/black</item>
         <item name="android:statusBarColor">@android:color/black</item>
         <item name="android:navigationBarColor">@android:color/black</item>
+    </style>
+
+    <!--
+      Tema de boot aplicado SO no manifesto da MainActivity: o sistema
+      usa o windowBackground dele no preview de cold start (antes de
+      qualquer codigo do app rodar — unica cobertura possivel da janela
+      preta pre-pipeline). A Activity troca para Theme.CarLauncher como
+      primeira instrucao do onCreate, entao depois do primeiro frame a
+      logo nunca mais existe: recriacoes de janela, punch-through do
+      SurfaceView do mapa e transicoes internas mostram o fundo preto
+      normal. (Padrao de splash pre-Android 12; a TS18 e API 29.)
+    -->
+    <style name="Theme.CarLauncher.BootSplash" parent="Theme.CarLauncher">
+        <item name="android:windowBackground">@drawable/boot_splash</item>
     </style>
 </resources>

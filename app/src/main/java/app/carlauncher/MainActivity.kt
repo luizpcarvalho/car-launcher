@@ -50,6 +50,10 @@ class MainActivity : ComponentActivity() {
             intent.categories?.contains(Intent.CATEGORY_HOME) == true
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // O manifesto usa Theme.CarLauncher.BootSplash para o preview
+        // de cold start; aqui o tema real assume ANTES de qualquer
+        // layout — a logo de boot existe so naquele preview do sistema.
+        setTheme(R.style.Theme_CarLauncher)
         enableStrictModeInDebug()
         super.onCreate(savedInstanceState)
         StartupTimer.mark("activity_onCreate")

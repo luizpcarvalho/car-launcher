@@ -17,3 +17,4 @@ keystore.properties
 
 # Kotlin build session
 .kotlin/
+scratch/

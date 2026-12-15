@@ -1,6 +1,9 @@
 package app.carlauncher.feature.map.organicmaps
 
 import android.content.Context
+import android.os.SystemClock
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -27,6 +30,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,10 +46,14 @@ import app.carlauncher.feature.map.R
 import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.PlacePageActivationListener
 import app.organicmaps.sdk.bookmarks.data.MapObject
-import app.organicmaps.sdk.routing.RoutingController
 import app.organicmaps.sdk.widget.placepage.PlacePageData
 import kotlinx.coroutines.launch
 import java.util.UUID
+
+private const val TAG = "om-place"
+
+/** Janela em ms em que a ativacao do place page e atribuida a um toque real. */
+private const val ACTIVATION_TOUCH_WINDOW_MS = 1_500L
 
 /**
  * Toque no mapa vira lugar selecionado.
@@ -66,10 +74,37 @@ fun rememberOrganicMapsPlaceTap(): OrganicMapsPlaceTap {
         val listener =
             object : PlacePageActivationListener {
                 override fun onPlacePageActivated(data: PlacePageData) {
-                    pending = data as? MapObject
+                    // O core OM ativa o place page por eventos
+                    // PROGRAMATICOS alem do toque — durante a navegacao
+                    // o recalculo automatico de rota dispara isto como
+                    // se o usuario tivesse tocado a rua atual (bug de
+                    // campo 12/2025: painel abrindo sozinho no meio da
+                    // navegacao). Busca e favoritos planejam rota direto
+                    // por selectDestination — nunca via painel — entao
+                    // a unica fonte legitima e o toque fisico no mapa,
+                    // medido pelo relogio do OrganicMapsGestureFilter.
+                    val touchAge =
+                        SystemClock.elapsedRealtime() - OrganicMapsMapTouch.lastTouchMs
+                    if (touchAge > ACTIVATION_TOUCH_WINDOW_MS) {
+                        FieldLog.log(
+                            appContext,
+                            TAG,
+                            "ativacao ignorada: sem toque recente " +
+                                "(touchAge=${touchAge}ms obj=${(data as? MapObject)?.title})",
+                        )
+                        return
+                    }
+                    val obj = data as? MapObject
+                    FieldLog.log(
+                        appContext,
+                        TAG,
+                        "ativacao aceita (touchAge=${touchAge}ms obj=${obj?.title})",
+                    )
+                    pending = obj
                 }
 
                 override fun onPlacePageDeactivated() {
+                    FieldLog.log(appContext, TAG, "deactivated")
                     pending = null
                 }
             }
@@ -86,19 +121,28 @@ class OrganicMapsPlaceTap(
     private val onDismiss: () -> Unit,
 ) {
     fun dismiss() {
-        val navigating = RoutingController.get().isNavigating()
+        val routeState = OrganicMapsRoute.routeState.value
+        // So desativa o popup nativo quando NAO existe nada de rota em
+        // curso. O criterio anterior (isNavigating) tinha um buraco:
+        // durante o recalculo automatico a navegacao transita por
+        // estados em que isNavigating() e falso, e o deactivatePopup
+        // nessa janela derrubava a rota ativa (bug de campo 12/2025 —
+        // fechar o painel cancelava a navegacao). Building/Ready/
+        // Navigating ficam todos fora: o core OM desativa a selecao
+        // sozinho ao voltar para FollowAndRotate, e qualquer chamada
+        // extra aqui pode interromper a rota. No Idle/Failed, fecha o
+        // place page: sem isso o lugar tocado continua "selecionado"
+        // no mapa com a barra escondida.
+        val routingIdle =
+            routeState is OrganicMapsRoute.RouteState.Idle ||
+                routeState is OrganicMapsRoute.RouteState.Failed
         FieldLog.log(
             appContext,
-            "om-place",
-            "dismiss place=${place?.title} navigating=$navigating",
+            TAG,
+            "dismiss place=${place?.title} routeState=${routeState.javaClass.simpleName} " +
+                "idle=$routingIdle",
         )
-        // Durante a navegacao nao mexemos no place page nativo: o core
-        // OM desativa a selecao sozinho ao voltar para FollowAndRotate,
-        // e qualquer chamada extra aqui era suspeita de interromper a
-        // rota em andamento. Fora dela, fecha o place page: sem isso o
-        // lugar tocado continua "selecionado" no mapa com a barra
-        // escondida.
-        if (!navigating) {
+        if (routingIdle) {
             runCatching { Framework.nativeDeactivatePopup() }
         }
         onDismiss()
@@ -127,7 +171,18 @@ fun OrganicMapsTappedPlaceBar(
             .firstOrNull { it.isSameSpot(place.lat, place.lon) }
             ?.id
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                // Consome os toques na area do painel: sem isto o toque
+                // fora dos botoes atravessava para o MapView abaixo e
+                // mudava a selecao do core (bug observado no emulador —
+                // tocar no corpo do painel re-selecionava o lugar).
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false).consume()
+                    }
+                },
         color = omOverlayContainerColor(0.92f),
         shape = MaterialTheme.shapes.medium,
     ) {

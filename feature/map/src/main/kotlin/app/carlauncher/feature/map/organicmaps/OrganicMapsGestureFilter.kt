@@ -37,6 +37,13 @@ internal class OrganicMapsGestureFilter(
     private var blocked = false
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        // Relogio de toque real do usuario — discriminante do painel
+        // de lugar (ver OrganicMapsMapTouch): o core OM tambem ativa
+        // place page por eventos programaticos (recalculo de rota).
+        // ACTION_DOWN inicia todo gesto — cobre tap, pan e pinch.
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
+            OrganicMapsMapTouch.lastTouchMs = android.os.SystemClock.elapsedRealtime()
+        }
         val consumed =
             when {
                 blocked -> {

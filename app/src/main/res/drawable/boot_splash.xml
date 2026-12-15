@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Splash de boot: mostrado PELO SISTEMA via windowBackground a partir
+    do instante em que a Activity e criada — antes de qualquer codigo
+    do app rodar. E a unica cobertura possivel da janela preta de
+    startup (~5s na TS18 ate o primeiro frame do Compose): shimmer ou
+    skeleton seriam conteudo Compose e so poderiam existir depois do
+    pipeline subir — tarde demais. A cor de fundo e a mesma do icone
+    do launcher e quase identica ao background escuro da home
+    (#0F1419), entao a transicao splash -> home e quase invisivel.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/ic_launcher_background" />
+    <item
+        android:width="144dp"
+        android:height="144dp"
+        android:drawable="@drawable/ic_launcher_foreground"
+        android:gravity="center" />
+</layer-list>

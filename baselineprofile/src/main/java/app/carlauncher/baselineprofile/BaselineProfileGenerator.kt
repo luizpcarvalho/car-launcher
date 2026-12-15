@@ -31,7 +31,15 @@ private const val DESC_MINIMAP_FULLSCREEN = "Tela cheia"
 // qualquer no do app e retornaria antes da tela abrir de fato.
 private const val DESC_MAP_RECENTER = "Centralizar no veiculo"
 private const val DESC_APPS_BACK = "Voltar"
-private const val WAIT_TIMEOUT_MS = 10_000L
+
+// 30 s e nao 10: o botao "Tela cheia" so existe quando o engine OM
+// termina o init — no primeiro boot pos-install (verificacao ART do
+// APK release + scan de storage + init nativo) isso passa de 10 s ate
+// no emulador x86 (falha observada: transitions morreu no tapDesc;
+// no segundo boot, quente, passa). Na TS18, muito mais lenta, a folga
+// e ainda mais necessaria. O timeout nao distorce o perfil — ele so
+// limita a espera da ancora; os metodos capturados sao os mesmos.
+private const val WAIT_TIMEOUT_MS = 30_000L
 
 /**
  * Gerador de Baseline Profile (Sprint 3 do plano de startup).

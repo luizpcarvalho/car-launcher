@@ -626,16 +626,18 @@ emendas das ADRs 0009/0010). Instalar `assembleOnlineDebug` e capturar
       concedida. Se aparecer, o log `listener AUSENTE no settings: [...]`
       mostra a string crua do settings no instante da negativa.
 
-#### Probe silencioso (experimento de volume zero)
+#### Probe silencioso — experimento ENCERRADO (mute removido)
 
-- [ ] Boot com celular conectado e musica pausada: o blip do probe
-      deve estar INAUDIVEL ou muito mais curto. No FieldLog:
-      `probe mute: volume X -> 0` seguido de `probe restore: volume
-      0 -> X`. Se o blip continua igual: o audio BT da TS18 nao passa
-      pelo mixer do Android — documentar e avaliar remocao do mute.
-- [ ] Volume do sistema: conferir que o volume volta ao nivel anterior
-      (nao fica zerado) mesmo quando o probe e abortado no meio.
-- [ ] SWC: continua vinculando normalmente apos o probe com mute.
+Resultado de campo 14/12: REFUTADO. Com volume zero durante todo o
+probe, o blip continuou audivel — o audio BT da TS18 nao passa pelo
+mixer do Android (a2dp nunca aparece em getDevices). O mute foi
+removido: o blip curto (~400 ms) no boot e comportamento ESPERADO,
+preco do vinculo do SWC.
+
+- [ ] Boot com musica pausada: blip curto audivel e normal. O que NAO
+      pode acontecer: musica continuar tocando depois do probe (o
+      pause final tem que valer) nem volume do sistema zerado/preso.
+- [ ] SWC: continua vinculando normalmente apos o probe.
 - [ ] Latencia: coletar `probe: play->PLAYING em Xms` para avaliar
       reducao futura dos 1,2 s.
 
@@ -704,20 +706,75 @@ Correcoes da auditoria de performance/energia. Validar na TS18:
 - [ ] Dirigindo: o mini-mapa acompanha normalmente (posicao 1 Hz) e o
       clima/relogio nao piscam nem resetam scroll/estado.
 
-#### Medicao: init do OM vs primeiro frame (instrumentacao)
+#### Medicao: init do OM vs primeiro frame — MEDIDO 14/12
 
-- [ ] Coletar `Android/data/app.carlauncher.debug/files/startup_metrics.jsonl`
-      de 2-3 boots na TS18 (adb pull direto, sem run-as) e
-      comparar os marcos `om_main_block_start`/`om_loadlib_done`/
-      `om_main_block_end` com `first_frame`/`home_ready`: quanto a main
-      fica bloqueada no init nativo e se sobrepoe o primeiro frame.
-      Decide o experimento de postergar o init do OM para depois do
-      primeiro frame (trade-off: mapa pronto mais tarde). Antes da
-      medicao apagar o arquivo (append-only entre boots); o
-      field-debug.log trunca em 256 KB � coletar cedo.
+Resultado (startup_metrics.jsonl da TS18): bloco loadlib+init na main
+de ~2,7 s contiguos logo apos o primeiro frame (loadlib 844 ms + init
+1.895 ms); home_ready so 94 ms depois do fim do bloco — o init era o
+gargalo dominante do boot (8,7 s). DECISAO: init movido para thread
+dedicada om-init (ADR 0014) — validar na rodada "init OM fora da main".
 
 #### Poll de midia ocioso (backoff)
 
 - [ ] Sem celular conectado por > 1 min: nenhum comportamento visivel
       muda; ao conectar o BT, a sessao AVRCP aparece no card normalmente
       (eventos imediatos, sem depender do poll).
+
+### Rodada de campo — retomada de rota, skip sem som e probe sem mute
+
+Contexto: correcao do dialogo de retomada espurio, diagnostico do skip
+sem som e mute do probe removido. O init do OM fora da main foi tentado
+e REVERTIDO antes desta build — crash JNI fatal estrutural no
+emulador (ADR 0014): a ponte JNI do SDK captura afinidade de thread no
+init alem do storage; nao ha workaround externo. O boot desta build e
+igual ao da rodada anterior (freeze de ~2,7 s permanece, estrutural do
+SDK 0.3.1). Instalar `assembleOnlineDebug`, apagar
+`startup_metrics.jsonl` antes do primeiro boot e coletar os logs ao
+final.
+
+#### Boot — regressao apenas (sem freeze novo, sem melhora)
+
+- [ ] **Boot igual ao anterior**: a HOME fica utilizavel em ~8-9 s com
+      o congelamento de ~3 s logo apos o primeiro frame — e o custo
+      estrutural do SDK (ADR 0014), nao uma regressao. Alarme apenas
+      se PIOR que isso ou se o freeze sumir E o mapa nao abrir.
+- [ ] `startup_metrics.jsonl`: `om_main_block_start`/
+      `om_loadlib_done`/`om_main_block_end` continuam medindo o bloco
+      na main — servem de baseline para comparar com a rodada 14/12.
+- [ ] **Regressao funcional do mapa**: mini-mapa renderiza, tela cheia
+      abre, pan/zoom, busca, rota, navegacao com voz, tela de regioes
+      (lista, navegar na arvore, iniciar/cancelar download).
+
+#### Dialogo de retomada de rota (bug do teste anterior)
+
+- [ ] Iniciar uma rota nova: o dialogo "retomar rota?" NAO pode mais
+      aparecer logo em seguida (antes ele aparecia porque o save da
+      propria rota nova reemitia no observador continuo).
+- [ ] Confirmar retomada na home com mini-mapa: a navegacao retoma NO
+      CONTEXTO ATUAL (mini-mapa mostra a navegacao) — sem pular para o
+      mapa tela cheia. Na tela cheia, idem.
+- [ ] Regressao do caso legitimo: matar o launcher no meio de uma rota
+      ativa e reabrir — o dialogo de retomada DEVE aparecer (uma vez).
+
+#### Skip backward sem som (diagnostico — episodio sem correcao)
+
+O episodio do teste anterior nao tem correcao porque a causa ainda nao
+foi discriminada: a barra de progresso do card interpola localmente,
+entao ela andar nao prova que o celular tocava. Novo log `pos: raw=
+updAge= speed= buf=` amostrado a cada 5 s enquanto toca.
+
+- [ ] Reproduzir o episodio (avancar/retroceder faixas em sequencia)
+      e coletar o field-debug.log. Leitura do diagnostico:
+      `updAge` renovando (baixo) durante o silencio = celular tocando
+      de verdade — falha no caminho BT->MCU da TS18, fora do alcance;
+      `updAge` crescendo (segundos) = stream morto no celular apesar
+      do estado PLAYING — falha no player/celular.
+- [ ] Se o episodio nao se repetir: as amostras de playback saudavel
+      ja valem como baseline do padrao AVRCP da unidade.
+
+#### Probe de boot sem mute
+
+- [ ] O blip curto no boot e esperado (ver secao encerrada acima) —
+      o que mudou: nao existe mais risco de volume zerado/preso.
+      Conferir volume inalterado ao longo de toda a rodada.
+

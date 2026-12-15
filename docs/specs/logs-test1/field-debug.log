@@ -1,0 +1,263 @@
+device: sprd s9863a1h10_Natv android=10 sdk=29 fp=SPRD/s9863a1h10_Natv/s9863a1h10:10/QP1A.190711.020/50216:user/release-keys
+12-14 18:33:46.071 OmMap: storage visivel apos 511ms
+12-14 18:33:47.968 WxRepo: auto campaign reservada; aguardando fix utilizavel
+12-14 18:33:48.069 AvrcpMedia: listener AUSENTE no settings: [com.google.android.projection.gearhead/com.google.android.gearhead.notifications.SharedNotificationListenerManager$ListenerService:com.dofun.variety/cn.cardoor.basic.media.NotifyService]
+12-14 18:33:49.901 OmLog: file logging ON: /storage/emulated/0/Android/data/app.carlauncher.debug/files/logs
+12-14 18:33:51.641 OmLoc: acquire holds=1
+12-14 18:33:51.863 OmMap: engine ready: mwm visiveis=0
+12-14 18:33:51.887 OmMap: storage visivel apos 726ms
+12-14 18:33:52.275 OmLog: file logging ON: /storage/emulated/0/Android/data/app.carlauncher.debug/files/logs
+12-14 18:33:52.312 om-tts: locale anuncios=pt-BR (pedido pt-BR)
+12-14 18:33:52.512 OmMap: surface created: minimap
+12-14 18:33:52.541 AvrcpMedia: controller attach #16587652 fresh=true
+12-14 18:33:52.552 AvrcpMedia: onConnected: controller AVRCP criado
+12-14 18:33:52.607 AvrcpMedia: state=PLAYING a2dp=off wakePending=true probeSent=false
+12-14 18:33:52.610 AvrcpMedia: wake play(): STATE_PLAYING (a2dp=off)
+12-14 18:33:52.613 AvrcpMedia: audio outputs: 1,2,4
+12-14 18:33:52.973 WxRepo: campaign AUTO inicio: center=-18,9610,-47,0023
+12-14 18:33:54.486 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-14 18:34:00.813 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-14 18:34:00.828 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-14 18:34:00.830 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-14 18:34:01.073 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-14 18:34:03.456 OmMap: surface destroyed
+12-14 18:34:04.654 OmLoc: release holds=0: gps parado
+12-14 18:34:14.319 OmLoc: acquire holds=1
+12-14 18:34:37.256 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-14 18:34:37.263 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-14 18:34:37.270 AvrcpMedia: metadata: titulo=遥か彼方 ctrl=#16587652
+12-14 18:34:37.278 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-14 18:34:37.281 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-14 18:34:40.802 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-14 18:34:40.859 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-14 18:34:40.881 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-14 18:34:40.956 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-14 18:34:45.339 WxRepo: overpass overpass-api.de: http=200 em 52354ms
+12-14 18:34:45.427 WxRepo: campaign AUTO: reuseDiscovery=false settlements=131
+12-14 18:34:47.040 WxRepo: open-meteo batch n=50: http=200 em 1592ms
+12-14 18:34:48.604 WxRepo: open-meteo batch n=50: http=200 em 400ms
+12-14 18:34:51.265 WxRepo: open-meteo batch n=32: http=200 em 282ms
+12-14 18:34:53.043 WxRepo: campaign AUTO: ok=132 failed=0 total=132 em 60064ms
+12-14 18:35:37.517 OmLoc: acquire holds=2
+12-14 18:35:44.619 OmLoc: release holds=1
+12-14 18:35:50.384 OmLoc: acquire holds=2
+12-14 18:35:54.267 OmLoc: release holds=1
+12-14 18:36:18.082 OmLoc: acquire holds=2
+device: sprd s9863a1h10_Natv android=10 sdk=29 fp=SPRD/s9863a1h10_Natv/s9863a1h10:10/QP1A.190711.020/50216:user/release-keys
+12-14 18:37:02.647 OmMap: storage visivel apos 513ms
+12-14 18:37:05.704 AvrcpMedia: listener AUSENTE no settings: [com.google.android.projection.gearhead/com.google.android.gearhead.notifications.SharedNotificationListenerManager$ListenerService:com.dofun.variety/cn.cardoor.basic.media.NotifyService]
+12-14 18:37:08.194 OmLog: file logging ON: /storage/emulated/0/Android/data/app.carlauncher.debug/files/logs
+12-14 18:37:10.854 OmLoc: acquire holds=1
+12-14 18:37:11.110 OmMap: engine ready: mwm visiveis=1
+12-14 18:37:11.123 OmMap: storage visivel apos 936ms
+12-14 18:37:11.300 OmLog: file logging ON: /storage/emulated/0/Android/data/app.carlauncher.debug/files/logs
+12-14 18:37:11.542 AvrcpMedia: controller attach #260309592 fresh=true
+12-14 18:37:11.560 AvrcpMedia: onConnected: controller AVRCP criado
+12-14 18:37:11.605 om-tts: locale anuncios=pt-BR (pedido pt-BR)
+12-14 18:37:12.063 OmMap: surface created: minimap
+12-14 18:37:12.301 AvrcpMedia: state=PAUSED a2dp=off wakePending=true probeSent=false
+12-14 18:37:12.314 AvrcpMedia: probe mute: volume 14 -> 0
+12-14 18:37:12.336 AvrcpMedia: wake play(): probe (PAUSED) (a2dp=off)
+12-14 18:37:12.340 AvrcpMedia: audio outputs: 1,2,4
+12-14 18:37:13.142 AvrcpMedia: state=PLAYING a2dp=off wakePending=true probeSent=true
+12-14 18:37:13.144 AvrcpMedia: probe: play->PLAYING em 829ms
+12-14 18:37:13.152 AvrcpMedia: wake play(): STATE_PLAYING (a2dp=off)
+12-14 18:37:13.160 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:37:13.161 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:37:13.165 AvrcpMedia: metadata: titulo=遥か彼方 ctrl=#260309592
+12-14 18:37:13.168 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:37:13.182 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:37:13.541 AvrcpMedia: wake pause(): probe pause() (a2dp=off)
+12-14 18:37:14.031 AvrcpMedia: probe restore: volume 0 -> 14
+12-14 18:37:14.048 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:37:14.130 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:37:14.135 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:37:14.230 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:37:33.681 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:37:33.741 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:37:33.745 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:37:33.754 AvrcpMedia: metadata: titulo=遥か彼方 ctrl=#260309592
+12-14 18:37:33.762 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:37:33.764 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:37:40.859 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:37:41.120 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:37:41.122 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:37:41.132 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:37:43.191 OmMap: surface destroyed
+12-14 18:37:44.411 OmLoc: release holds=0: gps parado
+12-14 18:37:49.464 wallpaper: scan: 3 imagens (raw=3)
+12-14 18:37:49.507 wallpaper: store=0 files=3 sdk=29 perm=true topDirs=27 state=mounted ext=/storage/emulated/0 roots=[DCIM:dir/5,Pictures:dir/2,Download:dir/2] filesStore=0
+12-14 18:37:56.330 OmLoc: acquire holds=1
+12-14 18:38:49.931 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:38:49.944 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:38:49.946 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:38:49.952 AvrcpMedia: metadata: titulo=遥か彼方 ctrl=#260309592
+12-14 18:38:49.954 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:38:49.956 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:38:53.768 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:38:53.961 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:38:53.963 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:38:54.092 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:38:54.741 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:38:57.401 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:38:57.416 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:38:57.420 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:38:57.425 AvrcpMedia: metadata: titulo=遥か彼方 ctrl=#260309592
+12-14 18:38:57.427 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:38:57.429 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:39:48.714 om-route: selectDestination 'Rua João de Carvalho' navigating=false
+12-14 18:39:55.038 om-nav: navigationListener active=true
+12-14 18:39:55.163 OmLoc: acquire holds=2
+12-14 18:39:59.996 om-route: selectDestination 'Rua João de Carvalho' navigating=true
+12-14 18:40:00.002 om-nav: navigationListener active=false
+12-14 18:40:00.005 OmLoc: release holds=1
+12-14 18:40:00.229 OmLoc: acquire holds=2
+12-14 18:40:00.876 OmLoc: release holds=1
+12-14 18:40:03.920 om-tts: engine READY lang=pt-br sr=22050
+12-14 18:40:05.489 OmLoc: acquire holds=2
+12-14 18:40:06.048 OmLoc: release holds=1
+12-14 18:40:08.936 om-nav: navigationListener active=true
+12-14 18:40:08.937 OmLoc: acquire holds=2
+12-14 18:40:12.945 om-nav: tick #10: navigating=true finished=false
+12-14 18:40:22.962 om-nav: tick #20: navigating=true finished=false
+12-14 18:40:25.971 om-route: clearRoute navigating=true
+12-14 18:40:25.978 om-nav: navigationListener active=false
+12-14 18:40:25.980 OmLoc: release holds=1
+12-14 18:40:33.748 OmLoc: acquire holds=2
+12-14 18:40:34.439 OmLoc: release holds=1
+12-14 18:40:38.824 om-route: selectDestination 'Alameda das Perobas' navigating=false
+12-14 18:40:44.962 om-nav: navigationListener active=true
+12-14 18:40:45.070 OmLoc: acquire holds=2
+12-14 18:40:50.624 om-route: selectDestination 'Alameda das Perobas' navigating=true
+12-14 18:40:50.629 om-nav: navigationListener active=false
+12-14 18:40:50.633 OmLoc: release holds=1
+12-14 18:40:50.711 OmLoc: release holds=0: gps parado
+12-14 18:40:50.818 OmLoc: acquire holds=1
+12-14 18:40:52.716 om-route: clearRoute navigating=false
+12-14 18:40:54.773 OmLoc: acquire holds=2
+12-14 18:40:55.346 OmLoc: release holds=1
+12-14 18:41:02.252 om-route: selectDestination 'Nascente' navigating=false
+12-14 18:41:06.464 om-nav: navigationListener active=true
+12-14 18:41:06.466 om-nav: tick #30: navigating=true finished=false
+12-14 18:41:06.561 OmLoc: acquire holds=2
+12-14 18:41:08.776 om-route: clearRoute navigating=true
+12-14 18:41:08.781 om-nav: navigationListener active=false
+12-14 18:41:08.784 OmLoc: release holds=1
+12-14 18:41:14.838 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:41:14.890 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:41:14.895 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:41:14.906 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:41:20.925 OmLoc: acquire holds=2
+12-14 18:41:21.497 OmLoc: release holds=1
+12-14 18:41:22.839 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:41:22.848 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:41:22.860 AvrcpMedia: metadata: titulo=遥か彼方 ctrl=#260309592
+12-14 18:41:22.879 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:41:22.893 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:41:24.574 AvrcpMedia: state=ERROR a2dp=off wakePending=false probeSent=true
+12-14 18:41:24.577 AvrcpMedia: metadata: titulo=null ctrl=#260309592
+12-14 18:41:24.584 AvrcpMedia: state=ERROR a2dp=off wakePending=true probeSent=false
+12-14 18:41:42.801 OmLoc: release holds=0: gps parado
+12-14 18:41:47.571 OmLoc: acquire holds=1
+12-14 18:41:54.350 AvrcpMedia: state=NONE a2dp=off wakePending=true probeSent=false
+12-14 18:41:54.363 AvrcpMedia: state=PAUSED a2dp=off wakePending=true probeSent=false
+12-14 18:41:54.376 AvrcpMedia: probe mute: volume 14 -> 0
+12-14 18:41:54.381 AvrcpMedia: wake play(): probe (PAUSED) (a2dp=off)
+12-14 18:41:54.385 AvrcpMedia: state=PAUSED a2dp=off wakePending=true probeSent=true
+12-14 18:41:54.388 AvrcpMedia: state=PAUSED a2dp=off wakePending=true probeSent=true
+12-14 18:41:54.396 AvrcpMedia: state=PAUSED a2dp=off wakePending=true probeSent=true
+12-14 18:41:54.472 AvrcpMedia: state=PLAYING a2dp=off wakePending=true probeSent=true
+12-14 18:41:54.474 AvrcpMedia: probe: play->PLAYING em 97ms
+12-14 18:41:54.476 AvrcpMedia: wake play(): STATE_PLAYING (a2dp=off)
+12-14 18:41:54.485 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:41:54.487 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:41:54.490 AvrcpMedia: metadata: titulo=遥か彼方 ctrl=#260309592
+12-14 18:41:54.492 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:41:54.500 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:41:54.616 AvrcpMedia: metadata: titulo=遥か彼方 ctrl=#260309592
+12-14 18:41:54.633 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:41:55.584 AvrcpMedia: wake pause(): probe pause() (a2dp=off)
+12-14 18:41:55.995 AvrcpMedia: probe restore: volume 0 -> 14
+12-14 18:41:56.106 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:41:56.118 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:41:56.121 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:41:56.300 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:42:04.316 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:42:04.324 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:42:04.333 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:42:04.334 AvrcpMedia: metadata: titulo=遥か彼方 ctrl=#260309592
+12-14 18:42:04.337 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:42:04.338 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:42:09.559 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:42:09.890 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:42:09.897 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:42:09.899 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:42:34.810 OmLoc: acquire holds=2
+12-14 18:42:35.413 OmLoc: release holds=1
+12-14 18:42:36.826 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:42:36.836 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:42:36.842 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:42:36.851 AvrcpMedia: metadata: titulo=GO!!! ctrl=#260309592
+12-14 18:42:36.853 AvrcpMedia: metadata: titulo=GO!!! ctrl=#260309592
+12-14 18:42:36.855 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:42:36.856 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:42:36.858 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:42:36.863 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:42:58.437 AvrcpMedia: metadata: titulo=遥か彼方 ctrl=#260309592
+12-14 18:42:58.438 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:42:58.445 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:17.201 AvrcpMedia: metadata: titulo=GO!!! ctrl=#260309592
+12-14 18:43:17.203 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:17.206 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:19.604 AvrcpMedia: metadata: titulo=遥か彼方 ctrl=#260309592
+12-14 18:43:19.606 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:19.733 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:20.647 AvrcpMedia: metadata: titulo=NARUTO Main Theme ctrl=#260309592
+12-14 18:43:20.649 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:20.683 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:21.562 AvrcpMedia: metadata: titulo=遥か彼方 ctrl=#260309592
+12-14 18:43:21.565 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:21.567 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:21.693 AvrcpMedia: metadata: titulo=遥か彼方 ctrl=#260309592
+12-14 18:43:21.694 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:21.952 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:25.815 AvrcpMedia: metadata: titulo=NARUTO Main Theme ctrl=#260309592
+12-14 18:43:25.817 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:25.820 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:34.898 AvrcpMedia: metadata: titulo=遥か彼方 ctrl=#260309592
+12-14 18:43:34.899 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:35.856 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:39.219 AvrcpMedia: metadata: titulo=遥か彼方 ctrl=#260309592
+12-14 18:43:39.223 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:39.698 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:40.680 AvrcpMedia: metadata: titulo=GO!!! ctrl=#260309592
+12-14 18:43:40.681 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:40.683 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:47.241 AvrcpMedia: metadata: titulo=動天 ctrl=#260309592
+12-14 18:43:47.242 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:47.244 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:49.640 AvrcpMedia: metadata: titulo=GO!!! ctrl=#260309592
+12-14 18:43:49.642 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:49.655 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:49.660 AvrcpMedia: metadata: titulo=GO!!! ctrl=#260309592
+12-14 18:43:49.679 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:49.680 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:50.117 AvrcpMedia: metadata: titulo=遥か彼方 ctrl=#260309592
+12-14 18:43:50.118 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:50.376 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:52.915 AvrcpMedia: metadata: titulo=GO!!! ctrl=#260309592
+12-14 18:43:52.917 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:53.096 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:55.341 AvrcpMedia: metadata: titulo=遥か彼方 ctrl=#260309592
+12-14 18:43:55.344 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:55.351 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:57.046 AvrcpMedia: metadata: titulo=NARUTO Main Theme ctrl=#260309592
+12-14 18:43:57.048 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:43:57.053 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:44:02.436 AvrcpMedia: metadata: titulo=シルエット ctrl=#260309592
+12-14 18:44:02.438 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:44:02.567 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-14 18:44:05.744 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:44:05.751 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:44:05.756 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-14 18:44:05.764 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true

@@ -44,7 +44,10 @@ fun AppNavHost(
     var resumeRequested by remember { mutableStateOf(false) }
     LaunchedEffect(resumeRequested) {
         if (resumeRequested) {
-            navController.navigate(Routes.MAP) { launchSingleTop = true }
+            // Retoma no contexto em que o usuario esta — sem navegar
+            // para a tela cheia do mapa: o mini-mapa da HOME mostra a
+            // navegacao e quem esta no mapa ja esta no mapa. Empurrar
+            // Routes.MAP arrancava o usuario da tela atual.
             OrganicMapsRoute.awaitAttachAndResume()
             resumeRequested = false
         }

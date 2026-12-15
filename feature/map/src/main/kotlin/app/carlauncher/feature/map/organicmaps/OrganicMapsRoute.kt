@@ -132,8 +132,22 @@ object OrganicMapsRoute {
         resumeObserverStarted = true
         activeRouteStore = ActiveRouteStore(context.applicationContext)
         scope.launch {
-            activeRouteStore?.destination?.collect { saved ->
-                mutablePendingResume.value = saved?.let { Place(it.title, it.subtitle, it.lat, it.lon) }
+            // Leitura UNICA (.first), nao observacao continua: o
+            // candidato a retomada e o que restou gravado de um processo
+            // MORTO durante navegacao. O save() que protege contra crash
+            // roda a cada inicio de navegacao — observando
+            // continuamente, essa gravacao reemitia no mesmo instante e
+            // o dialogo "retomar rota?" aparecia logo apos o usuario
+            // INICIAR uma rota nova (bug de campo 12/2025). O gate de
+            // estado idle cobre a corrida residual de uma navegacao
+            // que ja estivesse em curso neste processo.
+            val saved = activeRouteStore?.destination?.first()
+            val idle =
+                mutableRouteState.value !is RouteState.Navigating &&
+                    mutableRouteState.value !is RouteState.Building
+            if (idle) {
+                mutablePendingResume.value =
+                    saved?.let { Place(it.title, it.subtitle, it.lat, it.lon) }
             }
         }
     }

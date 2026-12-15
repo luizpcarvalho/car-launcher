@@ -99,12 +99,27 @@ class LauncherRepository
                 }
             }
 
+        private val packageChangeLeases =
+            PackageChangeLeases(
+                register = {
+                    val launcherApps = context.getSystemService(LauncherApps::class.java)
+                    if (launcherApps == null) {
+                        false
+                    } else {
+                        launcherApps.registerCallback(launcherAppsCallback)
+                        true
+                    }
+                },
+                unregister = {
+                    context
+                        .getSystemService(LauncherApps::class.java)
+                        ?.unregisterCallback(launcherAppsCallback)
+                },
+                onError = { Timber.w(it, "Falha no callback de pacotes do launcher") },
+            )
+
         /** Registra o callback de pacotes. Retorna funcao para desfazer. */
-        fun observePackageChanges(): () -> Unit {
-            val launcherApps = context.getSystemService(LauncherApps::class.java)
-            launcherApps?.registerCallback(launcherAppsCallback)
-            return { launcherApps?.unregisterCallback(launcherAppsCallback) }
-        }
+        fun observePackageChanges(): () -> Unit = packageChangeLeases.acquire()
 
         /** Todos os apps com Activity LAUNCHER, exceto o proprio launcher. */
         suspend fun loadApps(): List<LauncherApp> =

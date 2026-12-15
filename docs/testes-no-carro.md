@@ -439,7 +439,7 @@ Diferencas operacionais do release (cuidado — e OUTRO app):
 - [ ] Sem crash no arranque (logcat limpo: `adb logcat | grep -i carlauncher`)
 
 #### Baseline Profile
-- [ ] Gerar o perfil da variante online release com ./gradlew :app:generateOnlineReleaseBaselineProfile em dispositivo conectado; a execu��o local n�o encontrou dispositivo conectado.
+- [ ] Gerar o perfil da variante online release com ./gradlew :app:generateOnlineReleaseBaselineProfile em dispositivo conectado; a execução local não encontrou dispositivo conectado.
 
 ### Card de clima — campanha diária e previsões horárias (`task-weather-card-adjustments-plan.md`)
 
@@ -750,6 +750,50 @@ dedicada om-init (ADR 0014) — validar na rodada "init OM fora da main".
 - [ ] Sem celular conectado por > 1 min: nenhum comportamento visivel
       muda; ao conectar o BT, a sessao AVRCP aparece no card normalmente
       (eventos imediatos, sem depender do poll).
+
+### Rodada de campo — splash so no boot e painel de lugar na navegacao
+
+Contexto: duas correcoes de campo da rodada anterior. (1) O splash de
+boot agora existe SOMENTE no cold start: o manifesto carrega o tema de
+splash e a MainActivity troca para o tema normal (fundo preto) antes
+de qualquer frame — recriacoes de janela e navegacao entre telas nao
+podem mais exibir a logo. Depois do primeiro frame, o fundo preto em
+transicoes e aceitavel/inevitavel. (2) Painel "Lugar" na navegacao: o
+core OM ativa o place page por eventos PROGRAMATICOS alem do toque, e
+fechar o painel durante certos estados de rota derrubava a navegacao.
+Correcoes validadas no emulador (evidencias no fieldlog do emulador):
+
+- painel so abre com toque fisico recente no mapa (janela de 1,5 s —
+  busca/favoritos nao passam pelo painel, vao direto ao planejamento);
+- desvio de rota com recalculo (simulado por geo fix): navegacao
+  recalculada SEM painel espurio;
+- fechar o painel com navegacao ativa NAO cancela a rota
+  (o deactivate nativo so acontece com rota Idle/Failed);
+- bonus: tocar na area vazia do painel nao atravessa mais para o mapa
+  (antes mudava a selecao por acidente).
+
+#### Splash restrito ao boot
+
+- [ ] A logo da marca aparece APENAS no boot (cold start) ate a home
+      renderizar. Navegar entre telas/abas durante o uso NUNCA pode
+      mostrar a logo de novo — fundo preto breve e aceitavel.
+- [ ] Trocar de pagina na home, abrir/fechar o mapa tela cheia e os
+      ajustes repetidamente: nenhum flash da logo.
+
+#### Painel de lugar na navegacao (bug de campo)
+
+- [ ] Navegacao ativa + desvio proposital da rota (entrar numa rua
+      fora): o recalculo NAO pode abrir o painel "Lugar" sozinho.
+      Se abrir, coletar field-debug.log — a linha
+      `ativacao ignorada`/`ativacao aceita` com `touchAge` discrimina
+      se o toque foi real ou fantasma.
+- [ ] Com navegacao ativa, tocar numa rua de proposito: o painel
+      abre (toque real continua funcionando). Fechar pelo X: a rota
+      CONTINUA — instrucoes e voz seguem normalmente.
+- [ ] Fechar o painel em qualquer estado de rota (planejada,
+      construindo, navegando): nunca cancela nada.
+- [ ] Toque no corpo do painel (fora dos botoes): nao faz nada — nao
+      muda a selecao no mapa.
 
 ### Rodada de campo — retomada de rota, skip sem som e probe sem mute
 

@@ -212,3 +212,36 @@ campo novos e as contramedidas implementadas:
    capa por ART_URI/faixa (antes redecodificava a cada poll de 2 s) e o
    rebuild so emite quando conteudo muda ou a deriva de posicao excede
    1,5 s — a UI extrapola o progresso sozinha.
+
+### Emenda 2025-12 (campo): experimento do mute REFUTADO — removido
+
+O item 3 acima foi testado na TS18 (logs em `docs/specs/logs-test1/`):
+com o volume do stream MUSIC a zero durante toda a janela do probe
+(`probe mute: volume 14 -> 0` as 18:37:12.314, restore so as
+18:37:14.031 — 800 ms+ de PLAYING com volume zero), o blip continuou
+claramente audivel. Somado ao fato de a unidade nunca expor
+`TYPE_BLUETOOTH_A2DP` em `getDevices()` (`a2dp=off` em todas as linhas
+do log, mesmo com som saindo), a conclusao e definitiva: **o audio BT
+da TS18 sai por caminho de hardware (modulo BT -> amplificador), a
+montante do mixer do Android** — nenhum controle de volume de stream
+do Android cala ou altera esse audio.
+
+Decisao: **toda a maquinaria de mute foi removida** do
+`AvrcpAudioWaker` — era custo certo (risco de volume preso em zero se
+o processo morresse na janela) com beneficio zero. O blip curto do
+probe (~400 ms) fica aceito como preco do vinculo do SWC. O probe
+play/pause em si permanece: e ele que vincula os botoes do volante.
+
+Diagnostico novo do episodio "skip backward sem som" (mesma rodada de
+campo): a barra de progresso do card interpola localmente, entao ela
+andar nao prova reproducao real. O `MediaRepository` passa a amostrar
+o `PlaybackState` cru a cada 5 s enquanto toca (`pos: raw= updAge=
+speed= buf=` no FieldLog): em reproducao saudavel o celular empurra
+posicoes pelo AVRCP e `updAge` renova; se o stream morre no celular,
+`updAge` cresce com o estado em PLAYING. Se `updAge` renovar e mesmo
+assim nao sair som, a falha esta no caminho BT->MCU da head unit,
+fora do alcance do launcher. Nota: o `state=ERROR` de 18:41:24 nos
+logs foi o teste intencional de desconectar BT — a morte da sessao e
+o re-attach com novo probe 30 s depois sao o comportamento esperado
+da reconexao, nao um bug.
+

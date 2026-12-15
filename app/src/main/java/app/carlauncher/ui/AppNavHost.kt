@@ -129,6 +129,7 @@ private fun HomeResetEffect(
 ) {
     LaunchedEffect(navController) {
         homeRequests.collect {
+            if (navController.currentDestination?.route == Routes.HOME) return@collect
             if (!navController.popBackStack(Routes.HOME, inclusive = false)) {
                 navController.navigate(Routes.HOME) { popUpTo(0) { inclusive = true } }
             }

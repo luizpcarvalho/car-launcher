@@ -284,6 +284,18 @@ class WeatherRepository
                 return
             }
             updateMutex.withLock {
+                val idx = currentIndex()
+                val autoAlreadyFinished =
+                    kind == WeatherCampaignKind.AUTO &&
+                        idx.autoDay == clock.civilDate() &&
+                        (
+                            idx.autoStatus == WeatherCampaignStatus.COMPLETE ||
+                                idx.autoStatus == WeatherCampaignStatus.PARTIAL
+                        )
+                if (autoAlreadyFinished) {
+                    fieldLog("campaign AUTO ignorada: dia ja finalizado (${idx.autoStatus})")
+                    return@withLock
+                }
                 // Restos de uma campanha cancelada no meio do lote nao
                 // podem vazar para esta: o batch e por execucao.
                 batchWrites.clear()
@@ -291,35 +303,12 @@ class WeatherRepository
                     "campaign ${kind.name} inicio: " +
                         "center=%.4f,%.4f".format(center.lat, center.lon),
                 )
-                val idx = currentIndex()
                 val checkpoint =
                     idx.activeCampaign?.takeIf { it.kind == kind }
                         ?: WeatherCampaignCheckpoint(kind, clock.nowMs())
                 val doneKeys = mutableSetOf<String>()
 
-                val runner =
-                    WeatherCampaignRunner(
-                        fetchSettlements = { lat, lon -> overpassFetch(lat, lon) },
-                        fetchForecastBatch = { points -> forecastBatchFetch(points) },
-                        persistForecast = { point, forecast ->
-                            writeForecast(point, forecast)
-                            doneKeys += point.key
-                            refreshDisplayThrottled()
-                        },
-                        persistSettlements = { lat, lon, settlements ->
-                            commitIndex(
-                                currentIndex().copy(
-                                    searchCenterLat = lat,
-                                    searchCenterLon = lon,
-                                    searchedAtMs = clock.nowMs(),
-                                    locations = settlements,
-                                ),
-                            )
-                        },
-                        checkpoint = { cp -> commitIndex(currentIndex().copy(activeCampaign = cp)) },
-                        retryDelayMs = { attempt -> campaignRetryDelay(attempt) },
-                        afterChunk = { flushBatchWrites() },
-                    )
+                val runner = campaignRunner(doneKeys)
 
                 // Cache de descoberta de 1 ano: mesmo centro (raio de
                 // reuso) pula a consulta Overpass e usa as localidades
@@ -368,6 +357,30 @@ class WeatherRepository
                 refreshDisplay(force = true)
             }
         }
+
+        private fun campaignRunner(doneKeys: MutableSet<String>): WeatherCampaignRunner =
+            WeatherCampaignRunner(
+                fetchSettlements = { lat, lon -> overpassFetch(lat, lon) },
+                fetchForecastBatch = { points -> forecastBatchFetch(points) },
+                persistForecast = { point, forecast ->
+                    writeForecast(point, forecast)
+                    doneKeys += point.key
+                    refreshDisplayThrottled()
+                },
+                persistSettlements = { lat, lon, settlements ->
+                    commitIndex(
+                        currentIndex().copy(
+                            searchCenterLat = lat,
+                            searchCenterLon = lon,
+                            searchedAtMs = clock.nowMs(),
+                            locations = settlements,
+                        ),
+                    )
+                },
+                checkpoint = { cp -> commitIndex(currentIndex().copy(activeCampaign = cp)) },
+                retryDelayMs = { attempt -> campaignRetryDelay(attempt) },
+                afterChunk = { flushBatchWrites() },
+            )
 
         private suspend fun finishCampaign(
             kind: WeatherCampaignKind,

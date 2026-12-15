@@ -15,9 +15,15 @@ import app.carlauncher.core.data.location.LocationFixSource
 import app.carlauncher.core.model.GeoFix
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -29,6 +35,9 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Testes JVM do [WeatherRepository] com seams falsas: relogio, GPS,
@@ -226,6 +235,54 @@ class WeatherRepositoryTest {
             repo.loadCacheAndRefresh()
 
             assertEquals(callsAfterFirst, http.calls.size)
+        }
+
+    @Test
+    fun `retomada automatica concorrente nao refaz campanha concluida`() =
+        runBlocking {
+            val prefs = FakeSharedPreferences()
+            val firstOpenMeteoStarted = CompletableDeferred<Unit>()
+            val allowFirstOpenMeteo = CompletableDeferred<Unit>()
+            val blockFirstOpenMeteo = AtomicBoolean(true)
+            val http = happyHttp(prefs)
+            val baseHandler = http.handler
+            http.handler = { url ->
+                if (url.contains("open-meteo") && blockFirstOpenMeteo.compareAndSet(true, false)) {
+                    firstOpenMeteoStarted.complete(Unit)
+                    allowFirstOpenMeteo.await()
+                }
+                baseHandler(url)
+            }
+            val fixSource = FakeFixSource(fix())
+            val clock = FakeClock(nowMs, TODAY).apply { nowStepMs = 1 }
+            val repo =
+                newRepo(
+                    prefs,
+                    fixSource,
+                    clock,
+                    FakeConnectivity(online = true),
+                    http,
+                )
+
+            val first = async(Dispatchers.IO) { repo.loadCacheAndRefresh() }
+            withTimeout(5_000) { firstOpenMeteoStarted.await() }
+
+            val secondReachedCampaign = CompletableDeferred<Unit>()
+            val fixCollections = AtomicInteger()
+            fixSource.onCollect = {
+                if (fixCollections.incrementAndGet() == 2) {
+                    secondReachedCampaign.complete(Unit)
+                }
+            }
+            val second = async(Dispatchers.IO) { repo.loadCacheAndRefresh() }
+            withTimeout(5_000) { secondReachedCampaign.await() }
+            allowFirstOpenMeteo.complete(Unit)
+
+            first.await()
+            second.await()
+
+            assertEquals(1, http.calls.count { it.contains("open-meteo") })
+            assertEquals(WeatherCampaignStatus.COMPLETE, repo.campaign.value.autoStatus)
         }
 
     @Test
@@ -557,14 +614,13 @@ class WeatherRepositoryTest {
     ) : WeatherClock {
         var monotonic = 0L
         var monotonicStepMs = 0L
-        private var monotonicCalls = 0
+        var nowStepMs = 0L
+        private val monotonicCalls = AtomicInteger()
+        private val nowCalls = AtomicInteger()
 
-        override fun nowMs(): Long = now
+        override fun nowMs(): Long = now + nowCalls.incrementAndGet() * nowStepMs
 
-        override fun monotonicMs(): Long {
-            monotonicCalls++
-            return monotonic + monotonicCalls * monotonicStepMs
-        }
+        override fun monotonicMs(): Long = monotonic + monotonicCalls.incrementAndGet() * monotonicStepMs
 
         override fun civilDate(): String = date
     }
@@ -576,8 +632,8 @@ class WeatherRepositoryTest {
     }
 
     private class FakeHttp : WeatherHttp {
-        val calls = mutableListOf<String>()
-        var handler: (String) -> WeatherHttpResponse? = { null }
+        val calls = CopyOnWriteArrayList<String>()
+        var handler: suspend (String) -> WeatherHttpResponse? = { null }
 
         override suspend fun get(url: String): WeatherHttpResponse? {
             calls += url
@@ -589,7 +645,11 @@ class WeatherRepositoryTest {
         initial: GeoFix?,
     ) : LocationFixSource {
         private val flow = MutableStateFlow(initial)
-        override val lastFix: Flow<GeoFix?> = flow
+        var onCollect: (() -> Unit)? = null
+        override val lastFix: Flow<GeoFix?> =
+            flow.onStart {
+                onCollect?.invoke()
+            }
     }
 
     private class FakeSharedPreferences : SharedPreferences {

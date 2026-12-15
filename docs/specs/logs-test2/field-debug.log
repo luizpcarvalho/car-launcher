@@ -1,0 +1,402 @@
+device: sprd s9863a1h10_Natv android=10 sdk=29 fp=SPRD/s9863a1h10_Natv/s9863a1h10:10/QP1A.190711.020/50216:user/release-keys
+12-15 18:13:42.343 AvrcpMedia: listener AUSENTE no settings: [com.google.android.projection.gearhead/com.google.android.gearhead.notifications.SharedNotificationListenerManager$ListenerService:com.dofun.variety/cn.cardoor.basic.media.NotifyService]
+12-15 18:13:42.348 WxRepo: auto campaign reservada; aguardando fix utilizavel
+12-15 18:13:42.614 OmMap: storage visivel apos 505ms
+12-15 18:13:43.086 OmLog: file logging ON: /storage/emulated/0/Android/data/app.carlauncher/files/logs
+12-15 18:13:44.143 AvrcpMedia: controller attach #56129991 fresh=true
+12-15 18:13:44.147 AvrcpMedia: onConnected: controller AVRCP criado
+12-15 18:13:44.209 OmLoc: acquire holds=1
+12-15 18:13:44.262 OmMap: engine ready: mwm visiveis=0
+12-15 18:13:44.276 AvrcpMedia: state=PLAYING a2dp=off wakePending=true probeSent=false
+12-15 18:13:44.277 AvrcpMedia: wake play(): STATE_PLAYING (a2dp=off)
+12-15 18:13:44.278 AvrcpMedia: audio outputs: 1,2,4
+12-15 18:13:44.459 OmMap: surface created: minimap
+12-15 18:13:44.601 OmMap: storage visivel apos 605ms
+12-15 18:13:44.608 OmLog: file logging ON: /storage/emulated/0/Android/data/app.carlauncher/files/logs
+12-15 18:13:44.657 om-tts: locale anuncios=pt-BR (pedido pt-BR)
+12-15 18:13:44.672 AvrcpMedia: pos: raw=5221 updAge=-1 speed=1.0 buf=0
+12-15 18:13:47.353 WxRepo: campaign AUTO inicio: center=-18,9609,-47,0023
+12-15 18:13:49.332 OmMap: surface destroyed
+12-15 18:13:50.697 AvrcpMedia: pos: raw=11256 updAge=0 speed=1.0 buf=0
+12-15 18:13:56.023 OmLoc: acquire holds=2
+12-15 18:13:56.684 OmLoc: release holds=1
+12-15 18:13:56.777 AvrcpMedia: pos: raw=17335 updAge=-1 speed=1.0 buf=0
+12-15 18:14:01.372 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:14:01.375 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:14:01.376 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:14:01.458 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:14:01.778 OmLoc: release holds=0: gps parado
+12-15 18:14:10.563 OmLoc: acquire holds=1
+12-15 18:14:20.635 WxRepo: campaign AUTO inicio: center=-18,9609,-47,0023
+12-15 18:14:21.722 WxRepo: overpass overpass-api.de: http=502 em 1084ms
+12-15 18:14:35.147 WxRepo: overpass maps.vk.com: http=200 em 13424ms
+12-15 18:14:35.169 WxRepo: campaign AUTO: reuseDiscovery=false settlements=131
+12-15 18:14:38.586 WxRepo: open-meteo batch n=50: http=200 em 3408ms
+12-15 18:14:39.597 WxRepo: open-meteo batch n=50: http=200 em 744ms
+12-15 18:14:40.335 WxRepo: open-meteo batch n=32: http=200 em 500ms
+12-15 18:14:40.521 WxRepo: campaign AUTO: ok=132 failed=0 total=132 em 19885ms
+12-15 18:15:35.876 OmLoc: release holds=0: gps parado
+12-15 18:15:41.129 OmLoc: acquire holds=1
+12-15 18:15:51.478 OmLoc: acquire holds=2
+12-15 18:15:51.984 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:15:52.031 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:15:52.034 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:15:52.057 AvrcpMedia: metadata: titulo=Are You In? ctrl=#56129991
+12-15 18:15:52.058 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:15:52.068 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:15:52.108 OmLoc: release holds=1
+12-15 18:15:53.717 AvrcpMedia: pos: raw=23438 updAge=0 speed=1.0 buf=0
+12-15 18:15:59.738 AvrcpMedia: pos: raw=29460 updAge=-1 speed=1.0 buf=0
+12-15 18:16:05.146 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:16:05.276 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:16:05.278 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:16:05.411 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:16:06.896 OmLoc: release holds=0: gps parado
+12-15 18:16:09.247 OmLoc: acquire holds=1
+12-15 18:16:09.352 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:16:09.353 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:16:09.355 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:16:09.356 AvrcpMedia: metadata: titulo=Are You In? ctrl=#56129991
+12-15 18:16:09.357 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:16:09.380 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:16:09.766 AvrcpMedia: pos: raw=34816 updAge=-1 speed=1.0 buf=0
+12-15 18:16:13.223 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:16:13.287 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:16:13.289 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:16:13.352 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:16:19.926 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:16:19.930 AvrcpMedia: pos: raw=37994 updAge=0 speed=1.0 buf=0
+12-15 18:16:19.941 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:16:19.944 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:16:19.954 AvrcpMedia: metadata: titulo=Are You In? ctrl=#56129991
+12-15 18:16:19.958 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:16:19.975 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:16:20.400 OmLoc: acquire holds=2
+12-15 18:16:21.042 OmLoc: release holds=1
+12-15 18:16:22.581 OmLoc: release holds=0: gps parado
+12-15 18:16:26.294 AvrcpMedia: pos: raw=44617 updAge=-1 speed=1.0 buf=0
+12-15 18:16:32.315 AvrcpMedia: pos: raw=50638 updAge=0 speed=1.0 buf=0
+12-15 18:16:38.336 AvrcpMedia: pos: raw=56659 updAge=-1 speed=1.0 buf=0
+12-15 18:16:39.546 OmLoc: acquire holds=1
+12-15 18:16:44.354 AvrcpMedia: pos: raw=62676 updAge=-1 speed=1.0 buf=0
+12-15 18:16:46.971 OmLoc: acquire holds=2
+12-15 18:16:47.610 OmLoc: release holds=1
+12-15 18:16:50.391 AvrcpMedia: pos: raw=68714 updAge=-1 speed=1.0 buf=0
+12-15 18:16:54.719 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:16:54.849 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:16:54.852 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:16:55.044 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:17:01.974 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:17:02.000 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:17:02.042 AvrcpMedia: metadata: titulo=Are You In? ctrl=#56129991
+12-15 18:17:02.044 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:17:02.056 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:17:02.441 AvrcpMedia: pos: raw=73016 updAge=0 speed=1.0 buf=0
+12-15 18:17:05.510 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:17:05.531 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:17:05.535 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:17:05.705 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:17:07.469 OmLoc: helper morto: providers disabled (flicker ou GPS desligado) (holds=1)
+12-15 18:17:09.292 AvrcpMedia: state=ERROR a2dp=off wakePending=false probeSent=false
+12-15 18:17:09.299 AvrcpMedia: metadata: titulo=null ctrl=#56129991
+12-15 18:17:09.301 AvrcpMedia: state=ERROR a2dp=off wakePending=true probeSent=false
+12-15 18:17:09.486 OmLoc: watchdog: helper ressuscitado
+12-15 18:17:09.508 OmLoc: helper morto: providers disabled (flicker ou GPS desligado) (holds=1)
+12-15 18:17:09.838 AvrcpMedia: onConnectionSuspended
+12-15 18:17:11.086 AvrcpMedia: controller attach #253448183 fresh=false
+12-15 18:17:11.090 AvrcpMedia: onConnected: controller AVRCP criado
+12-15 18:17:11.091 AvrcpMedia: state=ERROR a2dp=off wakePending=true probeSent=false
+12-15 18:17:11.092 AvrcpMedia: audio outputs: 1,2,4
+12-15 18:17:14.493 OmLoc: watchdog: helper ressuscitado
+12-15 18:17:14.497 OmLoc: helper morto: providers disabled (flicker ou GPS desligado) (holds=1)
+12-15 18:17:42.321 OmLoc: watchdog: helper ressuscitado
+12-15 18:17:42.324 OmLoc: helper morto: providers disabled (flicker ou GPS desligado) (holds=1)
+12-15 18:17:47.336 OmLoc: watchdog: helper ressuscitado
+12-15 18:17:49.627 AvrcpMedia: state=NONE a2dp=off wakePending=true probeSent=false
+12-15 18:17:49.715 AvrcpMedia: state=PAUSED a2dp=off wakePending=true probeSent=false
+12-15 18:17:49.716 AvrcpMedia: wake play(): probe (PAUSED) (a2dp=off)
+12-15 18:17:49.741 AvrcpMedia: state=PAUSED a2dp=off wakePending=true probeSent=true
+12-15 18:17:49.770 AvrcpMedia: state=PAUSED a2dp=off wakePending=true probeSent=true
+12-15 18:17:49.774 AvrcpMedia: state=PAUSED a2dp=off wakePending=true probeSent=true
+12-15 18:17:49.805 AvrcpMedia: state=PLAYING a2dp=off wakePending=true probeSent=true
+12-15 18:17:49.806 AvrcpMedia: probe: play->PLAYING em 91ms
+12-15 18:17:49.807 AvrcpMedia: wake play(): STATE_PLAYING (a2dp=off)
+12-15 18:17:49.844 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:17:49.847 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:17:49.852 AvrcpMedia: metadata: titulo=Are You In? ctrl=#253448183
+12-15 18:17:49.857 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:17:49.858 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:17:49.936 AvrcpMedia: metadata: titulo=Are You In? ctrl=#253448183
+12-15 18:17:49.938 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:17:50.163 AvrcpMedia: pos: raw=73259 updAge=0 speed=1.0 buf=0
+12-15 18:17:50.917 AvrcpMedia: wake pause(): probe pause() (a2dp=off)
+12-15 18:17:51.510 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:17:51.638 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:17:51.641 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:17:51.901 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:18:04.216 OmLoc: release holds=0: gps parado
+12-15 18:18:17.138 OmLoc: acquire holds=1
+12-15 18:18:17.280 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:18:17.282 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:18:17.283 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:18:17.284 AvrcpMedia: metadata: titulo=Are You In? ctrl=#253448183
+12-15 18:18:17.285 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:18:17.359 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:18:18.716 AvrcpMedia: pos: raw=76239 updAge=-1 speed=1.0 buf=0
+12-15 18:18:19.151 OmLoc: acquire holds=2
+12-15 18:18:19.783 OmLoc: release holds=1
+12-15 18:18:19.861 Crash: java.lang.IllegalStateException: java.lang.IllegalStateException: Not registered | 	at android.os.Parcel.createException(Parcel.java:2079) | 	at android.os.Parcel.readException(Parcel.java:2039) | 	at android.os.Parcel.readException(Parcel.java:1987) | 	at android.content.pm.ILauncherApps$Stub$Proxy.removeOnAppsChangedListener(ILauncherApps.java:850) | 	at android.content.pm.LauncherApps.unregisterCallback(LauncherApps.java:1194) | 	at d.r.a(r8-map-id-5ce4fcedd972ba38be9b7dd00e7c160aa0175e369a91022c182320e357884123:340) | 	at f7.d.d(r8-map-id-5ce4fcedd972ba38be9b7dd00e7c160aa0175e369a91022c182320e357884123:3) | 	at androidx.lifecycle.w0.b(r8-map-id-5ce4fcedd972ba38be9b7dd00e7c160aa0175e369a91022c182320e357884123:75) | 	at androidx.lifecycle.c1.a(r8-map-id-5ce4fcedd972ba38be9b7dd00e7c160aa0175e369a91022c182320e357884123:23) | 	at w4.f.c(r8-map-id-5ce4fcedd972ba38be9b7dd00e7c160aa0175e369a91022c182320e357884123:123) | 	at x4.v.s(r8-map-id-5ce4fcedd972ba38be9b7dd00e7c160aa0175e369a91022c182320e357884123:82)
+device: sprd s9863a1h10_Natv android=10 sdk=29 fp=SPRD/s9863a1h10_Natv/s9863a1h10:10/QP1A.190711.020/50216:user/release-keys
+12-15 18:18:21.780 OmMap: storage visivel apos 508ms
+12-15 18:18:21.870 OmLog: file logging ON: /storage/emulated/0/Android/data/app.carlauncher/files/logs
+12-15 18:18:22.947 OmMap: engine ready: mwm visiveis=1
+12-15 18:18:25.804 AvrcpMedia: listener AUSENTE no settings: [com.google.android.projection.gearhead/com.google.android.gearhead.notifications.SharedNotificationListenerManager$ListenerService:com.dofun.variety/cn.cardoor.basic.media.NotifyService]
+12-15 18:18:25.971 OmLoc: acquire holds=1
+12-15 18:18:26.336 om-tts: locale anuncios=pt-BR (pedido pt-BR)
+12-15 18:18:26.543 OmMap: surface created: minimap
+12-15 18:18:26.732 AvrcpMedia: controller attach #125680273 fresh=true
+12-15 18:18:26.736 AvrcpMedia: onConnected: controller AVRCP criado
+12-15 18:18:26.835 AvrcpMedia: state=PLAYING a2dp=off wakePending=true probeSent=false
+12-15 18:18:26.835 AvrcpMedia: wake play(): STATE_PLAYING (a2dp=off)
+12-15 18:18:26.840 AvrcpMedia: audio outputs: 1,2,4
+12-15 18:18:27.825 AvrcpMedia: pos: raw=85347 updAge=-2 speed=1.0 buf=0
+12-15 18:18:33.868 AvrcpMedia: pos: raw=91389 updAge=-1 speed=1.0 buf=0
+12-15 18:18:36.730 OmMap: surface destroyed
+12-15 18:18:37.594 OmLoc: release holds=0: gps parado
+12-15 18:18:39.886 AvrcpMedia: pos: raw=97409 updAge=0 speed=1.0 buf=0
+12-15 18:18:40.704 OmLoc: acquire holds=1
+12-15 18:18:45.595 OmLoc: acquire holds=2
+12-15 18:18:45.907 AvrcpMedia: pos: raw=103430 updAge=-1 speed=1.0 buf=0
+12-15 18:18:46.266 OmLoc: release holds=1
+12-15 18:18:49.565 OmLoc: acquire holds=2
+12-15 18:18:50.237 OmLoc: release holds=1
+12-15 18:18:51.930 AvrcpMedia: pos: raw=109453 updAge=0 speed=1.0 buf=0
+12-15 18:18:52.260 OmLoc: acquire holds=2
+12-15 18:18:52.894 OmLoc: release holds=1
+                                                                                                                                                                                                                                                                                                                                                            device: sprd s9863a1h10_Natv android=10 sdk=29 fp=SPRD/s9863a1h10_Natv/s9863a1h10:10/QP1A.190711.020/50216:user/release-keys
+12-15 18:19:29.797 OmMap: storage visivel apos 510ms
+12-15 18:19:29.949 AvrcpMedia: listener AUSENTE no settings: [com.google.android.projection.gearhead/com.google.android.gearhead.notifications.SharedNotificationListenerManager$ListenerService:com.dofun.variety/cn.cardoor.basic.media.NotifyService]
+12-15 18:19:30.964 OmLog: file logging ON: /storage/emulated/0/Android/data/app.carlauncher/files/logs
+12-15 18:19:32.746 OmMap: engine ready: mwm visiveis=1
+12-15 18:19:32.939 OmLoc: acquire holds=1
+12-15 18:19:33.108 OmMap: storage visivel apos 628ms
+12-15 18:19:33.214 AvrcpMedia: controller attach #50159012 fresh=true
+12-15 18:19:33.222 AvrcpMedia: onConnected: controller AVRCP criado
+12-15 18:19:33.232 OmLog: file logging ON: /storage/emulated/0/Android/data/app.carlauncher/files/logs
+12-15 18:19:33.260 om-tts: locale anuncios=pt-BR (pedido pt-BR)
+12-15 18:19:33.285 AvrcpMedia: state=PLAYING a2dp=off wakePending=true probeSent=false
+12-15 18:19:33.286 AvrcpMedia: wake play(): STATE_PLAYING (a2dp=off)
+12-15 18:19:33.286 AvrcpMedia: audio outputs: 1,2,4
+12-15 18:19:33.624 OmMap: surface created: minimap
+12-15 18:19:33.733 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:19:33.736 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:19:33.741 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:19:33.742 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:19:33.763 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:19:33.768 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:19:33.769 AvrcpMedia: metadata: titulo=Are You In? ctrl=#50159012
+12-15 18:19:33.775 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:19:33.813 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:19:33.985 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:19:33.999 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:19:34.001 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:19:34.112 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:19:35.644 OmMap: surface destroyed
+12-15 18:19:36.544 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:19:36.609 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:19:36.610 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:19:36.612 AvrcpMedia: metadata: titulo=Are You In? ctrl=#50159012
+12-15 18:19:36.621 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:19:36.681 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:19:37.141 AvrcpMedia: pos: raw=115670 updAge=-2 speed=1.0 buf=0
+12-15 18:19:42.474 AvrcpMedia: pos: raw=121727 updAge=-1 speed=1.0 buf=0
+12-15 18:19:48.272 OmLoc: release holds=0: gps parado
+12-15 18:19:48.503 AvrcpMedia: pos: raw=127758 updAge=-1 speed=1.0 buf=0
+12-15 18:19:54.617 AvrcpMedia: pos: raw=133871 updAge=-2 speed=1.0 buf=0
+12-15 18:19:56.026 WxRepo: campaign MANUAL inicio: center=-18,9610,-47,0021
+12-15 18:19:56.028 WxRepo: campaign MANUAL: reuseDiscovery=true settlements=131
+12-15 18:20:00.653 AvrcpMedia: pos: raw=139907 updAge=0 speed=1.0 buf=0
+12-15 18:20:06.590 AvrcpMedia: pos: raw=145926 updAge=0 speed=1.0 buf=0
+12-15 18:20:12.612 AvrcpMedia: pos: raw=151949 updAge=-2 speed=1.0 buf=0
+12-15 18:20:15.146 WxRepo: open-meteo batch n=50: http=200 em 18749ms
+12-15 18:20:16.068 WxRepo: open-meteo batch n=50: http=200 em 617ms
+12-15 18:20:16.831 WxRepo: open-meteo batch n=32: http=200 em 515ms
+12-15 18:20:17.059 WxRepo: campaign MANUAL: ok=132 failed=0 total=132 em 21118ms
+12-15 18:20:18.632 AvrcpMedia: pos: raw=157969 updAge=-1 speed=1.0 buf=0
+12-15 18:20:24.658 AvrcpMedia: pos: raw=163995 updAge=-1 speed=1.0 buf=0
+12-15 18:20:24.887 OmLoc: acquire holds=1
+12-15 18:20:30.689 AvrcpMedia: pos: raw=170023 updAge=-1 speed=1.0 buf=0
+12-15 18:20:36.709 AvrcpMedia: pos: raw=176047 updAge=-1 speed=1.0 buf=0
+12-15 18:20:42.735 AvrcpMedia: pos: raw=182073 updAge=-1 speed=1.0 buf=0
+12-15 18:20:48.754 AvrcpMedia: pos: raw=188091 updAge=0 speed=1.0 buf=0
+12-15 18:20:49.579 om-place: ativacao aceita (touchAge=286ms obj=Rua João de Carvalho)
+12-15 18:20:50.922 om-route: selectDestination 'Rua João de Carvalho' navigating=false
+12-15 18:20:50.923 om-place: deactivated
+12-15 18:20:54.781 AvrcpMedia: pos: raw=194116 updAge=-4 speed=1.0 buf=0
+12-15 18:20:56.864 om-nav: navigationListener active=true
+12-15 18:20:56.891 om-place: deactivated
+12-15 18:20:56.932 OmLoc: acquire holds=2
+12-15 18:21:00.798 AvrcpMedia: pos: raw=200135 updAge=0 speed=1.0 buf=0
+12-15 18:21:05.345 om-tts: engine READY lang=pt-br sr=22050
+12-15 18:21:05.874 om-nav: tick #10: navigating=true finished=false
+12-15 18:21:06.815 AvrcpMedia: pos: raw=206152 updAge=0 speed=1.0 buf=0
+12-15 18:21:12.832 AvrcpMedia: pos: raw=212170 updAge=0 speed=1.0 buf=0
+12-15 18:21:15.885 om-nav: tick #20: navigating=true finished=false
+12-15 18:21:18.851 AvrcpMedia: pos: raw=218188 updAge=0 speed=1.0 buf=0
+12-15 18:21:19.394 om-place: ativacao aceita (touchAge=279ms obj=Estrada terciária)
+12-15 18:21:22.978 om-place: dismiss place=Estrada terciária routeState=o0 idle=false
+12-15 18:21:24.870 AvrcpMedia: pos: raw=224208 updAge=-1 speed=1.0 buf=0
+12-15 18:21:25.896 om-nav: tick #30: navigating=true finished=false
+12-15 18:21:28.502 om-place: deactivated
+12-15 18:21:30.885 AvrcpMedia: pos: raw=230223 updAge=-1 speed=1.0 buf=0
+12-15 18:21:35.905 om-nav: tick #40: navigating=true finished=false
+12-15 18:21:36.906 AvrcpMedia: pos: raw=236243 updAge=0 speed=1.0 buf=0
+12-15 18:21:42.873 om-route: clearRoute navigating=true
+12-15 18:21:42.877 om-nav: navigationListener active=false
+12-15 18:21:42.879 OmLoc: release holds=1
+12-15 18:21:42.924 AvrcpMedia: pos: raw=242262 updAge=-1 speed=1.0 buf=0
+12-15 18:21:48.944 AvrcpMedia: pos: raw=248281 updAge=-1 speed=1.0 buf=0
+12-15 18:21:54.961 AvrcpMedia: pos: raw=254298 updAge=0 speed=1.0 buf=0
+12-15 18:21:56.059 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:21:56.060 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:21:56.061 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:21:56.166 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:21:57.848 OmLoc: release holds=0: gps parado
+12-15 18:21:59.306 OmLoc: acquire holds=1
+12-15 18:21:59.428 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:21:59.433 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:21:59.433 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:21:59.434 AvrcpMedia: metadata: titulo=Are You In? ctrl=#50159012
+12-15 18:21:59.436 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:21:59.465 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-15 18:22:00.979 AvrcpMedia: pos: raw=257036 updAge=0 speed=1.0 buf=0
+12-15 18:22:02.763 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:22:02.825 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:22:02.826 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:22:02.890 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-15 18:22:05.823 AvrcpMedia: state=ERROR a2dp=off wakePending=false probeSent=false
+12-15 18:22:05.826 AvrcpMedia: metadata: titulo=null ctrl=#50159012
+12-15 18:22:05.829 AvrcpMedia: state=ERROR a2dp=off wakePending=true probeSent=false
+12-15 18:22:18.454 AvrcpMedia: state=NONE a2dp=off wakePending=true probeSent=false
+12-15 18:22:18.537 AvrcpMedia: state=PAUSED a2dp=off wakePending=true probeSent=false
+12-15 18:22:18.538 AvrcpMedia: wake play(): probe (PAUSED) (a2dp=off)
+12-15 18:22:18.579 AvrcpMedia: state=PAUSED a2dp=off wakePending=true probeSent=true
+12-15 18:22:18.667 AvrcpMedia: state=PLAYING a2dp=off wakePending=true probeSent=true
+12-15 18:22:18.667 AvrcpMedia: probe: play->PLAYING em 129ms
+12-15 18:22:18.668 AvrcpMedia: wake play(): STATE_PLAYING (a2dp=off)
+12-15 18:22:18.686 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:18.701 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:18.736 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:18.737 AvrcpMedia: metadata: titulo=Are You In? ctrl=#50159012
+12-15 18:22:18.742 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:18.742 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:19.015 AvrcpMedia: pos: raw=259214 updAge=-1 speed=1.0 buf=0
+12-15 18:22:19.194 AvrcpMedia: metadata: titulo=Are You In? ctrl=#50159012
+12-15 18:22:19.196 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:19.739 AvrcpMedia: wake pause(): probe pause() (a2dp=off)
+12-15 18:22:20.370 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:22:20.418 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:22:20.586 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:22:20.780 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:22:23.706 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:23.752 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:23.752 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:23.756 AvrcpMedia: metadata: titulo=Are You In? ctrl=#50159012
+12-15 18:22:23.758 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:23.770 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:24.764 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:25.031 AvrcpMedia: pos: raw=261661 updAge=-1 speed=1.0 buf=0
+12-15 18:22:26.767 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:27.741 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:27.776 AvrcpMedia: metadata: titulo=Anna Molly ctrl=#50159012
+12-15 18:22:27.777 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:27.794 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:27.855 AvrcpMedia: metadata: titulo=Anna Molly ctrl=#50159012
+12-15 18:22:27.857 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:27.875 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:31.046 AvrcpMedia: pos: raw=3172 updAge=0 speed=1.0 buf=0
+12-15 18:22:32.688 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:22:32.752 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:22:32.754 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:22:32.826 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:22:34.127 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:34.179 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:34.185 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:34.193 AvrcpMedia: metadata: titulo=Anna Molly ctrl=#50159012
+12-15 18:22:34.195 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:34.195 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:35.060 AvrcpMedia: pos: raw=5550 updAge=0 speed=1.0 buf=0
+12-15 18:22:35.529 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:35.571 AvrcpMedia: metadata: titulo=New Skin ctrl=#50159012
+12-15 18:22:35.576 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:35.628 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:35.632 AvrcpMedia: metadata: titulo=New Skin ctrl=#50159012
+12-15 18:22:35.635 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:35.698 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:40.988 AvrcpMedia: metadata: titulo=Anna Molly ctrl=#50159012
+12-15 18:22:40.990 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:41.003 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:41.052 AvrcpMedia: metadata: titulo=Anna Molly ctrl=#50159012
+12-15 18:22:41.057 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:41.058 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:41.085 AvrcpMedia: pos: raw=32 updAge=-1 speed=1.0 buf=0
+12-15 18:22:42.293 AvrcpMedia: metadata: titulo=Are You In? ctrl=#50159012
+12-15 18:22:42.294 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:42.359 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:43.882 AvrcpMedia: metadata: titulo=11 am ctrl=#50159012
+12-15 18:22:43.884 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:43.950 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:43.953 AvrcpMedia: metadata: titulo=11 am ctrl=#50159012
+12-15 18:22:43.954 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:43.977 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:43.979 AvrcpMedia: metadata: titulo=11 am ctrl=#50159012
+12-15 18:22:43.980 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:44.031 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:46.195 AvrcpMedia: metadata: titulo=Nice to Know You ctrl=#50159012
+12-15 18:22:46.196 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:46.253 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:46.257 AvrcpMedia: metadata: titulo=Nice to Know You ctrl=#50159012
+12-15 18:22:46.260 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:46.267 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:22:47.107 AvrcpMedia: pos: raw=839 updAge=0 speed=1.0 buf=0
+12-15 18:22:51.675 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:22:51.739 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:22:51.740 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:22:51.748 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:23:06.133 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:23:06.144 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:23:06.152 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:23:06.153 AvrcpMedia: metadata: titulo=Nice to Know You ctrl=#50159012
+12-15 18:23:06.155 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:23:06.183 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:23:07.160 AvrcpMedia: pos: raw=6698 updAge=-1 speed=1.0 buf=0
+12-15 18:23:12.731 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:23:12.749 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:23:12.749 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:23:12.862 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:23:14.058 om-place: ativacao aceita (touchAge=276ms obj=Alameda dos Cedros)
+12-15 18:23:15.607 om-route: selectDestination 'Alameda dos Cedros' navigating=false
+12-15 18:23:15.608 om-place: deactivated
+12-15 18:23:20.273 om-nav: navigationListener active=true
+12-15 18:23:20.303 om-place: deactivated
+12-15 18:23:20.323 OmLoc: acquire holds=2
+12-15 18:23:23.277 om-nav: tick #50: navigating=true finished=false
+12-15 18:23:24.336 om-tts: sintetizado 'Teste de voz do navegador' -> 31488 samples
+12-15 18:23:26.668 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:23:26.676 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:23:26.681 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:23:26.683 AvrcpMedia: metadata: titulo=Nice to Know You ctrl=#50159012
+12-15 18:23:26.685 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:23:26.715 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 18:23:27.211 AvrcpMedia: pos: raw=12671 updAge=-1 speed=1.0 buf=0
+12-15 18:23:28.496 om-route: clearRoute navigating=true
+12-15 18:23:28.500 om-nav: navigationListener active=false
+12-15 18:23:28.505 OmLoc: release holds=1
+12-15 18:23:33.227 AvrcpMedia: pos: raw=18686 updAge=-1 speed=1.0 buf=0
+12-15 18:23:39.248 AvrcpMedia: pos: raw=24708 updAge=-1 speed=1.0 buf=0
+12-15 18:23:45.264 AvrcpMedia: pos: raw=30723 updAge=0 speed=1.0 buf=0
+12-15 18:23:48.920 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:23:48.925 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:23:48.973 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:23:48.990 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 18:23:57.373 OmLoc: release holds=0: gps parado

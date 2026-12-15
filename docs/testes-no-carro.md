@@ -439,7 +439,10 @@ Diferencas operacionais do release (cuidado — e OUTRO app):
 - [ ] Sem crash no arranque (logcat limpo: `adb logcat | grep -i carlauncher`)
 
 #### Baseline Profile
-- [ ] Gerar o perfil da variante online release com ./gradlew :app:generateOnlineReleaseBaselineProfile em dispositivo conectado; a execução local não encontrou dispositivo conectado.
+- [x] Gerar o perfil da variante online release com
+      `./gradlew :app:generateOnlineReleaseBaselineProfile` em dispositivo
+      conectado — executado em 15/12/2025 no emulador Tablet_9; perfis
+      `baseline-prof.txt`/`startup-prof.txt` atualizados.
 
 ### Card de clima — campanha diária e previsões horárias (`task-weather-card-adjustments-plan.md`)
 
@@ -925,3 +928,70 @@ interessa observar:
       clique executa a campanha completa (status volta a "em andamento").
 - [ ] Regressao normal: com rede e GPS no boot, o card atualiza sozinho
       e uma segunda inicializacao no mesmo dia nao refaz chamadas.
+
+### Rodada de campo 15/12 — resultado `logs-test2` e correções de ciclo de vida
+
+> Artefatos em `docs/specs/logs-test2/` (`app.log`, `crash-log.txt`,
+> `field-debug.log`, `startup_metrics.jsonl`). Estes resultados descrevem a
+> build anterior; as correções abaixo ainda precisam de nova rodada na TS18.
+
+Resultados positivos observados:
+
+- Clima: campanha AUTO concluiu `ok=132 failed=0` e a MANUAL também
+  concluiu `ok=132 failed=0`, reutilizando a descoberta Overpass
+  (`reuseDiscovery=true`) e fazendo só os lotes Open-Meteo.
+- Painel de lugar: toques reais abriram o painel (`touchAge` ~280 ms);
+  fechar o painel com navegação ativa não cancelou a rota.
+- Voz: o teste de voz sintetizou em pt-BR (`engine READY` e amostras
+  geradas).
+
+Falhas confirmadas e corrigidas no código:
+
+1. **Crash real do launcher às 18:18:19:** `LauncherApps.unregisterCallback`
+   foi chamado sem registro vigente (`IllegalStateException: Not registered`)
+   durante a limpeza de um ViewModel. Há consumidores sobrepostos do mesmo
+   callback singleton (HOME/gaveta e recriações da HOME). O callback agora é
+   compartilhado por leases com contagem de referência; o release é
+   idempotente e exceções de register/unregister são registradas sem derrubar
+   o processo.
+2. **HOME recriada sem necessidade:** quando o launcher já estava na HOME e
+   o usuário voltava de um app externo pelo botão Home, o destino era
+   destruído e recriado. As métricas mostram vários `home_ready` seguidos sem
+   novo processo — inclusive dois em menos de 2 s imediatamente antes do
+   crash. Isso reiniciava mini-mapa, ViewModels e campanha de clima.
+   Agora o pedido de Home é no-op quando a HOME já é o destino atual.
+3. **Duas linhas `campaign AUTO inicio`:** houve só uma sequência efetiva de
+   rede, mas a retomada concorrente podia esperar a primeira campanha terminar
+   e depois reexecutar todos os lotes com um checkpoint novo. A campanha
+   automática agora é abandonada se, ao entrar na seção crítica, o dia já
+   estiver `COMPLETE`/`PARTIAL`; o log mostra
+   `campaign AUTO ignorada: dia ja finalizado` em vez de repetir chamadas.
+
+Validação parcial em emulador (Tablet_9, API 29, não substitui a TS18):
+
+- Três ciclos de abrir Configurações do sistema e voltar por `KEYCODE_HOME`:
+  depois da criação esperada da task HOME na primeira tecla, os retornos
+  seguintes não geraram novos `activity_onCreate`/`home_ready`.
+- Com a gaveta de apps aberta, instalar e desinstalar um APK de teste manteve
+  o processo do launcher vivo (mesmo PID), a gaveta aberta e o crash-log vazio.
+- `./gradlew build` final passou no host, incluindo lint, detekt, ktlint,
+  testes JVM e `verifyNoTelemetry`; os 2 testes de Baseline Profile também
+  rodaram no emulador.
+
+Validação necessária na próxima rodada:
+
+- [ ] Estando já na HOME do launcher, abrir um app externo e voltar pelo
+      botão Home várias vezes: a HOME não deve piscar/reiniciar o mini-mapa e,
+      sem morte de processo/Activity, `startup_metrics.jsonl` não deve ganhar
+      um `home_ready` novo a cada retorno.
+- [ ] Abrir a gaveta, abrir um app externo, voltar pelo botão Home e repetir
+      o ciclo; instalar/desinstalar um app em seguida: a grade deve atualizar
+      e o processo não pode morrer. Conferir `crash-log.txt`/tag `Crash`.
+- [ ] Na primeira campanha do dia, o FieldLog deve ter uma única sequência
+      efetiva de lotes Open-Meteo. Se uma retomada concorrente chegar depois
+      da conclusão, pode aparecer `campaign AUTO ignorada`, mas não podem
+      aparecer batches extras para a mesma campanha.
+- [ ] Regressão de navegação: de apps/mapa/player/ajustes, abrir app externo
+      e apertar Home deve continuar voltando para a HOME do launcher.
+- [ ] Regressão de splash: a logo continua restrita ao cold start; voltar de
+      apps externos não pode exibir splash nem recriar a HOME visivelmente.

@@ -1,0 +1,16 @@
+2026-12-15 18:18:19.853 java.lang.IllegalStateException: Not registered
+java.lang.IllegalStateException: Not registered
+	at android.os.Parcel.createException(Parcel.java:2079)
+	at android.os.Parcel.readException(Parcel.java:2039)
+	at android.os.Parcel.readException(Parcel.java:1987)
+	at android.content.pm.ILauncherApps$Stub$Proxy.removeOnAppsChangedListener(ILauncherApps.java:850)
+	at android.content.pm.LauncherApps.unregisterCallback(LauncherApps.java:1194)
+	at d.r.a(r8-map-id-5ce4fcedd972ba38be9b7dd00e7c160aa0175e369a91022c182320e357884123:340)
+	at f7.d.d(r8-map-id-5ce4fcedd972ba38be9b7dd00e7c160aa0175e369a91022c182320e357884123:3)
+	at androidx.lifecycle.w0.b(r8-map-id-5ce4fcedd972ba38be9b7dd00e7c160aa0175e369a91022c182320e357884123:75)
+	at androidx.lifecycle.c1.a(r8-map-id-5ce4fcedd972ba38be9b7dd00e7c160aa0175e369a91022c182320e357884123:23)
+	at w4.f.c(r8-map-id-5ce4fcedd972ba38be9b7dd00e7c160aa0175e369a91022c182320e357884123:123)
+	at x4.v.s(r8-map-id-5ce4fcedd972ba38be9b7dd00e7c160aa0175e369a91022c182320e357884123:82)
+	at k8.a.f(r8-map-id-5ce4fcedd972ba38be9b7dd00e7c160aa0175e369a91022c182320e357884123:9)
+	at d9.i0.run(r8-map-id-5ce4fcedd972ba38be9b7dd00e7c160aa0175e369a91022c182320e357884123:115)
+	at o2.s0.d0(r8-map-id-5ce4fcedd972ba38be9b7dd00e7c160aa0175e369a91022c182320e357884123:24)

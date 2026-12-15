@@ -21,7 +21,8 @@ import java.util.Locale
 
 /**
  * Secao de clima (plano weather-card): status da ultima atualizacao
- * completa e botao de atualizacao manual (uma vez por dia).
+ * completa e botao de atualizacao manual — sem cota diaria desde
+ * 12/2025; a unica restricao e nao concorrer com campanha em curso.
  */
 @Composable
 internal fun WeatherSection(
@@ -94,7 +95,6 @@ private fun weatherResultText(result: WeatherManualResult): String =
     stringResource(
         when (result) {
             WeatherManualResult.STARTED -> R.string.settings_weather_refreshing
-            WeatherManualResult.ALREADY_USED -> R.string.settings_weather_manual_used
             WeatherManualResult.NO_FIX -> R.string.settings_weather_no_fix
             WeatherManualResult.OFFLINE -> R.string.settings_weather_offline
             WeatherManualResult.BUSY -> R.string.settings_weather_busy

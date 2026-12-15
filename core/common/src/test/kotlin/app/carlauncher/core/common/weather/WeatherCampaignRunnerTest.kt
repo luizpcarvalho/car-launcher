@@ -36,13 +36,27 @@ class WeatherCampaignRunnerTest {
         batch: suspend (List<ForecastPoint>) -> List<LocationForecast?> = { it.map { forecast() } },
         onPersist: suspend (ForecastPoint, LocationForecast) -> Unit = { _, _ -> },
         onSettlements: suspend (Double, Double, List<WeatherLocation>) -> Unit = { _, _, _ -> },
+        afterChunk: suspend () -> Unit = {},
     ) = WeatherCampaignRunner(
         fetchSettlements = settlements,
         fetchForecastBatch = batch,
         persistForecast = onPersist,
         persistSettlements = onSettlements,
         retryDelayMs = {},
+        afterChunk = afterChunk,
     )
+
+    @Test
+    fun afterChunkRunsOncePerBatchChunk() =
+        runTest {
+            // 51 pontos = 2 chunks de ate 50: o flush de I/O em lote
+            // acontece uma vez por chunk, nao por ponto (revisao 12/2025).
+            val points = (1..51).map { point("p$it") }
+            var flushes = 0
+            val r = runner(afterChunk = { flushes++ })
+            r.fetchAll(points, checkpoint(), isDone = { false })
+            assertEquals(2, flushes)
+        }
 
     @Test
     fun discoverSettlementsRetriesThenSucceeds() =

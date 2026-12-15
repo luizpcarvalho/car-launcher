@@ -292,8 +292,12 @@ class WeatherRepositoryTest {
     fun `exibicao troca para previsao do assentamento vizinho`() =
         runTest {
             val prefs = FakeSharedPreferences()
-            // Offline e fora da janela: nenhuma campanha roda.
-            val clock = FakeClock(nowMs, TODAY).apply { monotonic = 120_000 }
+            // Offline e janela expirando sem fix externo: nenhuma campanha roda.
+            val clock =
+                FakeClock(nowMs, TODAY).apply {
+                    monotonic = 120_000
+                    monotonicStepMs = 1_000
+                }
             val index =
                 WeatherCacheIndex(
                     searchCenterLat = cityA.lat,
@@ -330,9 +334,83 @@ class WeatherRepositoryTest {
         }
 
     @Test
-    fun `atualizacao manual executa campanha e limita a uma por dia`() =
+    fun `atualizacao manual nao tem cota diaria`() =
         runTest {
             val prefs = FakeSharedPreferences()
+            val http = happyHttp(prefs)
+            val clock = FakeClock(nowMs, TODAY)
+            val repo =
+                newRepo(
+                    prefs,
+                    FakeFixSource(fix()),
+                    clock,
+                    FakeConnectivity(online = true),
+                    http,
+                )
+
+            assertEquals(WeatherManualResult.STARTED, repo.refreshManual())
+            assertEquals(
+                WeatherCampaignStatus.COMPLETE,
+                repo.campaign.value.manualStatus,
+            )
+            // Sem cota desde 12/2025: a segunda atualizacao no mesmo dia
+            // executa a campanha completa de novo. O relogio avanca para
+            // o fetchedAtMs das previsoes da primeira campanha ficar atras
+            // do novo checkpoint (em producao o tempo anda sozinho).
+            clock.now += 1_000
+            val callsBefore = http.calls.size
+            assertEquals(WeatherManualResult.STARTED, repo.refreshManual())
+            assertEquals(
+                WeatherCampaignStatus.COMPLETE,
+                repo.campaign.value.manualStatus,
+            )
+            assertTrue(http.calls.size > callsBefore)
+        }
+
+    @Test
+    fun `campanha automatica roda mesmo com horas de uptime do aparelho`() =
+        runTest {
+            // Regressao da revisao 12/2025: a janela era comparada com o
+            // monotonico ABSOLUTO (uptime do aparelho) — passados 10 min
+            // de boot, nenhuma campanha automatica executava de novo.
+            val prefs = FakeSharedPreferences()
+            val http = happyHttp(prefs)
+            val clock =
+                FakeClock(nowMs, TODAY).apply {
+                    // 15 horas de uptime — muito alem da janela de 10 min.
+                    monotonic = 15 * 60 * 60 * 1000L
+                }
+            val repo =
+                newRepo(
+                    prefs,
+                    FakeFixSource(fix()),
+                    clock,
+                    FakeConnectivity(online = true),
+                    http,
+                )
+
+            repo.loadCacheAndRefresh()
+
+            assertEquals(WeatherCampaignStatus.COMPLETE, repo.campaign.value.autoStatus)
+            assertTrue(http.calls.any { it.contains("open-meteo") })
+        }
+
+    @Test
+    fun `eviction remove so previsoes fora do raio de busca`() =
+        runTest {
+            val prefs = FakeSharedPreferences()
+            // Fora do raio de 150 km do centro: remove mesmo com o lote ok.
+            val foreign = WeatherLocation("node", 9999, "Cidade Distante", -10.0, -40.0)
+            // Dentro do raio mas fora do indice (cidade que saiu do OSM ou
+            // lote falho): preserva — a politica e usar a previsao antiga.
+            val nearNotInIndex =
+                WeatherLocation("node", 8888, "Vizinha Esquecida", cityA.lat + 0.05, cityA.lon + 0.05)
+            listOf(foreign, nearNotInIndex).forEach { loc ->
+                prefs
+                    .edit()
+                    .putString("wx_fc_${loc.key}", OpenMeteoParser.encodeLocation(locationForecast(loc)))
+                    .commit()
+            }
             val http = happyHttp(prefs)
             val repo =
                 newRepo(
@@ -343,12 +421,75 @@ class WeatherRepositoryTest {
                     http,
                 )
 
-            assertEquals(WeatherManualResult.STARTED, repo.refreshManual())
-            assertEquals(
-                WeatherCampaignStatus.COMPLETE,
-                repo.campaign.value.manualStatus,
+            repo.refreshManual()
+
+            assertNull(
+                "previsao de regiao distante deveria ser removida",
+                prefs.getString("wx_fc_${foreign.key}", null),
             )
-            assertEquals(WeatherManualResult.ALREADY_USED, repo.refreshManual())
+            assertNotNull(
+                "previsao dentro do raio e preservada mesmo fora do indice",
+                prefs.getString("wx_fc_${nearNotInIndex.key}", null),
+            )
+            // As da campanha atual permanecem.
+            assertNotNull(prefs.getString("wx_fc_gps", null))
+            assertNotNull(prefs.getString("wx_fc_${cityA.key}", null))
+        }
+
+    @Test
+    fun `previsao fora da grade nao e exibida como atual`() =
+        runTest {
+            // Revisao 12/2025: o ultimo timestep <= agora e 10h, ou seja
+            // 5h30 de atraso — a grade nao cobre o presente e o card nao
+            // pode apresentar dado velho como se fosse atual.
+            val prefs = FakeSharedPreferences()
+            val clock =
+                FakeClock(nowMs, TODAY).apply {
+                    monotonic = 120_000
+                    monotonicStepMs = 1_000
+                }
+            // Centro em A, fix junto de B: a chave selecionada e a de B —
+            // a previsao stale precisa estar na chave efetivamente exibida,
+            // senao o teste passaria pela ausencia de dados e nao pelo cutoff.
+            val index =
+                WeatherCacheIndex(
+                    searchCenterLat = cityA.lat,
+                    searchCenterLon = cityA.lon,
+                    searchedAtMs = nowMs,
+                    locations = listOf(cityA, cityB),
+                )
+            prefs.edit().putString(INDEX_KEY, OpenMeteoParser.encodeIndex(index)).commit()
+            val staleForecast =
+                locationForecast(cityB).copy(
+                    hours =
+                        listOf(
+                            WeatherHour("2026-12-13T09:00", 21.0, WeatherCondition.CLEAR),
+                            WeatherHour("2026-12-13T10:00", 22.0, WeatherCondition.RAIN),
+                        ),
+                )
+            prefs
+                .edit()
+                .putString("wx_fc_${cityB.key}", OpenMeteoParser.encodeLocation(staleForecast))
+                .commit()
+
+            val repo =
+                newRepo(
+                    prefs,
+                    FakeFixSource(fix(lat = cityB.lat + 0.0005, lon = cityB.lon + 0.0005)),
+                    clock,
+                    FakeConnectivity(online = false),
+                    FakeHttp(),
+                )
+
+            repo.loadCacheAndRefresh()
+
+            val display = repo.display.value
+            // Controle: a previsao da chave de B existe e foi selecionada —
+            // o nome exibido e o de B. O que o cutoff remove e o conteudo
+            // horario, nao a identidade do lugar.
+            assertEquals(cityB.name, display?.locationName)
+            assertNull("previsao velha nao pode aparecer como atual", display?.forecast)
+            assertNull(display?.updatedAtMs)
         }
 
     @Test

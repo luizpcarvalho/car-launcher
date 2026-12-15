@@ -75,6 +75,9 @@ private class WeatherHttpTransport : WeatherHttp {
                 connection.readTimeout = READ_TIMEOUT_MS
                 connection.requestMethod = "GET"
                 connection.setRequestProperty("User-Agent", USER_AGENT)
+                // gzip corta ~70-80% do volume dos lotes multi-coordenada —
+                // significativo no 4G da unidade (revisao 12/2025).
+                connection.setRequestProperty("Accept-Encoding", "gzip")
                 try {
                     val code = connection.responseCode
                     if (code !in 200..299) {
@@ -82,7 +85,13 @@ private class WeatherHttpTransport : WeatherHttp {
                     }
                     val body =
                         if (code in 200..299) {
-                            connection.inputStream.bufferedReader().use { it.readText() }
+                            val stream =
+                                if (connection.contentEncoding == "gzip") {
+                                    java.util.zip.GZIPInputStream(connection.inputStream)
+                                } else {
+                                    connection.inputStream
+                                }
+                            stream.bufferedReader().use { it.readText() }
                         } else {
                             null
                         }

@@ -289,7 +289,7 @@ class SettingsViewModel
             viewModelScope.launch { prefs.location.setSimulatedSpeedMps(speedMps) }
         }
 
-        /** Dispara a campanha manual de clima (uma vez por dia). */
+        /** Dispara a campanha manual de clima (sem cota diaria). */
         fun onWeatherRefresh() {
             viewModelScope.launch {
                 mutableWeatherResult.value = null

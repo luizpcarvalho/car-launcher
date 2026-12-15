@@ -460,7 +460,8 @@ Diferencas operacionais do release (cuidado — e OUTRO app):
 #### Atualização manual (Configurações → Clima)
 - [ ] Botão "Atualizar clima agora" dispara a campanha e o status mostra
       "Última atualização completa em …".
-- [ ] Segundo clique no mesmo dia mostra "Atualização manual já usada hoje."
+- [ ] Segundo clique no mesmo dia executa a campanha de novo (sem cota
+      diaria desde 15/12/2025 — antes mostrava "já usada hoje").
 - [ ] Sem GPS válido: mensagem de posição indisponível; sem internet
       validada: mensagem de conexão.
 
@@ -891,3 +892,32 @@ garoa sem sol. Confirmacao em campo:
 - [ ] Na transicao do entardecer, o card e o tema do app escurecem
       juntos (mesma fonte SunCalc) — nenhum dos dois adiantado/atrasado
       de forma perceptivel em relacao ao outro.
+
+### Rodada de campo — revisao das chamadas de clima (Overpass/Open-Meteo)
+
+Contexto: revisao pedida da logica de APIs de clima, com correcoes de
+bugs encontrados por inspecao estatica (detalhes no commit). Em campo
+interessa observar:
+
+- [ ] Campanha automatica roda no boot MESMO COM A UNIDADE LIGADA HA
+      HORAS (sem cold boot): antes a janela era medida do uptime do
+      aparelho e, passados 10 minutos de boot, nenhuma campanha
+      automatica executava — o clima so atualizava em cold boot ou por
+      retomada. Reiniciar/forcar parada do launcher com a unidade ligada
+      ha muito tempo e conferir que o clima atualiza.
+- [ ] Cache nao cresce sem limite: depois de semanas de uso (viagens a
+      outras regioes), as previsoes de localidades fora do indice atual
+      sao removidas ao fim de cada campanha. Sintoma visivel: sem
+      travamentos/engasgos no card durante a campanha (o I/O de escrita
+      caiu de potencialmente ~1 GB para ~1-2 MB por campanha).
+- [ ] Clima com 7 dias de grade (antes 3): ficar varios dias sem ligar a
+      unidade/sem rede e o card continuar mostrando previsao valida no
+      retorno, sem precisar de campanha manual.
+- [ ] Previsao fora da grade some do card: se a unidade ficar mais de 7
+      dias sem atualizar, o card NAO mostra mais temperatura/condicao
+      velhas como se fossem atuais (fica sem dado ate a proxima
+      atualizacao) — nome da cidade e dia/noite continuam.
+- [ ] "Atualizar clima agora" quantas vezes quiser no mesmo dia — cada
+      clique executa a campanha completa (status volta a "em andamento").
+- [ ] Regressao normal: com rede e GPS no boot, o card atualiza sozinho
+      e uma segunda inicializacao no mesmo dia nao refaz chamadas.

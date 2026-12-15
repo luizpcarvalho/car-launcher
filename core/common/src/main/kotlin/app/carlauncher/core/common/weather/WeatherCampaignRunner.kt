@@ -6,6 +6,7 @@ package app.carlauncher.core.common.weather
  * Nao faz I/O direto — todo acesso a rede passa pelas funcoes injetadas,
  * o que permite testar a politica completa em JVM com fakes.
  */
+@Suppress("LongParameterList") // motor de callbacks injetadas; quebrar em config esvazia os testes sem ganho real
 class WeatherCampaignRunner(
     private val fetchSettlements: suspend (lat: Double, lon: Double) -> List<WeatherLocation>?,
     private val fetchForecastBatch: suspend (points: List<ForecastPoint>) -> List<LocationForecast?>,
@@ -13,6 +14,14 @@ class WeatherCampaignRunner(
     private val persistSettlements: suspend (lat: Double, lon: Double, settlements: List<WeatherLocation>) -> Unit,
     private val checkpoint: suspend (WeatherCampaignCheckpoint) -> Unit = {},
     private val retryDelayMs: suspend (attempt: Int) -> Unit = {},
+    /**
+     * Avisado ao fim de cada lote processado: momento de descarregar no
+     * disco as escritas acumuladas em memoria. SharedPreferences regrava
+     * o XML INTEIRO por commit — com centenas de localidades (126 no
+     * raio de 150 km de Patrocinio-MG), persistir por ponto custava
+     * centenas de MB de I/O por campanha diaria (revisao 12/2025).
+     */
+    private val afterChunk: suspend () -> Unit = {},
 ) {
     /** Resultado de [fetchAll]: chaves concluidas e falhas terminais. */
     data class ForecastRun(
@@ -76,7 +85,7 @@ class WeatherCampaignRunner(
         var current = state
         var round = 0
 
-        var pending = pendingPoints(points, failedKeys, attempts, isDone)
+        var pending = pendingPoints(points, failedKeys, attempts, succeeded, isDone)
         while (pending.isNotEmpty()) {
             for (chunk in pending.chunked(BATCH_SIZE)) {
                 processChunk(chunk, attempts, failedKeys, succeeded)
@@ -85,7 +94,7 @@ class WeatherCampaignRunner(
             current = checkpointOf(current, attempts, failedKeys)
             checkpoint(current)
 
-            pending = pendingPoints(points, failedKeys, attempts, isDone)
+            pending = pendingPoints(points, failedKeys, attempts, succeeded, isDone)
             if (pending.isNotEmpty()) {
                 round++
                 retryDelayMs(round)
@@ -123,16 +132,26 @@ class WeatherCampaignRunner(
                 if (attempt >= MAX_ATTEMPTS) failedKeys += point.key
             }
         }
+        afterChunk()
     }
 
+    /**
+     * Pontos ainda a buscar. Sucessos DESTA execucao sao excluidos pelo
+     * registro interno — depender apenas do [isDone] externo rebuscaria
+     * para sempre um ponto cujo persist nao foi refletido pelo chamador
+     * (loop de rede infinito encontrado na revisao 12/2025); o [isDone]
+     * segue cobrindo os concluidos em execucoes anteriores (retomada).
+     */
     private fun pendingPoints(
         points: List<ForecastPoint>,
         failedKeys: Set<String>,
         attempts: Map<String, Int>,
+        succeeded: List<ForecastPoint>,
         isDone: (ForecastPoint) -> Boolean,
     ): List<ForecastPoint> =
         points.filter { point ->
             point.key !in failedKeys &&
+                point !in succeeded &&
                 !isDone(point) &&
                 (attempts[point.key] ?: 0) < MAX_ATTEMPTS
         }

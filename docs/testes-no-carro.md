@@ -792,6 +792,10 @@ Correcoes validadas no emulador (evidencias no fieldlog do emulador):
       CONTINUA — instrucoes e voz seguem normalmente.
 - [ ] Fechar o painel em qualquer estado de rota (planejada,
       construindo, navegando): nunca cancela nada.
+- [ ] Ao fechar o painel, a marcacao de selecao no mapa (circulo no
+      ponto tocado) SOME junto — inclusive com navegacao ativa (usa o
+      caminho nativo de desativar so o circulo, o mesmo que o proprio
+      core usa ao voltar para FollowAndRotate no meio da navegacao).
 - [ ] Toque no corpo do painel (fora dos botoes): nao faz nada — nao
       muda a selecao no mapa.
 

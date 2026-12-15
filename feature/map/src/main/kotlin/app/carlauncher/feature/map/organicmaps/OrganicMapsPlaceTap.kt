@@ -127,12 +127,13 @@ class OrganicMapsPlaceTap(
         // durante o recalculo automatico a navegacao transita por
         // estados em que isNavigating() e falso, e o deactivatePopup
         // nessa janela derrubava a rota ativa (bug de campo 12/2025 —
-        // fechar o painel cancelava a navegacao). Building/Ready/
-        // Navigating ficam todos fora: o core OM desativa a selecao
-        // sozinho ao voltar para FollowAndRotate, e qualquer chamada
-        // extra aqui pode interromper a rota. No Idle/Failed, fecha o
-        // place page: sem isso o lugar tocado continua "selecionado"
-        // no mapa com a barra escondida.
+        // fechar o painel cancelava a navegacao). Com rota em curso
+        // (Building/Ready/Navigating) limpa-se APENAS o circulo de
+        // selecao no mapa — caminho que o proprio core usa ao voltar
+        // para FollowAndRotate no meio da navegacao, seguro por
+        // construcao — sem tocar no place page/popup. No Idle/Failed
+        // fecha o place page inteiro: sem isso o lugar tocado
+        // continua "selecionado" no mapa com a barra escondida.
         val routingIdle =
             routeState is OrganicMapsRoute.RouteState.Idle ||
                 routeState is OrganicMapsRoute.RouteState.Failed
@@ -144,6 +145,8 @@ class OrganicMapsPlaceTap(
         )
         if (routingIdle) {
             runCatching { Framework.nativeDeactivatePopup() }
+        } else {
+            runCatching { Framework.nativeDeactivateMapSelectionCircle(false) }
         }
         onDismiss()
     }

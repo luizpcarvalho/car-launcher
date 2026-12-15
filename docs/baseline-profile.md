@@ -5,7 +5,7 @@ benchmark-macro 1.5.0) para AOT dos caminhos quentes: cold start da HOME,
 transição para mapa fullscreen e gaveta de apps. O perfil é gerado pelo
 módulo `:baselineprofile` (jornadas em
 `BaselineProfileGenerator.kt`) e empacotado como
-`assets/dexopt/baseline.prof` nos APKs `offlineRelease` e
+`assets/dexopt/baseline.prof` no APK
 `onlineRelease`.
 
 ## Regra de ouro
@@ -31,9 +31,11 @@ Regenerar quando:
 
 ```sh
 # Emulador/dispositivo conectado (root ou API 33+):
-./gradlew :app:generateOfflineReleaseBaselineProfile
 ./gradlew :app:generateOnlineReleaseBaselineProfile
 ```
+
+(O app hoje tem uma unica flavor, `online` — nao existe task
+`generateOfflineReleaseBaselineProfile`.)
 
 Saída: `app/src/<flavor>Release/generated/baselineProfiles/{baseline,startup}-prof.txt`.
 O build release seguinte já embute o perfil novo — não é preciso commitar
@@ -46,8 +48,8 @@ dever listar `baseline.prof` e `baseline.profm`.
 
 - Geração usa a variante `nonMinifiedRelease` (sem R8); o R8 reescreve as
   regras para os nomes ofuscados do APK final.
-- O módulo `:baselineprofile` espelha as flavors `offline`/`online` do
-  `:app` para o plugin resolver a variante alvo.
+- O módulo `:baselineprofile` espelha a flavor `online` do `:app`
+  para o plugin resolver a variante alvo.
 - Workaround no `app/build.gradle.kts`: o plugin registra um srcDir
   inválido (`provider(?)`) no Kotlin source set `nonMinifiedRelease` que
   quebrava o KSP; o `afterEvaluate` ao final do arquivo o remove.

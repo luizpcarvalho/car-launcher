@@ -306,7 +306,6 @@ HSPLandroidx/collection/ArraySet;->toArray()[Ljava/lang/Object;
 Landroidx/collection/ArraySetKt;
 HSPLandroidx/collection/ArraySetKt;->allocArrays(Landroidx/collection/ArraySet;I)V
 HSPLandroidx/collection/ArraySetKt;->indexOf(Landroidx/collection/ArraySet;Ljava/lang/Object;I)I
-Landroidx/collection/CollectionPlatformUtils;
 Landroidx/collection/FloatFloatPair;
 HSPLandroidx/collection/FloatFloatPair;->constructor-impl(FF)J
 HSPLandroidx/collection/FloatFloatPair;->constructor-impl(J)J
@@ -756,7 +755,6 @@ HSPLandroidx/compose/animation/AnimatedVisibilityKt;->access$AnimatedEnterExitIm
 HSPLandroidx/compose/animation/AnimatedVisibilityKt;->access$getExitFinished(Landroidx/compose/animation/core/Transition;)Z
 HSPLandroidx/compose/animation/AnimatedVisibilityKt;->getExitFinished(Landroidx/compose/animation/core/Transition;)Z
 HSPLandroidx/compose/animation/AnimatedVisibilityKt;->targetEnterExit(Landroidx/compose/animation/core/Transition;Lkotlin/jvm/functions/Function1;Ljava/lang/Object;Landroidx/compose/runtime/Composer;I)Landroidx/compose/animation/EnterExitState;
-Landroidx/compose/animation/AnimatedVisibilityKt$AnimatedEnterExitImpl$2$1;
 Landroidx/compose/animation/AnimatedVisibilityKt$AnimatedEnterExitImpl$4;
 HSPLandroidx/compose/animation/AnimatedVisibilityKt$AnimatedEnterExitImpl$4;-><init>(Landroidx/compose/animation/core/Transition;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/animation/EnterTransition;Landroidx/compose/animation/ExitTransition;Lkotlin/jvm/functions/Function2;Landroidx/compose/animation/OnLookaheadMeasured;Lkotlin/jvm/functions/Function3;II)V
 HSPLandroidx/compose/animation/AnimatedVisibilityKt$AnimatedEnterExitImpl$4;->invoke(Landroidx/compose/runtime/Composer;I)V
@@ -2147,6 +2145,7 @@ HSPLandroidx/compose/foundation/layout/FixedIntInsets;->getBottom(Landroidx/comp
 HSPLandroidx/compose/foundation/layout/FixedIntInsets;->getLeft(Landroidx/compose/ui/unit/Density;Landroidx/compose/ui/unit/LayoutDirection;)I
 HSPLandroidx/compose/foundation/layout/FixedIntInsets;->getRight(Landroidx/compose/ui/unit/Density;Landroidx/compose/ui/unit/LayoutDirection;)I
 HSPLandroidx/compose/foundation/layout/FixedIntInsets;->getTop(Landroidx/compose/ui/unit/Density;)I
+Landroidx/compose/foundation/layout/FlowLayoutData;
 Landroidx/compose/foundation/layout/InsetsConsumingModifierNode;
 HSPLandroidx/compose/foundation/layout/InsetsConsumingModifierNode;->$r8$lambda$VfagN5BE4ZVQNuKlUbc6IuYZ-Qs(Landroidx/compose/foundation/layout/InsetsConsumingModifierNode;Landroidx/compose/ui/node/TraversableNode;)Z
 HSPLandroidx/compose/foundation/layout/InsetsConsumingModifierNode;->$r8$lambda$Zrgh07GT1_EoWIasDIofm2P1Z7o(Landroidx/compose/foundation/layout/InsetsConsumingModifierNode;Landroidx/compose/ui/node/TraversableNode;)Landroidx/compose/ui/node/TraversableNode$Companion$TraverseDescendantsAction;
@@ -3009,7 +3008,6 @@ HSPLandroidx/compose/foundation/lazy/layout/LazySaveableStateHolder;->performSav
 Landroidx/compose/foundation/lazy/layout/LazySaveableStateHolder$$ExternalSyntheticLambda0;
 HSPLandroidx/compose/foundation/lazy/layout/LazySaveableStateHolder$$ExternalSyntheticLambda0;-><init>(Landroidx/compose/foundation/lazy/layout/LazySaveableStateHolder;Ljava/lang/Object;)V
 HSPLandroidx/compose/foundation/lazy/layout/LazySaveableStateHolder$$ExternalSyntheticLambda0;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Landroidx/compose/foundation/lazy/layout/LazySaveableStateHolder$$ExternalSyntheticLambda1;
 Landroidx/compose/foundation/lazy/layout/LazySaveableStateHolder$$ExternalSyntheticLambda2;
 HSPLandroidx/compose/foundation/lazy/layout/LazySaveableStateHolder$$ExternalSyntheticLambda2;-><init>(Landroidx/compose/runtime/saveable/SaveableStateRegistry;)V
 Landroidx/compose/foundation/lazy/layout/LazySaveableStateHolder$Companion;
@@ -4057,6 +4055,7 @@ HSPLandroidx/compose/material/ripple/RippleHostMap;-><init>()V
 HSPLandroidx/compose/material/ripple/RippleHostMap;->get(Landroidx/compose/material/ripple/RippleHostKey;)Landroidx/compose/material/ripple/RippleHostView;
 HSPLandroidx/compose/material/ripple/RippleHostMap;->set(Landroidx/compose/material/ripple/RippleHostKey;Landroidx/compose/material/ripple/RippleHostView;)V
 Landroidx/compose/material/ripple/RippleHostView;
+HSPLandroidx/compose/material/ripple/RippleHostView;->$r8$lambda$1-ekBTR8n6pqldXkOecN8lq5XRQ(Landroidx/compose/material/ripple/RippleHostView;)V
 HSPLandroidx/compose/material/ripple/RippleHostView;-><init>(Landroid/content/Context;)V
 HSPLandroidx/compose/material/ripple/RippleHostView;->addRipple-KOepWvA(Landroidx/compose/foundation/interaction/PressInteraction$Press;ZJIJFLkotlin/jvm/functions/Function0;)V
 HSPLandroidx/compose/material/ripple/RippleHostView;->createRipple(Z)V
@@ -4065,7 +4064,10 @@ HSPLandroidx/compose/material/ripple/RippleHostView;->invalidateDrawable(Landroi
 HSPLandroidx/compose/material/ripple/RippleHostView;->refreshDrawableState()V
 HSPLandroidx/compose/material/ripple/RippleHostView;->removeRipple()V
 HSPLandroidx/compose/material/ripple/RippleHostView;->setRippleProperties-biQXAtU(JIJF)V
+HSPLandroidx/compose/material/ripple/RippleHostView;->setRippleState$lambda$1(Landroidx/compose/material/ripple/RippleHostView;)V
 HSPLandroidx/compose/material/ripple/RippleHostView;->setRippleState(Z)V
+Landroidx/compose/material/ripple/RippleHostView$$ExternalSyntheticLambda0;
+HSPLandroidx/compose/material/ripple/RippleHostView$$ExternalSyntheticLambda0;->run()V
 Landroidx/compose/material/ripple/RippleHostView$Companion;
 HSPLandroidx/compose/material/ripple/RippleHostView$Companion;-><init>()V
 HSPLandroidx/compose/material/ripple/RippleHostView$Companion;-><init>(Lkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -5690,8 +5692,6 @@ HSPLandroidx/compose/runtime/PausableMonotonicFrameClock;->withFrameNanos(Lkotli
 Landroidx/compose/runtime/PausableMonotonicFrameClock$withFrameNanos$1;
 HSPLandroidx/compose/runtime/PausableMonotonicFrameClock$withFrameNanos$1;-><init>(Landroidx/compose/runtime/PausableMonotonicFrameClock;Lkotlin/coroutines/Continuation;)V
 HSPLandroidx/compose/runtime/PausableMonotonicFrameClock$withFrameNanos$1;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
-Landroidx/compose/runtime/PausedComposition;
-Landroidx/compose/runtime/PausedCompositionImpl;
 Landroidx/compose/runtime/PersistentCompositionLocalMap;
 HSPLandroidx/compose/runtime/PersistentCompositionLocalMap;->getCurrentValue(Landroidx/compose/runtime/CompositionLocal;)Ljava/lang/Object;
 Landroidx/compose/runtime/PersistentCompositionLocalMap$Builder;
@@ -7134,7 +7134,11 @@ HSPLandroidx/compose/runtime/snapshots/SnapshotIdArrayBuilder;->add(J)V
 HSPLandroidx/compose/runtime/snapshots/SnapshotIdArrayBuilder;->toArray()[J
 Landroidx/compose/runtime/snapshots/SnapshotIdSet;
 HSPLandroidx/compose/runtime/snapshots/SnapshotIdSet;-><init>(JJJ[J)V
+HSPLandroidx/compose/runtime/snapshots/SnapshotIdSet;->access$getBelowBound$p(Landroidx/compose/runtime/snapshots/SnapshotIdSet;)[J
 HSPLandroidx/compose/runtime/snapshots/SnapshotIdSet;->access$getEMPTY$cp()Landroidx/compose/runtime/snapshots/SnapshotIdSet;
+HSPLandroidx/compose/runtime/snapshots/SnapshotIdSet;->access$getLowerBound$p(Landroidx/compose/runtime/snapshots/SnapshotIdSet;)J
+HSPLandroidx/compose/runtime/snapshots/SnapshotIdSet;->access$getLowerSet$p(Landroidx/compose/runtime/snapshots/SnapshotIdSet;)J
+HSPLandroidx/compose/runtime/snapshots/SnapshotIdSet;->access$getUpperSet$p(Landroidx/compose/runtime/snapshots/SnapshotIdSet;)J
 HSPLandroidx/compose/runtime/snapshots/SnapshotIdSet;->andNot(Landroidx/compose/runtime/snapshots/SnapshotIdSet;)Landroidx/compose/runtime/snapshots/SnapshotIdSet;
 HSPLandroidx/compose/runtime/snapshots/SnapshotIdSet;->clear(J)Landroidx/compose/runtime/snapshots/SnapshotIdSet;
 HSPLandroidx/compose/runtime/snapshots/SnapshotIdSet;->get(J)Z
@@ -9623,6 +9627,7 @@ HSPLandroidx/compose/ui/layout/LayoutNodeSubcompositionsState;->disposeOrReuseSt
 HSPLandroidx/compose/ui/layout/LayoutNodeSubcompositionsState;->forceRecomposeChildren()V
 HSPLandroidx/compose/ui/layout/LayoutNodeSubcompositionsState;->getOutOfFrameExecutor()Landroidx/compose/ui/node/OutOfFrameExecutor;
 HSPLandroidx/compose/ui/layout/LayoutNodeSubcompositionsState;->makeSureStateIsConsistent()V
+PLandroidx/compose/ui/layout/LayoutNodeSubcompositionsState;->onRelease()V
 HSPLandroidx/compose/ui/layout/LayoutNodeSubcompositionsState;->setCompositionContext(Landroidx/compose/runtime/CompositionContext;)V
 HSPLandroidx/compose/ui/layout/LayoutNodeSubcompositionsState;->setSlotReusePolicy(Landroidx/compose/ui/layout/SubcomposeSlotReusePolicy;)V
 HSPLandroidx/compose/ui/layout/LayoutNodeSubcompositionsState;->subcompose(Landroidx/compose/ui/node/LayoutNode;Landroidx/compose/ui/layout/LayoutNodeSubcompositionsState$NodeState;Z)V
@@ -11088,6 +11093,8 @@ Landroidx/compose/ui/platform/AndroidComposeView$snapshotObserver$1;
 HSPLandroidx/compose/ui/platform/AndroidComposeView$snapshotObserver$1;-><init>(Landroidx/compose/ui/platform/AndroidComposeView;)V
 HSPLandroidx/compose/ui/platform/AndroidComposeView$snapshotObserver$1;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
 HSPLandroidx/compose/ui/platform/AndroidComposeView$snapshotObserver$1;->invoke(Lkotlin/jvm/functions/Function0;)V
+Landroidx/compose/ui/platform/AndroidComposeView$snapshotObserver$1$$ExternalSyntheticLambda0;
+Landroidx/compose/ui/platform/AndroidComposeView$snapshotObserver$1$command$1;
 Landroidx/compose/ui/platform/AndroidComposeView$viewTreeOwners$2;
 HSPLandroidx/compose/ui/platform/AndroidComposeView$viewTreeOwners$2;-><init>(Landroidx/compose/ui/platform/AndroidComposeView;)V
 Landroidx/compose/ui/platform/AndroidComposeViewAccessibilityDelegateCompat;
@@ -15120,7 +15127,6 @@ Landroidx/navigation/ActivityNavigator$Companion;
 HSPLandroidx/navigation/ActivityNavigator$Companion;-><init>()V
 HSPLandroidx/navigation/ActivityNavigator$Companion;-><init>(Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 Landroidx/navigation/FloatingWindow;
-Landroidx/navigation/NavAction;
 Landroidx/navigation/NavArgumentKt;
 HSPLandroidx/navigation/NavArgumentKt;->missingRequiredArguments(Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
 Landroidx/navigation/NavBackStackEntry;
@@ -16238,7 +16244,6 @@ HSPLandroidx/savedstate/SavedStateReader;->constructor-impl(Landroid/os/Bundle;)
 HSPLandroidx/savedstate/SavedStateReader;->contains-impl(Landroid/os/Bundle;Ljava/lang/String;)Z
 HSPLandroidx/savedstate/SavedStateReader;->isEmpty-impl(Landroid/os/Bundle;)Z
 HSPLandroidx/savedstate/SavedStateReader;->toMap-impl(Landroid/os/Bundle;)Ljava/util/Map;
-Landroidx/savedstate/SavedStateReaderKt__SavedStateReader_androidKt;
 Landroidx/savedstate/SavedStateRegistry;
 HSPLandroidx/savedstate/SavedStateRegistry;-><init>(Landroidx/savedstate/internal/SavedStateRegistryImpl;)V
 HSPLandroidx/savedstate/SavedStateRegistry;->consumeRestoredStateForKey(Ljava/lang/String;)Landroid/os/Bundle;
@@ -17033,9 +17038,12 @@ HSPLapp/carlauncher/core/data/location/LastLocationStoreKt;->getLastLocationData
 Lapp/carlauncher/core/data/location/LocationFixSource;
 Lapp/carlauncher/core/data/perf/StartupTimer;
 HSPLapp/carlauncher/core/data/perf/StartupTimer;-><init>()V
+HSPLapp/carlauncher/core/data/perf/StartupTimer;->access$writeLine(Lapp/carlauncher/core/data/perf/StartupTimer;Landroid/content/Context;Ljava/lang/String;)V
 HSPLapp/carlauncher/core/data/perf/StartupTimer;->init(Landroid/content/Context;)V
 HSPLapp/carlauncher/core/data/perf/StartupTimer;->mark$default(Lapp/carlauncher/core/data/perf/StartupTimer;Ljava/lang/String;ZILjava/lang/Object;)V
 HSPLapp/carlauncher/core/data/perf/StartupTimer;->mark(Ljava/lang/String;Z)V
+HSPLapp/carlauncher/core/data/perf/StartupTimer;->resolveFile(Landroid/content/Context;)Ljava/io/File;
+HSPLapp/carlauncher/core/data/perf/StartupTimer;->writeLine(Landroid/content/Context;Ljava/lang/String;)V
 Lapp/carlauncher/core/data/perf/StartupTimer$mark$1$1;
 HSPLapp/carlauncher/core/data/perf/StartupTimer$mark$1$1;-><init>(Landroid/content/Context;Ljava/lang/String;Lkotlin/coroutines/Continuation;)V
 HSPLapp/carlauncher/core/data/perf/StartupTimer$mark$1$1;->create(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
@@ -18246,6 +18254,7 @@ HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute;-><init>()V
 HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute;->access$getActiveRouteStore$p()Lapp/carlauncher/core/data/prefs/ActiveRouteStore;
 HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute;->access$getMutableNavInfo$p()Lkotlinx/coroutines/flow/MutableStateFlow;
 HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute;->access$getMutablePendingResume$p()Lkotlinx/coroutines/flow/MutableStateFlow;
+HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute;->access$getMutableRouteState$p()Lkotlinx/coroutines/flow/MutableStateFlow;
 HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute;->access$setRoutingOptions$p(Lapp/carlauncher/core/data/prefs/RoutingOptionsState;)V
 HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute;->attach(Landroid/content/Context;)V
 HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute;->getArrived()Lkotlinx/coroutines/flow/StateFlow;
@@ -18261,6 +18270,7 @@ HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute$$ExternalSyntheticL
 Lapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute$OmNavInfo;
 Lapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute$Place;
 Lapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute$RouteState;
+Lapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute$RouteState$Building;
 Lapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute$RouteState$Idle;
 HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute$RouteState$Idle;-><init>()V
 HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute$RouteState$Idle;->equals(Ljava/lang/Object;)Z
@@ -18289,10 +18299,6 @@ Lapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute$observePendingResume$1
 HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute$observePendingResume$1;-><init>(Lkotlin/coroutines/Continuation;)V
 HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute$observePendingResume$1;->create(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
 HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute$observePendingResume$1;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
-Lapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute$observePendingResume$1$1;
-HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute$observePendingResume$1$1;-><init>()V
-HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute$observePendingResume$1$1;->emit(Lapp/carlauncher/core/data/prefs/ActiveRouteDestination;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute$observePendingResume$1$1;->emit(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 Lapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute$routingContainer$1;
 HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute$routingContainer$1;-><init>()V
 Lapp/carlauncher/feature/map/organicmaps/OrganicMapsRoute$searchListener$1;
@@ -18417,7 +18423,7 @@ Lapp/carlauncher/feature/map/organicmaps/OrganicMapsRuntime$forwardingRenderingL
 HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRuntime$forwardingRenderingListener$1;-><init>()V
 HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRuntime$forwardingRenderingListener$1;->onRenderingCreated()V
 HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRuntime$forwardingRenderingListener$1;->onRenderingInitializationFinished()V
-HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRuntime$forwardingRenderingListener$1;->onRenderingRestored()V
+PLapp/carlauncher/feature/map/organicmaps/OrganicMapsRuntime$forwardingRenderingListener$1;->onRenderingRestored()V
 Lapp/carlauncher/feature/map/organicmaps/OrganicMapsRuntime$initialize$1;
 HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRuntime$initialize$1;-><init>(Lapp/carlauncher/feature/map/organicmaps/OrganicMapsRuntime;Lkotlin/coroutines/Continuation;)V
 HSPLapp/carlauncher/feature/map/organicmaps/OrganicMapsRuntime$initialize$1;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
@@ -18660,6 +18666,7 @@ Lapp/carlauncher/feature/media/MediaInfo$$ExternalSyntheticLambda0;
 HSPLapp/carlauncher/feature/media/MediaInfo$$ExternalSyntheticLambda0;-><init>(Lapp/carlauncher/feature/media/MediaInfo;)V
 HSPLapp/carlauncher/feature/media/MediaInfo$$ExternalSyntheticLambda0;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
 Lapp/carlauncher/feature/media/MediaUiState;
+Lapp/carlauncher/feature/media/MediaUiState$Active;
 Lapp/carlauncher/feature/media/MediaUiState$Empty;
 HSPLapp/carlauncher/feature/media/MediaUiState$Empty;-><init>()V
 HSPLapp/carlauncher/feature/media/MediaUiState$Empty;->equals(Ljava/lang/Object;)Z
@@ -18729,10 +18736,13 @@ HSPLapp/carlauncher/feature/media/data/MediaBroadcastSniffer$receiver$1;-><init>
 Lapp/carlauncher/feature/media/data/MediaNotificationListener;
 Lapp/carlauncher/feature/media/data/MediaRepository;
 HSPLapp/carlauncher/feature/media/data/MediaRepository;-><init>(Landroid/content/Context;Lapp/carlauncher/feature/media/data/MediaSessionRegistry;Lapp/carlauncher/feature/media/data/AlbumArtLoader;)V
+HSPLapp/carlauncher/feature/media/data/MediaRepository;->access$activeController(Lapp/carlauncher/feature/media/data/MediaRepository;)Landroid/media/session/MediaController;
+HSPLapp/carlauncher/feature/media/data/MediaRepository;->access$getProgressSampler$p(Lapp/carlauncher/feature/media/data/MediaRepository;)Lapp/carlauncher/feature/media/data/PlaybackProgressSampler;
 HSPLapp/carlauncher/feature/media/data/MediaRepository;->access$getRegistry$p(Lapp/carlauncher/feature/media/data/MediaRepository;)Lapp/carlauncher/feature/media/data/MediaSessionRegistry;
 HSPLapp/carlauncher/feature/media/data/MediaRepository;->access$get_uiState$p(Lapp/carlauncher/feature/media/data/MediaRepository;)Lkotlinx/coroutines/flow/MutableStateFlow;
 HSPLapp/carlauncher/feature/media/data/MediaRepository;->access$rebuild(Lapp/carlauncher/feature/media/data/MediaRepository;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 HSPLapp/carlauncher/feature/media/data/MediaRepository;->access$rebuildUnsafe(Lapp/carlauncher/feature/media/data/MediaRepository;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+HSPLapp/carlauncher/feature/media/data/MediaRepository;->activeController()Landroid/media/session/MediaController;
 HSPLapp/carlauncher/feature/media/data/MediaRepository;->getUiState()Lkotlinx/coroutines/flow/StateFlow;
 HSPLapp/carlauncher/feature/media/data/MediaRepository;->listenerAdbCommand()Ljava/lang/String;
 HSPLapp/carlauncher/feature/media/data/MediaRepository;->rebuild(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -18870,6 +18880,14 @@ HSPLapp/carlauncher/feature/media/data/MediaSessionRegistry$start$5$1;->create(L
 HSPLapp/carlauncher/feature/media/data/MediaSessionRegistry$start$5$1;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
 Lapp/carlauncher/feature/media/data/MediaTransport;
 HSPLapp/carlauncher/feature/media/data/MediaTransport;-><init>(Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)V
+Lapp/carlauncher/feature/media/data/PlaybackProgressSampler;
+HSPLapp/carlauncher/feature/media/data/PlaybackProgressSampler;-><init>(Landroid/content/Context;)V
+HSPLapp/carlauncher/feature/media/data/PlaybackProgressSampler;->sample(Lapp/carlauncher/feature/media/MediaInfo;Landroid/media/session/MediaController;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+Lapp/carlauncher/feature/media/data/PlaybackProgressSampler$Companion;
+HSPLapp/carlauncher/feature/media/data/PlaybackProgressSampler$Companion;-><init>()V
+HSPLapp/carlauncher/feature/media/data/PlaybackProgressSampler$Companion;-><init>(Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+Lapp/carlauncher/feature/media/data/PlaybackProgressSampler$sample$1;
+HSPLapp/carlauncher/feature/media/data/PlaybackProgressSampler$sample$1;-><init>(Lapp/carlauncher/feature/media/data/PlaybackProgressSampler;Lkotlin/coroutines/Continuation;)V
 Lapp/carlauncher/feature/media/data/WakerStateStore;
 HSPLapp/carlauncher/feature/media/data/WakerStateStore;-><init>(Landroid/content/Context;)V
 HSPLapp/carlauncher/feature/media/data/WakerStateStore;->access$getAppContext$p(Lapp/carlauncher/feature/media/data/WakerStateStore;)Landroid/content/Context;
@@ -19066,7 +19084,7 @@ Lapp/carlauncher/feature/navigation/ui/OrganicMapsMiniMapCardKt$rememberOmNoopRe
 HSPLapp/carlauncher/feature/navigation/ui/OrganicMapsMiniMapCardKt$rememberOmNoopRenderingListener$1$1;-><init>()V
 HSPLapp/carlauncher/feature/navigation/ui/OrganicMapsMiniMapCardKt$rememberOmNoopRenderingListener$1$1;->onRenderingCreated()V
 HSPLapp/carlauncher/feature/navigation/ui/OrganicMapsMiniMapCardKt$rememberOmNoopRenderingListener$1$1;->onRenderingInitializationFinished()V
-HSPLapp/carlauncher/feature/navigation/ui/OrganicMapsMiniMapCardKt$rememberOmNoopRenderingListener$1$1;->onRenderingRestored()V
+PLapp/carlauncher/feature/navigation/ui/OrganicMapsMiniMapCardKt$rememberOmNoopRenderingListener$1$1;->onRenderingRestored()V
 Lapp/carlauncher/feature/navigation/ui/OrganicMapsMiniMapInputs;
 HSPLapp/carlauncher/feature/navigation/ui/OrganicMapsMiniMapInputs;-><init>(ZLapp/carlauncher/core/model/LatLon;Lkotlin/jvm/functions/Function0;)V
 HSPLapp/carlauncher/feature/navigation/ui/OrganicMapsMiniMapInputs;->getDarkTheme()Z
@@ -19153,7 +19171,7 @@ Lapp/carlauncher/ui/AppNavHostKt$$ExternalSyntheticLambda9;
 HSPLapp/carlauncher/ui/AppNavHostKt$$ExternalSyntheticLambda9;-><init>(Landroidx/navigation/NavHostController;Z)V
 HSPLapp/carlauncher/ui/AppNavHostKt$$ExternalSyntheticLambda9;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
 Lapp/carlauncher/ui/AppNavHostKt$AppNavHost$1$1;
-HSPLapp/carlauncher/ui/AppNavHostKt$AppNavHost$1$1;-><init>(Landroidx/navigation/NavHostController;Landroidx/compose/runtime/MutableState;Lkotlin/coroutines/Continuation;)V
+HSPLapp/carlauncher/ui/AppNavHostKt$AppNavHost$1$1;-><init>(Landroidx/compose/runtime/MutableState;Lkotlin/coroutines/Continuation;)V
 HSPLapp/carlauncher/ui/AppNavHostKt$AppNavHost$1$1;->create(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
 HSPLapp/carlauncher/ui/AppNavHostKt$AppNavHost$1$1;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
 Lapp/carlauncher/ui/AppNavHostKt$AppNavHost$2$1;
@@ -19204,7 +19222,6 @@ Lapp/organicmaps/sdk/MapStyle;
 HSPLapp/organicmaps/sdk/MapStyle;->$values()[Lapp/organicmaps/sdk/MapStyle;
 HSPLapp/organicmaps/sdk/MapStyle;-><init>(Ljava/lang/String;II)V
 HSPLapp/organicmaps/sdk/MapStyle;->mark(Lapp/organicmaps/sdk/MapStyle;)V
-HSPLapp/organicmaps/sdk/MapStyle;->set(Lapp/organicmaps/sdk/MapStyle;)V
 Lapp/organicmaps/sdk/MapView;
 HSPLapp/organicmaps/sdk/MapView;->-$$Nest$fgetmMap(Lapp/organicmaps/sdk/MapView;)Lapp/organicmaps/sdk/Map;
 HSPLapp/organicmaps/sdk/MapView;->-$$Nest$misHostActivityChangingConfigurations(Lapp/organicmaps/sdk/MapView;)Z
@@ -19880,6 +19897,7 @@ HSPLkotlin/collections/ArrayDeque;->add(Ljava/lang/Object;)Z
 HSPLkotlin/collections/ArrayDeque;->addAll(Ljava/util/Collection;)Z
 HSPLkotlin/collections/ArrayDeque;->addFirst(Ljava/lang/Object;)V
 HSPLkotlin/collections/ArrayDeque;->addLast(Ljava/lang/Object;)V
+HSPLkotlin/collections/ArrayDeque;->clear()V
 HSPLkotlin/collections/ArrayDeque;->contains(Ljava/lang/Object;)Z
 HSPLkotlin/collections/ArrayDeque;->copyCollectionElements(ILjava/util/Collection;)V
 HSPLkotlin/collections/ArrayDeque;->copyElements(I)V
@@ -19894,6 +19912,7 @@ HSPLkotlin/collections/ArrayDeque;->indexOf(Ljava/lang/Object;)I
 HSPLkotlin/collections/ArrayDeque;->isEmpty()Z
 HSPLkotlin/collections/ArrayDeque;->last()Ljava/lang/Object;
 HSPLkotlin/collections/ArrayDeque;->lastOrNull()Ljava/lang/Object;
+HSPLkotlin/collections/ArrayDeque;->nullifyNonEmpty(II)V
 HSPLkotlin/collections/ArrayDeque;->positiveMod(I)I
 HSPLkotlin/collections/ArrayDeque;->registerModification()V
 HSPLkotlin/collections/ArrayDeque;->remove(Ljava/lang/Object;)Z
@@ -20237,8 +20256,6 @@ Lkotlin/coroutines/intrinsics/IntrinsicsKt;
 Lkotlin/coroutines/intrinsics/IntrinsicsKt__IntrinsicsJvmKt;
 HSPLkotlin/coroutines/intrinsics/IntrinsicsKt__IntrinsicsJvmKt;->createCoroutineUnintercepted(Lkotlin/jvm/functions/Function2;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
 HSPLkotlin/coroutines/intrinsics/IntrinsicsKt__IntrinsicsJvmKt;->intercepted(Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
-Lkotlin/coroutines/intrinsics/IntrinsicsKt__IntrinsicsJvmKt$createCoroutineUnintercepted$$inlined$createCoroutineFromSuspendFunction$IntrinsicsKt__IntrinsicsJvmKt$3;
-Lkotlin/coroutines/intrinsics/IntrinsicsKt__IntrinsicsJvmKt$createCoroutineUnintercepted$$inlined$createCoroutineFromSuspendFunction$IntrinsicsKt__IntrinsicsJvmKt$4;
 Lkotlin/coroutines/intrinsics/IntrinsicsKt__IntrinsicsKt;
 HSPLkotlin/coroutines/intrinsics/IntrinsicsKt__IntrinsicsKt;->getCOROUTINE_SUSPENDED()Ljava/lang/Object;
 Lkotlin/coroutines/jvm/internal/BaseContinuationImpl;
@@ -20757,8 +20774,6 @@ HSPLkotlinx/coroutines/CoroutineContextKt;->newCoroutineContext(Lkotlinx/corouti
 Lkotlinx/coroutines/CoroutineContextKt$$ExternalSyntheticLambda0;
 HSPLkotlinx/coroutines/CoroutineContextKt$$ExternalSyntheticLambda0;-><init>()V
 HSPLkotlinx/coroutines/CoroutineContextKt$$ExternalSyntheticLambda0;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-Lkotlinx/coroutines/CoroutineContextKt$$ExternalSyntheticLambda1;
-Lkotlinx/coroutines/CoroutineContextKt$$ExternalSyntheticLambda2;
 Lkotlinx/coroutines/CoroutineDispatcher;
 HSPLkotlinx/coroutines/CoroutineDispatcher;-><init>()V
 HSPLkotlinx/coroutines/CoroutineDispatcher;->dispatchYield(Lkotlin/coroutines/CoroutineContext;Ljava/lang/Runnable;)V
@@ -21242,8 +21257,6 @@ HSPLkotlinx/coroutines/channels/BufferedChannel$BufferedChannelIterator;->onClos
 HSPLkotlinx/coroutines/channels/BufferedChannel$BufferedChannelIterator;->tryResumeHasNext(Ljava/lang/Object;)Z
 HSPLkotlinx/coroutines/channels/BufferedChannel$BufferedChannelIterator;->tryResumeHasNextOnClosedChannel()V
 Lkotlinx/coroutines/channels/BufferedChannel$SendBroadcast;
-Lkotlinx/coroutines/channels/BufferedChannel$bindCancellationFun$2;
-Lkotlinx/coroutines/channels/BufferedChannel$bindCancellationFunResult$1;
 Lkotlinx/coroutines/channels/BufferedChannel$receiveCatching$1;
 HSPLkotlinx/coroutines/channels/BufferedChannel$receiveCatching$1;-><init>(Lkotlinx/coroutines/channels/BufferedChannel;Lkotlin/coroutines/Continuation;)V
 HSPLkotlinx/coroutines/channels/BufferedChannel$receiveCatching$1;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
@@ -21512,6 +21525,7 @@ Lkotlinx/coroutines/flow/FlowKt__ReduceKt$first$$inlined$collectWhile$2$1;
 HSPLkotlinx/coroutines/flow/FlowKt__ReduceKt$first$$inlined$collectWhile$2$1;-><init>(Lkotlinx/coroutines/flow/FlowKt__ReduceKt$first$$inlined$collectWhile$2;Lkotlin/coroutines/Continuation;)V
 Lkotlinx/coroutines/flow/FlowKt__ReduceKt$first$1;
 HSPLkotlinx/coroutines/flow/FlowKt__ReduceKt$first$1;-><init>(Lkotlin/coroutines/Continuation;)V
+HSPLkotlinx/coroutines/flow/FlowKt__ReduceKt$first$1;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
 Lkotlinx/coroutines/flow/FlowKt__ReduceKt$first$3;
 HSPLkotlinx/coroutines/flow/FlowKt__ReduceKt$first$3;-><init>(Lkotlin/coroutines/Continuation;)V
 Lkotlinx/coroutines/flow/FlowKt__ShareKt;
@@ -21945,7 +21959,6 @@ HSPLkotlinx/coroutines/internal/LockFreeTaskQueue;->removeFirstOrNull()Ljava/lan
 Lkotlinx/coroutines/internal/LockFreeTaskQueueCore;
 HSPLkotlinx/coroutines/internal/LockFreeTaskQueueCore;-><init>(IZ)V
 HSPLkotlinx/coroutines/internal/LockFreeTaskQueueCore;->addLast(Ljava/lang/Object;)I
-HSPLkotlinx/coroutines/internal/LockFreeTaskQueueCore;->allocateNextCopy(J)Lkotlinx/coroutines/internal/LockFreeTaskQueueCore;
 HSPLkotlinx/coroutines/internal/LockFreeTaskQueueCore;->getArray()Ljava/util/concurrent/atomic/AtomicReferenceArray;
 HSPLkotlinx/coroutines/internal/LockFreeTaskQueueCore;->getSize()I
 HSPLkotlinx/coroutines/internal/LockFreeTaskQueueCore;->get_state$volatile$FU()Ljava/util/concurrent/atomic/AtomicLongFieldUpdater;
@@ -22131,6 +22144,7 @@ Lkotlinx/coroutines/scheduling/WorkQueue;
 HSPLkotlinx/coroutines/scheduling/WorkQueue;-><init>()V
 HSPLkotlinx/coroutines/scheduling/WorkQueue;->add(Lkotlinx/coroutines/scheduling/Task;Z)Lkotlinx/coroutines/scheduling/Task;
 HSPLkotlinx/coroutines/scheduling/WorkQueue;->addLast(Lkotlinx/coroutines/scheduling/Task;)Lkotlinx/coroutines/scheduling/Task;
+HSPLkotlinx/coroutines/scheduling/WorkQueue;->decrementIfBlocking(Lkotlinx/coroutines/scheduling/Task;)V
 HSPLkotlinx/coroutines/scheduling/WorkQueue;->getBlockingTasksInBuffer$volatile$FU()Ljava/util/concurrent/atomic/AtomicIntegerFieldUpdater;
 HSPLkotlinx/coroutines/scheduling/WorkQueue;->getBufferSize()I
 HSPLkotlinx/coroutines/scheduling/WorkQueue;->getConsumerIndex$volatile$FU()Ljava/util/concurrent/atomic/AtomicIntegerFieldUpdater;

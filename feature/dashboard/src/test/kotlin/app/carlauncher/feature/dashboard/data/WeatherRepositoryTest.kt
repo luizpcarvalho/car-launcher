@@ -125,6 +125,31 @@ class WeatherRepositoryTest {
         }
 
     @Test
+    fun `isDay vem do SunCalc da posicao mesmo sem previsao`() =
+        runTest {
+            // Noite em Sao Paulo (23h30, muito alem do sunset de ~18h30):
+            // sem nenhuma previsao em cache, o card nao pode cair no
+            // fallback diurno — o SunCalc da posicao decide (bug de
+            // campo 12/2025: glifo de sol a noite).
+            val nightMs =
+                ZonedDateTime.of(2026, 12, 13, 23, 30, 0, 0, zone).toInstant().toEpochMilli()
+            val repo =
+                newRepo(
+                    FakeSharedPreferences(),
+                    FakeFixSource(fix(timeMs = nightMs)),
+                    FakeClock(nightMs, TODAY),
+                    FakeConnectivity(online = false),
+                    FakeHttp(),
+                )
+
+            // reevaluate (sem rede): a campanha automatica teria
+            // retry infinito offline e nunca completaria o runTest.
+            repo.reevaluate()
+
+            assertEquals(false, repo.display.value?.isDay)
+        }
+
+    @Test
     fun `atualizacao manual sem fix retorna NO_FIX`() =
         runTest {
             val repo =

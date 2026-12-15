@@ -70,6 +70,31 @@ internal fun weatherBackgroundRes(
     }
 }
 
+/**
+ * Glifo do card por condicao e periodo. Nenhum glifo com sol pode
+ * aparecer a noite (observacao de campo 12/2025): nao ha Unicode de
+ * "parcialmente nublado a noite" nem de "lua com chuva", entao a noite
+ * usa lua para as condicoes de ceu aberto e a nuvem neutra para as de
+ * precipitacao — a cobertura de nuvens ja vem do fundo do card.
+ */
+internal fun weatherGlyph(
+    condition: WeatherCondition?,
+    isDay: Boolean,
+): String =
+    when (condition) {
+        WeatherCondition.CLEAR -> if (isDay) "☀" else "🌙"
+        WeatherCondition.PARTLY_CLOUDY -> if (isDay) "⛅" else "🌙"
+        WeatherCondition.CLOUDY -> "☁"
+        WeatherCondition.FOG -> "🌫"
+        // 🌦 e "sol atras de nuvem com chuva": a noite vira a nuvem
+        // de chuva neutra, sem astro nenhum.
+        WeatherCondition.DRIZZLE -> if (isDay) "🌦" else "🌧"
+        WeatherCondition.RAIN -> "🌧"
+        WeatherCondition.THUNDERSTORM -> "⛈"
+        WeatherCondition.SNOW -> "❄"
+        null -> "·"
+    }
+
 @Composable
 internal fun WeatherContent(
     display: WeatherDisplay?,
@@ -80,25 +105,11 @@ internal fun WeatherContent(
     val condition = hour?.condition ?: display?.legacy?.currentCondition
     val conditionLabel = condition?.let { weatherConditionLabel(it) }
     val tempC = hour?.tempC ?: display?.legacy?.currentTempC
-    // Glifo acompanha dia/noite como o fundo do card: isDay null
-    // (sem previsao horaria) cai no visual diurno.
+    // Glifo acompanha dia/noite como o fundo do card: isDay so fica
+    // null sem posicao alguma E sem previsao (SunCalc e a fonte
+    // primaria no repositorio); nesse caso extremo cai no diurno.
     val isDay = display?.isDay ?: true
-    val glyph =
-        when (condition) {
-            WeatherCondition.CLEAR -> if (isDay) "☀" else "🌙"
-            // Nao ha glifo Unicode de "parcialmente nublado a noite":
-            // a noite ja vem do fundo do card, entao a nuvem neutra
-            // representa a condicao sem implicar ceu limpo (lua) nem
-            // mostrar sol (⛅).
-            WeatherCondition.PARTLY_CLOUDY -> if (isDay) "⛅" else "☁"
-            WeatherCondition.CLOUDY -> "☁"
-            WeatherCondition.FOG -> "🌫"
-            WeatherCondition.DRIZZLE -> "🌦"
-            WeatherCondition.RAIN -> "🌧"
-            WeatherCondition.THUNDERSTORM -> "⛈"
-            WeatherCondition.SNOW -> "❄"
-            null -> "·"
-        }
+    val glyph = weatherGlyph(condition, isDay)
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {

@@ -863,3 +863,31 @@ updAge= speed= buf=` amostrado a cada 5 s enquanto toca.
       o que mudou: nao existe mais risco de volume zerado/preso.
       Conferir volume inalterado ao longo de toda a rodada.
 
+
+### Rodada de campo — glifo de clima coerente com a noite
+
+Contexto: observacao de campo — depois do por do sol o glifo a esquerda
+da temperatura mostrava um sol escondido atras da nuvem. Causa raiz
+dupla, ambas corrigidas:
+
+1. O dia/noite do card vinha EXCLUSIVAMENTE do sunrise/sunset da
+   previsao — que e da cidade da previsao (pode estar longe) e some
+   quando a previsao falta ou expira; nesses casos o fallback era
+   sempre DIURNO. Agora a fonte primaria e o calculo solar offline
+   (SunCalc, o mesmo do tema claro/escuro do app) na posicao real —
+   sunrise/sunset da previsao vira so reserva.
+2. Dois glifos nao tinham variante noturna: parcialmente nublado a
+   noite vira lua (🌙) e garoa a noite vira nuvem de chuva neutra (🌧)
+   — o glifo diurno de garoa (🌦) carrega sol.
+
+Validado no emulador a 1h30 da manha: fundo do card noturno e glifo de
+garoa sem sol. Confirmacao em campo:
+
+- [ ] Apos o por do sol, o card de clima mostra fundo noturno E glifo
+      sem sol em todas as condicoes: ceu limpo = lua, parcialmente
+      nublado = lua, garoa/chuva = nuvem com chuva, nublado = nuvem.
+- [ ] Durante o dia, regressao: ceu limpo = sol, parcialmente nublado =
+      sol atras de nuvem, garoa = sol atras de nuvem com chuva.
+- [ ] Na transicao do entardecer, o card e o tema do app escurecem
+      juntos (mesma fonte SunCalc) — nenhum dos dois adiantado/atrasado
+      de forma perceptivel em relacao ao outro.

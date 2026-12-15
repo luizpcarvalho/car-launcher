@@ -2,6 +2,7 @@ package app.carlauncher.feature.dashboard.data
 
 import android.content.Context
 import app.carlauncher.core.common.geo.GeoMath
+import app.carlauncher.core.common.geo.SunCalc
 import app.carlauncher.core.common.weather.ForecastPoint
 import app.carlauncher.core.common.weather.LocationForecast
 import app.carlauncher.core.common.weather.OpenMeteoParser
@@ -549,7 +550,14 @@ class WeatherRepository
                 }
             val currentHour = forecast?.currentHour(now)
             val hourMs = currentHour?.let { forecast.hourInstantMs(it) }
-            val isDay = forecast?.isDayAt(now)
+            // Dia/noite pela posicao real (SunCalc offline, o mesmo do
+            // tema do app): o sunrise/sunset da previsao e da cidade
+            // da previsao — que pode estar longe — e some quando a
+            // previsao falta ou expira, caso em que o fallback do card
+            // era sempre diurno (sol a noite — bug de campo 12/2025).
+            val isDay =
+                position?.let { SunCalc.isDaylight(it.lat, it.lon, now) }
+                    ?: forecast?.isDayAt(now)
 
             val moved =
                 position != null &&

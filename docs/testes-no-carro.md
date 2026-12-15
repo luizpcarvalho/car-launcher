@@ -4,6 +4,37 @@
 > versão do pacote de mapas e resultado. **Nada é declarado validado sem
 > passar por aqui com a unidade real.**
 
+## Build de campo: sempre RELEASE (desde 15/12/2025)
+
+**Testes de campo usam `app-online-release.apk` — nunca mais o debug.**
+Os diagnosticos necessarios continuam todos disponiveis no release:
+`StartupTimer` (startup_metrics.jsonl), `FieldLog` (field-debug.log),
+crash-log e broadcasts ficam no source set `main`, sem gate de
+`BuildConfig.DEBUG`. O que muda no release e so performance — e ela e
+brutal na janela de boot: medido no mesmo emulador, o trecho
+`activity_onCreate -> first_frame` caiu de 905 ms (debug) para 181 ms
+(release), 5x — na ARM fraca da TS18 a diferenca tende a ser maior,
+porque o debug nao tem AOT, JIT-compila tudo na hora, roda StrictMode
+e nao passa por R8. Otimizar boot medindo debug e otimizar o alvo
+errado.
+
+Diferencas operacionais do release (cuidado — e OUTRO app):
+
+- Package `app.carlauncher` (sem `.debug`): instala AO LADO do debug,
+  nao substitui. Definir como HOME padrao e desinstalar o debug depois
+  de validado (`adb uninstall app.carlauncher.debug`).
+- Logs/metricas em `/sdcard/Android/data/app.carlauncher/files/`
+  (sem `.debug`). Coleta:
+  `adb pull /sdcard/Android/data/app.carlauncher/files/ campo-logs/`
+- Ajustes e mapas NAO migram automaticamente (storage por app). Copiar
+  os mapas sem re-download:
+  `adb shell "mkdir -p /sdcard/Android/data/app.carlauncher/files && cp -r /sdcard/Android/data/app.carlauncher.debug/files/260714 /sdcard/Android/data/app.carlauncher/files/"`
+  (o subdiretorio numerico e a versao dos mapas — conferir o nome real
+  com `ls` antes de copiar)
+- Build assinado: `./gradlew assembleOnlineRelease` — exige
+  `keystore.properties` na raiz (docs/manual-do-dono.md §3). Toda
+  atualizacao futura precisa do MESMO keystore.
+
 ## Sessão: ____________  Data: ____/____/______  App: v____  Mapas: ____
 
 ### Recuperação do launcher e navegação
@@ -728,9 +759,15 @@ e REVERTIDO antes desta build — crash JNI fatal estrutural no
 emulador (ADR 0014): a ponte JNI do SDK captura afinidade de thread no
 init alem do storage; nao ha workaround externo. O boot desta build e
 igual ao da rodada anterior (freeze de ~2,7 s permanece, estrutural do
-SDK 0.3.1). Instalar `assembleOnlineDebug`, apagar
-`startup_metrics.jsonl` antes do primeiro boot e coletar os logs ao
-final.
+SDK 0.3.1). Instalar `assembleOnlineRelease` (secao permanente acima —
+release e o build de campo agora; na primeira vez, copiar os mapas do
+app debug conforme o comando la). Apagar `startup_metrics.jsonl` antes
+do primeiro boot e coletar os logs ao final. Splash de boot novo: o
+preto de ~5s vira a tela da marca — observar a transicao para a home.
+Comparar o boot com a rodada anterior: a janela preta
+(activity->first_frame) deve cair MUITO — de ~5s para a casa de 1-2s
+ou menos; o freeze do OM continua (estrutural, ADR 0014) mas dentro
+de um boot total menor.
 
 #### Boot — regressao apenas (sem freeze novo, sem melhora)
 

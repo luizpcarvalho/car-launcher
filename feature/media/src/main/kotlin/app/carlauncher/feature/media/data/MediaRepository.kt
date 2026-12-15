@@ -101,6 +101,8 @@ class MediaRepository
                             0
                         }
                     rebuild(sessions)
+                    val info = (_uiState.value as? MediaUiState.Active)?.info
+                    progressSampler.sample(info, activeController())
                 }
             }
         }
@@ -282,6 +284,8 @@ class MediaRepository
             val pkg = (_uiState.value as? MediaUiState.Active)?.info?.packageName ?: return null
             return registry.sessions.value.firstOrNull { it.packageName == pkg }
         }
+
+        private val progressSampler = PlaybackProgressSampler(context)
 
         /** Acoes de transporte delegadas ao controller ativo. */
         val transport =

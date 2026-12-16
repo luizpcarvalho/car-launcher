@@ -529,7 +529,6 @@ HSPLandroidx/collection/MutableScatterSet;->addAll(Landroidx/collection/ScatterS
 HSPLandroidx/collection/MutableScatterSet;->adjustStorage$collection()V
 HSPLandroidx/collection/MutableScatterSet;->asMutableSet()Ljava/util/Set;
 HSPLandroidx/collection/MutableScatterSet;->clear()V
-HSPLandroidx/collection/MutableScatterSet;->dropDeletes$collection()V
 HSPLandroidx/collection/MutableScatterSet;->findAbsoluteInsertIndex(Ljava/lang/Object;)I
 HSPLandroidx/collection/MutableScatterSet;->findFirstAvailableSlot(I)I
 HSPLandroidx/collection/MutableScatterSet;->initializeGrowth()V
@@ -1071,7 +1070,6 @@ Landroidx/compose/animation/core/FloatTweenSpec;
 HSPLandroidx/compose/animation/core/FloatTweenSpec;-><init>(IILandroidx/compose/animation/core/Easing;)V
 HSPLandroidx/compose/animation/core/FloatTweenSpec;->getValueFromNanos(JFFF)F
 HSPLandroidx/compose/animation/core/FloatTweenSpec;->getVelocityFromNanos(JFFF)F
-Landroidx/compose/animation/core/InfiniteAnimationPolicyKt;
 Landroidx/compose/animation/core/MutableTransitionState;
 HSPLandroidx/compose/animation/core/MutableTransitionState;-><init>(Ljava/lang/Object;)V
 HSPLandroidx/compose/animation/core/MutableTransitionState;->getCurrentState()Ljava/lang/Object;
@@ -1252,7 +1250,6 @@ HSPLandroidx/compose/animation/core/SuspendAnimationKt;->updateState(Landroidx/c
 Landroidx/compose/animation/core/SuspendAnimationKt$$ExternalSyntheticLambda0;
 HSPLandroidx/compose/animation/core/SuspendAnimationKt$$ExternalSyntheticLambda0;-><init>(Lkotlin/jvm/internal/Ref$ObjectRef;Ljava/lang/Object;Landroidx/compose/animation/core/Animation;Landroidx/compose/animation/core/AnimationVector;Landroidx/compose/animation/core/AnimationState;FLkotlin/jvm/functions/Function1;)V
 HSPLandroidx/compose/animation/core/SuspendAnimationKt$$ExternalSyntheticLambda0;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
-Landroidx/compose/animation/core/SuspendAnimationKt$$ExternalSyntheticLambda1;
 Landroidx/compose/animation/core/SuspendAnimationKt$$ExternalSyntheticLambda2;
 HSPLandroidx/compose/animation/core/SuspendAnimationKt$$ExternalSyntheticLambda2;-><init>(Lkotlin/jvm/internal/Ref$ObjectRef;FLandroidx/compose/animation/core/Animation;Landroidx/compose/animation/core/AnimationState;Lkotlin/jvm/functions/Function1;)V
 HSPLandroidx/compose/animation/core/SuspendAnimationKt$$ExternalSyntheticLambda2;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
@@ -2150,7 +2147,6 @@ HSPLandroidx/compose/foundation/layout/FixedIntInsets;->getBottom(Landroidx/comp
 HSPLandroidx/compose/foundation/layout/FixedIntInsets;->getLeft(Landroidx/compose/ui/unit/Density;Landroidx/compose/ui/unit/LayoutDirection;)I
 HSPLandroidx/compose/foundation/layout/FixedIntInsets;->getRight(Landroidx/compose/ui/unit/Density;Landroidx/compose/ui/unit/LayoutDirection;)I
 HSPLandroidx/compose/foundation/layout/FixedIntInsets;->getTop(Landroidx/compose/ui/unit/Density;)I
-Landroidx/compose/foundation/layout/FlowLayoutData;
 Landroidx/compose/foundation/layout/InsetsConsumingModifierNode;
 HSPLandroidx/compose/foundation/layout/InsetsConsumingModifierNode;->$r8$lambda$VfagN5BE4ZVQNuKlUbc6IuYZ-Qs(Landroidx/compose/foundation/layout/InsetsConsumingModifierNode;Landroidx/compose/ui/node/TraversableNode;)Z
 HSPLandroidx/compose/foundation/layout/InsetsConsumingModifierNode;->$r8$lambda$Zrgh07GT1_EoWIasDIofm2P1Z7o(Landroidx/compose/foundation/layout/InsetsConsumingModifierNode;Landroidx/compose/ui/node/TraversableNode;)Landroidx/compose/ui/node/TraversableNode$Companion$TraverseDescendantsAction;
@@ -3820,7 +3816,6 @@ HSPLandroidx/compose/foundation/text/modifiers/InlineDensity;->access$getUnspeci
 HSPLandroidx/compose/foundation/text/modifiers/InlineDensity;->constructor-impl(FF)J
 HSPLandroidx/compose/foundation/text/modifiers/InlineDensity;->constructor-impl(J)J
 HSPLandroidx/compose/foundation/text/modifiers/InlineDensity;->constructor-impl(Landroidx/compose/ui/unit/Density;)J
-HSPLandroidx/compose/foundation/text/modifiers/InlineDensity;->equals-impl0(JJ)Z
 Landroidx/compose/foundation/text/modifiers/InlineDensity$Companion;
 HSPLandroidx/compose/foundation/text/modifiers/InlineDensity$Companion;-><init>()V
 HSPLandroidx/compose/foundation/text/modifiers/InlineDensity$Companion;-><init>(Lkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -9632,7 +9627,6 @@ HSPLandroidx/compose/ui/layout/LayoutNodeSubcompositionsState;->disposeOrReuseSt
 HSPLandroidx/compose/ui/layout/LayoutNodeSubcompositionsState;->forceRecomposeChildren()V
 HSPLandroidx/compose/ui/layout/LayoutNodeSubcompositionsState;->getOutOfFrameExecutor()Landroidx/compose/ui/node/OutOfFrameExecutor;
 HSPLandroidx/compose/ui/layout/LayoutNodeSubcompositionsState;->makeSureStateIsConsistent()V
-HSPLandroidx/compose/ui/layout/LayoutNodeSubcompositionsState;->onRelease()V
 HSPLandroidx/compose/ui/layout/LayoutNodeSubcompositionsState;->setCompositionContext(Landroidx/compose/runtime/CompositionContext;)V
 HSPLandroidx/compose/ui/layout/LayoutNodeSubcompositionsState;->setSlotReusePolicy(Landroidx/compose/ui/layout/SubcomposeSlotReusePolicy;)V
 HSPLandroidx/compose/ui/layout/LayoutNodeSubcompositionsState;->subcompose(Landroidx/compose/ui/node/LayoutNode;Landroidx/compose/ui/layout/LayoutNodeSubcompositionsState$NodeState;Z)V
@@ -11098,8 +11092,6 @@ Landroidx/compose/ui/platform/AndroidComposeView$snapshotObserver$1;
 HSPLandroidx/compose/ui/platform/AndroidComposeView$snapshotObserver$1;-><init>(Landroidx/compose/ui/platform/AndroidComposeView;)V
 HSPLandroidx/compose/ui/platform/AndroidComposeView$snapshotObserver$1;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
 HSPLandroidx/compose/ui/platform/AndroidComposeView$snapshotObserver$1;->invoke(Lkotlin/jvm/functions/Function0;)V
-Landroidx/compose/ui/platform/AndroidComposeView$snapshotObserver$1$$ExternalSyntheticLambda0;
-Landroidx/compose/ui/platform/AndroidComposeView$snapshotObserver$1$command$1;
 Landroidx/compose/ui/platform/AndroidComposeView$viewTreeOwners$2;
 HSPLandroidx/compose/ui/platform/AndroidComposeView$viewTreeOwners$2;-><init>(Landroidx/compose/ui/platform/AndroidComposeView;)V
 Landroidx/compose/ui/platform/AndroidComposeViewAccessibilityDelegateCompat;
@@ -19586,6 +19578,7 @@ Lapp/organicmaps/sdk/sound/AudioFocusManager$OnAudioFocusLost;
 Lapp/organicmaps/sdk/sound/LanguageData;
 HSPLapp/organicmaps/sdk/sound/LanguageData;-><init>(Ljava/lang/String;Ljava/lang/String;Landroid/speech/tts/TextToSpeech;)V
 HSPLapp/organicmaps/sdk/sound/LanguageData;->matchesInternalCode(Ljava/lang/String;)Z
+HSPLapp/organicmaps/sdk/sound/LanguageData;->matchesLocale(Ljava/util/Locale;)Z
 Lapp/organicmaps/sdk/sound/LanguageData$NotAvailableException;
 HSPLapp/organicmaps/sdk/sound/LanguageData$NotAvailableException;-><init>(Ljava/util/Locale;)V
 Lapp/organicmaps/sdk/sound/TtsPlayer;
@@ -19594,6 +19587,8 @@ HSPLapp/organicmaps/sdk/sound/TtsPlayer;->$r8$lambda$u2yfp_kWhFCnA6aqPgsIM2FSpFk
 HSPLapp/organicmaps/sdk/sound/TtsPlayer;->$values()[Lapp/organicmaps/sdk/sound/TtsPlayer;
 HSPLapp/organicmaps/sdk/sound/TtsPlayer;-><init>(Ljava/lang/String;I)V
 HSPLapp/organicmaps/sdk/sound/TtsPlayer;->findSupportedLanguage(Ljava/lang/String;Ljava/util/List;)Lapp/organicmaps/sdk/sound/LanguageData;
+HSPLapp/organicmaps/sdk/sound/TtsPlayer;->findSupportedLanguage(Ljava/util/Locale;Ljava/util/List;)Lapp/organicmaps/sdk/sound/LanguageData;
+HSPLapp/organicmaps/sdk/sound/TtsPlayer;->getDefaultLanguage(Ljava/util/List;)Lapp/organicmaps/sdk/sound/LanguageData;
 HSPLapp/organicmaps/sdk/sound/TtsPlayer;->getSelectedLanguage(Ljava/util/List;)Lapp/organicmaps/sdk/sound/LanguageData;
 HSPLapp/organicmaps/sdk/sound/TtsPlayer;->getSupportedLanguages()Ljava/util/List;
 HSPLapp/organicmaps/sdk/sound/TtsPlayer;->getUsableLanguages(Ljava/util/List;)Z
@@ -20385,6 +20380,8 @@ Lkotlin/coroutines/intrinsics/IntrinsicsKt;
 Lkotlin/coroutines/intrinsics/IntrinsicsKt__IntrinsicsJvmKt;
 HSPLkotlin/coroutines/intrinsics/IntrinsicsKt__IntrinsicsJvmKt;->createCoroutineUnintercepted(Lkotlin/jvm/functions/Function2;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
 HSPLkotlin/coroutines/intrinsics/IntrinsicsKt__IntrinsicsJvmKt;->intercepted(Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
+Lkotlin/coroutines/intrinsics/IntrinsicsKt__IntrinsicsJvmKt$createCoroutineUnintercepted$$inlined$createCoroutineFromSuspendFunction$IntrinsicsKt__IntrinsicsJvmKt$3;
+Lkotlin/coroutines/intrinsics/IntrinsicsKt__IntrinsicsJvmKt$createCoroutineUnintercepted$$inlined$createCoroutineFromSuspendFunction$IntrinsicsKt__IntrinsicsJvmKt$4;
 Lkotlin/coroutines/intrinsics/IntrinsicsKt__IntrinsicsKt;
 HSPLkotlin/coroutines/intrinsics/IntrinsicsKt__IntrinsicsKt;->getCOROUTINE_SUSPENDED()Ljava/lang/Object;
 Lkotlin/coroutines/jvm/internal/BaseContinuationImpl;
@@ -20915,6 +20912,8 @@ HSPLkotlinx/coroutines/CoroutineContextKt;->newCoroutineContext(Lkotlinx/corouti
 Lkotlinx/coroutines/CoroutineContextKt$$ExternalSyntheticLambda0;
 HSPLkotlinx/coroutines/CoroutineContextKt$$ExternalSyntheticLambda0;-><init>()V
 HSPLkotlinx/coroutines/CoroutineContextKt$$ExternalSyntheticLambda0;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+Lkotlinx/coroutines/CoroutineContextKt$$ExternalSyntheticLambda1;
+Lkotlinx/coroutines/CoroutineContextKt$$ExternalSyntheticLambda2;
 Lkotlinx/coroutines/CoroutineDispatcher;
 HSPLkotlinx/coroutines/CoroutineDispatcher;-><init>()V
 HSPLkotlinx/coroutines/CoroutineDispatcher;->dispatchYield(Lkotlin/coroutines/CoroutineContext;Ljava/lang/Runnable;)V
@@ -21486,7 +21485,6 @@ Lkotlinx/coroutines/channels/ChannelsKt;
 HSPLkotlinx/coroutines/channels/ChannelsKt;->cancelConsumed(Lkotlinx/coroutines/channels/ReceiveChannel;Ljava/lang/Throwable;)V
 Lkotlinx/coroutines/channels/ChannelsKt__Channels_commonKt;
 HSPLkotlinx/coroutines/channels/ChannelsKt__Channels_commonKt;->cancelConsumed(Lkotlinx/coroutines/channels/ReceiveChannel;Ljava/lang/Throwable;)V
-Lkotlinx/coroutines/channels/ClosedReceiveChannelException;
 Lkotlinx/coroutines/channels/ClosedSendChannelException;
 Lkotlinx/coroutines/channels/ConflatedBufferedChannel;
 HSPLkotlinx/coroutines/channels/ConflatedBufferedChannel;-><init>(ILkotlinx/coroutines/channels/BufferOverflow;Lkotlin/jvm/functions/Function1;)V
@@ -22106,7 +22104,7 @@ HSPLkotlinx/coroutines/internal/LockFreeTaskQueueCore;->addLast(Ljava/lang/Objec
 HSPLkotlinx/coroutines/internal/LockFreeTaskQueueCore;->getArray()Ljava/util/concurrent/atomic/AtomicReferenceArray;
 HSPLkotlinx/coroutines/internal/LockFreeTaskQueueCore;->getSize()I
 HSPLkotlinx/coroutines/internal/LockFreeTaskQueueCore;->get_state$volatile$FU()Ljava/util/concurrent/atomic/AtomicLongFieldUpdater;
-HSPLkotlinx/coroutines/internal/LockFreeTaskQueueCore;->isEmpty()Z
+PLkotlinx/coroutines/internal/LockFreeTaskQueueCore;->isEmpty()Z
 HSPLkotlinx/coroutines/internal/LockFreeTaskQueueCore;->removeFirstOrNull()Ljava/lang/Object;
 Lkotlinx/coroutines/internal/LockFreeTaskQueueCore$Companion;
 HSPLkotlinx/coroutines/internal/LockFreeTaskQueueCore$Companion;-><init>()V

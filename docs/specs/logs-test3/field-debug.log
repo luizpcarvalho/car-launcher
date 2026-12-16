@@ -1,0 +1,227 @@
+device: sprd s9863a1h10_Natv android=10 sdk=29 fp=SPRD/s9863a1h10_Natv/s9863a1h10:10/QP1A.190711.020/50216:user/release-keys
+12-15 23:53:04.075 AvrcpMedia: listener AUSENTE no settings: [com.google.android.projection.gearhead/com.google.android.gearhead.notifications.SharedNotificationListenerManager$ListenerService:com.dofun.variety/cn.cardoor.basic.media.NotifyService]
+12-15 23:53:04.142 OmMap: storage visivel apos 506ms
+12-15 23:53:05.156 OmLog: file logging ON: /storage/emulated/0/Android/data/app.carlauncher/files/logs
+12-15 23:53:06.997 OmMap: engine ready: mwm visiveis=0
+12-15 23:53:07.155 OmLoc: acquire holds=1
+12-15 23:53:07.294 AvrcpMedia: controller attach #251498826 fresh=true
+12-15 23:53:07.352 AvrcpMedia: onConnected: controller AVRCP criado
+12-15 23:53:07.440 OmMap: storage visivel apos 601ms
+12-15 23:53:07.441 OmLog: file logging ON: /storage/emulated/0/Android/data/app.carlauncher/files/logs
+12-15 23:53:07.442 om-tts: locale anuncios=pt-BR (pedido pt-BR)
+12-15 23:53:07.457 AvrcpMedia: state=PAUSED a2dp=off wakePending=true probeSent=false
+12-15 23:53:07.479 AvrcpMedia: wake play(): probe (PAUSED) (a2dp=off)
+12-15 23:53:07.479 AvrcpMedia: audio outputs: 1,2,4
+12-15 23:53:07.859 OmMap: surface created: minimap
+12-15 23:53:07.968 AvrcpMedia: state=PLAYING a2dp=off wakePending=true probeSent=true
+12-15 23:53:07.968 AvrcpMedia: probe: play->PLAYING em 509ms
+12-15 23:53:07.969 AvrcpMedia: wake play(): STATE_PLAYING (a2dp=off)
+12-15 23:53:07.996 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:07.997 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:07.999 AvrcpMedia: metadata: titulo=Nice to Know You ctrl=#251498826
+12-15 23:53:07.999 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:08.005 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:08.592 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:53:08.602 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:53:08.604 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:53:08.700 AvrcpMedia: wake pause(): probe pause() (a2dp=off)
+12-15 23:53:08.997 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:53:09.852 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-15 23:53:09.923 OmMap: surface destroyed
+12-15 23:53:10.777 MediaGuard: guard HOME_RETURN: janela ate 32749
+12-15 23:53:11.506 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:11.519 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-15 23:53:11.521 MediaGuard: guard pause enviado para com.android.bluetooth
+12-15 23:53:11.827 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:11.831 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:12.170 AvrcpMedia: metadata: titulo=Nice to Know You ctrl=#251498826
+12-15 23:53:12.172 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:12.184 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:53:12.484 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:53:12.491 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:53:12.495 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:53:12.812 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:53:22.844 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-15 23:53:22.867 MediaGuard: guard HOME_RETURN: janela ate 44841
+12-15 23:53:23.991 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:24.015 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-15 23:53:24.020 MediaGuard: guard pause enviado para com.android.bluetooth
+12-15 23:53:24.025 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:24.026 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:24.027 AvrcpMedia: metadata: titulo=Nice to Know You ctrl=#251498826
+12-15 23:53:24.043 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:24.044 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:24.473 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:53:24.864 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:53:24.876 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:53:25.060 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:53:40.634 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:40.678 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:40.678 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:40.680 AvrcpMedia: metadata: titulo=Nice to Know You ctrl=#251498826
+12-15 23:53:40.682 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:40.682 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:42.293 AvrcpMedia: pos: raw=87270 updAge=-1 speed=1.0 buf=0
+12-15 23:53:44.465 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:53:44.596 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:53:44.601 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:53:44.918 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:53:45.559 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-15 23:53:46.395 OmLoc: release holds=0: gps parado
+12-15 23:53:47.577 OmLoc: acquire holds=1
+12-15 23:53:47.780 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:47.781 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:47.781 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:47.785 AvrcpMedia: metadata: titulo=Nice to Know You ctrl=#251498826
+12-15 23:53:47.792 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:47.810 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:48.326 AvrcpMedia: pos: raw=89548 updAge=0 speed=1.0 buf=0
+12-15 23:53:53.839 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:53:53.854 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:53:53.875 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:53:53.892 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:53:56.766 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-15 23:53:57.628 OmLoc: release holds=0: gps parado
+12-15 23:53:59.710 OmLoc: acquire holds=1
+12-15 23:53:59.837 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:59.838 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:59.843 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:59.844 AvrcpMedia: metadata: titulo=Nice to Know You ctrl=#251498826
+12-15 23:53:59.845 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:53:59.874 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:54:00.431 AvrcpMedia: pos: raw=95836 updAge=-2 speed=1.0 buf=0
+12-15 23:54:05.101 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:54:05.168 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:54:05.171 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:54:05.199 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:54:05.754 om-place: ativacao aceita (touchAge=263ms obj=Ponto do mapa)
+12-15 23:54:07.012 om-route: selectDestination 'Ponto do mapa' navigating=false
+12-15 23:54:07.012 om-place: deactivated
+12-15 23:54:11.525 om-route: clearRoute navigating=false
+12-15 23:54:13.386 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-15 23:54:14.181 OmLoc: release holds=0: gps parado
+12-15 23:54:20.927 OmLoc: acquire holds=1
+12-15 23:54:21.433 om-tts: engine READY lang=pt-br sr=22050
+12-15 23:55:31.939 OmLoc: release holds=0: gps parado
+12-15 23:55:34.325 wallpaper: scan: 3 imagens (raw=3)
+12-15 23:55:34.348 wallpaper: store=0 files=3 sdk=29 perm=true topDirs=27 state=mounted ext=/storage/emulated/0 roots=[DCIM:dir/5,Pictures:dir/2,Download:dir/2] filesStore=0
+12-15 23:55:36.871 OmLoc: acquire holds=1
+12-15 23:55:37.558 MediaGuard: guard HOME_RETURN: janela ate 180478
+12-15 23:55:39.083 MediaGuard: guard HOME_RETURN expirou
+12-15 23:55:42.897 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-15 23:55:43.657 OmLoc: release holds=0: gps parado
+12-15 23:55:44.309 OmLoc: acquire holds=1
+12-15 23:55:44.994 MediaGuard: guard HOME_RETURN: janela ate 187914
+12-15 23:55:47.110 MediaGuard: guard HOME_RETURN expirou
+12-15 23:55:47.982 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-15 23:55:48.780 OmLoc: release holds=0: gps parado
+12-15 23:55:49.112 OmLoc: acquire holds=1
+12-15 23:55:49.859 MediaGuard: guard HOME_RETURN: janela ate 192779
+12-15 23:55:50.943 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-15 23:55:51.704 OmLoc: release holds=0: gps parado
+12-15 23:55:52.173 OmLoc: acquire holds=1
+12-15 23:55:52.901 MediaGuard: guard HOME_RETURN: janela ate 195821
+12-15 23:55:53.050 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:55:53.058 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-15 23:55:53.060 MediaGuard: guard pause enviado para com.android.bluetooth
+12-15 23:55:53.132 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:55:53.137 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:55:53.147 AvrcpMedia: metadata: titulo=Nice to Know You ctrl=#251498826
+12-15 23:55:53.149 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:55:53.151 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:55:53.248 AvrcpMedia: pos: raw=101093 updAge=0 speed=1.0 buf=0
+12-15 23:55:53.539 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:55:53.670 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:55:53.673 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:55:53.800 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:55:55.552 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-15 23:55:56.314 OmLoc: release holds=0: gps parado
+12-15 23:55:56.764 OmLoc: acquire holds=1
+12-15 23:55:56.853 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:55:56.854 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:55:56.854 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:55:56.855 AvrcpMedia: metadata: titulo=Nice to Know You ctrl=#251498826
+12-15 23:55:56.865 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:55:56.894 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:55:57.268 AvrcpMedia: pos: raw=101283 updAge=0 speed=1.0 buf=0
+12-15 23:55:59.359 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:55:59.417 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:55:59.426 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:55:59.480 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:56:03.092 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:56:03.119 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:56:03.122 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:56:03.124 AvrcpMedia: metadata: titulo=Nice to Know You ctrl=#251498826
+12-15 23:56:03.125 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:56:03.146 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:56:03.284 AvrcpMedia: pos: raw=103553 updAge=0 speed=1.0 buf=0
+12-15 23:56:06.555 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:56:06.621 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:56:06.622 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:56:06.685 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:56:07.158 om-place: ativacao aceita (touchAge=269ms obj=Avenida Padre Matias)
+12-15 23:56:08.861 om-route: selectDestination 'Avenida Padre Matias' navigating=false
+12-15 23:56:08.862 om-place: deactivated
+12-15 23:56:13.312 om-nav: navigationListener active=true
+12-15 23:56:13.334 om-place: deactivated
+12-15 23:56:13.355 OmLoc: acquire holds=2
+12-15 23:56:18.306 om-tts: sintetizado 'Teste de voz do navegador' -> 31232 samples
+12-15 23:56:18.362 MediaGuard: guard NAVIGATION_GUIDANCE: pausa registrada pkg=com.android.bluetooth
+12-15 23:56:19.961 MediaGuard: guard NAVIGATION_GUIDANCE: janela ate 222881
+12-15 23:56:20.878 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:56:20.886 MediaGuard: resume externo em com.android.bluetooth apos NAVIGATION_GUIDANCE; pausando
+12-15 23:56:20.887 MediaGuard: guard pause enviado para com.android.bluetooth
+12-15 23:56:20.927 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:56:20.930 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:56:20.937 AvrcpMedia: metadata: titulo=Nice to Know You ctrl=#251498826
+12-15 23:56:20.938 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:56:20.941 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:56:21.245 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:56:21.282 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:56:21.284 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:56:21.332 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:56:22.322 om-nav: tick #10: navigating=true finished=false
+12-15 23:56:26.004 om-tts: sintetizado 'Teste de voz do navegador' -> 32256 samples
+12-15 23:56:26.015 MediaGuard: guard NAVIGATION_GUIDANCE: pausa registrada pkg=com.android.bluetooth
+12-15 23:56:27.531 MediaGuard: guard NAVIGATION_GUIDANCE: janela ate 230451
+12-15 23:56:29.421 MediaGuard: guard NAVIGATION_GUIDANCE expirou
+12-15 23:56:32.333 om-nav: tick #20: navigating=true finished=false
+12-15 23:56:33.832 om-tts: sintetizado 'Teste de voz do navegador' -> 30208 samples
+12-15 23:56:33.842 MediaGuard: guard NAVIGATION_GUIDANCE: pausa registrada pkg=com.android.bluetooth
+12-15 23:56:35.308 MediaGuard: guard NAVIGATION_GUIDANCE: janela ate 238227
+12-15 23:56:37.451 MediaGuard: guard NAVIGATION_GUIDANCE expirou
+12-15 23:56:38.180 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:56:38.191 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:56:38.196 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:56:38.201 AvrcpMedia: metadata: titulo=Nice to Know You ctrl=#251498826
+12-15 23:56:38.202 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:56:38.209 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:56:39.458 AvrcpMedia: pos: raw=108864 updAge=0 speed=1.0 buf=0
+12-15 23:56:40.539 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:56:40.544 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:56:40.545 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:56:40.604 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:56:41.025 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-15 23:56:41.799 OmLoc: release holds=1
+12-15 23:56:42.384 OmLoc: acquire holds=2
+12-15 23:56:42.451 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:56:42.452 om-nav: tick #30: navigating=true finished=false
+12-15 23:56:42.452 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:56:42.453 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:56:42.454 AvrcpMedia: metadata: titulo=Nice to Know You ctrl=#251498826
+12-15 23:56:42.454 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:56:42.477 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-15 23:56:43.475 AvrcpMedia: pos: raw=110629 updAge=0 speed=1.0 buf=0
+12-15 23:56:46.605 om-route: clearRoute navigating=true
+12-15 23:56:46.609 om-nav: navigationListener active=false
+12-15 23:56:46.610 OmLoc: release holds=1
+12-15 23:56:47.084 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:56:47.097 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:56:47.098 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:56:47.113 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-15 23:56:50.545 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-15 23:56:51.298 OmLoc: release holds=0: gps parado
+12-15 23:56:52.541 OmLoc: acquire holds=1
+12-15 23:56:53.258 MediaGuard: guard HOME_RETURN: janela ate 256177
+12-15 23:56:54.025 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-15 23:56:54.809 OmLoc: release holds=0: gps parado

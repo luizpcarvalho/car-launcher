@@ -177,15 +177,39 @@ adb shell pm grant app.carlauncher android.permission.READ_LOGS
       o SWC pode não responder no início — isso é do experimento, não
       bug novo. **Anotar essas regressões separadamente do resultado
       principal.**
-- [ ] Resultado principal: se as retomadas fantasma **sumirem** no modo
-      passivo → hipótese H2 confirmada (o bind habilita o auto-resume);
-      se **continuarem** → a causa é independente do nosso acesso à
-      mídia e o `system-evidence.log` da rodada B vira a evidência
-      decisiva (STARTs de Activity, foco de áudio e componentes vendor
-      no instante exato do play).
-- [ ] Ao final, copiar os mesmos arquivos da rodada A e desligar o
+- [x] **RESULTADO (16/12, logs-test5): H2 REFUTADA — as retomadas
+      continuaram identicas no modo passivo (uma injecao por Home, nas
+      duas rodadas). A captura de sistema revelou o mecanismo: a firmware
+      injeta um `KEYCODE_MEDIA_PLAY` sintetico no manuseio da propria
+      tecla Home, 1-5 ms antes do resume da Activity, roteado a sessao
+      AVRCP do celular. E incondicional — nenhuma configuracao de app
+      pode evita-lo. Detalhes na emenda 2026-12-16 do ADR 0010.**
+      Efeito colateral confirmado do modo passivo: metadados do card so
+      apareceram apos abrir o player uma vez. O modo passivo permanece
+      disponivel apenas como ferramenta de diagnostico.
+- [x] Ao final, copiar os mesmos arquivos da rodada A e desligar o
       modo passivo (ou deixar ligado se o resultado for melhor — decidir
-      com base nos logs).
+      com base nos logs). **(feito — modo passivo desligado)**
+
+#### Validação do pause preventivo (pos logs-test5)
+
+O guarda passa a enviar o pause imediatamente no resume da Activity
+(antes esperava a transicao PLAYING voltar do celular — piso de ~100 ms
+que gerava o blip de ~350 ms). O pause chega colado atras do PLAY no
+canal AVRCP e a reproducao deve morrer antes de renderizar audio.
+
+- [ ] **🧑 Blip no Home:** com musica pausada no celular, apertar Home
+      (vindo de outro app e estando ja na HOME, 3x cada) → o blip deve
+      sumir ou ficar imperceptivel; anotar qualquer resquicio audivel.
+- [ ] **🧑 Sem regressao do play legitimo:** com musica TOCANDO,
+      apertar Home → a musica NAO pode pausar (a protecao so arma quando
+      a midia estava pausada).
+- [ ] **🧑 Play manual na janela:** pausar a musica, ir a outro app,
+      dar play no celular e voltar a home em seguida → anotar se o play
+      legitimo foi interrompido (ambiguidade conhecida e aceita — mesmo
+      comportamento da defesa reativa anterior).
+- [ ] Conferir no `field-debug.log` as linhas `guard HOME_RETURN: pause
+      preventivo enviado` — uma por retorno com midia pausada.
 
 ### Localização (Etapa 4)
 > Por ora nenhuma tela consome os fixes (o velocímetro chega na Etapa 5).

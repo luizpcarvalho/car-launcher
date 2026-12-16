@@ -443,3 +443,83 @@ lifecycle da Activity):
    midia de fabrica observa sessoes por notification listener, sem bind
    no `BluetoothMediaBrowserService`. E exatamente esse o caminho que o
    modo passivo do experimento reproduz.
+
+### Emenda 2026-12-16 (logs-test5): mecanismo CONFIRMADO — injecao sintetica de PLAY no manuseio do botao Home
+
+A rodada A/B em campo com captura de logcat (`system-evidence.log`)
+fechou a investigacao:
+
+**Mecanismo.** A cada pressionamento do botao Home — inclusive ja
+estando na HOME — o sistema executa `startHomeActivity` e, 5-10 ms
+depois, o `MediaSessionService` despacha um `KEYCODE_MEDIA_PLAY`
+**sintetico** (`eventTime=0`, `deviceId=-1`, `source=0x0` — claramente
+injetado por software, nao uma tecla real) para a sessao AVRCP do
+`com.android.bluetooth`. O `AvrcpControllerStateMachine` converte em
+passthrough 68 (PLAY) para o celular. Numeros da rodada: 22 injecoes
+ACTION_DOWN contra 21 pressionamentos de Home (deduplicados); 17 dos 21
+homes pareiam com injecao a +9-14 ms do `startHomeActivity` e 1-5 ms
+antes do resume da Activity — o padrao dominante, inclusive no cenario
+home-estando-na-home. Nenhuma injecao ocorreu sem um Home
+correspondente. As excecoes concentram-se nos instantes caoticos de
+boot/restart de processo: o primeiro `startHomeActivity` do boot nao
+gera injecao (a sessao BT ainda nao existia), o Home que starta o nosso
+processo injeta com ~1,4 s de atraso e dois homes da transicao para o
+modo passivo injetaram com 51-280 ms. Ha ainda um disparo DUPLO no
+mesmo milissegundo (02:36:12.299) — duas injecoes para um unico
+pressionamento. As teclas reais do usuario (SWC) aparecem em contraste
+como `KEYCODE_MEDIA_PLAY_PAUSE` com `eventTime`/source reais. A injecao
+e parte do mesmo passeio do system_server que entrega a intent e retoma
+a Activity.
+
+**H2 refutada pelo experimento.** No modo passivo (sem bind no
+MediaBrowser — confirmado pelo sumico dos metadados do card) as
+injeccoes continuaram identicas, uma por pressionamento. O bind nao e
+condicao habilitante: o comportamento e da firmware, incondicional e
+inalcancavel por configuracao de app. H1/H3 confirmadas na forma mais
+dura: a cola vendor injeta PLAY como parte do manuseio da tecla Home —
+um "feature" de firmware ("retomar a musica do carro ao voltar para a
+home"), nao um efeito colateral do nosso acesso a midia.
+
+**Contexto vendor confirmado na unidade.** O censo mostrou que esta
+"TS18" roda a pilha Topway/DoFun: `com.tw.bt` (master_Android10.20241023),
+`com.tw.service`, `com.tw.service.xt`, `com.tw.radio`, `com.tw.music`,
+`com.dofun.variety` V9.9.6, `com.dofun.carsetting`, `com.zjinnova.zlink`.
+Um servico vendor persistente (uid 10085/pid 1231 — perfil de
+`com.tw.service`) gerencia tasks agressivamente em torno do Home
+(remove tasks em background) e starta componentes de fabrica; o boot
+traz a HOME para `com.dofun.variety` explicitamente. O sniffer de
+broadcasts nao captou NENHUMA das actions documentadas (Unisound ID3,
+TRACK_EVENT avrcp-controller etc.) — este ROM nao emite canal passivo
+de metadados AVRCP por broadcast.
+
+**Por que o launcher de fabrica nao exibe o problema** permanece
+indiretamente inferido, nao medido: na unica janela em que
+`com.dofun.variety` esteve em foreground nesta rodada nao houve
+pressionamentos de Home. Hipoteses consistentes com o mecanismo: (a) a
+selecao de alvo do MediaSessionService desvia a tecla para a sessao do
+proprio `com.tw.bt` quando o ecossistema de fabrica esta ativo — o PLAY
+cai numa sessao local inerte em vez da sessao AVRCP do celular; (b) com
+o launcher de fabrica a retomada e percebida como intencional (design)
+e nao como defeito. Nao muda a mitigacao: para nos a injecao e
+incondicional.
+
+**Mitigacao implementada — pause preventivo na largada da cauda.** A
+defesa reativa tinha piso de latencia estrutural: a transicao PLAYING so
+volta do celular ~100 ms apos a injecao, e o pause so era enviado depois
+disso — blip audivel de ~350 ms em todas as amostras. Como a injecao e
+1-5 ms ANTERIOR ao resume, o `Ended` da interrupcao e o primeiro sinal
+do app posterior ao PLAY: o guarda passa a enviar um pause imediato ao
+ativar a cauda (somente quando a protecao armou — midia estava pausada,
+logo um pause extra e no-op invisivel). O passthrough AVRCP e FIFO no
+mesmo canal, entao o pause chega ao celular colado atras do PLAY e a
+reproducao morre antes de renderizar audio. Restricoes de ordenacao
+documentadas no codigo: o pause NAO pode ser antecipado para antes da
+injecao (chegaria primeiro, seria absorvido e o play venceria), e a
+protecao nao e consumida no preventivo — a cauda reativa segue como
+backup para injecao tardia ou pause perdido. Validacao do tamanho do
+blip residual fica para a proxima rodada de campo.
+
+Limitacao remanescente conhecida: no boot nao ha interrupcao armada
+(o processo nem existia), entao a injecao de boot — quando o celular
+esta pausado — continua dependendo do probe do waker, preso a latencia
+de bind de 1-3 s. E o unico cenario sem cobertura preventiva.

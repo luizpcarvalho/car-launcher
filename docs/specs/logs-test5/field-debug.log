@@ -1,0 +1,334 @@
+device: sprd s9863a1h10_Natv android=10 sdk=29 fp=SPRD/s9863a1h10_Natv/s9863a1h10:10/QP1A.190711.020/50216:user/release-keys
+12-16 02:33:31.626 SysLogCapture: captura de logcat iniciada
+12-16 02:33:31.627 VendorCensus: com.tw.bt PRESENTE v=master_Android10.20241023 (32)
+12-16 02:33:31.628 VendorCensus: com.tw.service PRESENTE v=1.0 (1)
+12-16 02:33:31.628 VendorCensus: com.tw.service.xt PRESENTE v=2022.02.17 (2)
+12-16 02:33:31.629 VendorCensus: com.tw.radio PRESENTE v=TW_THEME.20240827 (75)
+12-16 02:33:31.630 VendorCensus: com.tw.music PRESENTE v=TW_THEME.20240715 (118)
+12-16 02:33:31.630 VendorCensus: com.dofun.variety PRESENTE v=V9.9.6.393.260901 (393)
+12-16 02:33:31.631 VendorCensus: com.dofun.carsetting PRESENTE v=master_1025_241209 (1025)
+12-16 02:33:31.633 VendorCensus: com.ts.MainUI ausente
+12-16 02:33:31.634 VendorCensus: com.clw.btmusic ausente
+12-16 02:33:31.635 VendorCensus: com.microntek.bluetooth ausente
+12-16 02:33:31.636 VendorCensus: com.syu.bt ausente
+12-16 02:33:31.637 VendorCensus: com.android.bluetooth PRESENTE v=10 (29)
+12-16 02:33:31.638 VendorCensus: com.google.android.projection.gearhead PRESENTE v=18.1.664444-release (181664444)
+12-16 02:33:31.639 VendorCensus: net.easyconn ausente
+12-16 02:33:31.640 VendorCensus: com.zjinnova.zlink PRESENTE v=5.4.101 (504101)
+12-16 02:33:31.727 HomeLife: activity resume
+12-16 02:33:31.963 AvrcpMedia: listener AUSENTE no settings: [com.google.android.projection.gearhead/com.google.android.gearhead.notifications.SharedNotificationListenerManager$ListenerService:com.dofun.variety/cn.cardoor.basic.media.NotifyService]
+12-16 02:33:32.164 OmMap: storage visivel apos 511ms
+12-16 02:33:32.183 WxRepo: auto campaign reservada; aguardando fix utilizavel
+12-16 02:33:32.807 OmLog: file logging ON: /storage/emulated/0/Android/data/app.carlauncher/files/logs
+12-16 02:33:33.905 OmMap: engine ready: mwm visiveis=0
+12-16 02:33:33.970 OmLoc: acquire holds=1
+12-16 02:33:34.089 AvrcpMedia: controller attach #96216747 fresh=true
+12-16 02:33:34.092 AvrcpMedia: onConnected: controller AVRCP criado
+12-16 02:33:34.221 OmMap: surface created: minimap
+12-16 02:33:34.237 AvrcpMedia: state=PLAYING a2dp=off wakePending=true probeSent=false
+12-16 02:33:34.238 AvrcpMedia: wake play(): STATE_PLAYING (a2dp=off)
+12-16 02:33:34.239 AvrcpMedia: audio outputs: 1,2,4
+12-16 02:33:34.262 OmMap: storage visivel apos 505ms
+12-16 02:33:34.267 OmLog: file logging ON: /storage/emulated/0/Android/data/app.carlauncher/files/logs
+12-16 02:33:34.300 om-tts: locale anuncios=pt-BR (pedido pt-BR)
+12-16 02:33:36.252 AvrcpMedia: pos: raw=33551 updAge=0 speed=1.0 buf=0
+12-16 02:33:36.653 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:36.700 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:36.710 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:36.713 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:37.186 WxRepo: campaign AUTO inicio: center=<redigido>
+12-16 02:33:38.507 WxRepo: overpass overpass-api.de: http=502 em 1318ms
+12-16 02:33:38.862 HomeLife: activity pause
+12-16 02:33:38.862 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-16 02:33:38.908 OmMap: surface destroyed
+12-16 02:33:40.978 HomeLife: onNewIntent HOME
+12-16 02:33:41.053 HomeLife: activity resume
+12-16 02:33:41.053 MediaGuard: guard HOME_RETURN: janela ate 9663546
+12-16 02:33:41.142 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:41.153 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-16 02:33:41.160 MediaGuard: guard pause enviado para com.android.bluetooth
+12-16 02:33:41.164 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:41.166 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:41.169 AvrcpMedia: metadata: titulo=Are You In? ctrl=#96216747
+12-16 02:33:41.187 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:41.189 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:41.425 WxRepo: overpass maps.vk.com: http=504 em 2918ms
+12-16 02:33:41.475 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:41.514 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:41.521 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:41.577 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:42.678 WxRepo: overpass maps.mail.ru: http=null em 1251ms
+12-16 02:33:42.706 HomeLife: activity pause
+12-16 02:33:42.707 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-16 02:33:42.708 HomeLife: onNewIntent HOME
+12-16 02:33:42.716 HomeLife: activity resume
+12-16 02:33:42.717 MediaGuard: guard HOME_RETURN: janela ate 9665210
+12-16 02:33:42.796 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:42.802 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-16 02:33:42.806 MediaGuard: guard pause enviado para com.android.bluetooth
+12-16 02:33:42.861 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:42.862 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:42.864 AvrcpMedia: metadata: titulo=Are You In? ctrl=#96216747
+12-16 02:33:42.865 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:42.882 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:43.156 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:43.211 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:43.217 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:43.275 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:43.909 HomeLife: activity pause
+12-16 02:33:43.910 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-16 02:33:43.911 HomeLife: onNewIntent HOME
+12-16 02:33:43.921 HomeLife: activity resume
+12-16 02:33:43.922 MediaGuard: guard HOME_RETURN: janela ate 9666412
+12-16 02:33:44.015 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:44.029 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-16 02:33:44.031 MediaGuard: guard pause enviado para com.android.bluetooth
+12-16 02:33:44.034 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:44.068 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:44.073 AvrcpMedia: metadata: titulo=Are You In? ctrl=#96216747
+12-16 02:33:44.078 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:44.105 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:44.280 AvrcpMedia: pos: raw=34907 updAge=-2 speed=1.0 buf=0
+12-16 02:33:44.373 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:44.388 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:44.395 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:44.409 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:45.636 HomeLife: activity pause
+12-16 02:33:45.637 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-16 02:33:45.641 HomeLife: onNewIntent HOME
+12-16 02:33:45.646 HomeLife: activity resume
+12-16 02:33:45.648 MediaGuard: guard HOME_RETURN: janela ate 9668140
+12-16 02:33:45.715 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:45.722 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-16 02:33:45.728 MediaGuard: guard pause enviado para com.android.bluetooth
+12-16 02:33:45.747 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:45.753 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:45.755 AvrcpMedia: metadata: titulo=Are You In? ctrl=#96216747
+12-16 02:33:45.755 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:45.764 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:46.033 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:46.085 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:46.088 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:46.123 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:50.255 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:50.296 AvrcpMedia: pos: raw=35314 updAge=0 speed=1.0 buf=0
+12-16 02:33:50.310 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:50.325 AvrcpMedia: metadata: titulo=Are You In? ctrl=#96216747
+12-16 02:33:50.327 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:50.330 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:33:51.659 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:51.692 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:51.694 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:51.697 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:33:52.628 OmLoc: release holds=0: gps parado
+12-16 02:33:54.612 HomeLife: activity pause
+12-16 02:33:54.613 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-16 02:34:28.709 WxRepo: overpass overpass-api.de: http=200 em 41028ms
+12-16 02:34:28.732 WxRepo: campaign AUTO: reuseDiscovery=false settlements=131
+12-16 02:34:34.447 WxRepo: open-meteo batch n=50: http=200 em 5703ms
+12-16 02:34:35.397 WxRepo: open-meteo batch n=50: http=200 em 706ms
+12-16 02:34:36.026 WxRepo: open-meteo batch n=32: http=200 em 405ms
+12-16 02:34:36.243 WxRepo: campaign AUTO: ok=132 failed=0 total=132 em 59055ms
+12-16 02:35:39.181 HomeLife: onNewIntent HOME
+12-16 02:35:39.188 HomeLife: activity resume
+12-16 02:35:39.188 MediaGuard: guard HOME_RETURN: janela ate 9781682
+12-16 02:35:39.409 OmLoc: acquire holds=1
+12-16 02:35:40.006 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:40.021 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:40.026 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:40.029 AvrcpMedia: metadata: titulo=Are You In? ctrl=#96216747
+12-16 02:35:40.030 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:40.108 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:40.180 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-16 02:35:40.182 MediaGuard: guard pause enviado para com.android.bluetooth
+12-16 02:35:40.709 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:35:40.845 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:35:40.846 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:35:40.977 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:35:42.651 HomeLife: activity pause
+12-16 02:35:42.652 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-16 02:35:42.653 HomeLife: onNewIntent HOME
+12-16 02:35:42.659 HomeLife: activity resume
+12-16 02:35:42.660 MediaGuard: guard HOME_RETURN: janela ate 9785153
+12-16 02:35:42.869 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:42.875 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-16 02:35:42.879 MediaGuard: guard pause enviado para com.android.bluetooth
+12-16 02:35:42.993 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:42.994 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:42.996 AvrcpMedia: metadata: titulo=Are You In? ctrl=#96216747
+12-16 02:35:42.996 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:43.126 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:43.349 HomeLife: activity pause
+12-16 02:35:43.351 HomeLife: onNewIntent HOME
+12-16 02:35:43.359 HomeLife: activity resume
+12-16 02:35:43.387 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:35:43.523 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:35:43.524 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:35:43.527 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:43.535 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:43.648 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:43.652 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:43.654 AvrcpMedia: metadata: titulo=Are You In? ctrl=#96216747
+12-16 02:35:43.655 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:43.664 AvrcpMedia: pos: raw=36472 updAge=-1 speed=1.0 buf=0
+12-16 02:35:43.779 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:44.247 HomeLife: activity pause
+12-16 02:35:44.248 HomeLife: onNewIntent HOME
+12-16 02:35:44.254 HomeLife: activity resume
+12-16 02:35:45.991 HomeLife: activity pause
+12-16 02:35:45.992 HomeLife: onNewIntent HOME
+12-16 02:35:46.001 HomeLife: activity resume
+12-16 02:35:49.681 AvrcpMedia: pos: raw=42496 updAge=-1 speed=1.0 buf=0
+12-16 02:35:50.098 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:35:50.250 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:35:50.251 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:35:50.374 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:35:51.382 HomeLife: activity pause
+12-16 02:35:51.383 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-16 02:35:51.384 HomeLife: onNewIntent HOME
+12-16 02:35:51.393 HomeLife: activity resume
+12-16 02:35:51.394 MediaGuard: guard HOME_RETURN: janela ate 9793887
+12-16 02:35:51.617 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:51.632 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-16 02:35:51.632 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:51.634 MediaGuard: guard pause enviado para com.android.bluetooth
+12-16 02:35:51.664 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:51.748 AvrcpMedia: metadata: titulo=Are You In? ctrl=#96216747
+12-16 02:35:51.751 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:51.751 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:52.007 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:35:52.137 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:35:52.139 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:35:52.267 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:35:54.144 HomeLife: activity pause
+12-16 02:35:54.144 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-16 02:35:54.145 HomeLife: onNewIntent HOME
+12-16 02:35:54.154 HomeLife: activity resume
+12-16 02:35:54.156 MediaGuard: guard HOME_RETURN: janela ate 9796648
+12-16 02:35:54.383 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:54.392 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-16 02:35:54.399 MediaGuard: guard pause enviado para com.android.bluetooth
+12-16 02:35:54.513 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:54.515 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:54.517 AvrcpMedia: metadata: titulo=Are You In? ctrl=#96216747
+12-16 02:35:54.519 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:54.641 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:35:54.903 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:35:55.032 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:35:55.034 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:35:55.066 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:36:00.396 OmLoc: release holds=0: gps parado
+12-16 02:36:01.305 HomeLife: activity pause
+12-16 02:36:01.305 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-16 02:36:01.307 HomeLife: onNewIntent HOME
+12-16 02:36:01.316 HomeLife: activity resume
+12-16 02:36:01.317 MediaGuard: guard HOME_RETURN: janela ate 9803807
+12-16 02:36:01.445 OmLoc: acquire holds=1
+12-16 02:36:01.575 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:36:01.576 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:36:01.576 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:36:01.577 AvrcpMedia: metadata: titulo=Are You In? ctrl=#96216747
+12-16 02:36:01.578 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:36:01.607 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:36:01.621 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-16 02:36:01.623 MediaGuard: guard pause enviado para com.android.bluetooth
+12-16 02:36:01.897 AvrcpMedia: pos: raw=44358 updAge=0 speed=1.0 buf=0
+12-16 02:36:02.171 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:36:02.244 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:36:02.246 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:36:02.377 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:36:04.008 OmLoc: release holds=0: gps parado
+12-16 02:36:04.725 HomeLife: activity pause
+12-16 02:36:04.727 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-16 02:36:04.727 HomeLife: onNewIntent HOME
+12-16 02:36:04.733 HomeLife: activity resume
+12-16 02:36:04.734 MediaGuard: guard HOME_RETURN: janela ate 9807227
+12-16 02:36:04.797 OmLoc: acquire holds=1
+12-16 02:36:04.999 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:36:05.012 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-16 02:36:05.014 MediaGuard: guard pause enviado para com.android.bluetooth
+12-16 02:36:05.016 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:36:05.027 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:36:05.028 AvrcpMedia: metadata: titulo=Are You In? ctrl=#96216747
+12-16 02:36:05.029 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:36:05.140 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:36:05.570 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:36:05.571 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:36:05.577 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:36:05.663 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:36:09.538 OmLoc: release holds=0: gps parado
+12-16 02:36:10.609 HomeLife: activity pause
+12-16 02:36:10.610 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-16 02:36:12.297 HomeLife: onNewIntent HOME
+12-16 02:36:12.303 HomeLife: activity resume
+12-16 02:36:12.305 MediaGuard: guard HOME_RETURN: janela ate 9814796
+12-16 02:36:12.453 OmLoc: acquire holds=1
+12-16 02:36:12.584 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:36:12.610 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:36:12.611 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:36:12.617 AvrcpMedia: metadata: titulo=Are You In? ctrl=#96216747
+12-16 02:36:12.618 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:36:12.634 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=false
+12-16 02:36:12.651 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-16 02:36:12.652 MediaGuard: guard pause enviado para com.android.bluetooth
+12-16 02:36:13.021 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:36:13.146 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:36:13.148 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:36:13.346 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=false
+12-16 02:36:22.316 OmLoc: release holds=0: gps parado
+12-16 02:36:32.218 OmLoc: acquire holds=1
+12-16 02:36:34.534 HomeLife: activity pause
+12-16 02:36:34.534 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+device: sprd s9863a1h10_Natv android=10 sdk=29 fp=SPRD/s9863a1h10_Natv/s9863a1h10:10/QP1A.190711.020/50216:user/release-keys
+12-16 02:36:51.691 SysLogCapture: captura de logcat iniciada
+12-16 02:36:51.694 VendorCensus: com.tw.bt PRESENTE v=master_Android10.20241023 (32)
+12-16 02:36:51.695 VendorCensus: com.tw.service PRESENTE v=1.0 (1)
+12-16 02:36:51.697 VendorCensus: com.tw.service.xt PRESENTE v=2022.02.17 (2)
+12-16 02:36:51.697 VendorCensus: com.tw.radio PRESENTE v=TW_THEME.20240827 (75)
+12-16 02:36:51.699 VendorCensus: com.tw.music PRESENTE v=TW_THEME.20240715 (118)
+12-16 02:36:51.699 VendorCensus: com.dofun.variety PRESENTE v=V9.9.6.393.260901 (393)
+12-16 02:36:51.700 VendorCensus: com.dofun.carsetting PRESENTE v=master_1025_241209 (1025)
+12-16 02:36:51.701 VendorCensus: com.ts.MainUI ausente
+12-16 02:36:51.701 VendorCensus: com.clw.btmusic ausente
+12-16 02:36:51.702 VendorCensus: com.microntek.bluetooth ausente
+12-16 02:36:51.703 VendorCensus: com.syu.bt ausente
+12-16 02:36:51.704 VendorCensus: com.android.bluetooth PRESENTE v=10 (29)
+12-16 02:36:51.705 VendorCensus: com.google.android.projection.gearhead PRESENTE v=18.1.664444-release (181664444)
+12-16 02:36:51.706 VendorCensus: net.easyconn ausente
+12-16 02:36:51.706 VendorCensus: com.zjinnova.zlink PRESENTE v=5.4.101 (504101)
+12-16 02:36:51.791 HomeLife: activity resume
+12-16 02:36:51.989 AvrcpMedia: listener AUSENTE no settings: [com.google.android.projection.gearhead/com.google.android.gearhead.notifications.SharedNotificationListenerManager$ListenerService:com.dofun.variety/cn.cardoor.basic.media.NotifyService]
+12-16 02:36:52.233 OmMap: storage visivel apos 510ms
+12-16 02:36:52.505 OmLog: file logging ON: /storage/emulated/0/Android/data/app.carlauncher/files/logs
+12-16 02:36:53.419 AvrcpMedia: modo passivo: bind AVRCP desativado (experimento A/B)
+12-16 02:36:53.668 OmLoc: acquire holds=1
+12-16 02:36:53.732 OmMap: engine ready: mwm visiveis=0
+12-16 02:36:53.859 OmMap: surface created: minimap
+12-16 02:36:53.915 OmMap: storage visivel apos 505ms
+12-16 02:36:53.918 OmLog: file logging ON: /storage/emulated/0/Android/data/app.carlauncher/files/logs
+12-16 02:36:53.941 om-tts: locale anuncios=pt-BR (pedido pt-BR)
+12-16 02:37:04.178 HomeLife: activity pause
+12-16 02:37:04.221 OmMap: surface destroyed
+12-16 02:37:08.714 HomeLife: onNewIntent HOME
+12-16 02:37:08.719 HomeLife: activity resume
+12-16 02:37:19.451 HomeLife: activity pause
+12-16 02:37:19.456 HomeLife: onNewIntent HOME
+12-16 02:37:19.462 HomeLife: activity resume
+12-16 02:37:26.450 HomeLife: activity pause
+12-16 02:37:26.452 HomeLife: onNewIntent HOME
+12-16 02:37:26.459 HomeLife: activity resume
+12-16 02:37:30.394 OmLoc: release holds=0: gps parado
+12-16 02:37:31.331 HomeLife: activity pause
+12-16 02:37:31.332 HomeLife: onNewIntent HOME
+12-16 02:37:31.338 HomeLife: activity resume
+12-16 02:37:31.447 OmLoc: acquire holds=1
+12-16 02:37:34.771 OmLoc: release holds=0: gps parado
+12-16 02:37:37.775 HomeLife: activity pause
+12-16 02:37:37.777 HomeLife: onNewIntent HOME
+12-16 02:37:37.785 HomeLife: activity resume
+12-16 02:37:37.913 OmLoc: acquire holds=1
+12-16 02:38:05.947 OmLoc: release holds=0: gps parado
+12-16 02:38:07.241 OmLoc: acquire holds=1
+12-16 02:38:13.640 OmLoc: release holds=0: gps parado
+12-16 02:38:14.421 HomeLife: activity pause
+12-16 02:38:14.422 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth

@@ -1,0 +1,1163 @@
+Datetime: 2026-12-16 02:33:32.813
+
+Android version: 10 (API 29), security patch level: 2021-07-05, os.version: 4.14.133
+Device: sprd s9863a1h10_Natv (s9863a1h10)
+Is custom ROM: false
+Supported ABIs: arm64-v8a armeabi-v7a armeabi
+App version: app.carlauncher 0.14.0
+Locale: pt_PT
+Networks: 
+	Active Network id=102
+[ Transports: WIFI Capabilities: NOT_METERED&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED LinkUpBandwidth>=1048576Kbps LinkDnBandwidth>=1048576Kbps SignalStrength: -70]
+Location providers: passive gps
+Location permissions: coarse fine
+
+12-16 02:33:32.811 (main) D/OrganicMaps: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:28 initNativePlatform(): Apk path = /data/app/app.carlauncher-GmgafCq4QW8Mup-t1zI2iQ==/base.apk
+12-16 02:33:32.816 (main) I/StoragePathManager: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:31 scanAvailableStorages(): Currently configured storage: N/A
+12-16 02:33:32.817 (main) I/StoragePathManager: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:36 scanAvailableStorages(): Begin scanning storages
+12-16 02:33:32.821 (main) D/StorageUtils: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:21 isDirWritable(): Checking for writability /storage/emulated/0/Android/data/app.carlauncher/files
+12-16 02:33:32.823 (main) I/StoragePathManager: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:626 addStorageOption(): Accepted /storage/emulated/0/Android/data/app.carlauncher/files/ - external, 47676837888 available of 57457049600 bytes, emulated, state=mounted, primary, label='Armazen. interno partilhado'
+12-16 02:33:32.824 (main) D/StorageUtils: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:21 isDirWritable(): Checking for writability /data/data/app.carlauncher/files
+12-16 02:33:32.826 (main) I/StoragePathManager: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:626 addStorageOption(): Accepted /data/data/app.carlauncher/files/ - internal, 47676850176 available of 57457049600 bytes
+12-16 02:33:32.826 (main) I/StoragePathManager: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:83 scanAvailableStorages(): End scanning storages
+12-16 02:33:32.827 (main) I/StoragePathManager: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:73 findMapsStorage(): Looking for map files in available storages...
+12-16 02:33:32.828 (main) I/StoragePathManager: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:136 findMapsStorage(): No map files found at /storage/emulated/0/Android/data/app.carlauncher/files/
+12-16 02:33:32.829 (main) I/StoragePathManager: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:136 findMapsStorage(): No map files found at /data/data/app.carlauncher/files/
+12-16 02:33:32.829 (main) I/StoragePathManager: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:164 findMapsStorage(): Using default storage /storage/emulated/0/Android/data/app.carlauncher/files/
+12-16 02:33:32.829 (main) D/OrganicMaps: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:51 initNativePlatform(): Writable path = /storage/emulated/0/Android/data/app.carlauncher/files/
+12-16 02:33:32.829 (main) D/OrganicMaps: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:74 initNativePlatform(): Private path = /data/user/0/app.carlauncher/files/
+12-16 02:33:32.830 (main) D/OrganicMaps: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:97 initNativePlatform(): Temp path = /data/user/0/app.carlauncher/cache/
+12-16 02:33:32.830 (main) I/OMcore: platform/AndroidPlatform.cpp:124 Initialize(): Flavor name: carlauncher
+12-16 02:33:32.830 (main) I/OMcore: platform/AndroidPlatform.cpp:125 Initialize(): Build type name: release
+12-16 02:33:32.831 (main) I/OMcore: platform/AndroidPlatform.cpp:143 SetWritableDir(): Writable path =  /storage/emulated/0/Android/data/app.carlauncher/files/
+12-16 02:33:32.831 (main) I/OMcore: platform/AndroidPlatform.cpp:131 Initialize(): Apk path =  /data/app/app.carlauncher-GmgafCq4QW8Mup-t1zI2iQ==/base.apk
+12-16 02:33:32.831 (main) I/OMcore: platform/AndroidPlatform.cpp:132 Initialize(): Temporary path =  /data/user/0/app.carlauncher/cache/
+12-16 02:33:32.833 (main) I/OrganicMaps: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:128 initNativePlatform(): Platform initialized
+12-16 02:33:32.865 (main) W/OMcore: platform/platform_android.cpp:134 GetReader(): Can't get reader for: countries.json in scope w
+12-16 02:33:32.865 (main) I/OMcore: storage/storage.cpp:703 LoadCountriesFile(): Loaded countries list for version: 260714
+12-16 02:33:32.871 (main) W/OMcore: platform/platform_android.cpp:134 GetReader(): Can't get reader for: /storage/emulated/0/Android/data/app.carlauncher/files/notes.xml in scope f
+12-16 02:33:32.886 (main) D/OMcore: indexer/classificator_loader.cpp:97 Load(): Reading of classificator started
+12-16 02:33:33.113 (main) D/OMcore: indexer/classificator_loader.cpp:108 Load(): Reading of classificator finished
+12-16 02:33:33.114 (main) D/OMcore: map/framework.cpp:436 Framework(): Classificator initialized
+12-16 02:33:33.597 (main) D/OMcore: map/framework.cpp:442 Framework(): Country info getter initialized
+12-16 02:33:33.660 (main) I/OMcore: search/processor.cpp:207 SetPreferredLocale(): New preferred locale: pt
+12-16 02:33:33.660 (main) D/OMcore: search/processor.cpp:226 SetInputLocale(): New input locale: pt ; locale code: 47
+12-16 02:33:33.667 (main) D/OMcore: map/framework.cpp:445 Framework(): Search API initialized, part 1
+12-16 02:33:33.668 (main) D/SecureStorage: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 load(): load: key = LastBookmarkCategoryId
+12-16 02:33:33.670 (main) D/SecureStorage: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 save(): save: key = LastBookmarkCategoryId
+12-16 02:33:33.671 (main) D/SecureStorage: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 save(): save: key = LastBookmarkId
+12-16 02:33:33.671 (main) D/SecureStorage: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 save(): save: key = LastTrackId
+12-16 02:33:33.689 (Thread-22) W/OMcore: platform/platform_android.cpp:134 GetReader(): Can't get reader for: countries.json in scope w
+12-16 02:33:33.691 (main) W/OMcore: platform/platform_android.cpp:134 GetReader(): Can't get reader for: countries.json in scope w
+12-16 02:33:33.701 (main) I/OMcore: map/framework.cpp:476 Framework(): System languages: pt-PT
+12-16 02:33:33.701 (main) D/OMcore: map/framework.cpp:489 Framework(): Transliterators initialized
+12-16 02:33:33.702 (main) W/OMcore: power_management/power_manager.cpp:69 Load(): Cannot read power manager config file. Exception: /data/user/0/app.carlauncher/files/power_manager_config; READ; No such file or directory
+12-16 02:33:33.730 (Thread-23) W/OMcore: platform/platform_android.cpp:126 GetReader(): Can't get reader: LocateZipException /home/runner/work/organicmaps/organicmaps/libs/coding/zip_reader.cpp:107, "Can't locate file inside zip assets/World.mwm"
+12-16 02:33:33.730 (Thread-23) W/OMcore: platform/platform_android.cpp:134 GetReader(): Can't get reader for: World.mwm in scope r
+12-16 02:33:33.730 (Thread-23) W/OMcore: platform/local_country_file_utils.cpp:295 FindAllLocalMapsAndCleanup(): Can't find any: World Reason: File not found World.mwm
+12-16 02:33:33.738 (main) E/TtsPlayer: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:14 lambda$initialize$0(): Failed to initialize TextToSpeech
+12-16 02:33:33.742 (main) D/TrafficManager: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 initialize(): Initialization of traffic manager and setting the listener for traffic state changes
+12-16 02:33:33.743 (main) I/OrganicMaps: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:63 initNativeFramework(): Framework initialized
+12-16 02:33:33.754 (Thread-23) W/OMcore: platform/platform_android.cpp:126 GetReader(): Can't get reader: LocateZipException /home/runner/work/organicmaps/organicmaps/libs/coding/zip_reader.cpp:107, "Can't locate file inside zip assets/WorldCoasts.mwm"
+12-16 02:33:33.755 (Thread-23) W/OMcore: platform/platform_android.cpp:134 GetReader(): Can't get reader for: WorldCoasts.mwm in scope r
+12-16 02:33:33.755 (Thread-23) W/OMcore: platform/local_country_file_utils.cpp:295 FindAllLocalMapsAndCleanup(): Can't find any: WorldCoasts Reason: File not found WorldCoasts.mwm
+12-16 02:33:33.757 (Thread-23) D/OMcore: map/framework.cpp:643 operator()(): Maps initialized
+12-16 02:33:33.757 (Thread-23) D/OMcore: map/framework.cpp:646 operator()(): Search API initialized, part 2, after World was loaded
+12-16 02:33:33.758 (Thread-22) W/OMcore: search/geocoder.cpp:709 CacheWorldLocalities(): Can't find World map file.
+12-16 02:33:33.758 (Thread-22) W/OMcore: search/cities_boundaries_table.cpp:47 Load(): Can't find World map file.
+12-16 02:33:33.758 (Thread-23) D/OMcore: map/framework.cpp:651 operator()(): Editor initialized
+12-16 02:33:33.758 (Thread-22) W/OMcore: search/processor.cpp:335 LoadCitiesBoundaries(): Can't load cities boundaries
+12-16 02:33:33.758 (Thread-23) I/OMcore: map/framework.cpp:661 operator()(): Finished async loading
+12-16 02:33:33.775 (main) D/SecureStorage: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 save(): save: key = LastBookmarkCategoryId
+12-16 02:33:33.776 (main) D/SecureStorage: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 save(): save: key = LastBookmarkId
+12-16 02:33:33.776 (main) D/SecureStorage: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 save(): save: key = LastTrackId
+12-16 02:33:33.776 (main) D/SecureStorage: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 save(): save: key = LastBookmarkCategoryId
+12-16 02:33:33.793 (main) D/OMcore: map/framework.cpp:3960 InitRouting(): Routing initialized
+12-16 02:33:33.903 (main) I/OMcore: map/bookmark_manager.cpp:2994 SaveBookmarks(): See async files below (SaveKmlFileSafe)
+12-16 02:33:33.903 (Thread-16) I/OMcore: map/bookmark_helpers.cpp:690 SaveKmlFileSafe(): Save kml file of type FileType [.kml] to /data/user/0/app.carlauncher/files/bookmarks/Os meus locais.kml
+12-16 02:33:33.971 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:31 addListener(): listener: i7.h1@b0e7ccf count was: 0
+12-16 02:33:33.972 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 start(): 
+12-16 02:33:33.974 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:36 checkForAgpsUpdates(): Requesting new A-GPS data
+12-16 02:33:33.980 (main) W/SensorHelper: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 start(): There is no ROTATION_VECTOR sensor, requesting GEOMAGNETIC_ROTATION_VECTOR
+12-16 02:33:33.983 (main) W/SensorHelper: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:46 start(): There is no GEOMAGNETIC_ROTATION_VECTOR sensor, device orientation can not be calculated
+12-16 02:33:33.983 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:96 start(): provider = AndroidNativeProvider mInFirstRun = false oldInterval = 0 interval = 3000
+12-16 02:33:33.983 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 start(): 
+12-16 02:33:33.985 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:120 start(): Request Android native provider 'gps' to get locations at this interval = 3000 ms
+12-16 02:33:33.997 (main) I/OMcore: sdk/Framework.cpp:931 Java_app_organicmaps_sdk_Framework_nativePlacePageActivationListener(): Set global map object listener
+12-16 02:33:34.052 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onStart(): 
+12-16 02:33:34.053 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onResume(): 
+12-16 02:33:34.102 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceCreated(): 
+12-16 02:33:34.102 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:33 onSurfaceCreated(): mSurfaceCreated = false
+12-16 02:33:34.103 (main) I/OMcore: sdk/Framework.cpp:196 CreateDrapeEngine(): Android SDK version in the Drape Engine: 29
+12-16 02:33:34.180 (main) I/OMcore: vulkan/vulkan_layers.cpp:258 Layers(): Vulkan instance extension prepared VK_KHR_surface
+12-16 02:33:34.180 (main) I/OMcore: vulkan/vulkan_layers.cpp:258 Layers(): Vulkan instance extension prepared VK_KHR_android_surface
+12-16 02:33:34.190 (main) I/OMcore: drape/support_manager.cpp:102 IsVulkanForbidden(): Device = PowerVR Rogue GE8322 API = [3: 1 1 114 ] Driver = [3: 1 311 3213 ] SDK = 29
+12-16 02:33:34.192 (main) I/OMcore: vulkan/vulkan_layers.cpp:371 Initialize(): Vulkan device extension prepared VK_KHR_swapchain
+12-16 02:33:34.217 (main) I/OMcore: drape_frontend/visual_params.cpp:48 Init(): Visual scale = 1.35 ; Tile size = 512 ; Resources = hdpi
+12-16 02:33:34.220 (Thread-29) I/OMcore: drape_frontend/backend_renderer.cpp:857 Do(): Start routine.
+12-16 02:33:34.220 (Thread-29) I/OMcore: drape_frontend/backend_renderer.cpp:825 OnContextCreate(): On context create.
+12-16 02:33:34.220 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:33:34.220 (Thread-31) I/OMcore: drape_frontend/frontend_renderer.cpp:2636 Do(): Start routine.
+12-16 02:33:34.221 (Thread-29) I/OMcore: drape/support_manager.cpp:33 Init(): Renderer = PowerVR Rogue GE8322 | Api = Vulkan | Version = API:1.1.114/Driver:1.311.3213
+12-16 02:33:34.221 (Thread-31) I/OMcore: drape_frontend/frontend_renderer.cpp:2557 OnContextCreate(): On context create.
+12-16 02:33:34.221 (Thread-29) I/OMcore: drape/support_manager.cpp:66 Init(): Max line width = 16 | Max texture size = 4096 | Max texture array layers = 2048
+12-16 02:33:34.222 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceChanged(): 
+12-16 02:33:34.222 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:19 onSurfaceChanged(): mSurfaceCreated = true
+12-16 02:33:34.227 (Thread-29) I/OMcore: platform/platform.cpp:208 GetFontNames(): Available font files: [143: fonts/00_NotoNaskhArabic-Regular.ttf fonts/00_NotoSansBengali-Regular.ttf fonts/00_NotoSansHebrew-Regular.ttf fonts/00_NotoSansMalayalam-Regular.ttf fonts/00_NotoSansThai-Regular.ttf fonts/00_NotoSerifDevanagari-Regular.ttf fonts/01_dejavusans.ttf fonts/03_jomolhari-id-a3d.ttf fonts/04_padauk.ttf fonts/05_khmeros.ttf fonts/06_code2000.ttf fonts/07_roboto_medium.ttf fonts/organic_maps_emoji.ttf /system/fonts/NotoNaskhArabic-Regular.ttf /system/fonts/NotoNaskhArabicUI-Regular.ttf /system/fonts/NotoSansAdlam-Regular.ttf /system/fonts/NotoSansAhom-Regular.otf /system/fonts/NotoSansAnatolianHieroglyphs-Regular.otf /system/fonts/NotoSansArmenian-Regular.otf /system/fonts/NotoSansAvestan-Regular.ttf /system/fonts/NotoSansBalinese-Regular.ttf /system/fonts/NotoSansBamum-Regular.ttf /system/fonts/NotoSansBassaVah-Regular.otf /system/fonts/NotoSansBatak-Regular.ttf /system/fonts/NotoSansBengali-Regular.otf /system/fonts/NotoSansBengaliUI-Regular.otf /system/fonts/NotoSansBhaiksuki-Regular.otf /system/fonts/NotoSansBrahmi-Regular.ttf /system/fonts/NotoSansBuginese-Regular.ttf /system/fonts/NotoSansBuhid-Regular.ttf /system/fonts/NotoSansCJK-Regular.ttc /system/fonts/NotoSansCanadianAboriginal-Regular.ttf /system/fonts/NotoSansCarian-Regular.ttf /system/fonts/NotoSansChakma-Regular.otf /system/fonts/NotoSansCham-Regular.ttf /system/fonts/NotoSansCherokee-Regular.ttf /system/fonts/NotoSansCoptic-Regular.ttf /system/fonts/NotoSansCuneiform-Regular.ttf /system/fonts/NotoSansCypriot-Regular.ttf /system/fonts/NotoSansDeseret-Regular.ttf /system/fonts/NotoSansDevanagari-Regular.otf /system/fonts/NotoSansDevanagariUI-Regular.otf /system/fonts/NotoSansEgyptianHieroglyphs-Regular.ttf /system/fonts/NotoSansElbasan-Regular.otf /system/fonts/NotoSansEthiopic-Regular.ttf /system/fonts/NotoSansGeorgian-Regular.otf /system/fonts/NotoSansGlagolitic-Regular.ttf /system/fonts/NotoSansGothic-Regular.ttf /system/fonts/NotoSansGujarati-Regular.ttf /system/fonts/NotoSansGujaratiUI-Regular.ttf /system/fonts/NotoSansGurmukhi-Regular.ttf /system/fonts/NotoSansGurmukhiUI-Regular.ttf /system/fonts/NotoSansHanunoo-Regular.ttf /system/fonts/NotoSansHatran-Regular.otf /system/fonts/NotoSansHebrew-Regular.ttf /system/fonts/NotoSansImperialAramaic-Regular.ttf /system/fonts/NotoSansInscriptionalPahlavi-Regular.ttf /system/fonts/NotoSansInscriptionalParthian-Regular.ttf /system/fonts/NotoSansJavanese-Regular.ttf /system/fonts/NotoSansKaithi-Regular.ttf /system/fonts/NotoSansKannada-Regular.ttf /system/fonts/NotoSansKannadaUI-Regular.ttf /system/fonts/NotoSansKayahLi-Regular.ttf /system/fonts/NotoSansKharoshthi-Regular.ttf /system/fonts/NotoSansKhmerUI-Regular.ttf /system/fonts/NotoSansLao-Regular.ttf /system/fonts/NotoSansLaoUI-Regular.ttf /system/fonts/NotoSansLepcha-Regular.ttf /system/fonts/NotoSansLimbu-Regular.ttf /system/fonts/NotoSansLinearA-Regular.otf /system/fonts/NotoSansLinearB-Regular.ttf /system/fonts/NotoSansLisu-Regular.ttf /system/fonts/NotoSansLycian-Regular.ttf /system/fonts/NotoSansLydian-Regular.ttf /system/fonts/NotoSansMalayalam-Regular.otf /system/fonts/NotoSansMalayalamUI-Regular.otf /system/fonts/NotoSansMandaic-Regular.ttf /system/fonts/NotoSansManichaean-Regular.otf /system/fonts/NotoSansMarchen-Regular.otf /system/fonts/NotoSansMeeteiMayek-Regular.ttf /system/fonts/NotoSansMeroitic-Regular.otf /system/fonts/NotoSansMiao-Regular.otf /system/fonts/NotoSansMongolian-Regular.ttf /system/fonts/NotoSansMro-Regular.otf /system/fonts/NotoSansMultani-Regular.otf /system/fonts/NotoSansMyanmar-Regular.otf /system/fonts/NotoSansMyanmarUI-Regular.otf /system/fonts/NotoSansNKo-Regular.ttf /system/fonts/NotoSansNabataean-Regular.otf /system/fonts/NotoSansNewTaiLue-Regular.ttf /system/fonts/NotoSansNewa-Regular.otf /system/fonts/NotoSansOgham-Regular.ttf /system/fonts/NotoSansOlChiki-Regular.ttf /system/fonts/NotoSansOldItalic-Regular.ttf /system/fonts/NotoSansOldNorthArabian-Regular.otf /system/fonts/NotoSansOldPermic-Regular.otf /system/fonts/NotoSansOldPersian-Regular.ttf /system/fonts/NotoSansOldSouthArabian-Regular.ttf /system/fonts/NotoSansOldTurkic-Regular.ttf /system/fonts/NotoSansOriya-Regular.ttf /system/fonts/NotoSansOriyaUI-Regular.ttf /system/fonts/NotoSansOsage-Regular.ttf /system/fonts/NotoSansOsmanya-Regular.ttf /system/fonts/NotoSansPahawhHmong-Regular.otf /system/fonts/NotoSansPalmyrene-Regular.otf /system/fonts/NotoSansPauCinHau-Regular.otf /system/fonts/NotoSansPhagsPa-Regular.ttf /system/fonts/NotoSansPhoenician-Regular.ttf /system/fonts/NotoSansRejang-Regular.ttf /system/fonts/NotoSansRunic-Regular.ttf /system/fonts/NotoSansSamaritan-Regular.ttf /system/fonts/NotoSansSaurashtra-Regular.ttf /system/fonts/NotoSansSharada-Regular.otf /system/fonts/NotoSansShavian-Regular.ttf /system/fonts/NotoSansSinhala-Regular.otf /system/fonts/NotoSansSinhalaUI-Regular.otf /system/fonts/NotoSansSoraSompeng-Regular.otf /system/fonts/NotoSansSundanese-Regular.ttf /system/fonts/NotoSansSylotiNagri-Regular.ttf /system/fonts/NotoSansSymbols-Regular-Subsetted.ttf /system/fonts/NotoSansSymbols-Regular-Subsetted2.ttf /system/fonts/NotoSansSyriacEastern-Regular.ttf /system/fonts/NotoSansSyriacEstrangela-Regular.ttf /system/fonts/NotoSansSyriacWestern-Regular.ttf /system/fonts/NotoSansTagalog-Regular.ttf /system/fonts/NotoSansTagbanwa-Regular.ttf /system/fonts/NotoSansTaiLe-Regular.ttf /system/fonts/NotoSansTaiTham-Regular.ttf /system/fonts/NotoSansTaiViet-Regular.ttf /system/fonts/NotoSansTamil-Regular.otf /system/fonts/NotoSansTamilUI-Regular.otf /system/fonts/NotoSansTelugu-Regular.ttf /system/fonts/NotoSansTeluguUI-Regular.ttf /system/fonts/NotoSansThaana-Regular.ttf /system/fonts/NotoSansThai-Regular.ttf /system/fonts/NotoSansThaiUI-Regular.ttf /system/fonts/NotoSansTibetan-Regular.ttf /system/fonts/NotoSansTifinagh-Regular.ttf /system/fonts/NotoSansUgaritic-Regular.ttf /system/fonts/NotoSansVai-Regular.ttf /system/fonts/NotoSansYi-Regular.ttf /system/fonts/Roboto-Medium.ttf /system/fonts/Roboto-Regular.ttf ]
+12-16 02:33:34.271 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:31 addListener(): listener: i7.v0@a977caa count was: 1
+12-16 02:33:34.273 (main) I/OMcore: routing/routing_session.cpp:866 SetTurnNotificationsLocale(): The language for turn notifications is pt-BR
+12-16 02:33:34.389 (Thread-29) W/OMcore: platform/platform_android.cpp:126 GetReader(): Can't get reader: LocateZipException /home/runner/work/organicmaps/organicmaps/libs/coding/zip_reader.cpp:107, "Can't locate file inside zip assets/symbols/default/arrow-texture.png"
+12-16 02:33:34.390 (Thread-29) W/OMcore: platform/platform_android.cpp:134 GetReader(): Can't get reader for: symbols/default/arrow-texture.png in scope rw
+12-16 02:33:34.444 (Thread-29) D/OMcore: drape/texture_manager.cpp:574 InitStipplePen(): Patterns texture size = 512 256
+12-16 02:33:34.447 (Thread-29) D/OMcore: drape/texture_manager.cpp:521 Init(): Colors texture size = 128 128
+12-16 02:33:34.669 (Thread-29) I/OMcore: drape/glyph_manager.cpp:297 PickCJKFaceIndex(): CJK face /system/fonts/NotoSansCJK-Regular.ttc index 0 family Noto Sans CJK JP -> JP
+12-16 02:33:34.673 (Thread-29) I/OMcore: drape/glyph_manager.cpp:297 PickCJKFaceIndex(): CJK face /system/fonts/NotoSansCJK-Regular.ttc index 1 family Noto Sans CJK KR -> KR
+12-16 02:33:34.675 (Thread-29) I/OMcore: drape/glyph_manager.cpp:297 PickCJKFaceIndex(): CJK face /system/fonts/NotoSansCJK-Regular.ttc index 2 family Noto Sans CJK SC -> SC
+12-16 02:33:34.680 (Thread-29) I/OMcore: drape/glyph_manager.cpp:297 PickCJKFaceIndex(): CJK face /system/fonts/NotoSansCJK-Regular.ttc index 3 family Noto Sans CJK TC -> TC
+12-16 02:33:34.685 (Thread-29) I/OMcore: drape/glyph_manager.cpp:297 PickCJKFaceIndex(): CJK face /system/fonts/NotoSansCJK-Regular.ttc index 4 family Noto Sans CJK HK -> HK
+12-16 02:33:34.688 (Thread-29) I/OMcore: drape/glyph_manager.cpp:297 PickCJKFaceIndex(): CJK face /system/fonts/NotoSansCJK-Regular.ttc index 5 family Noto Sans Mono CJK JP -> JP
+12-16 02:33:34.692 (Thread-29) I/OMcore: drape/glyph_manager.cpp:297 PickCJKFaceIndex(): CJK face /system/fonts/NotoSansCJK-Regular.ttc index 6 family Noto Sans Mono CJK KR -> KR
+12-16 02:33:34.696 (Thread-29) I/OMcore: drape/glyph_manager.cpp:297 PickCJKFaceIndex(): CJK face /system/fonts/NotoSansCJK-Regular.ttc index 7 family Noto Sans Mono CJK SC -> SC
+12-16 02:33:34.698 (Thread-29) I/OMcore: drape/glyph_manager.cpp:297 PickCJKFaceIndex(): CJK face /system/fonts/NotoSansCJK-Regular.ttc index 8 family Noto Sans Mono CJK TC -> TC
+12-16 02:33:34.701 (Thread-29) I/OMcore: drape/glyph_manager.cpp:297 PickCJKFaceIndex(): CJK face /system/fonts/NotoSansCJK-Regular.ttc index 9 family Noto Sans Mono CJK HK -> HK
+12-16 02:33:34.701 (Thread-29) I/OMcore: drape/glyph_manager.cpp:309 PickCJKFaceIndex(): CJK chosen face for /system/fonts/NotoSansCJK-Regular.ttc want SC got SC -> 2
+12-16 02:33:34.727 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:48 restartWithNewMode(): update refresh interval: old = 3000 new = 100
+12-16 02:33:34.727 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 stop(): 
+12-16 02:33:34.732 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 start(): 
+12-16 02:33:34.735 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:120 start(): Request Android native provider 'gps' to get locations at this interval = 100 ms
+12-16 02:33:34.823 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:48 restartWithNewMode(): update refresh interval: old = 100 new = 3000
+12-16 02:33:34.823 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 stop(): 
+12-16 02:33:34.827 (Thread-29) D/OMcore: drape/glyph_manager.cpp:807 GlyphManager(): How unicode blocks are mapped on font files:
+12-16 02:33:34.827 (Thread-29) D/OMcore: Basic_Latin is in /system/fonts/Roboto-Medium.ttf
+12-16 02:33:34.828 (Thread-29) D/OMcore: Latin-1_Supplement is in /system/fonts/Roboto-Medium.ttf
+12-16 02:33:34.828 (Thread-29) D/OMcore: Latin_Extended-A is in /system/fonts/Roboto-Medium.ttf
+12-16 02:33:34.828 (Thread-29) D/OMcore: Latin_Extended-B is in /system/fonts/Roboto-Medium.ttf
+12-16 02:33:34.828 (Thread-29) D/OMcore: IPA_Extensions is in fonts/01_dejavusans.ttf
+12-16 02:33:34.828 (Thread-29) D/OMcore: Spacing_Modifier_Letters is in /system/fonts/Roboto-Medium.ttf
+12-16 02:33:34.828 (Thread-29) D/OMcore: Combining_Diacritical_Marks is in /system/fonts/Roboto-Medium.ttf
+12-16 02:33:34.828 (Thread-29) D/OMcore: Greek_and_Coptic is in fonts/01_dejavusans.ttf
+12-16 02:33:34.828 (Thread-29) D/OMcore: Cyrillic is in /system/fonts/Roboto-Medium.ttf
+12-16 02:33:34.828 (Thread-29) D/OMcore: Cyrillic_Supplement is in /system/fonts/Roboto-Medium.ttf
+12-16 02:33:34.828 (Thread-29) D/OMcore: Armenian is in /system/fonts/NotoSansArmenian-Regular.otf
+12-16 02:33:34.828 (Thread-29) D/OMcore: Hebrew is in /system/fonts/NotoSansHebrew-Regular.ttf
+12-16 02:33:34.828 (Thread-29) D/OMcore: Arabic is in fonts/00_NotoNaskhArabic-Regular.ttf
+12-16 02:33:34.828 (Thread-29) D/OMcore: Syriac is in /system/fonts/NotoSansSyriacEastern-Regular.ttf
+12-16 02:33:34.828 (Thread-29) D/OMcore: Arabic_Supplement is in fonts/00_NotoNaskhArabic-Regular.ttf
+12-16 02:33:34.829 (Thread-29) D/OMcore: Thaana is in fonts/06_code2000.ttf
+12-16 02:33:34.830 (Thread-29) D/OMcore: NKo is in /system/fonts/NotoSansNKo-Regular.ttf
+12-16 02:33:34.830 (Thread-29) D/OMcore: Samaritan is in /system/fonts/NotoSansSamaritan-Regular.ttf
+12-16 02:33:34.830 (Thread-29) D/OMcore: Mandaic is in /system/fonts/NotoSansMandaic-Regular.ttf
+12-16 02:33:34.830 (Thread-29) D/OMcore: Arabic_Extended-A is in fonts/00_NotoNaskhArabic-Regular.ttf
+12-16 02:33:34.830 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 start(): 
+12-16 02:33:34.830 (Thread-29) D/OMcore: Devanagari is in fonts/00_NotoSerifDevanagari-Regular.ttf
+12-16 02:33:34.830 (Thread-29) D/OMcore: Bengali is in fonts/00_NotoSansBengali-Regular.ttf
+12-16 02:33:34.830 (Thread-29) D/OMcore: Gurmukhi is in /system/fonts/NotoSansGurmukhi-Regular.ttf
+12-16 02:33:34.830 (Thread-29) D/OMcore: Gujarati is in /system/fonts/NotoSansGujarati-Regular.ttf
+12-16 02:33:34.830 (Thread-29) D/OMcore: Oriya is in /system/fonts/NotoSansOriya-Regular.ttf
+12-16 02:33:34.830 (Thread-29) D/OMcore: Tamil is in /system/fonts/NotoSansTamil-Regular.otf
+12-16 02:33:34.830 (Thread-29) D/OMcore: Telugu is in /system/fonts/NotoSansTelugu-Regular.ttf
+12-16 02:33:34.830 (Thread-29) D/OMcore: Kannada is in /system/fonts/NotoSansKannada-Regular.ttf
+12-16 02:33:34.831 (Thread-29) D/OMcore: Malayalam is in fonts/00_NotoSansMalayalam-Regular.ttf
+12-16 02:33:34.832 (Thread-29) D/OMcore: Sinhala is in /system/fonts/NotoSansSinhala-Regular.otf
+12-16 02:33:34.832 (Thread-29) D/OMcore: Thai is in fonts/00_NotoSansThai-Regular.ttf
+12-16 02:33:34.832 (Thread-29) D/OMcore: Lao is in /system/fonts/NotoSansLao-Regular.ttf
+12-16 02:33:34.832 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:120 start(): Request Android native provider 'gps' to get locations at this interval = 3000 ms
+12-16 02:33:34.832 (Thread-29) D/OMcore: Tibetan is in fonts/03_jomolhari-id-a3d.ttf
+12-16 02:33:34.832 (Thread-29) D/OMcore: Myanmar is in /system/fonts/NotoSansMyanmar-Regular.otf
+12-16 02:33:34.832 (Thread-29) D/OMcore: Georgian is in /system/fonts/NotoSansGeorgian-Regular.otf
+12-16 02:33:34.833 (Thread-29) D/OMcore: Hangul_Jamo is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:33:34.833 (Thread-29) D/OMcore: Ethiopic is in /system/fonts/NotoSansEthiopic-Regular.ttf
+12-16 02:33:34.833 (Thread-29) D/OMcore: Ethiopic_Supplement is in fonts/06_code2000.ttf
+12-16 02:33:34.833 (Thread-29) D/OMcore: Cherokee is in /system/fonts/NotoSansCherokee-Regular.ttf
+12-16 02:33:34.833 (Thread-29) D/OMcore: Unified_Canadian_Aboriginal_Syllabics is in /system/fonts/NotoSansCanadianAboriginal-Regular.ttf
+12-16 02:33:34.833 (Thread-29) D/OMcore: Ogham is in fonts/01_dejavusans.ttf
+12-16 02:33:34.833 (Thread-29) D/OMcore: Runic is in fonts/06_code2000.ttf
+12-16 02:33:34.833 (Thread-29) D/OMcore: Tagalog is in /system/fonts/NotoSansTagalog-Regular.ttf
+12-16 02:33:34.833 (Thread-29) D/OMcore: Hanunoo is in /system/fonts/NotoSansHanunoo-Regular.ttf
+12-16 02:33:34.833 (Thread-29) D/OMcore: Buhid is in fonts/06_code2000.ttf
+12-16 02:33:34.833 (Thread-29) D/OMcore: Tagbanwa is in /system/fonts/NotoSansTagbanwa-Regular.ttf
+12-16 02:33:34.833 (Thread-29) D/OMcore: Khmer is in fonts/05_khmeros.ttf
+12-16 02:33:34.833 (Thread-29) D/OMcore: Mongolian is in /system/fonts/NotoSansMongolian-Regular.ttf
+12-16 02:33:34.834 (Thread-29) D/OMcore: Unified_Canadian_Aboriginal_Syllabics_Extended is in /system/fonts/NotoSansCanadianAboriginal-Regular.ttf
+12-16 02:33:34.834 (Thread-29) D/OMcore: Limbu is in /system/fonts/NotoSansLimbu-Regular.ttf
+12-16 02:33:34.834 (Thread-29) D/OMcore: Tai_Le is in /system/fonts/NotoSansTaiLe-Regular.ttf
+12-16 02:33:34.834 (Thread-29) D/OMcore: New_Tai_Lue is in /system/fonts/NotoSansNewTaiLue-Regular.ttf
+12-16 02:33:34.834 (Thread-29) D/OMcore: Khmer_Symbols is in fonts/05_khmeros.ttf
+12-16 02:33:34.834 (Thread-29) D/OMcore: Buginese is in /system/fonts/NotoSansBuginese-Regular.ttf
+12-16 02:33:34.834 (Thread-29) D/OMcore: Tai_Tham is in /system/fonts/NotoSansTaiTham-Regular.ttf
+12-16 02:33:34.834 (Thread-29) D/OMcore: Balinese is in /system/fonts/NotoSansBalinese-Regular.ttf
+12-16 02:33:34.834 (Thread-29) D/OMcore: Sundanese is in /system/fonts/NotoSansSundanese-Regular.ttf
+12-16 02:33:34.835 (Thread-29) D/OMcore: Batak is in /system/fonts/NotoSansBatak-Regular.ttf
+12-16 02:33:34.835 (Thread-29) D/OMcore: Lepcha is in /system/fonts/NotoSansLepcha-Regular.ttf
+12-16 02:33:34.835 (Thread-29) D/OMcore: Ol_Chiki is in /system/fonts/NotoSansOlChiki-Regular.ttf
+12-16 02:33:34.835 (Thread-29) D/OMcore: Vedic_Extensions is in fonts/00_NotoSerifDevanagari-Regular.ttf
+12-16 02:33:34.835 (Thread-29) D/OMcore: Phonetic_Extensions is in /system/fonts/Roboto-Medium.ttf
+12-16 02:33:34.835 (Thread-29) D/OMcore: Phonetic_Extensions_Supplement is in /system/fonts/Roboto-Medium.ttf
+12-16 02:33:34.835 (Thread-29) D/OMcore: Combining_Diacritical_Marks_Supplement is in /system/fonts/Roboto-Medium.ttf
+12-16 02:33:34.835 (Thread-29) D/OMcore: Latin_Extended_Additional is in /system/fonts/Roboto-Medium.ttf
+12-16 02:33:34.835 (Thread-29) D/OMcore: Greek_Extended is in fonts/01_dejavusans.ttf
+12-16 02:33:34.836 (Thread-29) D/OMcore: General_Punctuation is in fonts/01_dejavusans.ttf
+12-16 02:33:34.836 (Thread-29) D/OMcore: Superscripts_and_Subscripts is in fonts/01_dejavusans.ttf
+12-16 02:33:34.836 (Thread-29) D/OMcore: Currency_Symbols is in /system/fonts/Roboto-Medium.ttf
+12-16 02:33:34.836 (Thread-29) D/OMcore: Combining_Diacritical_Marks_for_Symbols is in /system/fonts/NotoSansSymbols-Regular-Subsetted.ttf
+12-16 02:33:34.836 (Thread-29) D/OMcore: Letterlike_Symbols is in fonts/06_code2000.ttf
+12-16 02:33:34.837 (Thread-29) D/OMcore: Number_Forms is in /system/fonts/Roboto-Medium.ttf
+12-16 02:33:34.837 (Thread-29) D/OMcore: Arrows is in fonts/01_dejavusans.ttf
+12-16 02:33:34.837 (Thread-29) D/OMcore: Mathematical_Operators is in fonts/01_dejavusans.ttf
+12-16 02:33:34.837 (Thread-29) D/OMcore: Miscellaneous_Technical is in /system/fonts/NotoSansSymbols-Regular-Subsetted.ttf
+12-16 02:33:34.837 (Thread-29) D/OMcore: Control_Pictures is in fonts/06_code2000.ttf
+12-16 02:33:34.837 (Thread-29) D/OMcore: Optical_Character_Recognition is in fonts/06_code2000.ttf
+12-16 02:33:34.837 (Thread-29) D/OMcore: Enclosed_Alphanumerics is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:33:34.837 (Thread-29) D/OMcore: Box_Drawing is in fonts/01_dejavusans.ttf
+12-16 02:33:34.837 (Thread-29) D/OMcore: Block_Elements is in fonts/01_dejavusans.ttf
+12-16 02:33:34.837 (Thread-29) D/OMcore: Geometric_Shapes is in fonts/01_dejavusans.ttf
+12-16 02:33:34.837 (Thread-29) D/OMcore: Miscellaneous_Symbols is in fonts/organic_maps_emoji.ttf
+12-16 02:33:34.837 (Thread-29) D/OMcore: Dingbats is in fonts/01_dejavusans.ttf
+12-16 02:33:34.838 (Thread-29) D/OMcore: Miscellaneous_Mathematical_Symbols-A is in /system/fonts/NotoSansSymbols-Regular-Subsetted.ttf
+12-16 02:33:34.838 (Thread-29) D/OMcore: Supplemental_Arrows-A is in fonts/01_dejavusans.ttf
+12-16 02:33:34.838 (Thread-29) D/OMcore: Braille_Patterns is in fonts/01_dejavusans.ttf
+12-16 02:33:34.838 (Thread-29) D/OMcore: Supplemental_Arrows-B is in fonts/06_code2000.ttf
+12-16 02:33:34.838 (Thread-29) D/OMcore: Miscellaneous_Mathematical_Symbols-B is in fonts/06_code2000.ttf
+12-16 02:33:34.838 (Thread-29) D/OMcore: Supplemental_Mathematical_Operators is in fonts/06_code2000.ttf
+12-16 02:33:34.839 (Thread-29) D/OMcore: Miscellaneous_Symbols_and_Arrows is in /system/fonts/NotoSansSymbols-Regular-Subsetted.ttf
+12-16 02:33:34.839 (Thread-29) D/OMcore: Glagolitic is in /system/fonts/NotoSansGlagolitic-Regular.ttf
+12-16 02:33:34.839 (Thread-29) D/OMcore: Latin_Extended-C is in /system/fonts/Roboto-Medium.ttf
+12-16 02:33:34.839 (Thread-29) D/OMcore: Coptic is in /system/fonts/NotoSansCoptic-Regular.ttf
+12-16 02:33:34.839 (Thread-29) D/OMcore: Georgian_Supplement is in /system/fonts/NotoSansGeorgian-Regular.otf
+12-16 02:33:34.839 (Thread-29) D/OMcore: Tifinagh is in /system/fonts/NotoSansTifinagh-Regular.ttf
+12-16 02:33:34.840 (Thread-29) D/OMcore: Ethiopic_Extended is in /system/fonts/NotoSansEthiopic-Regular.ttf
+12-16 02:33:34.840 (Thread-29) D/OMcore: Cyrillic_Extended-A is in /system/fonts/Roboto-Medium.ttf
+12-16 02:33:34.840 (Thread-29) D/OMcore: Supplemental_Punctuation is in /system/fonts/Roboto-Medium.ttf
+12-16 02:33:34.840 (Thread-29) D/OMcore: CJK_Radicals_Supplement is in fonts/06_code2000.ttf
+12-16 02:33:34.840 (Thread-29) D/OMcore: Kangxi_Radicals is in fonts/06_code2000.ttf
+12-16 02:33:34.840 (Thread-29) D/OMcore: Ideographic_Description_Characters is in fonts/06_code2000.ttf
+12-16 02:33:34.840 (Thread-29) D/OMcore: CJK_Symbols_and_Punctuation is in fonts/06_code2000.ttf
+12-16 02:33:34.841 (Thread-29) D/OMcore: Hiragana is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:33:34.841 (Thread-29) D/OMcore: Katakana is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:33:34.841 (Thread-29) D/OMcore: Bopomofo is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:33:34.841 (Thread-29) D/OMcore: Hangul_Compatibility_Jamo is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:33:34.841 (Thread-29) D/OMcore: Kanbun is in fonts/06_code2000.ttf
+12-16 02:33:34.841 (Thread-29) D/OMcore: Bopomofo_Extended is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:33:34.841 (Thread-29) D/OMcore: CJK_Strokes is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:33:34.841 (Thread-29) D/OMcore: Katakana_Phonetic_Extensions is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:33:34.841 (Thread-29) D/OMcore: Enclosed_CJK_Letters_and_Months is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:33:34.841 (Thread-29) D/OMcore: CJK_Compatibility is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:33:34.841 (Thread-29) D/OMcore: CJK_Unified_Ideographs_Extension_A is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:33:34.841 (Thread-29) D/OMcore: Yijing_Hexagram_Symbols is in fonts/01_dejavusans.ttf
+12-16 02:33:34.841 (Thread-29) D/OMcore: CJK_Unified_Ideographs is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:33:34.841 (Thread-29) D/OMcore: Yi_Syllables is in fonts/06_code2000.ttf
+12-16 02:33:34.842 (Thread-29) D/OMcore: Yi_Radicals is in fonts/06_code2000.ttf
+12-16 02:33:34.842 (Thread-29) D/OMcore: Lisu is in fonts/01_dejavusans.ttf
+12-16 02:33:34.842 (Thread-29) D/OMcore: Vai is in /system/fonts/NotoSansVai-Regular.ttf
+12-16 02:33:34.842 (Thread-29) D/OMcore: Cyrillic_Extended-B is in /system/fonts/Roboto-Medium.ttf
+12-16 02:33:34.842 (Thread-29) D/OMcore: Bamum is in /system/fonts/NotoSansBamum-Regular.ttf
+12-16 02:33:34.842 (Thread-29) D/OMcore: Modifier_Tone_Letters is in /system/fonts/Roboto-Medium.ttf
+12-16 02:33:34.842 (Thread-29) D/OMcore: Latin_Extended-D is in /system/fonts/Roboto-Medium.ttf
+12-16 02:33:34.843 (Thread-29) D/OMcore: Syloti_Nagri is in /system/fonts/NotoSansSylotiNagri-Regular.ttf
+12-16 02:33:34.843 (Thread-29) D/OMcore: Common_Indic_Number_Forms is in fonts/00_NotoSerifDevanagari-Regular.ttf
+12-16 02:33:34.843 (Thread-29) D/OMcore: Phags-pa is in /system/fonts/NotoSansPhagsPa-Regular.ttf
+12-16 02:33:34.843 (Thread-29) D/OMcore: Saurashtra is in /system/fonts/NotoSansSaurashtra-Regular.ttf
+12-16 02:33:34.843 (Thread-29) D/OMcore: Devanagari_Extended is in fonts/00_NotoSerifDevanagari-Regular.ttf
+12-16 02:33:34.843 (Thread-29) D/OMcore: Kayah_Li is in /system/fonts/NotoSansKayahLi-Regular.ttf
+12-16 02:33:34.844 (Thread-29) D/OMcore: Rejang is in /system/fonts/NotoSansRejang-Regular.ttf
+12-16 02:33:34.844 (Thread-29) D/OMcore: Hangul_Jamo_Extended-A is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:33:34.844 (Thread-29) D/OMcore: Javanese is in /system/fonts/NotoSansJavanese-Regular.ttf
+12-16 02:33:34.844 (Thread-29) D/OMcore: Cham is in /system/fonts/NotoSansCham-Regular.ttf
+12-16 02:33:34.844 (Thread-29) D/OMcore: Myanmar_Extended-A is in /system/fonts/NotoSansMyanmar-Regular.otf
+12-16 02:33:34.845 (Thread-29) D/OMcore: Tai_Viet is in /system/fonts/NotoSansTaiViet-Regular.ttf
+12-16 02:33:34.845 (Thread-29) D/OMcore: Ethiopic_Extended-A is in /system/fonts/NotoSansEthiopic-Regular.ttf
+12-16 02:33:34.845 (Thread-29) D/OMcore: Meetei_Mayek is in /system/fonts/NotoSansMeeteiMayek-Regular.ttf
+12-16 02:33:34.845 (Thread-29) D/OMcore: Hangul_Syllables is in fonts/06_code2000.ttf
+12-16 02:33:34.845 (Thread-29) D/OMcore: Hangul_Jamo_Extended-B is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:33:34.845 (Thread-29) D/OMcore: High_Surrogates is unsupported
+12-16 02:33:34.845 (Thread-29) D/OMcore: High_Private_Use_Surrogates is unsupported
+12-16 02:33:34.846 (Thread-29) D/OMcore: Low_Surrogates is unsupported
+12-16 02:33:34.846 (Thread-29) D/OMcore: Private_Use_Area is in fonts/03_jomolhari-id-a3d.ttf
+12-16 02:33:34.846 (Thread-29) D/OMcore: CJK_Compatibility_Ideographs is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:33:34.846 (Thread-29) D/OMcore: Alphabetic_Presentation_Forms is in fonts/01_dejavusans.ttf
+12-16 02:33:34.846 (Thread-29) D/OMcore: Arabic_Presentation_Forms-A is in fonts/00_NotoNaskhArabic-Regular.ttf
+12-16 02:33:34.846 (Thread-29) D/OMcore: Variation_Selectors is in fonts/01_dejavusans.ttf
+12-16 02:33:34.846 (Thread-29) D/OMcore: Vertical_Forms is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:33:34.846 (Thread-29) D/OMcore: Combining_Half_Marks is in /system/fonts/Roboto-Medium.ttf
+12-16 02:33:34.847 (Thread-29) D/OMcore: CJK_Compatibility_Forms is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:33:34.847 (Thread-29) D/OMcore: Small_Form_Variants is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:33:34.847 (Thread-29) D/OMcore: Arabic_Presentation_Forms-B is in fonts/00_NotoNaskhArabic-Regular.ttf
+12-16 02:33:34.847 (Thread-29) D/OMcore: Halfwidth_and_Fullwidth_Forms is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:33:34.847 (Thread-29) D/OMcore: Emoji is in fonts/organic_maps_emoji.ttf
+12-16 02:33:34.850 (Thread-29) D/OMcore: drape/texture_manager.cpp:539 Init(): Glyphs texture size = 1024 with max glyphs count = 1397
+12-16 02:33:34.899 (Thread-29) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_ferry-s
+12-16 02:33:34.900 (Thread-29) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_ferry-m
+12-16 02:33:34.900 (Thread-29) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_cable_tram-s
+12-16 02:33:34.900 (Thread-29) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_cable_tram-m
+12-16 02:33:34.900 (Thread-29) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_aerial_lift-s
+12-16 02:33:34.900 (Thread-29) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_aerial_lift-m
+12-16 02:33:34.900 (Thread-29) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_funicular-s
+12-16 02:33:34.900 (Thread-29) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_funicular-m
+12-16 02:33:34.901 (Thread-29) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_air_service-s
+12-16 02:33:34.901 (Thread-29) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_air_service-m
+12-16 02:33:34.901 (Thread-29) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_water_service-s
+12-16 02:33:34.901 (Thread-29) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_water_service-m
+12-16 02:33:34.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:33:34.980 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:48 restartWithNewMode(): update refresh interval: old = 3000 new = 100
+12-16 02:33:34.981 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 stop(): 
+12-16 02:33:35.004 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 start(): 
+12-16 02:33:35.006 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:120 start(): Request Android native provider 'gps' to get locations at this interval = 100 ms
+12-16 02:33:35.014 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=5 t=1797399215000 et=+2h40m56s249ms alt=925.845 vel=0.27868015 bear=58.444 vAcc=4 sAcc=1 bAcc=3 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:33:35.956 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:33:35.977 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=5 t=1797399216000 et=+2h40m57s245ms alt=925.845 vel=0.06427125 bear=58.444 vAcc=7 sAcc=0 bAcc=3 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:33:36.955 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:33:36.976 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=5 t=1797399217000 et=+2h40m58s251ms alt=925.845 vel=0.07558299 bear=58.444 vAcc=7 sAcc=1 bAcc=3 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:33:37.957 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:33:37.976 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=5 t=1797399218000 et=+2h40m59s259ms alt=925.845 vel=0.17327529 bear=58.444 vAcc=7 sAcc=1 bAcc=3 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:33:38.860 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onPause(): 
+12-16 02:33:38.860 (main) I/OMcore: sdk/Framework.cpp:404 PauseSurfaceRendering(): Pause surface rendering.
+12-16 02:33:38.888 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceDestroyed(): 
+12-16 02:33:38.889 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 onSurfaceDestroyed(): mSurfaceCreated = true, mSurfaceAttached = true
+12-16 02:33:38.889 (main) I/OMcore: sdk/Framework.cpp:302 DetachSurface(): Detach surface started. destroySurface = 1
+12-16 02:33:38.889 (main) I/OMcore: sdk/Framework.cpp:315 DetachSurface(): Destroy surface.
+12-16 02:33:38.889 (main) D/OMcore: drape_frontend/drape_engine.cpp:442 SetRenderingDisabled(): Rendering disabled
+12-16 02:33:38.908 (main) I/OMcore: sdk/Framework.cpp:337 DetachSurface(): Detach surface finished.
+12-16 02:33:38.955 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:33:38.971 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=5 t=1797399219000 et=+2h41m0s253ms alt=925.845 vel=0.09100809 bear=58.444 vAcc=6 sAcc=1 bAcc=3 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:33:39.949 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:33:39.958 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=5 t=1797399220000 et=+2h41m1s241ms alt=925.845 vel=0.11414574 bear=58.444 vAcc=4 sAcc=1 bAcc=3 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:33:40.965 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:33:40.990 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399221000 et=+2h41m2s254ms alt=925.845 vel=0.2863927 bear=58.444 vAcc=6 sAcc=1 bAcc=3 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:33:41.054 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onResume(): 
+12-16 02:33:41.084 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceCreated(): 
+12-16 02:33:41.085 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:33 onSurfaceCreated(): mSurfaceCreated = true
+12-16 02:33:41.086 (main) I/OMcore: sdk/Framework.cpp:342 AttachSurface(): Attach surface started.
+12-16 02:33:41.108 (main) D/OMcore: drape_frontend/drape_engine.cpp:434 SetRenderingEnabled(): Rendering enabled
+12-16 02:33:41.108 (main) I/OMcore: sdk/Framework.cpp:386 AttachSurface(): Recover surface, viewport size: 899 574
+12-16 02:33:41.108 (main) I/OMcore: sdk/Framework.cpp:392 AttachSurface(): Attach surface finished.
+12-16 02:33:41.109 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:33:41.109 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceChanged(): 
+12-16 02:33:41.116 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:19 onSurfaceChanged(): mSurfaceCreated = true
+12-16 02:33:41.949 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:33:41.976 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399222000 et=+2h41m3s245ms alt=925.845 vel=0.2606842 bear=58.444 vAcc=5 sAcc=1 bAcc=3 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:33:42.705 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onPause(): 
+12-16 02:33:42.705 (main) I/OMcore: sdk/Framework.cpp:404 PauseSurfaceRendering(): Pause surface rendering.
+12-16 02:33:42.718 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onResume(): 
+12-16 02:33:42.718 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:33:42.949 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:33:42.964 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399223000 et=+2h41m4s248ms alt=925.845 vel=0.2791943 bear=58.444 vAcc=6 sAcc=1 bAcc=3 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:33:43.908 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onPause(): 
+12-16 02:33:43.908 (main) I/OMcore: sdk/Framework.cpp:404 PauseSurfaceRendering(): Pause surface rendering.
+12-16 02:33:43.921 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onResume(): 
+12-16 02:33:43.921 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:33:43.951 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:33:43.997 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399224000 et=+2h41m5s259ms alt=925.845 vel=0.19178541 bear=58.444 vAcc=6 sAcc=1 bAcc=3 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:33:44.953 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:33:44.992 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399225000 et=+2h41m6s259ms alt=925.845 vel=0.04833198 bear=58.444 vAcc=5 sAcc=0 bAcc=3 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:33:45.634 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onPause(): 
+12-16 02:33:45.635 (main) I/OMcore: sdk/Framework.cpp:404 PauseSurfaceRendering(): Pause surface rendering.
+12-16 02:33:45.648 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onResume(): 
+12-16 02:33:45.648 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:33:45.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:33:45.972 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399226000 et=+2h41m7s253ms alt=925.845 vel=0.13882591 bear=58.444 vAcc=5 sAcc=1 bAcc=4 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:33:46.957 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:33:46.969 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399227000 et=+2h41m8s251ms alt=925.845 vel=0.0 bear=58.444 vAcc=5 sAcc=1 bAcc=4 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:33:47.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:33:47.969 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399228000 et=+2h41m9s252ms alt=925.845 vel=0.093578935 bear=58.444 vAcc=3 sAcc=1 bAcc=4 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:33:48.966 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:33:48.995 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399229000 et=+2h41m10s272ms alt=925.845 vel=0.12494331 bear=58.444 vAcc=4 sAcc=1 bAcc=4 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:33:49.953 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:33:49.974 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399230000 et=+2h41m11s256ms alt=925.845 vel=0.069412954 bear=58.444 vAcc=5 sAcc=0 bAcc=4 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:33:50.956 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 15 fixed = true
+12-16 02:33:50.982 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399231000 et=+2h41m12s247ms alt=925.845 vel=0.0 bear=58.444 vAcc=6 sAcc=0 bAcc=4 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:33:51.736 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceDestroyed(): 
+12-16 02:33:51.737 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 onSurfaceDestroyed(): mSurfaceCreated = true, mSurfaceAttached = true
+12-16 02:33:51.738 (main) I/OMcore: sdk/Framework.cpp:302 DetachSurface(): Detach surface started. destroySurface = 1
+12-16 02:33:51.738 (main) I/OMcore: sdk/Framework.cpp:315 DetachSurface(): Destroy surface.
+12-16 02:33:51.739 (main) D/OMcore: drape_frontend/drape_engine.cpp:442 SetRenderingDisabled(): Rendering disabled
+12-16 02:33:51.750 (main) I/OMcore: sdk/Framework.cpp:337 DetachSurface(): Detach surface finished.
+12-16 02:33:52.519 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399232000 et=+2h41m13s248ms alt=925.845 vel=0.0 bear=58.444 vAcc=6 sAcc=1 bAcc=4 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:33:52.521 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 14 fixed = true
+12-16 02:33:52.627 (main) I/OMcore: sdk/Framework.cpp:973 Java_app_organicmaps_sdk_Framework_nativeRemovePlacePageActivationListener(): Remove global map object listener
+12-16 02:33:52.628 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 stop(): 
+12-16 02:33:52.628 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 stop(): 
+12-16 02:33:54.611 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onPause(): 
+12-16 02:33:56.448 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onStop(): 
+12-16 02:35:39.180 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onStart(): 
+12-16 02:35:39.192 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onResume(): 
+12-16 02:35:39.410 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 start(): 
+12-16 02:35:39.411 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:28 checkForAgpsUpdates(): A-GPS should be up to date
+12-16 02:35:39.412 (main) W/SensorHelper: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 start(): There is no ROTATION_VECTOR sensor, requesting GEOMAGNETIC_ROTATION_VECTOR
+12-16 02:35:39.412 (main) W/SensorHelper: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:46 start(): There is no GEOMAGNETIC_ROTATION_VECTOR sensor, device orientation can not be calculated
+12-16 02:35:39.413 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:96 start(): provider = AndroidNativeProvider mInFirstRun = false oldInterval = 100 interval = 100
+12-16 02:35:39.413 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 start(): 
+12-16 02:35:39.414 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:120 start(): Request Android native provider 'gps' to get locations at this interval = 100 ms
+12-16 02:35:39.418 (main) I/OMcore: sdk/Framework.cpp:931 Java_app_organicmaps_sdk_Framework_nativePlacePageActivationListener(): Set global map object listener
+12-16 02:35:39.960 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 14 fixed = true
+12-16 02:35:39.976 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399340000 et=+2h43m1s244ms alt=925.845 vel=0.0 bear=58.444 vAcc=5 sAcc=1 bAcc=58 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:35:40.147 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceCreated(): 
+12-16 02:35:40.149 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:33 onSurfaceCreated(): mSurfaceCreated = true
+12-16 02:35:40.149 (main) I/OMcore: sdk/Framework.cpp:342 AttachSurface(): Attach surface started.
+12-16 02:35:40.166 (main) D/OMcore: drape_frontend/drape_engine.cpp:434 SetRenderingEnabled(): Rendering enabled
+12-16 02:35:40.166 (main) I/OMcore: sdk/Framework.cpp:386 AttachSurface(): Recover surface, viewport size: 899 574
+12-16 02:35:40.167 (main) I/OMcore: sdk/Framework.cpp:392 AttachSurface(): Attach surface finished.
+12-16 02:35:40.167 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:35:40.167 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceChanged(): 
+12-16 02:35:40.168 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:19 onSurfaceChanged(): mSurfaceCreated = true
+12-16 02:35:40.955 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 14 fixed = true
+12-16 02:35:40.971 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399341000 et=+2h43m2s247ms alt=925.845 vel=0.2966761 bear=58.444 vAcc=5 sAcc=1 bAcc=58 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:35:41.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 14 fixed = true
+12-16 02:35:41.978 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399342000 et=+2h43m3s262ms alt=925.845 vel=0.12134412 bear=58.444 vAcc=4 sAcc=1 bAcc=58 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:35:42.645 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onPause(): 
+12-16 02:35:42.650 (main) I/OMcore: sdk/Framework.cpp:404 PauseSurfaceRendering(): Pause surface rendering.
+12-16 02:35:42.660 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onResume(): 
+12-16 02:35:42.661 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:35:42.956 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 14 fixed = true
+12-16 02:35:42.972 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399343000 et=+2h43m4s250ms alt=925.845 vel=0.0 bear=58.444 vAcc=5 sAcc=1 bAcc=58 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:35:43.347 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onPause(): 
+12-16 02:35:43.348 (main) I/OMcore: sdk/Framework.cpp:404 PauseSurfaceRendering(): Pause surface rendering.
+12-16 02:35:43.361 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onResume(): 
+12-16 02:35:43.361 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:35:43.958 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 12 fixed = true
+12-16 02:35:43.971 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399344000 et=+2h43m5s253ms alt=925.845 vel=0.0 bear=58.444 vAcc=4 sAcc=1 bAcc=58 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:35:44.245 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onPause(): 
+12-16 02:35:44.246 (main) I/OMcore: sdk/Framework.cpp:404 PauseSurfaceRendering(): Pause surface rendering.
+12-16 02:35:44.255 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onResume(): 
+12-16 02:35:44.255 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:35:44.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 13 fixed = true
+12-16 02:35:44.968 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399345000 et=+2h43m6s253ms alt=925.845 vel=0.082267195 bear=58.444 vAcc=5 sAcc=1 bAcc=58 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:35:45.960 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:35:45.973 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399346000 et=+2h43m7s253ms alt=925.845 vel=0.0 bear=58.444 vAcc=5 sAcc=0 bAcc=58 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:35:45.989 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onPause(): 
+12-16 02:35:45.990 (main) I/OMcore: sdk/Framework.cpp:404 PauseSurfaceRendering(): Pause surface rendering.
+12-16 02:35:46.002 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onResume(): 
+12-16 02:35:46.002 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:35:46.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 13 fixed = true
+12-16 02:35:46.972 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399347000 et=+2h43m8s251ms alt=925.845 vel=0.0 bear=58.444 vAcc=4 sAcc=1 bAcc=58 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:35:47.960 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 13 fixed = true
+12-16 02:35:47.967 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399348000 et=+2h43m9s252ms alt=925.845 vel=0.0 bear=58.444 vAcc=4 sAcc=0 bAcc=58 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:35:48.967 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:35:48.984 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399349000 et=+2h43m10s257ms alt=925.845 vel=0.102834 bear=58.444 vAcc=4 sAcc=1 bAcc=58 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:35:49.960 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:35:49.973 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399350000 et=+2h43m11s250ms alt=925.845 vel=0.17173277 bear=58.444 vAcc=4 sAcc=1 bAcc=58 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:35:50.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:35:50.971 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399351000 et=+2h43m12s259ms alt=925.845 vel=0.16144939 bear=58.444 vAcc=7 sAcc=1 bAcc=58 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:35:51.381 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onPause(): 
+12-16 02:35:51.381 (main) I/OMcore: sdk/Framework.cpp:404 PauseSurfaceRendering(): Pause surface rendering.
+12-16 02:35:51.394 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onResume(): 
+12-16 02:35:51.395 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:35:51.957 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:35:51.967 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399352000 et=+2h43m13s250ms alt=925.845 vel=0.22212145 bear=58.444 vAcc=7 sAcc=1 bAcc=58 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:35:52.961 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:35:52.971 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399353000 et=+2h43m14s254ms alt=925.845 vel=0.032906882 bear=58.444 vAcc=7 sAcc=0 bAcc=58 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:35:53.958 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:35:53.974 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399354000 et=+2h43m15s249ms alt=925.845 vel=0.03650607 bear=58.444 vAcc=6 sAcc=0 bAcc=58 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:35:54.142 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onPause(): 
+12-16 02:35:54.143 (main) I/OMcore: sdk/Framework.cpp:404 PauseSurfaceRendering(): Pause surface rendering.
+12-16 02:35:54.156 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onResume(): 
+12-16 02:35:54.157 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:35:54.962 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:35:54.971 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399355000 et=+2h43m16s251ms alt=925.845 vel=0.178417 bear=58.444 vAcc=5 sAcc=1 bAcc=58 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:35:55.960 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:35:55.966 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399356000 et=+2h43m17s255ms alt=925.845 vel=0.2159514 bear=58.444 vAcc=4 sAcc=1 bAcc=58 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:35:56.957 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:35:56.977 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399357000 et=+2h43m18s246ms alt=925.845 vel=0.0359919 bear=58.444 vAcc=4 sAcc=0 bAcc=58 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:35:57.955 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:35:57.960 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399358000 et=+2h43m19s247ms alt=925.845 vel=0.097692296 bear=58.444 vAcc=4 sAcc=1 bAcc=58 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:35:58.958 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:35:58.982 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399359000 et=+2h43m20s264ms alt=925.845 vel=0.016453441 bear=58.444 vAcc=4 sAcc=0 bAcc=58 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:35:59.633 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceDestroyed(): 
+12-16 02:35:59.633 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 onSurfaceDestroyed(): mSurfaceCreated = true, mSurfaceAttached = true
+12-16 02:35:59.634 (main) I/OMcore: sdk/Framework.cpp:302 DetachSurface(): Detach surface started. destroySurface = 1
+12-16 02:35:59.634 (main) I/OMcore: sdk/Framework.cpp:315 DetachSurface(): Destroy surface.
+12-16 02:35:59.635 (main) D/OMcore: drape_frontend/drape_engine.cpp:442 SetRenderingDisabled(): Rendering disabled
+12-16 02:35:59.644 (main) I/OMcore: sdk/Framework.cpp:337 DetachSurface(): Detach surface finished.
+12-16 02:35:59.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:35:59.965 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399360000 et=+2h43m21s249ms alt=925.845 vel=0.2555425 bear=58.444 vAcc=4 sAcc=1 bAcc=59 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:00.396 (main) I/OMcore: sdk/Framework.cpp:973 Java_app_organicmaps_sdk_Framework_nativeRemovePlacePageActivationListener(): Remove global map object listener
+12-16 02:36:00.396 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 stop(): 
+12-16 02:36:00.397 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 stop(): 
+12-16 02:36:01.304 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onPause(): 
+12-16 02:36:01.314 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onResume(): 
+12-16 02:36:01.447 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 start(): 
+12-16 02:36:01.449 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:28 checkForAgpsUpdates(): A-GPS should be up to date
+12-16 02:36:01.450 (main) W/SensorHelper: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 start(): There is no ROTATION_VECTOR sensor, requesting GEOMAGNETIC_ROTATION_VECTOR
+12-16 02:36:01.450 (main) W/SensorHelper: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:46 start(): There is no GEOMAGNETIC_ROTATION_VECTOR sensor, device orientation can not be calculated
+12-16 02:36:01.451 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:96 start(): provider = AndroidNativeProvider mInFirstRun = false oldInterval = 100 interval = 100
+12-16 02:36:01.451 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 start(): 
+12-16 02:36:01.452 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:120 start(): Request Android native provider 'gps' to get locations at this interval = 100 ms
+12-16 02:36:01.462 (main) I/OMcore: sdk/Framework.cpp:931 Java_app_organicmaps_sdk_Framework_nativePlacePageActivationListener(): Set global map object listener
+12-16 02:36:01.962 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:36:01.967 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399362000 et=+2h43m23s251ms alt=925.845 vel=0.25965583 bear=58.444 vAcc=5 sAcc=1 bAcc=59 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:02.145 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceCreated(): 
+12-16 02:36:02.145 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:33 onSurfaceCreated(): mSurfaceCreated = true
+12-16 02:36:02.145 (main) I/OMcore: sdk/Framework.cpp:342 AttachSurface(): Attach surface started.
+12-16 02:36:02.163 (main) D/OMcore: drape_frontend/drape_engine.cpp:434 SetRenderingEnabled(): Rendering enabled
+12-16 02:36:02.163 (main) I/OMcore: sdk/Framework.cpp:386 AttachSurface(): Recover surface, viewport size: 899 574
+12-16 02:36:02.164 (main) I/OMcore: sdk/Framework.cpp:392 AttachSurface(): Attach surface finished.
+12-16 02:36:02.164 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:36:02.164 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceChanged(): 
+12-16 02:36:02.165 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:19 onSurfaceChanged(): mSurfaceCreated = true
+12-16 02:36:02.956 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:02.968 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399363000 et=+2h43m24s248ms alt=925.845 vel=0.2689109 bear=58.444 vAcc=4 sAcc=1 bAcc=59 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:03.243 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceDestroyed(): 
+12-16 02:36:03.244 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 onSurfaceDestroyed(): mSurfaceCreated = true, mSurfaceAttached = true
+12-16 02:36:03.244 (main) I/OMcore: sdk/Framework.cpp:302 DetachSurface(): Detach surface started. destroySurface = 1
+12-16 02:36:03.244 (main) I/OMcore: sdk/Framework.cpp:315 DetachSurface(): Destroy surface.
+12-16 02:36:03.245 (main) D/OMcore: drape_frontend/drape_engine.cpp:442 SetRenderingDisabled(): Rendering disabled
+12-16 02:36:03.256 (main) I/OMcore: sdk/Framework.cpp:337 DetachSurface(): Detach surface finished.
+12-16 02:36:03.954 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:03.969 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399364000 et=+2h43m25s245ms alt=925.845 vel=0.21903642 bear=58.444 vAcc=4 sAcc=1 bAcc=59 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:04.007 (main) I/OMcore: sdk/Framework.cpp:973 Java_app_organicmaps_sdk_Framework_nativeRemovePlacePageActivationListener(): Remove global map object listener
+12-16 02:36:04.009 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 stop(): 
+12-16 02:36:04.009 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 stop(): 
+12-16 02:36:04.725 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onPause(): 
+12-16 02:36:04.734 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onResume(): 
+12-16 02:36:04.799 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 start(): 
+12-16 02:36:04.801 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:28 checkForAgpsUpdates(): A-GPS should be up to date
+12-16 02:36:04.802 (main) W/SensorHelper: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 start(): There is no ROTATION_VECTOR sensor, requesting GEOMAGNETIC_ROTATION_VECTOR
+12-16 02:36:04.802 (main) W/SensorHelper: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:46 start(): There is no GEOMAGNETIC_ROTATION_VECTOR sensor, device orientation can not be calculated
+12-16 02:36:04.803 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:96 start(): provider = AndroidNativeProvider mInFirstRun = false oldInterval = 100 interval = 100
+12-16 02:36:04.803 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 start(): 
+12-16 02:36:04.804 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:120 start(): Request Android native provider 'gps' to get locations at this interval = 100 ms
+12-16 02:36:04.812 (main) I/OMcore: sdk/Framework.cpp:931 Java_app_organicmaps_sdk_Framework_nativePlacePageActivationListener(): Set global map object listener
+12-16 02:36:04.956 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:04.994 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399365000 et=+2h43m26s249ms alt=925.845 vel=0.00462753 bear=58.444 vAcc=4 sAcc=0 bAcc=23 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:05.543 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceCreated(): 
+12-16 02:36:05.544 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:33 onSurfaceCreated(): mSurfaceCreated = true
+12-16 02:36:05.544 (main) I/OMcore: sdk/Framework.cpp:342 AttachSurface(): Attach surface started.
+12-16 02:36:05.562 (main) D/OMcore: drape_frontend/drape_engine.cpp:434 SetRenderingEnabled(): Rendering enabled
+12-16 02:36:05.563 (main) I/OMcore: sdk/Framework.cpp:386 AttachSurface(): Recover surface, viewport size: 899 574
+12-16 02:36:05.563 (main) I/OMcore: sdk/Framework.cpp:392 AttachSurface(): Attach surface finished.
+12-16 02:36:05.563 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:36:05.563 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceChanged(): 
+12-16 02:36:05.564 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:19 onSurfaceChanged(): mSurfaceCreated = true
+12-16 02:36:05.957 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:36:05.963 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399366000 et=+2h43m27s248ms alt=925.845 vel=0.09563562 bear=58.444 vAcc=6 sAcc=1 bAcc=23 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:06.957 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:36:06.980 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399367000 et=+2h43m28s250ms alt=925.845 vel=0.16761942 bear=58.444 vAcc=5 sAcc=1 bAcc=23 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:07.960 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:07.980 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399368000 et=+2h43m29s263ms alt=925.845 vel=0.0 bear=58.444 vAcc=5 sAcc=1 bAcc=23 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:08.780 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceDestroyed(): 
+12-16 02:36:08.781 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 onSurfaceDestroyed(): mSurfaceCreated = true, mSurfaceAttached = true
+12-16 02:36:08.781 (main) I/OMcore: sdk/Framework.cpp:302 DetachSurface(): Detach surface started. destroySurface = 1
+12-16 02:36:08.781 (main) I/OMcore: sdk/Framework.cpp:315 DetachSurface(): Destroy surface.
+12-16 02:36:08.782 (main) D/OMcore: drape_frontend/drape_engine.cpp:442 SetRenderingDisabled(): Rendering disabled
+12-16 02:36:08.791 (main) I/OMcore: sdk/Framework.cpp:337 DetachSurface(): Detach surface finished.
+12-16 02:36:09.122 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399369000 et=+2h43m30s255ms alt=925.845 vel=0.0 bear=58.444 vAcc=4 sAcc=1 bAcc=23 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:09.208 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:09.538 (main) I/OMcore: sdk/Framework.cpp:973 Java_app_organicmaps_sdk_Framework_nativeRemovePlacePageActivationListener(): Remove global map object listener
+12-16 02:36:09.538 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 stop(): 
+12-16 02:36:09.539 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 stop(): 
+12-16 02:36:10.608 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onPause(): 
+12-16 02:36:11.179 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onStop(): 
+12-16 02:36:12.296 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onStart(): 
+12-16 02:36:12.304 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onResume(): 
+12-16 02:36:12.454 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 start(): 
+12-16 02:36:12.456 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:28 checkForAgpsUpdates(): A-GPS should be up to date
+12-16 02:36:12.457 (main) W/SensorHelper: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 start(): There is no ROTATION_VECTOR sensor, requesting GEOMAGNETIC_ROTATION_VECTOR
+12-16 02:36:12.458 (main) W/SensorHelper: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:46 start(): There is no GEOMAGNETIC_ROTATION_VECTOR sensor, device orientation can not be calculated
+12-16 02:36:12.459 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:96 start(): provider = AndroidNativeProvider mInFirstRun = false oldInterval = 100 interval = 100
+12-16 02:36:12.460 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 start(): 
+12-16 02:36:12.460 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:120 start(): Request Android native provider 'gps' to get locations at this interval = 100 ms
+12-16 02:36:12.473 (main) I/OMcore: sdk/Framework.cpp:931 Java_app_organicmaps_sdk_Framework_nativePlacePageActivationListener(): Set global map object listener
+12-16 02:36:12.955 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:36:12.990 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399373000 et=+2h43m34s249ms alt=925.845 vel=0.07815384 bear=58.444 vAcc=5 sAcc=1 bAcc=24 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:13.123 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceCreated(): 
+12-16 02:36:13.123 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:33 onSurfaceCreated(): mSurfaceCreated = true
+12-16 02:36:13.123 (main) I/OMcore: sdk/Framework.cpp:342 AttachSurface(): Attach surface started.
+12-16 02:36:13.140 (main) D/OMcore: drape_frontend/drape_engine.cpp:434 SetRenderingEnabled(): Rendering enabled
+12-16 02:36:13.140 (main) I/OMcore: sdk/Framework.cpp:386 AttachSurface(): Recover surface, viewport size: 899 574
+12-16 02:36:13.141 (main) I/OMcore: sdk/Framework.cpp:392 AttachSurface(): Attach surface finished.
+12-16 02:36:13.141 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:36:13.142 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceChanged(): 
+12-16 02:36:13.142 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:19 onSurfaceChanged(): mSurfaceCreated = true
+12-16 02:36:13.950 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:13.957 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399374000 et=+2h43m35s242ms alt=925.845 vel=0.18304452 bear=58.444 vAcc=5 sAcc=1 bAcc=24 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:14.957 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:14.971 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399375000 et=+2h43m36s250ms alt=925.845 vel=0.0 bear=58.444 vAcc=5 sAcc=1 bAcc=24 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:15.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:36:15.984 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399376000 et=+2h43m37s260ms alt=925.845 vel=0.0 bear=58.444 vAcc=5 sAcc=1 bAcc=24 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:16.958 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:36:16.976 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399377000 et=+2h43m38s249ms alt=925.845 vel=0.07763967 bear=58.444 vAcc=5 sAcc=1 bAcc=24 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:17.957 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:17.972 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399378000 et=+2h43m39s251ms alt=925.845 vel=0.04370445 bear=58.444 vAcc=7 sAcc=0 bAcc=24 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:18.960 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:18.985 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399379000 et=+2h43m40s260ms alt=925.845 vel=0.10694736 bear=58.444 vAcc=6 sAcc=1 bAcc=24 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:19.957 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:19.965 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399380000 et=+2h43m41s249ms alt=925.845 vel=0.13985425 bear=58.444 vAcc=5 sAcc=1 bAcc=24 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:20.958 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:20.978 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399381000 et=+2h43m42s258ms alt=925.845 vel=0.11003238 bear=58.444 vAcc=5 sAcc=1 bAcc=24 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:21.556 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceDestroyed(): 
+12-16 02:36:21.556 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 onSurfaceDestroyed(): mSurfaceCreated = true, mSurfaceAttached = true
+12-16 02:36:21.557 (main) I/OMcore: sdk/Framework.cpp:302 DetachSurface(): Detach surface started. destroySurface = 1
+12-16 02:36:21.557 (main) I/OMcore: sdk/Framework.cpp:315 DetachSurface(): Destroy surface.
+12-16 02:36:21.558 (main) D/OMcore: drape_frontend/drape_engine.cpp:442 SetRenderingDisabled(): Rendering disabled
+12-16 02:36:21.567 (main) I/OMcore: sdk/Framework.cpp:337 DetachSurface(): Detach surface finished.
+12-16 02:36:21.955 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:21.970 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399382000 et=+2h43m43s248ms alt=925.845 vel=0.0 bear=58.444 vAcc=4 sAcc=1 bAcc=24 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:22.315 (main) I/OMcore: sdk/Framework.cpp:973 Java_app_organicmaps_sdk_Framework_nativeRemovePlacePageActivationListener(): Remove global map object listener
+12-16 02:36:22.316 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 stop(): 
+12-16 02:36:22.317 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 stop(): 
+12-16 02:36:32.220 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 start(): 
+12-16 02:36:32.221 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:28 checkForAgpsUpdates(): A-GPS should be up to date
+12-16 02:36:32.222 (main) W/SensorHelper: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 start(): There is no ROTATION_VECTOR sensor, requesting GEOMAGNETIC_ROTATION_VECTOR
+12-16 02:36:32.223 (main) W/SensorHelper: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:46 start(): There is no GEOMAGNETIC_ROTATION_VECTOR sensor, device orientation can not be calculated
+12-16 02:36:32.223 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:96 start(): provider = AndroidNativeProvider mInFirstRun = false oldInterval = 100 interval = 100
+12-16 02:36:32.223 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 start(): 
+12-16 02:36:32.225 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:120 start(): Request Android native provider 'gps' to get locations at this interval = 100 ms
+12-16 02:36:32.235 (main) I/OMcore: sdk/Framework.cpp:931 Java_app_organicmaps_sdk_Framework_nativePlacePageActivationListener(): Set global map object listener
+12-16 02:36:32.920 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceCreated(): 
+12-16 02:36:32.921 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:33 onSurfaceCreated(): mSurfaceCreated = true
+12-16 02:36:32.921 (main) I/OMcore: sdk/Framework.cpp:342 AttachSurface(): Attach surface started.
+12-16 02:36:32.939 (main) D/OMcore: drape_frontend/drape_engine.cpp:434 SetRenderingEnabled(): Rendering enabled
+12-16 02:36:32.939 (main) I/OMcore: sdk/Framework.cpp:386 AttachSurface(): Recover surface, viewport size: 899 574
+12-16 02:36:32.939 (main) I/OMcore: sdk/Framework.cpp:392 AttachSurface(): Attach surface finished.
+12-16 02:36:32.939 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:36:32.940 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceChanged(): 
+12-16 02:36:32.940 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:19 onSurfaceChanged(): mSurfaceCreated = true
+12-16 02:36:32.966 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:36:32.978 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399393000 et=+2h43m54s257ms alt=925.845 vel=0.22314978 bear=58.444 vAcc=5 sAcc=1 bAcc=24 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:33.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:33.976 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399394000 et=+2h43m55s253ms alt=925.845 vel=0.14242509 bear=58.444 vAcc=6 sAcc=1 bAcc=24 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:34.532 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onPause(): 
+12-16 02:36:34.533 (main) I/OMcore: sdk/Framework.cpp:404 PauseSurfaceRendering(): Pause surface rendering.
+12-16 02:36:34.551 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceDestroyed(): 
+12-16 02:36:34.551 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 onSurfaceDestroyed(): mSurfaceCreated = true, mSurfaceAttached = true
+12-16 02:36:34.553 (main) I/OMcore: sdk/Framework.cpp:302 DetachSurface(): Detach surface started. destroySurface = 1
+12-16 02:36:34.554 (main) I/OMcore: sdk/Framework.cpp:315 DetachSurface(): Destroy surface.
+12-16 02:36:34.556 (main) D/OMcore: drape_frontend/drape_engine.cpp:442 SetRenderingDisabled(): Rendering disabled
+12-16 02:36:34.574 (main) I/OMcore: sdk/Framework.cpp:337 DetachSurface(): Detach surface finished.
+12-16 02:36:34.978 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399395000 et=+2h43m56s251ms alt=925.845 vel=0.0 bear=58.444 vAcc=6 sAcc=1 bAcc=24 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:34.980 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:35.181 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onStop(): 
+12-16 02:36:35.954 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:36:35.960 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399396000 et=+2h43m57s247ms alt=925.845 vel=0.0 bear=58.444 vAcc=6 sAcc=1 bAcc=24 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:36.957 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:36.965 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399397000 et=+2h43m58s250ms alt=925.845 vel=0.0 bear=58.444 vAcc=5 sAcc=1 bAcc=24 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:37.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:37.968 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399398000 et=+2h43m59s253ms alt=925.845 vel=0.2365182 bear=58.444 vAcc=5 sAcc=1 bAcc=24 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:38.958 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:38.969 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399399000 et=+2h44m0s253ms alt=925.845 vel=0.0 bear=58.444 vAcc=5 sAcc=1 bAcc=24 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:39.958 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:39.967 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399400000 et=+2h44m1s253ms alt=925.845 vel=0.0 bear=58.444 vAcc=4 sAcc=1 bAcc=24 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:40.957 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:40.967 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399401000 et=+2h44m2s253ms alt=925.845 vel=0.13985425 bear=58.444 vAcc=4 sAcc=1 bAcc=24 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:52.501 (main) I/LocationProviderFactory: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:27 initGmsLocationProviderFactory(): GMS location provider factory not found, returning stub
+12-16 02:36:52.502 (main) D/LocationProviderFactory: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:31 getProvider(): Use native provider
+12-16 02:36:52.508 (main) D/OrganicMaps: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:28 initNativePlatform(): Apk path = /data/app/app.carlauncher-GmgafCq4QW8Mup-t1zI2iQ==/base.apk
+12-16 02:36:52.510 (main) I/StoragePathManager: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:31 scanAvailableStorages(): Currently configured storage: /storage/emulated/0/Android/data/app.carlauncher/files/
+12-16 02:36:52.511 (main) I/StoragePathManager: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:36 scanAvailableStorages(): Begin scanning storages
+12-16 02:36:52.522 (main) D/StorageUtils: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:21 isDirWritable(): Checking for writability /storage/emulated/0/Android/data/app.carlauncher/files
+12-16 02:36:52.524 (main) I/StoragePathManager: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:626 addStorageOption(): Accepted /storage/emulated/0/Android/data/app.carlauncher/files/ - currently configured, external, 47978938368 available of 57457049600 bytes, emulated, state=mounted, primary, label='Armazen. interno partilhado'
+12-16 02:36:52.525 (main) D/StorageUtils: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:21 isDirWritable(): Checking for writability /data/data/app.carlauncher/files
+12-16 02:36:52.527 (main) I/StoragePathManager: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:626 addStorageOption(): Accepted /data/data/app.carlauncher/files/ - internal, 47978954752 available of 57457049600 bytes
+12-16 02:36:52.527 (main) I/StoragePathManager: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:83 scanAvailableStorages(): End scanning storages
+12-16 02:36:52.530 (main) W/StoragePathManager: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:66 findMapsStorage(): No map files found at the currenly configured /storage/emulated/0/Android/data/app.carlauncher/files/
+12-16 02:36:52.530 (main) I/StoragePathManager: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:73 findMapsStorage(): Looking for map files in available storages...
+12-16 02:36:52.532 (main) I/StoragePathManager: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:136 findMapsStorage(): No map files found at /data/data/app.carlauncher/files/
+12-16 02:36:52.532 (main) I/StoragePathManager: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:164 findMapsStorage(): Using default storage /storage/emulated/0/Android/data/app.carlauncher/files/
+12-16 02:36:52.532 (main) D/OrganicMaps: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:51 initNativePlatform(): Writable path = /storage/emulated/0/Android/data/app.carlauncher/files/
+12-16 02:36:52.533 (main) D/OrganicMaps: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:74 initNativePlatform(): Private path = /data/user/0/app.carlauncher/files/
+12-16 02:36:52.534 (main) D/OrganicMaps: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:97 initNativePlatform(): Temp path = /data/user/0/app.carlauncher/cache/
+12-16 02:36:52.534 (main) I/OMcore: platform/AndroidPlatform.cpp:124 Initialize(): Flavor name: carlauncher
+12-16 02:36:52.534 (main) I/OMcore: platform/AndroidPlatform.cpp:125 Initialize(): Build type name: release
+12-16 02:36:52.534 (main) I/OMcore: platform/AndroidPlatform.cpp:143 SetWritableDir(): Writable path =  /storage/emulated/0/Android/data/app.carlauncher/files/
+12-16 02:36:52.535 (main) I/OMcore: platform/AndroidPlatform.cpp:131 Initialize(): Apk path =  /data/app/app.carlauncher-GmgafCq4QW8Mup-t1zI2iQ==/base.apk
+12-16 02:36:52.535 (main) I/OMcore: platform/AndroidPlatform.cpp:132 Initialize(): Temporary path =  /data/user/0/app.carlauncher/cache/
+12-16 02:36:52.537 (main) I/OrganicMaps: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:128 initNativePlatform(): Platform initialized
+12-16 02:36:52.569 (main) W/OMcore: platform/platform_android.cpp:134 GetReader(): Can't get reader for: countries.json in scope w
+12-16 02:36:52.569 (main) I/OMcore: storage/storage.cpp:703 LoadCountriesFile(): Loaded countries list for version: 260714
+12-16 02:36:52.575 (main) W/OMcore: platform/platform_android.cpp:134 GetReader(): Can't get reader for: /storage/emulated/0/Android/data/app.carlauncher/files/notes.xml in scope f
+12-16 02:36:52.590 (main) D/OMcore: indexer/classificator_loader.cpp:97 Load(): Reading of classificator started
+12-16 02:36:52.802 (main) D/OMcore: indexer/classificator_loader.cpp:108 Load(): Reading of classificator finished
+12-16 02:36:52.802 (main) D/OMcore: map/framework.cpp:436 Framework(): Classificator initialized
+12-16 02:36:53.271 (main) D/OMcore: map/framework.cpp:442 Framework(): Country info getter initialized
+12-16 02:36:53.335 (main) I/OMcore: search/processor.cpp:207 SetPreferredLocale(): New preferred locale: pt
+12-16 02:36:53.335 (main) D/OMcore: search/processor.cpp:226 SetInputLocale(): New input locale: pt ; locale code: 47
+12-16 02:36:53.343 (main) D/OMcore: map/framework.cpp:445 Framework(): Search API initialized, part 1
+12-16 02:36:53.344 (main) D/SecureStorage: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 load(): load: key = LastBookmarkCategoryId
+12-16 02:36:53.347 (main) D/SecureStorage: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 load(): load: key = LastBookmarkId
+12-16 02:36:53.347 (main) D/SecureStorage: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 load(): load: key = LastTrackId
+12-16 02:36:53.347 (main) D/SecureStorage: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 load(): load: key = LastBookmarkId
+12-16 02:36:53.347 (main) D/SecureStorage: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 load(): load: key = LastTrackId
+12-16 02:36:53.348 (main) D/SecureStorage: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 load(): load: key = LastBookmarkCategoryId
+12-16 02:36:53.367 (Thread-23) W/OMcore: platform/platform_android.cpp:134 GetReader(): Can't get reader for: countries.json in scope w
+12-16 02:36:53.368 (main) W/OMcore: platform/platform_android.cpp:134 GetReader(): Can't get reader for: countries.json in scope w
+12-16 02:36:53.379 (main) I/OMcore: map/framework.cpp:476 Framework(): System languages: pt-PT
+12-16 02:36:53.379 (main) D/OMcore: map/framework.cpp:489 Framework(): Transliterators initialized
+12-16 02:36:53.380 (main) W/OMcore: power_management/power_manager.cpp:69 Load(): Cannot read power manager config file. Exception: /data/user/0/app.carlauncher/files/power_manager_config; READ; No such file or directory
+12-16 02:36:53.396 (main) E/TtsPlayer: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:14 lambda$initialize$0(): Failed to initialize TextToSpeech
+12-16 02:36:53.400 (main) D/TrafficManager: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 initialize(): Initialization of traffic manager and setting the listener for traffic state changes
+12-16 02:36:53.401 (main) I/OrganicMaps: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:63 initNativeFramework(): Framework initialized
+12-16 02:36:53.409 (Thread-24) W/OMcore: platform/platform_android.cpp:126 GetReader(): Can't get reader: LocateZipException /home/runner/work/organicmaps/organicmaps/libs/coding/zip_reader.cpp:107, "Can't locate file inside zip assets/World.mwm"
+12-16 02:36:53.410 (Thread-24) W/OMcore: platform/platform_android.cpp:134 GetReader(): Can't get reader for: World.mwm in scope r
+12-16 02:36:53.411 (Thread-24) W/OMcore: platform/local_country_file_utils.cpp:295 FindAllLocalMapsAndCleanup(): Can't find any: World Reason: File not found World.mwm
+12-16 02:36:53.433 (main) D/SecureStorage: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 save(): save: key = LastBookmarkId
+12-16 02:36:53.433 (main) D/SecureStorage: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 save(): save: key = LastTrackId
+12-16 02:36:53.434 (main) D/SecureStorage: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 save(): save: key = LastBookmarkCategoryId
+12-16 02:36:53.434 (Thread-24) W/OMcore: platform/platform_android.cpp:126 GetReader(): Can't get reader: LocateZipException /home/runner/work/organicmaps/organicmaps/libs/coding/zip_reader.cpp:107, "Can't locate file inside zip assets/WorldCoasts.mwm"
+12-16 02:36:53.434 (Thread-24) W/OMcore: platform/platform_android.cpp:134 GetReader(): Can't get reader for: WorldCoasts.mwm in scope r
+12-16 02:36:53.435 (Thread-24) W/OMcore: platform/local_country_file_utils.cpp:295 FindAllLocalMapsAndCleanup(): Can't find any: WorldCoasts Reason: File not found WorldCoasts.mwm
+12-16 02:36:53.437 (Thread-24) D/OMcore: map/framework.cpp:643 operator()(): Maps initialized
+12-16 02:36:53.437 (Thread-24) D/OMcore: map/framework.cpp:646 operator()(): Search API initialized, part 2, after World was loaded
+12-16 02:36:53.437 (Thread-23) W/OMcore: search/geocoder.cpp:709 CacheWorldLocalities(): Can't find World map file.
+12-16 02:36:53.437 (Thread-24) D/OMcore: map/framework.cpp:651 operator()(): Editor initialized
+12-16 02:36:53.437 (Thread-23) W/OMcore: search/cities_boundaries_table.cpp:47 Load(): Can't find World map file.
+12-16 02:36:53.437 (Thread-24) I/OMcore: map/framework.cpp:661 operator()(): Finished async loading
+12-16 02:36:53.437 (Thread-23) W/OMcore: search/processor.cpp:335 LoadCitiesBoundaries(): Can't load cities boundaries
+12-16 02:36:53.546 (main) D/OMcore: map/framework.cpp:3960 InitRouting(): Routing initialized
+12-16 02:36:53.670 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:31 addListener(): listener: i7.h1@e5b66cb count was: 0
+12-16 02:36:53.670 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 start(): 
+12-16 02:36:53.671 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:28 checkForAgpsUpdates(): A-GPS should be up to date
+12-16 02:36:53.673 (main) W/SensorHelper: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 start(): There is no ROTATION_VECTOR sensor, requesting GEOMAGNETIC_ROTATION_VECTOR
+12-16 02:36:53.673 (main) W/SensorHelper: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:46 start(): There is no GEOMAGNETIC_ROTATION_VECTOR sensor, device orientation can not be calculated
+12-16 02:36:53.674 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:96 start(): provider = AndroidNativeProvider mInFirstRun = false oldInterval = 0 interval = 3000
+12-16 02:36:53.675 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 start(): 
+12-16 02:36:53.676 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:120 start(): Request Android native provider 'gps' to get locations at this interval = 3000 ms
+12-16 02:36:53.683 (main) I/OMcore: sdk/Framework.cpp:931 Java_app_organicmaps_sdk_Framework_nativePlacePageActivationListener(): Set global map object listener
+12-16 02:36:53.751 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onStart(): 
+12-16 02:36:53.752 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onResume(): 
+12-16 02:36:53.796 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceCreated(): 
+12-16 02:36:53.797 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:33 onSurfaceCreated(): mSurfaceCreated = false
+12-16 02:36:53.798 (main) I/OMcore: sdk/Framework.cpp:196 CreateDrapeEngine(): Android SDK version in the Drape Engine: 29
+12-16 02:36:53.823 (main) I/OMcore: vulkan/vulkan_layers.cpp:258 Layers(): Vulkan instance extension prepared VK_KHR_surface
+12-16 02:36:53.823 (main) I/OMcore: vulkan/vulkan_layers.cpp:258 Layers(): Vulkan instance extension prepared VK_KHR_android_surface
+12-16 02:36:53.830 (main) I/OMcore: drape/support_manager.cpp:102 IsVulkanForbidden(): Device = PowerVR Rogue GE8322 API = [3: 1 1 114 ] Driver = [3: 1 311 3213 ] SDK = 29
+12-16 02:36:53.832 (main) I/OMcore: vulkan/vulkan_layers.cpp:371 Initialize(): Vulkan device extension prepared VK_KHR_swapchain
+12-16 02:36:53.856 (main) I/OMcore: drape_frontend/visual_params.cpp:48 Init(): Visual scale = 1.35 ; Tile size = 512 ; Resources = hdpi
+12-16 02:36:53.858 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:36:53.859 (Thread-31) I/OMcore: drape_frontend/backend_renderer.cpp:857 Do(): Start routine.
+12-16 02:36:53.859 (Thread-32) I/OMcore: drape_frontend/frontend_renderer.cpp:2636 Do(): Start routine.
+12-16 02:36:53.860 (Thread-31) I/OMcore: drape_frontend/backend_renderer.cpp:825 OnContextCreate(): On context create.
+12-16 02:36:53.860 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceChanged(): 
+12-16 02:36:53.860 (Thread-32) I/OMcore: drape_frontend/frontend_renderer.cpp:2557 OnContextCreate(): On context create.
+12-16 02:36:53.861 (Thread-31) I/OMcore: drape/support_manager.cpp:33 Init(): Renderer = PowerVR Rogue GE8322 | Api = Vulkan | Version = API:1.1.114/Driver:1.311.3213
+12-16 02:36:53.861 (Thread-31) I/OMcore: drape/support_manager.cpp:66 Init(): Max line width = 16 | Max texture size = 4096 | Max texture array layers = 2048
+12-16 02:36:53.861 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:19 onSurfaceChanged(): mSurfaceCreated = true
+12-16 02:36:53.864 (Thread-31) I/OMcore: platform/platform.cpp:208 GetFontNames(): Available font files: [143: fonts/00_NotoNaskhArabic-Regular.ttf fonts/00_NotoSansBengali-Regular.ttf fonts/00_NotoSansHebrew-Regular.ttf fonts/00_NotoSansMalayalam-Regular.ttf fonts/00_NotoSansThai-Regular.ttf fonts/00_NotoSerifDevanagari-Regular.ttf fonts/01_dejavusans.ttf fonts/03_jomolhari-id-a3d.ttf fonts/04_padauk.ttf fonts/05_khmeros.ttf fonts/06_code2000.ttf fonts/07_roboto_medium.ttf fonts/organic_maps_emoji.ttf /system/fonts/NotoNaskhArabic-Regular.ttf /system/fonts/NotoNaskhArabicUI-Regular.ttf /system/fonts/NotoSansAdlam-Regular.ttf /system/fonts/NotoSansAhom-Regular.otf /system/fonts/NotoSansAnatolianHieroglyphs-Regular.otf /system/fonts/NotoSansArmenian-Regular.otf /system/fonts/NotoSansAvestan-Regular.ttf /system/fonts/NotoSansBalinese-Regular.ttf /system/fonts/NotoSansBamum-Regular.ttf /system/fonts/NotoSansBassaVah-Regular.otf /system/fonts/NotoSansBatak-Regular.ttf /system/fonts/NotoSansBengali-Regular.otf /system/fonts/NotoSansBengaliUI-Regular.otf /system/fonts/NotoSansBhaiksuki-Regular.otf /system/fonts/NotoSansBrahmi-Regular.ttf /system/fonts/NotoSansBuginese-Regular.ttf /system/fonts/NotoSansBuhid-Regular.ttf /system/fonts/NotoSansCJK-Regular.ttc /system/fonts/NotoSansCanadianAboriginal-Regular.ttf /system/fonts/NotoSansCarian-Regular.ttf /system/fonts/NotoSansChakma-Regular.otf /system/fonts/NotoSansCham-Regular.ttf /system/fonts/NotoSansCherokee-Regular.ttf /system/fonts/NotoSansCoptic-Regular.ttf /system/fonts/NotoSansCuneiform-Regular.ttf /system/fonts/NotoSansCypriot-Regular.ttf /system/fonts/NotoSansDeseret-Regular.ttf /system/fonts/NotoSansDevanagari-Regular.otf /system/fonts/NotoSansDevanagariUI-Regular.otf /system/fonts/NotoSansEgyptianHieroglyphs-Regular.ttf /system/fonts/NotoSansElbasan-Regular.otf /system/fonts/NotoSansEthiopic-Regular.ttf /system/fonts/NotoSansGeorgian-Regular.otf /system/fonts/NotoSansGlagolitic-Regular.ttf /system/fonts/NotoSansGothic-Regular.ttf /system/fonts/NotoSansGujarati-Regular.ttf /system/fonts/NotoSansGujaratiUI-Regular.ttf /system/fonts/NotoSansGurmukhi-Regular.ttf /system/fonts/NotoSansGurmukhiUI-Regular.ttf /system/fonts/NotoSansHanunoo-Regular.ttf /system/fonts/NotoSansHatran-Regular.otf /system/fonts/NotoSansHebrew-Regular.ttf /system/fonts/NotoSansImperialAramaic-Regular.ttf /system/fonts/NotoSansInscriptionalPahlavi-Regular.ttf /system/fonts/NotoSansInscriptionalParthian-Regular.ttf /system/fonts/NotoSansJavanese-Regular.ttf /system/fonts/NotoSansKaithi-Regular.ttf /system/fonts/NotoSansKannada-Regular.ttf /system/fonts/NotoSansKannadaUI-Regular.ttf /system/fonts/NotoSansKayahLi-Regular.ttf /system/fonts/NotoSansKharoshthi-Regular.ttf /system/fonts/NotoSansKhmerUI-Regular.ttf /system/fonts/NotoSansLao-Regular.ttf /system/fonts/NotoSansLaoUI-Regular.ttf /system/fonts/NotoSansLepcha-Regular.ttf /system/fonts/NotoSansLimbu-Regular.ttf /system/fonts/NotoSansLinearA-Regular.otf /system/fonts/NotoSansLinearB-Regular.ttf /system/fonts/NotoSansLisu-Regular.ttf /system/fonts/NotoSansLycian-Regular.ttf /system/fonts/NotoSansLydian-Regular.ttf /system/fonts/NotoSansMalayalam-Regular.otf /system/fonts/NotoSansMalayalamUI-Regular.otf /system/fonts/NotoSansMandaic-Regular.ttf /system/fonts/NotoSansManichaean-Regular.otf /system/fonts/NotoSansMarchen-Regular.otf /system/fonts/NotoSansMeeteiMayek-Regular.ttf /system/fonts/NotoSansMeroitic-Regular.otf /system/fonts/NotoSansMiao-Regular.otf /system/fonts/NotoSansMongolian-Regular.ttf /system/fonts/NotoSansMro-Regular.otf /system/fonts/NotoSansMultani-Regular.otf /system/fonts/NotoSansMyanmar-Regular.otf /system/fonts/NotoSansMyanmarUI-Regular.otf /system/fonts/NotoSansNKo-Regular.ttf /system/fonts/NotoSansNabataean-Regular.otf /system/fonts/NotoSansNewTaiLue-Regular.ttf /system/fonts/NotoSansNewa-Regular.otf /system/fonts/NotoSansOgham-Regular.ttf /system/fonts/NotoSansOlChiki-Regular.ttf /system/fonts/NotoSansOldItalic-Regular.ttf /system/fonts/NotoSansOldNorthArabian-Regular.otf /system/fonts/NotoSansOldPermic-Regular.otf /system/fonts/NotoSansOldPersian-Regular.ttf /system/fonts/NotoSansOldSouthArabian-Regular.ttf /system/fonts/NotoSansOldTurkic-Regular.ttf /system/fonts/NotoSansOriya-Regular.ttf /system/fonts/NotoSansOriyaUI-Regular.ttf /system/fonts/NotoSansOsage-Regular.ttf /system/fonts/NotoSansOsmanya-Regular.ttf /system/fonts/NotoSansPahawhHmong-Regular.otf /system/fonts/NotoSansPalmyrene-Regular.otf /system/fonts/NotoSansPauCinHau-Regular.otf /system/fonts/NotoSansPhagsPa-Regular.ttf /system/fonts/NotoSansPhoenician-Regular.ttf /system/fonts/NotoSansRejang-Regular.ttf /system/fonts/NotoSansRunic-Regular.ttf /system/fonts/NotoSansSamaritan-Regular.ttf /system/fonts/NotoSansSaurashtra-Regular.ttf /system/fonts/NotoSansSharada-Regular.otf /system/fonts/NotoSansShavian-Regular.ttf /system/fonts/NotoSansSinhala-Regular.otf /system/fonts/NotoSansSinhalaUI-Regular.otf /system/fonts/NotoSansSoraSompeng-Regular.otf /system/fonts/NotoSansSundanese-Regular.ttf /system/fonts/NotoSansSylotiNagri-Regular.ttf /system/fonts/NotoSansSymbols-Regular-Subsetted.ttf /system/fonts/NotoSansSymbols-Regular-Subsetted2.ttf /system/fonts/NotoSansSyriacEastern-Regular.ttf /system/fonts/NotoSansSyriacEstrangela-Regular.ttf /system/fonts/NotoSansSyriacWestern-Regular.ttf /system/fonts/NotoSansTagalog-Regular.ttf /system/fonts/NotoSansTagbanwa-Regular.ttf /system/fonts/NotoSansTaiLe-Regular.ttf /system/fonts/NotoSansTaiTham-Regular.ttf /system/fonts/NotoSansTaiViet-Regular.ttf /system/fonts/NotoSansTamil-Regular.otf /system/fonts/NotoSansTamilUI-Regular.otf /system/fonts/NotoSansTelugu-Regular.ttf /system/fonts/NotoSansTeluguUI-Regular.ttf /system/fonts/NotoSansThaana-Regular.ttf /system/fonts/NotoSansThai-Regular.ttf /system/fonts/NotoSansThaiUI-Regular.ttf /system/fonts/NotoSansTibetan-Regular.ttf /system/fonts/NotoSansTifinagh-Regular.ttf /system/fonts/NotoSansUgaritic-Regular.ttf /system/fonts/NotoSansVai-Regular.ttf /system/fonts/NotoSansYi-Regular.ttf /system/fonts/Roboto-Medium.ttf /system/fonts/Roboto-Regular.ttf ]
+12-16 02:36:53.921 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:31 addListener(): listener: i7.v0@b706444 count was: 1
+12-16 02:36:53.922 (main) I/OMcore: routing/routing_session.cpp:866 SetTurnNotificationsLocale(): The language for turn notifications is pt-BR
+12-16 02:36:53.953 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:53.998 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399414000 et=+2h44m15s253ms alt=925.845 vel=0.130085 bear=58.444 vAcc=3 sAcc=1 bAcc=25 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:54.035 (Thread-31) W/OMcore: platform/platform_android.cpp:126 GetReader(): Can't get reader: LocateZipException /home/runner/work/organicmaps/organicmaps/libs/coding/zip_reader.cpp:107, "Can't locate file inside zip assets/symbols/default/arrow-texture.png"
+12-16 02:36:54.036 (Thread-31) W/OMcore: platform/platform_android.cpp:134 GetReader(): Can't get reader for: symbols/default/arrow-texture.png in scope rw
+12-16 02:36:54.090 (Thread-31) D/OMcore: drape/texture_manager.cpp:574 InitStipplePen(): Patterns texture size = 512 256
+12-16 02:36:54.093 (Thread-31) D/OMcore: drape/texture_manager.cpp:521 Init(): Colors texture size = 128 128
+12-16 02:36:54.308 (Thread-31) I/OMcore: drape/glyph_manager.cpp:297 PickCJKFaceIndex(): CJK face /system/fonts/NotoSansCJK-Regular.ttc index 0 family Noto Sans CJK JP -> JP
+12-16 02:36:54.311 (Thread-31) I/OMcore: drape/glyph_manager.cpp:297 PickCJKFaceIndex(): CJK face /system/fonts/NotoSansCJK-Regular.ttc index 1 family Noto Sans CJK KR -> KR
+12-16 02:36:54.314 (Thread-31) I/OMcore: drape/glyph_manager.cpp:297 PickCJKFaceIndex(): CJK face /system/fonts/NotoSansCJK-Regular.ttc index 2 family Noto Sans CJK SC -> SC
+12-16 02:36:54.316 (Thread-31) I/OMcore: drape/glyph_manager.cpp:297 PickCJKFaceIndex(): CJK face /system/fonts/NotoSansCJK-Regular.ttc index 3 family Noto Sans CJK TC -> TC
+12-16 02:36:54.319 (Thread-31) I/OMcore: drape/glyph_manager.cpp:297 PickCJKFaceIndex(): CJK face /system/fonts/NotoSansCJK-Regular.ttc index 4 family Noto Sans CJK HK -> HK
+12-16 02:36:54.321 (Thread-31) I/OMcore: drape/glyph_manager.cpp:297 PickCJKFaceIndex(): CJK face /system/fonts/NotoSansCJK-Regular.ttc index 5 family Noto Sans Mono CJK JP -> JP
+12-16 02:36:54.323 (Thread-31) I/OMcore: drape/glyph_manager.cpp:297 PickCJKFaceIndex(): CJK face /system/fonts/NotoSansCJK-Regular.ttc index 6 family Noto Sans Mono CJK KR -> KR
+12-16 02:36:54.325 (Thread-31) I/OMcore: drape/glyph_manager.cpp:297 PickCJKFaceIndex(): CJK face /system/fonts/NotoSansCJK-Regular.ttc index 7 family Noto Sans Mono CJK SC -> SC
+12-16 02:36:54.327 (Thread-31) I/OMcore: drape/glyph_manager.cpp:297 PickCJKFaceIndex(): CJK face /system/fonts/NotoSansCJK-Regular.ttc index 8 family Noto Sans Mono CJK TC -> TC
+12-16 02:36:54.329 (Thread-31) I/OMcore: drape/glyph_manager.cpp:297 PickCJKFaceIndex(): CJK face /system/fonts/NotoSansCJK-Regular.ttc index 9 family Noto Sans Mono CJK HK -> HK
+12-16 02:36:54.329 (Thread-31) I/OMcore: drape/glyph_manager.cpp:309 PickCJKFaceIndex(): CJK chosen face for /system/fonts/NotoSansCJK-Regular.ttc want SC got SC -> 2
+12-16 02:36:54.399 (Thread-31) D/OMcore: drape/glyph_manager.cpp:807 GlyphManager(): How unicode blocks are mapped on font files:
+12-16 02:36:54.399 (Thread-31) D/OMcore: Basic_Latin is in /system/fonts/Roboto-Medium.ttf
+12-16 02:36:54.399 (Thread-31) D/OMcore: Latin-1_Supplement is in /system/fonts/Roboto-Medium.ttf
+12-16 02:36:54.399 (Thread-31) D/OMcore: Latin_Extended-A is in /system/fonts/Roboto-Medium.ttf
+12-16 02:36:54.399 (Thread-31) D/OMcore: Latin_Extended-B is in /system/fonts/Roboto-Medium.ttf
+12-16 02:36:54.399 (Thread-31) D/OMcore: IPA_Extensions is in fonts/01_dejavusans.ttf
+12-16 02:36:54.399 (Thread-31) D/OMcore: Spacing_Modifier_Letters is in /system/fonts/Roboto-Medium.ttf
+12-16 02:36:54.399 (Thread-31) D/OMcore: Combining_Diacritical_Marks is in /system/fonts/Roboto-Medium.ttf
+12-16 02:36:54.399 (Thread-31) D/OMcore: Greek_and_Coptic is in fonts/01_dejavusans.ttf
+12-16 02:36:54.400 (Thread-31) D/OMcore: Cyrillic is in /system/fonts/Roboto-Medium.ttf
+12-16 02:36:54.400 (Thread-31) D/OMcore: Cyrillic_Supplement is in /system/fonts/Roboto-Medium.ttf
+12-16 02:36:54.400 (Thread-31) D/OMcore: Armenian is in /system/fonts/NotoSansArmenian-Regular.otf
+12-16 02:36:54.400 (Thread-31) D/OMcore: Hebrew is in /system/fonts/NotoSansHebrew-Regular.ttf
+12-16 02:36:54.400 (Thread-31) D/OMcore: Arabic is in fonts/00_NotoNaskhArabic-Regular.ttf
+12-16 02:36:54.400 (Thread-31) D/OMcore: Syriac is in /system/fonts/NotoSansSyriacEastern-Regular.ttf
+12-16 02:36:54.400 (Thread-31) D/OMcore: Arabic_Supplement is in fonts/00_NotoNaskhArabic-Regular.ttf
+12-16 02:36:54.400 (Thread-31) D/OMcore: Thaana is in fonts/06_code2000.ttf
+12-16 02:36:54.401 (Thread-31) D/OMcore: NKo is in /system/fonts/NotoSansNKo-Regular.ttf
+12-16 02:36:54.401 (Thread-31) D/OMcore: Samaritan is in /system/fonts/NotoSansSamaritan-Regular.ttf
+12-16 02:36:54.401 (Thread-31) D/OMcore: Mandaic is in /system/fonts/NotoSansMandaic-Regular.ttf
+12-16 02:36:54.401 (Thread-31) D/OMcore: Arabic_Extended-A is in fonts/00_NotoNaskhArabic-Regular.ttf
+12-16 02:36:54.402 (Thread-31) D/OMcore: Devanagari is in fonts/00_NotoSerifDevanagari-Regular.ttf
+12-16 02:36:54.402 (Thread-31) D/OMcore: Bengali is in fonts/00_NotoSansBengali-Regular.ttf
+12-16 02:36:54.402 (Thread-31) D/OMcore: Gurmukhi is in /system/fonts/NotoSansGurmukhi-Regular.ttf
+12-16 02:36:54.402 (Thread-31) D/OMcore: Gujarati is in /system/fonts/NotoSansGujarati-Regular.ttf
+12-16 02:36:54.402 (Thread-31) D/OMcore: Oriya is in /system/fonts/NotoSansOriya-Regular.ttf
+12-16 02:36:54.402 (Thread-31) D/OMcore: Tamil is in /system/fonts/NotoSansTamil-Regular.otf
+12-16 02:36:54.402 (Thread-31) D/OMcore: Telugu is in /system/fonts/NotoSansTelugu-Regular.ttf
+12-16 02:36:54.402 (Thread-31) D/OMcore: Kannada is in /system/fonts/NotoSansKannada-Regular.ttf
+12-16 02:36:54.402 (Thread-31) D/OMcore: Malayalam is in fonts/00_NotoSansMalayalam-Regular.ttf
+12-16 02:36:54.402 (Thread-31) D/OMcore: Sinhala is in /system/fonts/NotoSansSinhala-Regular.otf
+12-16 02:36:54.402 (Thread-31) D/OMcore: Thai is in fonts/00_NotoSansThai-Regular.ttf
+12-16 02:36:54.402 (Thread-31) D/OMcore: Lao is in /system/fonts/NotoSansLao-Regular.ttf
+12-16 02:36:54.402 (Thread-31) D/OMcore: Tibetan is in fonts/03_jomolhari-id-a3d.ttf
+12-16 02:36:54.403 (Thread-31) D/OMcore: Myanmar is in /system/fonts/NotoSansMyanmar-Regular.otf
+12-16 02:36:54.403 (Thread-31) D/OMcore: Georgian is in /system/fonts/NotoSansGeorgian-Regular.otf
+12-16 02:36:54.403 (Thread-31) D/OMcore: Hangul_Jamo is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:36:54.403 (Thread-31) D/OMcore: Ethiopic is in /system/fonts/NotoSansEthiopic-Regular.ttf
+12-16 02:36:54.403 (Thread-31) D/OMcore: Ethiopic_Supplement is in fonts/06_code2000.ttf
+12-16 02:36:54.403 (Thread-31) D/OMcore: Cherokee is in /system/fonts/NotoSansCherokee-Regular.ttf
+12-16 02:36:54.403 (Thread-31) D/OMcore: Unified_Canadian_Aboriginal_Syllabics is in /system/fonts/NotoSansCanadianAboriginal-Regular.ttf
+12-16 02:36:54.403 (Thread-31) D/OMcore: Ogham is in fonts/01_dejavusans.ttf
+12-16 02:36:54.404 (Thread-31) D/OMcore: Runic is in fonts/06_code2000.ttf
+12-16 02:36:54.404 (Thread-31) D/OMcore: Tagalog is in /system/fonts/NotoSansTagalog-Regular.ttf
+12-16 02:36:54.404 (Thread-31) D/OMcore: Hanunoo is in /system/fonts/NotoSansHanunoo-Regular.ttf
+12-16 02:36:54.404 (Thread-31) D/OMcore: Buhid is in fonts/06_code2000.ttf
+12-16 02:36:54.404 (Thread-31) D/OMcore: Tagbanwa is in /system/fonts/NotoSansTagbanwa-Regular.ttf
+12-16 02:36:54.404 (Thread-31) D/OMcore: Khmer is in fonts/05_khmeros.ttf
+12-16 02:36:54.406 (Thread-31) D/OMcore: Mongolian is in /system/fonts/NotoSansMongolian-Regular.ttf
+12-16 02:36:54.406 (Thread-31) D/OMcore: Unified_Canadian_Aboriginal_Syllabics_Extended is in /system/fonts/NotoSansCanadianAboriginal-Regular.ttf
+12-16 02:36:54.406 (Thread-31) D/OMcore: Limbu is in /system/fonts/NotoSansLimbu-Regular.ttf
+12-16 02:36:54.406 (Thread-31) D/OMcore: Tai_Le is in /system/fonts/NotoSansTaiLe-Regular.ttf
+12-16 02:36:54.406 (Thread-31) D/OMcore: New_Tai_Lue is in /system/fonts/NotoSansNewTaiLue-Regular.ttf
+12-16 02:36:54.406 (Thread-31) D/OMcore: Khmer_Symbols is in fonts/05_khmeros.ttf
+12-16 02:36:54.406 (Thread-31) D/OMcore: Buginese is in /system/fonts/NotoSansBuginese-Regular.ttf
+12-16 02:36:54.406 (Thread-31) D/OMcore: Tai_Tham is in /system/fonts/NotoSansTaiTham-Regular.ttf
+12-16 02:36:54.406 (Thread-31) D/OMcore: Balinese is in /system/fonts/NotoSansBalinese-Regular.ttf
+12-16 02:36:54.406 (Thread-31) D/OMcore: Sundanese is in /system/fonts/NotoSansSundanese-Regular.ttf
+12-16 02:36:54.406 (Thread-31) D/OMcore: Batak is in /system/fonts/NotoSansBatak-Regular.ttf
+12-16 02:36:54.406 (Thread-31) D/OMcore: Lepcha is in /system/fonts/NotoSansLepcha-Regular.ttf
+12-16 02:36:54.407 (Thread-31) D/OMcore: Ol_Chiki is in /system/fonts/NotoSansOlChiki-Regular.ttf
+12-16 02:36:54.407 (Thread-31) D/OMcore: Vedic_Extensions is in fonts/00_NotoSerifDevanagari-Regular.ttf
+12-16 02:36:54.407 (Thread-31) D/OMcore: Phonetic_Extensions is in /system/fonts/Roboto-Medium.ttf
+12-16 02:36:54.407 (Thread-31) D/OMcore: Phonetic_Extensions_Supplement is in /system/fonts/Roboto-Medium.ttf
+12-16 02:36:54.407 (Thread-31) D/OMcore: Combining_Diacritical_Marks_Supplement is in /system/fonts/Roboto-Medium.ttf
+12-16 02:36:54.407 (Thread-31) D/OMcore: Latin_Extended_Additional is in /system/fonts/Roboto-Medium.ttf
+12-16 02:36:54.407 (Thread-31) D/OMcore: Greek_Extended is in fonts/01_dejavusans.ttf
+12-16 02:36:54.407 (Thread-31) D/OMcore: General_Punctuation is in fonts/01_dejavusans.ttf
+12-16 02:36:54.407 (Thread-31) D/OMcore: Superscripts_and_Subscripts is in fonts/01_dejavusans.ttf
+12-16 02:36:54.407 (Thread-31) D/OMcore: Currency_Symbols is in /system/fonts/Roboto-Medium.ttf
+12-16 02:36:54.407 (Thread-31) D/OMcore: Combining_Diacritical_Marks_for_Symbols is in /system/fonts/NotoSansSymbols-Regular-Subsetted.ttf
+12-16 02:36:54.407 (Thread-31) D/OMcore: Letterlike_Symbols is in fonts/06_code2000.ttf
+12-16 02:36:54.407 (Thread-31) D/OMcore: Number_Forms is in /system/fonts/Roboto-Medium.ttf
+12-16 02:36:54.407 (Thread-31) D/OMcore: Arrows is in fonts/01_dejavusans.ttf
+12-16 02:36:54.407 (Thread-31) D/OMcore: Mathematical_Operators is in fonts/01_dejavusans.ttf
+12-16 02:36:54.408 (Thread-31) D/OMcore: Miscellaneous_Technical is in /system/fonts/NotoSansSymbols-Regular-Subsetted.ttf
+12-16 02:36:54.408 (Thread-31) D/OMcore: Control_Pictures is in fonts/06_code2000.ttf
+12-16 02:36:54.408 (Thread-31) D/OMcore: Optical_Character_Recognition is in fonts/06_code2000.ttf
+12-16 02:36:54.408 (Thread-31) D/OMcore: Enclosed_Alphanumerics is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:36:54.408 (Thread-31) D/OMcore: Box_Drawing is in fonts/01_dejavusans.ttf
+12-16 02:36:54.408 (Thread-31) D/OMcore: Block_Elements is in fonts/01_dejavusans.ttf
+12-16 02:36:54.408 (Thread-31) D/OMcore: Geometric_Shapes is in fonts/01_dejavusans.ttf
+12-16 02:36:54.408 (Thread-31) D/OMcore: Miscellaneous_Symbols is in fonts/organic_maps_emoji.ttf
+12-16 02:36:54.408 (Thread-31) D/OMcore: Dingbats is in fonts/01_dejavusans.ttf
+12-16 02:36:54.408 (Thread-31) D/OMcore: Miscellaneous_Mathematical_Symbols-A is in /system/fonts/NotoSansSymbols-Regular-Subsetted.ttf
+12-16 02:36:54.409 (Thread-31) D/OMcore: Supplemental_Arrows-A is in fonts/01_dejavusans.ttf
+12-16 02:36:54.409 (Thread-31) D/OMcore: Braille_Patterns is in fonts/01_dejavusans.ttf
+12-16 02:36:54.409 (Thread-31) D/OMcore: Supplemental_Arrows-B is in fonts/06_code2000.ttf
+12-16 02:36:54.409 (Thread-31) D/OMcore: Miscellaneous_Mathematical_Symbols-B is in fonts/06_code2000.ttf
+12-16 02:36:54.409 (Thread-31) D/OMcore: Supplemental_Mathematical_Operators is in fonts/06_code2000.ttf
+12-16 02:36:54.409 (Thread-31) D/OMcore: Miscellaneous_Symbols_and_Arrows is in /system/fonts/NotoSansSymbols-Regular-Subsetted.ttf
+12-16 02:36:54.409 (Thread-31) D/OMcore: Glagolitic is in /system/fonts/NotoSansGlagolitic-Regular.ttf
+12-16 02:36:54.409 (Thread-31) D/OMcore: Latin_Extended-C is in /system/fonts/Roboto-Medium.ttf
+12-16 02:36:54.409 (Thread-31) D/OMcore: Coptic is in /system/fonts/NotoSansCoptic-Regular.ttf
+12-16 02:36:54.409 (Thread-31) D/OMcore: Georgian_Supplement is in /system/fonts/NotoSansGeorgian-Regular.otf
+12-16 02:36:54.410 (Thread-31) D/OMcore: Tifinagh is in /system/fonts/NotoSansTifinagh-Regular.ttf
+12-16 02:36:54.410 (Thread-31) D/OMcore: Ethiopic_Extended is in /system/fonts/NotoSansEthiopic-Regular.ttf
+12-16 02:36:54.410 (Thread-31) D/OMcore: Cyrillic_Extended-A is in /system/fonts/Roboto-Medium.ttf
+12-16 02:36:54.410 (Thread-31) D/OMcore: Supplemental_Punctuation is in /system/fonts/Roboto-Medium.ttf
+12-16 02:36:54.410 (Thread-31) D/OMcore: CJK_Radicals_Supplement is in fonts/06_code2000.ttf
+12-16 02:36:54.410 (Thread-31) D/OMcore: Kangxi_Radicals is in fonts/06_code2000.ttf
+12-16 02:36:54.410 (Thread-31) D/OMcore: Ideographic_Description_Characters is in fonts/06_code2000.ttf
+12-16 02:36:54.410 (Thread-31) D/OMcore: CJK_Symbols_and_Punctuation is in fonts/06_code2000.ttf
+12-16 02:36:54.410 (Thread-31) D/OMcore: Hiragana is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:36:54.411 (Thread-31) D/OMcore: Katakana is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:36:54.411 (Thread-31) D/OMcore: Bopomofo is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:36:54.411 (Thread-31) D/OMcore: Hangul_Compatibility_Jamo is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:36:54.411 (Thread-31) D/OMcore: Kanbun is in fonts/06_code2000.ttf
+12-16 02:36:54.411 (Thread-31) D/OMcore: Bopomofo_Extended is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:36:54.411 (Thread-31) D/OMcore: CJK_Strokes is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:36:54.411 (Thread-31) D/OMcore: Katakana_Phonetic_Extensions is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:36:54.411 (Thread-31) D/OMcore: Enclosed_CJK_Letters_and_Months is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:36:54.411 (Thread-31) D/OMcore: CJK_Compatibility is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:36:54.412 (Thread-31) D/OMcore: CJK_Unified_Ideographs_Extension_A is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:36:54.412 (Thread-31) D/OMcore: Yijing_Hexagram_Symbols is in fonts/01_dejavusans.ttf
+12-16 02:36:54.412 (Thread-31) D/OMcore: CJK_Unified_Ideographs is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:36:54.412 (Thread-31) D/OMcore: Yi_Syllables is in fonts/06_code2000.ttf
+12-16 02:36:54.412 (Thread-31) D/OMcore: Yi_Radicals is in fonts/06_code2000.ttf
+12-16 02:36:54.413 (Thread-31) D/OMcore: Lisu is in fonts/01_dejavusans.ttf
+12-16 02:36:54.413 (Thread-31) D/OMcore: Vai is in /system/fonts/NotoSansVai-Regular.ttf
+12-16 02:36:54.413 (Thread-31) D/OMcore: Cyrillic_Extended-B is in /system/fonts/Roboto-Medium.ttf
+12-16 02:36:54.413 (Thread-31) D/OMcore: Bamum is in /system/fonts/NotoSansBamum-Regular.ttf
+12-16 02:36:54.413 (Thread-31) D/OMcore: Modifier_Tone_Letters is in /system/fonts/Roboto-Medium.ttf
+12-16 02:36:54.413 (Thread-31) D/OMcore: Latin_Extended-D is in /system/fonts/Roboto-Medium.ttf
+12-16 02:36:54.413 (Thread-31) D/OMcore: Syloti_Nagri is in /system/fonts/NotoSansSylotiNagri-Regular.ttf
+12-16 02:36:54.413 (Thread-31) D/OMcore: Common_Indic_Number_Forms is in fonts/00_NotoSerifDevanagari-Regular.ttf
+12-16 02:36:54.413 (Thread-31) D/OMcore: Phags-pa is in /system/fonts/NotoSansPhagsPa-Regular.ttf
+12-16 02:36:54.413 (Thread-31) D/OMcore: Saurashtra is in /system/fonts/NotoSansSaurashtra-Regular.ttf
+12-16 02:36:54.413 (Thread-31) D/OMcore: Devanagari_Extended is in fonts/00_NotoSerifDevanagari-Regular.ttf
+12-16 02:36:54.414 (Thread-31) D/OMcore: Kayah_Li is in /system/fonts/NotoSansKayahLi-Regular.ttf
+12-16 02:36:54.414 (Thread-31) D/OMcore: Rejang is in /system/fonts/NotoSansRejang-Regular.ttf
+12-16 02:36:54.414 (Thread-31) D/OMcore: Hangul_Jamo_Extended-A is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:36:54.414 (Thread-31) D/OMcore: Javanese is in /system/fonts/NotoSansJavanese-Regular.ttf
+12-16 02:36:54.414 (Thread-31) D/OMcore: Cham is in /system/fonts/NotoSansCham-Regular.ttf
+12-16 02:36:54.414 (Thread-31) D/OMcore: Myanmar_Extended-A is in /system/fonts/NotoSansMyanmar-Regular.otf
+12-16 02:36:54.415 (Thread-31) D/OMcore: Tai_Viet is in /system/fonts/NotoSansTaiViet-Regular.ttf
+12-16 02:36:54.415 (Thread-31) D/OMcore: Ethiopic_Extended-A is in /system/fonts/NotoSansEthiopic-Regular.ttf
+12-16 02:36:54.415 (Thread-31) D/OMcore: Meetei_Mayek is in /system/fonts/NotoSansMeeteiMayek-Regular.ttf
+12-16 02:36:54.415 (Thread-31) D/OMcore: Hangul_Syllables is in fonts/06_code2000.ttf
+12-16 02:36:54.415 (Thread-31) D/OMcore: Hangul_Jamo_Extended-B is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:36:54.415 (Thread-31) D/OMcore: High_Surrogates is unsupported
+12-16 02:36:54.415 (Thread-31) D/OMcore: High_Private_Use_Surrogates is unsupported
+12-16 02:36:54.415 (Thread-31) D/OMcore: Low_Surrogates is unsupported
+12-16 02:36:54.416 (Thread-31) D/OMcore: Private_Use_Area is in fonts/03_jomolhari-id-a3d.ttf
+12-16 02:36:54.416 (Thread-31) D/OMcore: CJK_Compatibility_Ideographs is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:36:54.416 (Thread-31) D/OMcore: Alphabetic_Presentation_Forms is in fonts/01_dejavusans.ttf
+12-16 02:36:54.416 (Thread-31) D/OMcore: Arabic_Presentation_Forms-A is in fonts/00_NotoNaskhArabic-Regular.ttf
+12-16 02:36:54.416 (Thread-31) D/OMcore: Variation_Selectors is in fonts/01_dejavusans.ttf
+12-16 02:36:54.416 (Thread-31) D/OMcore: Vertical_Forms is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:36:54.416 (Thread-31) D/OMcore: Combining_Half_Marks is in /system/fonts/Roboto-Medium.ttf
+12-16 02:36:54.416 (Thread-31) D/OMcore: CJK_Compatibility_Forms is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:36:54.416 (Thread-31) D/OMcore: Small_Form_Variants is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:36:54.416 (Thread-31) D/OMcore: Arabic_Presentation_Forms-B is in fonts/00_NotoNaskhArabic-Regular.ttf
+12-16 02:36:54.417 (Thread-31) D/OMcore: Halfwidth_and_Fullwidth_Forms is in /system/fonts/NotoSansCJK-Regular.ttc
+12-16 02:36:54.417 (Thread-31) D/OMcore: Emoji is in fonts/organic_maps_emoji.ttf
+12-16 02:36:54.420 (Thread-31) D/OMcore: drape/texture_manager.cpp:539 Init(): Glyphs texture size = 1024 with max glyphs count = 1397
+12-16 02:36:54.471 (Thread-31) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_ferry-s
+12-16 02:36:54.471 (Thread-31) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_ferry-m
+12-16 02:36:54.471 (Thread-31) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_cable_tram-s
+12-16 02:36:54.471 (Thread-31) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_cable_tram-m
+12-16 02:36:54.471 (Thread-31) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_aerial_lift-s
+12-16 02:36:54.472 (Thread-31) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_aerial_lift-m
+12-16 02:36:54.472 (Thread-31) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_funicular-s
+12-16 02:36:54.472 (Thread-31) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_funicular-m
+12-16 02:36:54.472 (Thread-31) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_air_service-s
+12-16 02:36:54.472 (Thread-31) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_air_service-m
+12-16 02:36:54.472 (Thread-31) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_water_service-s
+12-16 02:36:54.472 (Thread-31) W/OMcore: drape/texture_manager.cpp:658 GetSymbolRegion(): Detected using of unknown symbol  transit_water_service-m
+12-16 02:36:54.958 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:55.955 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:56.953 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:56.963 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399417000 et=+2h44m18s245ms alt=925.845 vel=0.0 bear=58.444 vAcc=3 sAcc=0 bAcc=25 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:36:57.958 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:58.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:36:59.958 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:36:59.968 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399420000 et=+2h44m21s251ms alt=925.845 vel=0.0 bear=58.444 vAcc=4 sAcc=0 bAcc=25 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:00.954 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:01.963 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:02.970 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:02.979 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399423000 et=+2h44m24s263ms alt=925.845 vel=0.08278137 bear=58.444 vAcc=3 sAcc=1 bAcc=25 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:03.965 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:04.177 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onPause(): 
+12-16 02:37:04.177 (main) I/OMcore: sdk/Framework.cpp:404 PauseSurfaceRendering(): Pause surface rendering.
+12-16 02:37:04.195 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceDestroyed(): 
+12-16 02:37:04.196 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 onSurfaceDestroyed(): mSurfaceCreated = true, mSurfaceAttached = true
+12-16 02:37:04.196 (main) I/OMcore: sdk/Framework.cpp:302 DetachSurface(): Detach surface started. destroySurface = 1
+12-16 02:37:04.196 (main) I/OMcore: sdk/Framework.cpp:315 DetachSurface(): Destroy surface.
+12-16 02:37:04.198 (main) D/OMcore: drape_frontend/drape_engine.cpp:442 SetRenderingDisabled(): Rendering disabled
+12-16 02:37:04.220 (main) I/OMcore: sdk/Framework.cpp:337 DetachSurface(): Detach surface finished.
+12-16 02:37:04.749 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onStop(): 
+12-16 02:37:04.963 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:37:05.953 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:05.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399426000 et=+2h44m27s246ms alt=925.845 vel=0.03393522 bear=58.444 vAcc=4 sAcc=0 bAcc=25 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:06.958 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:07.958 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:08.713 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onStart(): 
+12-16 02:37:08.721 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onResume(): 
+12-16 02:37:08.825 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceCreated(): 
+12-16 02:37:08.826 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:33 onSurfaceCreated(): mSurfaceCreated = true
+12-16 02:37:08.826 (main) I/OMcore: sdk/Framework.cpp:342 AttachSurface(): Attach surface started.
+12-16 02:37:08.845 (main) D/OMcore: drape_frontend/drape_engine.cpp:434 SetRenderingEnabled(): Rendering enabled
+12-16 02:37:08.845 (main) I/OMcore: sdk/Framework.cpp:386 AttachSurface(): Recover surface, viewport size: 899 574
+12-16 02:37:08.845 (main) I/OMcore: sdk/Framework.cpp:392 AttachSurface(): Attach surface finished.
+12-16 02:37:08.846 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:37:08.846 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceChanged(): 
+12-16 02:37:08.846 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:19 onSurfaceChanged(): mSurfaceCreated = true
+12-16 02:37:08.987 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:09.011 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399429000 et=+2h44m30s255ms alt=925.845 vel=0.0 bear=58.444 vAcc=4 sAcc=1 bAcc=51 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:09.956 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:10.961 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:11.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:11.973 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399432000 et=+2h44m33s253ms alt=925.845 vel=0.1593927 bear=58.444 vAcc=4 sAcc=1 bAcc=51 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:12.957 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:13.955 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:14.955 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:14.963 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399435000 et=+2h44m36s249ms alt=925.845 vel=0.0 bear=58.444 vAcc=4 sAcc=0 bAcc=51 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:15.955 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:16.957 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:17.957 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:17.994 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399438000 et=+2h44m39s283ms alt=925.845 vel=0.0 bear=58.444 vAcc=5 sAcc=0 bAcc=51 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:18.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:19.449 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onPause(): 
+12-16 02:37:19.457 (main) I/OMcore: sdk/Framework.cpp:404 PauseSurfaceRendering(): Pause surface rendering.
+12-16 02:37:19.463 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onResume(): 
+12-16 02:37:19.464 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:37:19.953 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:20.956 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:20.972 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399441000 et=+2h44m42s259ms alt=925.845 vel=0.0 bear=58.444 vAcc=4 sAcc=1 bAcc=51 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:21.955 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:22.957 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:23.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:23.977 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399444000 et=+2h44m45s256ms alt=925.845 vel=0.20875302 bear=58.444 vAcc=4 sAcc=1 bAcc=52 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:24.957 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:25.954 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:26.448 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onPause(): 
+12-16 02:37:26.448 (main) I/OMcore: sdk/Framework.cpp:404 PauseSurfaceRendering(): Pause surface rendering.
+12-16 02:37:26.460 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onResume(): 
+12-16 02:37:26.460 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:37:26.958 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:26.967 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399447000 et=+2h44m48s250ms alt=925.845 vel=0.0 bear=58.444 vAcc=3 sAcc=0 bAcc=52 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:27.955 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:28.956 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:29.617 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceDestroyed(): 
+12-16 02:37:29.617 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 onSurfaceDestroyed(): mSurfaceCreated = true, mSurfaceAttached = true
+12-16 02:37:29.618 (main) I/OMcore: sdk/Framework.cpp:302 DetachSurface(): Detach surface started. destroySurface = 1
+12-16 02:37:29.618 (main) I/OMcore: sdk/Framework.cpp:315 DetachSurface(): Destroy surface.
+12-16 02:37:29.619 (main) D/OMcore: drape_frontend/drape_engine.cpp:442 SetRenderingDisabled(): Rendering disabled
+12-16 02:37:29.631 (main) I/OMcore: sdk/Framework.cpp:337 DetachSurface(): Detach surface finished.
+12-16 02:37:30.001 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399450000 et=+2h44m51s244ms alt=925.845 vel=0.0 bear=58.444 vAcc=2 sAcc=0 bAcc=52 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:30.014 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:30.394 (main) I/OMcore: sdk/Framework.cpp:973 Java_app_organicmaps_sdk_Framework_nativeRemovePlacePageActivationListener(): Remove global map object listener
+12-16 02:37:30.395 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 stop(): 
+12-16 02:37:30.395 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 stop(): 
+12-16 02:37:31.329 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onPause(): 
+12-16 02:37:31.339 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onResume(): 
+12-16 02:37:31.449 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 start(): 
+12-16 02:37:31.451 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:28 checkForAgpsUpdates(): A-GPS should be up to date
+12-16 02:37:31.455 (main) W/SensorHelper: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 start(): There is no ROTATION_VECTOR sensor, requesting GEOMAGNETIC_ROTATION_VECTOR
+12-16 02:37:31.456 (main) W/SensorHelper: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:46 start(): There is no GEOMAGNETIC_ROTATION_VECTOR sensor, device orientation can not be calculated
+12-16 02:37:31.458 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:96 start(): provider = AndroidNativeProvider mInFirstRun = false oldInterval = 3000 interval = 100
+12-16 02:37:31.458 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 start(): 
+12-16 02:37:31.458 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:120 start(): Request Android native provider 'gps' to get locations at this interval = 100 ms
+12-16 02:37:31.465 (main) I/OMcore: sdk/Framework.cpp:931 Java_app_organicmaps_sdk_Framework_nativePlacePageActivationListener(): Set global map object listener
+12-16 02:37:31.975 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:31.996 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399452000 et=+2h44m53s270ms alt=925.845 vel=0.18921456 bear=58.444 vAcc=2 sAcc=1 bAcc=52 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:32.188 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceCreated(): 
+12-16 02:37:32.189 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:33 onSurfaceCreated(): mSurfaceCreated = true
+12-16 02:37:32.189 (main) I/OMcore: sdk/Framework.cpp:342 AttachSurface(): Attach surface started.
+12-16 02:37:32.208 (main) D/OMcore: drape_frontend/drape_engine.cpp:434 SetRenderingEnabled(): Rendering enabled
+12-16 02:37:32.208 (main) I/OMcore: sdk/Framework.cpp:386 AttachSurface(): Recover surface, viewport size: 899 574
+12-16 02:37:32.209 (main) I/OMcore: sdk/Framework.cpp:392 AttachSurface(): Attach surface finished.
+12-16 02:37:32.209 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:37:32.209 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceChanged(): 
+12-16 02:37:32.210 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:19 onSurfaceChanged(): mSurfaceCreated = true
+12-16 02:37:32.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:32.968 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399453000 et=+2h44m54s251ms alt=925.845 vel=0.2534858 bear=58.444 vAcc=2 sAcc=1 bAcc=52 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:33.987 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceDestroyed(): 
+12-16 02:37:33.988 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 onSurfaceDestroyed(): mSurfaceCreated = true, mSurfaceAttached = true
+12-16 02:37:33.991 (main) I/OMcore: sdk/Framework.cpp:302 DetachSurface(): Detach surface started. destroySurface = 1
+12-16 02:37:33.991 (main) I/OMcore: sdk/Framework.cpp:315 DetachSurface(): Destroy surface.
+12-16 02:37:33.991 (main) D/OMcore: drape_frontend/drape_engine.cpp:442 SetRenderingDisabled(): Rendering disabled
+12-16 02:37:34.004 (main) I/OMcore: sdk/Framework.cpp:337 DetachSurface(): Detach surface finished.
+12-16 02:37:34.017 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399454000 et=+2h44m55s251ms alt=925.845 vel=0.17944533 bear=58.444 vAcc=2 sAcc=1 bAcc=52 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:34.149 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:34.771 (main) I/OMcore: sdk/Framework.cpp:973 Java_app_organicmaps_sdk_Framework_nativeRemovePlacePageActivationListener(): Remove global map object listener
+12-16 02:37:34.772 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 stop(): 
+12-16 02:37:34.772 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 stop(): 
+12-16 02:37:37.774 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onPause(): 
+12-16 02:37:37.787 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onResume(): 
+12-16 02:37:37.914 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 start(): 
+12-16 02:37:37.915 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:28 checkForAgpsUpdates(): A-GPS should be up to date
+12-16 02:37:37.916 (main) W/SensorHelper: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 start(): There is no ROTATION_VECTOR sensor, requesting GEOMAGNETIC_ROTATION_VECTOR
+12-16 02:37:37.916 (main) W/SensorHelper: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:46 start(): There is no GEOMAGNETIC_ROTATION_VECTOR sensor, device orientation can not be calculated
+12-16 02:37:37.917 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:96 start(): provider = AndroidNativeProvider mInFirstRun = false oldInterval = 100 interval = 100
+12-16 02:37:37.917 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 start(): 
+12-16 02:37:37.919 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:120 start(): Request Android native provider 'gps' to get locations at this interval = 100 ms
+12-16 02:37:37.926 (main) I/OMcore: sdk/Framework.cpp:931 Java_app_organicmaps_sdk_Framework_nativePlacePageActivationListener(): Set global map object listener
+12-16 02:37:38.044 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399458000 et=+2h44m59s255ms alt=925.845 vel=0.0 bear=58.444 vAcc=3 sAcc=0 bAcc=52 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:38.065 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:38.593 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceCreated(): 
+12-16 02:37:38.593 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:33 onSurfaceCreated(): mSurfaceCreated = true
+12-16 02:37:38.594 (main) I/OMcore: sdk/Framework.cpp:342 AttachSurface(): Attach surface started.
+12-16 02:37:38.613 (main) D/OMcore: drape_frontend/drape_engine.cpp:434 SetRenderingEnabled(): Rendering enabled
+12-16 02:37:38.613 (main) I/OMcore: sdk/Framework.cpp:386 AttachSurface(): Recover surface, viewport size: 899 574
+12-16 02:37:38.613 (main) I/OMcore: sdk/Framework.cpp:392 AttachSurface(): Attach surface finished.
+12-16 02:37:38.613 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:37:38.614 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceChanged(): 
+12-16 02:37:38.614 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:19 onSurfaceChanged(): mSurfaceCreated = true
+12-16 02:37:38.957 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:38.971 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399459000 et=+2h45m0s250ms alt=925.845 vel=0.25811332 bear=58.444 vAcc=3 sAcc=1 bAcc=52 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:39.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:39.969 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399460000 et=+2h45m1s253ms alt=925.845 vel=0.20001213 bear=58.444 vAcc=3 sAcc=1 bAcc=52 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:40.963 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:40.982 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399461000 et=+2h45m2s252ms alt=925.845 vel=0.20721051 bear=58.444 vAcc=3 sAcc=1 bAcc=52 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:41.958 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:41.969 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399462000 et=+2h45m3s253ms alt=925.845 vel=0.26531172 bear=58.444 vAcc=3 sAcc=1 bAcc=52 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:42.956 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:42.970 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399463000 et=+2h45m4s251ms alt=925.845 vel=0.0 bear=58.444 vAcc=2 sAcc=1 bAcc=52 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:43.957 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:43.984 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399464000 et=+2h45m5s250ms alt=925.845 vel=0.0 bear=58.444 vAcc=2 sAcc=0 bAcc=11 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:44.954 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:44.967 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399465000 et=+2h45m6s247ms alt=925.845 vel=0.0 bear=58.444 vAcc=3 sAcc=0 bAcc=11 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:45.954 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:45.970 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399466000 et=+2h45m7s249ms alt=925.845 vel=0.0 bear=58.444 vAcc=3 sAcc=0 bAcc=11 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:46.960 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:46.981 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399467000 et=+2h45m8s257ms alt=925.845 vel=0.0 bear=58.444 vAcc=3 sAcc=0 bAcc=11 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:47.954 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:47.961 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399468000 et=+2h45m9s246ms alt=925.845 vel=0.0 bear=58.444 vAcc=4 sAcc=0 bAcc=15 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:48.955 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 14 fixed = true
+12-16 02:37:48.964 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399469000 et=+2h45m10s249ms alt=925.845 vel=0.0 bear=58.444 vAcc=3 sAcc=1 bAcc=15 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:49.955 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:49.969 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399470000 et=+2h45m11s247ms alt=925.845 vel=0.0 bear=58.444 vAcc=4 sAcc=0 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:50.954 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:50.972 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399471000 et=+2h45m12s252ms alt=925.845 vel=0.0 bear=58.444 vAcc=4 sAcc=0 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:51.950 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:51.963 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399472000 et=+2h45m13s243ms alt=925.845 vel=0.0 bear=58.444 vAcc=4 sAcc=0 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:52.957 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:52.981 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399473000 et=+2h45m14s251ms alt=925.845 vel=0.0 bear=58.444 vAcc=4 sAcc=1 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:53.954 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:53.978 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399474000 et=+2h45m15s255ms alt=925.845 vel=0.0 bear=58.444 vAcc=4 sAcc=0 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:54.954 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 16 used = 15 fixed = true
+12-16 02:37:54.969 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399475000 et=+2h45m16s248ms alt=925.845 vel=0.0 bear=58.444 vAcc=4 sAcc=0 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:55.963 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 15 fixed = true
+12-16 02:37:55.981 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399476000 et=+2h45m17s260ms alt=925.845 vel=0.0 bear=58.444 vAcc=4 sAcc=0 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:56.961 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 15 fixed = true
+12-16 02:37:56.972 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399477000 et=+2h45m18s254ms alt=925.845 vel=0.0 bear=58.444 vAcc=4 sAcc=0 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:57.961 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 15 fixed = true
+12-16 02:37:57.976 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399478000 et=+2h45m19s253ms alt=925.845 vel=0.0 bear=58.444 vAcc=5 sAcc=0 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:58.963 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 15 fixed = true
+12-16 02:37:58.976 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399479000 et=+2h45m20s253ms alt=925.845 vel=0.0 bear=58.444 vAcc=5 sAcc=0 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:37:59.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 16 fixed = true
+12-16 02:37:59.981 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399480000 et=+2h45m21s253ms alt=925.845 vel=0.0 bear=58.444 vAcc=6 sAcc=0 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:38:00.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 14 fixed = true
+12-16 02:38:00.973 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399481000 et=+2h45m22s251ms alt=925.845 vel=0.0 bear=58.444 vAcc=4 sAcc=0 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:38:01.961 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 13 fixed = true
+12-16 02:38:01.975 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399482000 et=+2h45m23s255ms alt=925.845 vel=0.0 bear=58.444 vAcc=4 sAcc=1 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:38:02.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 14 fixed = true
+12-16 02:38:02.967 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399483000 et=+2h45m24s252ms alt=925.845 vel=0.05861538 bear=58.444 vAcc=5 sAcc=0 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:38:03.960 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 14 fixed = true
+12-16 02:38:03.977 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399484000 et=+2h45m25s253ms alt=925.845 vel=0.0 bear=58.444 vAcc=6 sAcc=1 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:38:04.959 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 15 fixed = true
+12-16 02:38:04.974 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399485000 et=+2h45m26s252ms alt=925.845 vel=0.10540485 bear=58.444 vAcc=7 sAcc=1 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:38:05.183 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceDestroyed(): 
+12-16 02:38:05.183 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 onSurfaceDestroyed(): mSurfaceCreated = true, mSurfaceAttached = true
+12-16 02:38:05.184 (main) I/OMcore: sdk/Framework.cpp:302 DetachSurface(): Detach surface started. destroySurface = 1
+12-16 02:38:05.184 (main) I/OMcore: sdk/Framework.cpp:315 DetachSurface(): Destroy surface.
+12-16 02:38:05.185 (main) D/OMcore: drape_frontend/drape_engine.cpp:442 SetRenderingDisabled(): Rendering disabled
+12-16 02:38:05.195 (main) I/OMcore: sdk/Framework.cpp:337 DetachSurface(): Detach surface finished.
+12-16 02:38:05.947 (main) I/OMcore: sdk/Framework.cpp:973 Java_app_organicmaps_sdk_Framework_nativeRemovePlacePageActivationListener(): Remove global map object listener
+12-16 02:38:05.947 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 stop(): 
+12-16 02:38:05.948 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 stop(): 
+12-16 02:38:07.242 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 start(): 
+12-16 02:38:07.243 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:28 checkForAgpsUpdates(): A-GPS should be up to date
+12-16 02:38:07.244 (main) W/SensorHelper: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 start(): There is no ROTATION_VECTOR sensor, requesting GEOMAGNETIC_ROTATION_VECTOR
+12-16 02:38:07.245 (main) W/SensorHelper: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:46 start(): There is no GEOMAGNETIC_ROTATION_VECTOR sensor, device orientation can not be calculated
+12-16 02:38:07.245 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:96 start(): provider = AndroidNativeProvider mInFirstRun = false oldInterval = 100 interval = 100
+12-16 02:38:07.246 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 start(): 
+12-16 02:38:07.247 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:120 start(): Request Android native provider 'gps' to get locations at this interval = 100 ms
+12-16 02:38:07.252 (main) I/OMcore: sdk/Framework.cpp:931 Java_app_organicmaps_sdk_Framework_nativePlacePageActivationListener(): Set global map object listener
+12-16 02:38:07.892 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceCreated(): 
+12-16 02:38:07.892 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:33 onSurfaceCreated(): mSurfaceCreated = true
+12-16 02:38:07.892 (main) I/OMcore: sdk/Framework.cpp:342 AttachSurface(): Attach surface started.
+12-16 02:38:07.912 (main) D/OMcore: drape_frontend/drape_engine.cpp:434 SetRenderingEnabled(): Rendering enabled
+12-16 02:38:07.912 (main) I/OMcore: sdk/Framework.cpp:386 AttachSurface(): Recover surface, viewport size: 899 574
+12-16 02:38:07.912 (main) I/OMcore: sdk/Framework.cpp:392 AttachSurface(): Attach surface finished.
+12-16 02:38:07.913 (main) I/OMcore: sdk/Framework.cpp:420 ResumeSurfaceRendering(): Resume surface rendering.
+12-16 02:38:07.913 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceChanged(): 
+12-16 02:38:07.913 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:19 onSurfaceChanged(): mSurfaceCreated = true
+12-16 02:38:07.960 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 15 fixed = true
+12-16 02:38:07.975 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399488000 et=+2h45m29s254ms alt=925.845 vel=0.09306477 bear=58.444 vAcc=7 sAcc=1 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:38:08.962 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 14 fixed = true
+12-16 02:38:08.985 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399489000 et=+2h45m30s255ms alt=925.845 vel=0.13162753 bear=58.444 vAcc=5 sAcc=1 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:38:09.961 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 14 fixed = true
+12-16 02:38:09.978 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399490000 et=+2h45m31s255ms alt=925.845 vel=0.0 bear=58.444 vAcc=5 sAcc=1 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:38:10.963 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 15 fixed = true
+12-16 02:38:10.976 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399491000 et=+2h45m32s255ms alt=925.845 vel=0.0 bear=58.444 vAcc=6 sAcc=0 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:38:11.957 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 15 fixed = true
+12-16 02:38:11.969 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399492000 et=+2h45m33s250ms alt=925.845 vel=0.0 bear=58.444 vAcc=6 sAcc=1 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:38:12.887 (main) D/MapView: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:5 surfaceDestroyed(): 
+12-16 02:38:12.888 (main) D/Map: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:29 onSurfaceDestroyed(): mSurfaceCreated = true, mSurfaceAttached = true
+12-16 02:38:12.888 (main) I/OMcore: sdk/Framework.cpp:302 DetachSurface(): Detach surface started. destroySurface = 1
+12-16 02:38:12.888 (main) I/OMcore: sdk/Framework.cpp:315 DetachSurface(): Destroy surface.
+12-16 02:38:12.889 (main) D/OMcore: drape_frontend/drape_engine.cpp:442 SetRenderingDisabled(): Rendering disabled
+12-16 02:38:12.900 (main) I/OMcore: sdk/Framework.cpp:337 DetachSurface(): Detach surface finished.
+12-16 02:38:13.014 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:35 onLocationChanged(): provider = AndroidNativeProvider location = Location[gps -19******  -47******  hAcc=4 t=1797399493000 et=+2h45m34s269ms alt=925.845 vel=0.0 bear=58.444 vAcc=6 sAcc=0 bAcc=47 {Bundle[mParcelledData.dataSize=96]}]
+12-16 02:38:13.127 (main) D/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:60 onSatelliteStatusChanged(): total = 17 used = 15 fixed = true
+12-16 02:38:13.639 (main) I/OMcore: sdk/Framework.cpp:973 Java_app_organicmaps_sdk_Framework_nativeRemovePlacePageActivationListener(): Remove global map object listener
+12-16 02:38:13.640 (main) I/LocationState: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:17 stop(): 
+12-16 02:38:13.641 (main) D/AndroidNativeProvider: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 stop(): 
+12-16 02:38:14.421 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onPause(): 
+12-16 02:38:14.785 (main) D/MapController[Device]: r8-map-id-e642932676e1f8ebad78656380dbfdef710808e4d6c161d8bf9d6abefaa92857:3 onStop(): 

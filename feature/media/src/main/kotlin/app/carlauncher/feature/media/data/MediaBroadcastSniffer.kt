@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
@@ -15,18 +14,22 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Diagnostico temporario (builds debug): head units chinesas costumam
- * nao criar MediaSession para audio Bluetooth/A2DP — o app de musica so
- * publica sessao quando esta em foreground. Algumas ROMs, porem, transmitem
- * os metadados AVRCP por broadcasts proprietarios.
+ * Diagnostico: head units chinesas costumam nao criar MediaSession para
+ * audio Bluetooth/A2DP — o app de musica so publica sessao quando esta em
+ * foreground. Algumas ROMs, porem, transmitem os metadados AVRCP por
+ * broadcasts proprietarios.
  *
  * Este sniffer registra um receiver dinamico para as actions candidatas
  * conhecidas (Microntek/SYU/TW e correlatas) e grava action + extras em
- * `<externalFilesDir>/media_broadcasts.log`, para identificarmos no
- * aparelho quais intents a ROM/player realmente emitem ao trocar de faixa.
+ * `<externalFilesDir>/media_broadcasts.log` e no FieldLog, para
+ * identificarmos no aparelho quais intents a ROM/player realmente emitem
+ * — inclusive na investigacao da retomada fantasma (ADR 0010), onde um
+ * broadcast vendor no instante do `PLAY` externo seria a evidencia
+ * decisiva do mecanismo.
  *
- * Ativacao: somente quando o app e debuggable (`FLAG_DEBUGGABLE`) — builds
- * release nao pagam custo nenhum.
+ * Roda em release tambem: o custo e um receiver dinamico para ~25
+ * actions raras — desprezivel — e a unidade de campo instala o APK
+ * release, entao limitar a debug inviabilizaria a coleta.
  */
 object MediaBroadcastSniffer {
     private const val FILE_NAME = "media_broadcasts.log"
@@ -59,6 +62,15 @@ object MediaBroadcastSniffer {
             "com.topway.music.info",
             "com.ts10.music.info",
             "com.ts18.music.info",
+            // Documentadas pelo projeto StradaOS (reverse engineering de
+            // head units Topway/Clinkway): o player BT de fabrica responde
+            // ID3 por broadcast e a conexao do celular tem aviso proprio.
+            "com.unisound.intent.action.SEND_ID3_INFO",
+            "com.android.bt.connected",
+            // Canal AVRCP controller do proprio Android: em ROMs que o
+            // emitem, traz MediaMetadata/PlaybackState sem bind nenhum.
+            "android.bluetooth.avrcp-controller.profile.action.TRACK_EVENT",
+            "android.bluetooth.avrcp-controller.profile.action.CONNECTION_STATE_CHANGED",
         )
 
     private var registered = false
@@ -79,16 +91,13 @@ object MediaBroadcastSniffer {
                 context: Context,
                 intent: Intent,
             ) {
-                log(intent)
+                log(context, intent)
             }
         }
 
-    /** Registra o receiver; no-op fora de builds debuggable ou se ja ativo. */
+    /** Registra o receiver; no-op se ja ativo. */
     fun start(context: Context) {
         if (registered) return
-        if ((context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) == 0) {
-            return
-        }
         logFile = context.getExternalFilesDir(null)?.resolve(FILE_NAME)
         val filter = IntentFilter().apply { CANDIDATE_ACTIONS.forEach(::addAction) }
         runCatching {
@@ -115,7 +124,10 @@ object MediaBroadcastSniffer {
         }.onFailure { Timber.w(it, "MediaBroadcastSniffer: falha ao registrar") }
     }
 
-    private fun log(intent: Intent) {
+    private fun log(
+        context: Context,
+        intent: Intent,
+    ) {
         val action = intent.action ?: return
         val extras =
             intent.extras?.let { bundle ->
@@ -127,10 +139,19 @@ object MediaBroadcastSniffer {
         val component = intent.component?.flattenToString() ?: "-"
         val line =
             "${dateFormat.format(Date())} action=$action component=$component extras=[$extras]\n"
-        val file = logFile ?: return
-        logHandler.post {
-            runCatching { file.appendText(line) }
-                .onFailure { Timber.w(it, "MediaBroadcastSniffer: falha ao gravar") }
+        logFile?.let { file ->
+            logHandler.post {
+                runCatching { file.appendText(line) }
+                    .onFailure { Timber.w(it, "MediaBroadcastSniffer: falha ao gravar") }
+            }
         }
+        // Tambem no FieldLog: o arquivo separado raramente volta do campo
+        // junto com o field-debug.log — broadcasts sao raros, o custo e
+        // desprezivel, e ter tudo num arquivo so garante a evidencia.
+        app.carlauncher.core.ui.debug.FieldLog.log(
+            context,
+            "MediaSniffer",
+            "action=$action component=$component extras=[$extras]",
+        )
     }
 }

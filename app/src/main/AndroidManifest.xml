@@ -31,6 +31,10 @@
          background (preserva a sessao AVRCP/SWC — ADR 0010). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Diagnostico da retomada fantasma de midia (ADR 0010): leitura do
+         logcat do sistema. Nivel "development" — so funciona apos
+         `adb shell pm grant`; sem o grant a captura nem inicia. -->
+    <uses-permission android:name="android.permission.READ_LOGS" />
 
     <!-- Visibilidade de pacotes (Android 11+): permite listar apps lancaveis
          sem QUERY_ALL_PACKAGES (tarefa 2.2). -->

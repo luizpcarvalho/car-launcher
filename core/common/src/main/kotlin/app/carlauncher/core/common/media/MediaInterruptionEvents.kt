@@ -15,8 +15,8 @@ sealed interface MediaInterruptionEvent {
 /**
  * Barramento process-wide das interrupções que podem fazer a firmware da
  * head unit retomar áudio BT. É um objeto em `core:common` porque os
- * produtores (HOME/navegação e TTS) e o consumidor (mídia) estão em
- * módulos independentes.
+ * produtores (ciclo de vida da Activity HOME e TTS) e o consumidor (mídia)
+ * estão em módulos independentes.
  *
  * A entrega é síncrona na thread do produtor: uma fila reativa introduziria
  * uma corrida justamente contra o pedido/devolução de audio focus que

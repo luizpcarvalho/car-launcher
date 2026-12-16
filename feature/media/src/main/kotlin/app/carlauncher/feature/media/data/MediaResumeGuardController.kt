@@ -17,8 +17,8 @@ import timber.log.Timber
 
 /**
  * Protege uma midia pausada contra retomadas AVRCP emitidas pela firmware
- * em resposta a eventos do launcher (voltar a HOME ou devolver o audio
- * focus do TTS). O estado e process-wide por natureza, mas o acesso e
+ * em resposta a eventos do launcher (resume da Activity HOME ou devolver
+ * o audio focus do TTS). O estado e process-wide por natureza, mas o acesso e
  * serializado porque os produtores de evento rodam em threads diferentes.
  */
 internal class MediaResumeGuardController(

@@ -13,8 +13,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.core.view.doOnPreDraw
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.carlauncher.core.common.media.MediaInterruptionEvent
+import app.carlauncher.core.common.media.MediaInterruptionEvents
+import app.carlauncher.core.common.media.MediaInterruptionKind
 import app.carlauncher.core.data.perf.StartupTimer
+import app.carlauncher.core.ui.debug.FieldLog
 import app.carlauncher.core.ui.theme.CarLauncherTheme
 import app.carlauncher.safety.CrashGuard
 import app.carlauncher.ui.AppNavHost
@@ -42,7 +48,10 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (isHomeIntent(intent)) _homeRequests.tryEmit(Unit)
+        if (isHomeIntent(intent)) {
+            FieldLog.log(this, HOME_LIFE_LOG_TAG, "onNewIntent HOME")
+            _homeRequests.tryEmit(Unit)
+        }
     }
 
     private fun isHomeIntent(intent: Intent): Boolean =
@@ -57,6 +66,27 @@ class MainActivity : ComponentActivity() {
         enableStrictModeInDebug()
         super.onCreate(savedInstanceState)
         StartupTimer.mark("activity_onCreate")
+        // Na TS18 a retomada AVRCP segue o bounce/resume da Activity
+        // HOME (botao home ou troca de app), nao a rota Compose da home.
+        lifecycle.addObserver(
+            LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_PAUSE -> {
+                        FieldLog.log(this, HOME_LIFE_LOG_TAG, "activity pause")
+                        MediaInterruptionEvents.publish(
+                            MediaInterruptionEvent.Started(MediaInterruptionKind.HOME_RETURN),
+                        )
+                    }
+                    Lifecycle.Event.ON_RESUME -> {
+                        FieldLog.log(this, HOME_LIFE_LOG_TAG, "activity resume")
+                        MediaInterruptionEvents.publish(
+                            MediaInterruptionEvent.Ended(MediaInterruptionKind.HOME_RETURN),
+                        )
+                    }
+                    else -> Unit
+                }
+            },
+        )
         enableEdgeToEdge()
         // Retentativa do keep-alive caso o start no Application tenha
         // sido bloqueado por restricao de background (API 31+).
@@ -136,5 +166,9 @@ class MainActivity : ComponentActivity() {
                 .penaltyLog()
                 .build(),
         )
+    }
+
+    private companion object {
+        const val HOME_LIFE_LOG_TAG = "HomeLife"
     }
 }

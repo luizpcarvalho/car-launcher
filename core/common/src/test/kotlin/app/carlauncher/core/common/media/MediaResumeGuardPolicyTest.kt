@@ -42,6 +42,26 @@ class MediaResumeGuardPolicyTest {
     }
 
     @Test
+    fun `bounce curto de pause e resume da home ativa a cauda de protecao`() {
+        val pending =
+            MediaResumeGuardPolicy.begin(
+                MediaInterruptionKind.HOME_RETURN,
+                packageName = PKG,
+                isPlaying = false,
+                nowElapsedMs = 10_000L,
+            )
+        val active =
+            MediaResumeGuardPolicy.end(
+                pending,
+                media = snapshot(isPlaying = false),
+                nowElapsedMs = 10_030L,
+            )
+
+        assertNotNull(active)
+        assertEquals(11_230L, active?.expiresAtElapsedMs)
+    }
+
+    @Test
     fun `play legitimo durante a interrupcao cancela a protecao`() {
         val pending =
             MediaResumeGuardPolicy.begin(

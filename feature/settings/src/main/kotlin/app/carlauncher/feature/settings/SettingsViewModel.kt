@@ -82,6 +82,7 @@ private data class MediaMapPrefs(
     val headingFollow: Boolean,
     val timeOfDayTheme: Boolean,
     val btAutoPlay: Boolean,
+    val passiveMediaMode: Boolean,
 )
 
 data class SettingsUiState(
@@ -98,6 +99,8 @@ data class SettingsUiState(
     val personalization: PersonalizationSettings = PersonalizationSettings(),
     /** Retomar a música BT/AVRCP pausada ao conectar (ADR 0010). */
     val btAutoPlay: Boolean = false,
+    /** Experimento A/B: observar a sessão AVRCP sem bind no MediaBrowser (ADR 0010). */
+    val passiveMediaMode: Boolean = false,
     val avoidTolls: Boolean = false,
     val avoidUnpaved: Boolean = false,
     /** Estado das campanhas de clima (card de clima, plano weather-card). */
@@ -221,7 +224,8 @@ class SettingsViewModel
                     prefs.appearance.mapHeadingFollow,
                     prefs.appearance.mapTimeOfDayTheme,
                     prefs.media.btAutoPlay,
-                ) { h, t, bt -> MediaMapPrefs(h, t, bt) },
+                    prefs.media.passiveMediaMode,
+                ) { h, t, bt, passive -> MediaMapPrefs(h, t, bt, passive) },
                 prefs.routing.options,
                 weatherRepository.campaign,
             ) { state, has, mapPrefs, routing, weatherCampaign ->
@@ -230,6 +234,7 @@ class SettingsViewModel
                     mapHeadingFollow = mapPrefs.headingFollow,
                     mapTimeOfDayTheme = mapPrefs.timeOfDayTheme,
                     btAutoPlay = mapPrefs.btAutoPlay,
+                    passiveMediaMode = mapPrefs.passiveMediaMode,
                     avoidTolls = routing.avoidTolls,
                     avoidUnpaved = routing.avoidUnpaved,
                     weather = weatherCampaign,

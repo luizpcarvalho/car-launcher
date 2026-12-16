@@ -68,8 +68,12 @@ class SettingsBackup
                     JSONObject()
                         .put("cardOrder", cardOrder)
                         .put("disabledCards", disabled),
-                ).put("media", JSONObject().put("btAutoPlay", media.btAutoPlay.first()))
-                .put(
+                ).put(
+                    "media",
+                    JSONObject()
+                        .put("btAutoPlay", media.btAutoPlay.first())
+                        .put("passiveMediaMode", media.passiveMediaMode.first()),
+                ).put(
                     "routing",
                     routing.options.first().let { options ->
                         JSONObject().put("avoidTolls", options.avoidTolls).put("avoidUnpaved", options.avoidUnpaved)
@@ -152,6 +156,9 @@ class SettingsBackup
             root.optJSONObject("media")?.let { m ->
                 if (m.has("btAutoPlay")) {
                     media.setBtAutoPlay(m.getBoolean("btAutoPlay"))
+                }
+                if (m.has("passiveMediaMode")) {
+                    media.setPassiveMediaMode(m.getBoolean("passiveMediaMode"))
                 }
             }
             root.optJSONObject("routing")?.let { r ->

@@ -37,7 +37,31 @@ class MediaPreferences
             context.mediaPreferencesDataStore.edit { it[BT_AUTO_PLAY_KEY] = value }
         }
 
+        /**
+         * Experimento A/B de campo (ADR 0010): quando true, o app NAO faz
+         * bind no `MediaBrowserService` do `com.android.bluetooth` e passa
+         * a observar a sessao AVRCP apenas por `getActiveSessions` — o
+         * mesmo caminho passivo que o launcher de fabrica usa
+         * (`com.dofun.variety` via NotifyService). Se as retomadas
+         * fantasma sumirem nesse modo, o bind persistente e a condicao
+         * que habilita o auto-resume da firmware; se continuarem, a causa
+         * e independente do nosso acesso a midia.
+         *
+         * Efeito colateral esperado: a sessao BT pode demorar a aparecer
+         * no card (ou so aparecer depois de o player de fabrica abrir).
+         * Aplicado na proxima subida do processo.
+         */
+        val passiveMediaMode: Flow<Boolean> =
+            context.mediaPreferencesDataStore.data.map {
+                it[PASSIVE_MEDIA_MODE_KEY] ?: false
+            }
+
+        suspend fun setPassiveMediaMode(value: Boolean) {
+            context.mediaPreferencesDataStore.edit { it[PASSIVE_MEDIA_MODE_KEY] = value }
+        }
+
         private companion object {
             val BT_AUTO_PLAY_KEY = booleanPreferencesKey("bt_auto_play")
+            val PASSIVE_MEDIA_MODE_KEY = booleanPreferencesKey("passive_media_mode")
         }
     }

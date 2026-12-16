@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -79,6 +80,13 @@ class MediaSessionRegistry
         private var btAutoPlay = false
 
         /**
+         * Experimento A/B (ADR 0010): modo passivo — sem bind no
+         * MediaBrowser do `com.android.bluetooth`. Lido uma vez no
+         * start do registry; vale para o processo inteiro.
+         */
+        private var passiveMode = false
+
+        /**
          * true quando o proximo attach do controller AVRCP deve ser
          * tratado como conexao nova (reset completo do waker): primeiro
          * attach do processo, fim de sessao ou borda de link BT.
@@ -103,7 +111,10 @@ class MediaSessionRegistry
                 pendingFreshAttach = true
                 if (connected) {
                     audioWaker.onSessionGone()
-                    avrcpBrowser.invalidate(freshAttach = true)
+                    // Modo passivo: invalidate agendaria uma reconexao do
+                    // browser e derrotaria o experimento A/B — o bind
+                    // precisa permanecer desligado o processo inteiro.
+                    if (!passiveMode) avrcpBrowser.invalidate(freshAttach = true)
                 }
             }
 
@@ -182,8 +193,20 @@ class MediaSessionRegistry
         /** Registra o listener de sessoes (uma vez), conecta o AVRCP e dispara a primeira leitura. */
         fun start() {
             scope.launch {
+                // Experimento A/B (ADR 0010): no modo passivo o bind do
+                // MediaBrowser nao acontece — observamos so por
+                // getActiveSessions, como o launcher de fabrica. O
+                // invalidate por borda ACL tambem precisa ser suprimido:
+                // ele agendaria uma reconexao e derrotaria o experimento.
+                passiveMode =
+                    runCatching { mediaPreferences.passiveMediaMode.first() }
+                        .getOrDefault(false)
+                if (passiveMode) {
+                    FieldLog.log(context, TAG, "modo passivo: bind AVRCP desativado (experimento A/B)")
+                    Timber.w("MediaSessionRegistry: modo passivo ativo — sem bind AVRCP")
+                }
                 audioWaker.prepare()
-                avrcpBrowser.start()
+                if (!passiveMode) avrcpBrowser.start()
                 btLinkMonitor.start()
             }
             scope.launch {

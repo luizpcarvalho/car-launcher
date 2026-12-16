@@ -72,6 +72,8 @@
     <string name="location_sim_speed">Velocidade simulada</string>
     <string name="settings_bt_autoplay">Retomar música ao conectar Bluetooth</string>
     <string name="settings_bt_autoplay_hint">Ligado: a música pausada volta a tocar sozinha. Desligado: registra a sessão sem iniciar o som.</string>
+    <string name="settings_passive_media">Modo passivo de mídia (experimento)</string>
+    <string name="settings_passive_media_hint">Teste de diagnóstico: observa a sessão Bluetooth sem conexão ativa, como o launcher de fábrica. O card e os botões do volante podem demorar a aparecer. Vale após reiniciar o app.</string>
     <string name="settings_appearance">Aparência</string>
     <string name="theme_system">Seguir o sistema</string>
     <string name="theme_light">Claro</string>

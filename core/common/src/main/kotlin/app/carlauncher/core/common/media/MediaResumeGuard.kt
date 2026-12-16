@@ -44,6 +44,22 @@ object MediaResumeGuardPolicy {
     const val RESTORE_WINDOW_MS = 1_200L
     const val RESUME_NEAR_END_GRACE_MS = 300L
 
+    /**
+     * Escalonamento da rajada de pause preventivo disparada na largada da
+     * cauda. A evidencia da rodada logs-test6 mostrou que um pause unico
+     * imediato e cara-ou-coroa: no fio AVRCP ele chega ao telefone 2-8 ms
+     * atras do PLAY injetado, mas o player do telefone leva dezenas de ms
+     * para inicializar a reproducao — um pause que chega nessa janela e
+     * absorvido como no-op e o play vence (blip residual). Os companheiros
+     * atrasados chegam depois da inicializacao, quando o pause de fato
+     * registra, sem depender da propagacao jittery do estado PLAYING
+     * (143-924 ms na pratica) que alimenta a defesa reativa. Pauses sobre
+     * midia ja pausada sao no-op invisivel, entao o custo da redundancia
+     * e zero; a rajada para assim que a protecao e consumida ou cancelada
+     * para nao lutar contra um play legitimo do usuario.
+     */
+    val PREEMPTIVE_PAUSE_DELAYS_MS: List<Long> = listOf(0L, 150L, 350L)
+
     fun begin(
         kind: MediaInterruptionKind,
         packageName: String?,

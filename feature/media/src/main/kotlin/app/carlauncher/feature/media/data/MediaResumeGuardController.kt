@@ -12,6 +12,7 @@ import app.carlauncher.core.ui.debug.FieldLog
 import app.carlauncher.feature.media.MediaInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -113,25 +114,32 @@ internal class MediaResumeGuardController(
                 if (info?.isPlaying == true) {
                     enforce(controller, info)
                 } else {
-                    sendPreemptivePause(controller, event.kind, info)
+                    sendPreemptivePauseBurst(controller, active, info)
                 }
             }
         }
     }
 
     /**
-     * Pause preventivo na largada da cauda (mecanismo confirmado na
-     * rodada logs-test5 — ADR 0010): a firmware injeta um PLAY sintetico
-     * 1-5 ms antes do resume da Activity a cada pressionamento do Home.
-     * A defesa puramente reativa so dispara depois que a transicao
-     * PLAYING volta do telefone (~100 ms) — e o blip audivel de ~350 ms.
-     * Enviando o pause imediatamente no resume, o comando chega ao
-     * telefone colado no PLAY (AVRCP passthrough e FIFO no mesmo canal)
-     * e interrompe a reproducao antes de o audio ser renderizado.
+     * Rajada de pause preventivo na largada da cauda (mecanismo confirmado
+     * nas rodadas logs-test5/6 — ADR 0010): a firmware injeta um PLAY
+     * sintetico 1-5 ms antes do resume da Activity a cada pressionamento do
+     * Home. O passthrough AVRCP e FIFO no mesmo canal, entao o pause imediato
+     * chega ao telefone colado no PLAY — mas a rodada logs-test6 mostrou que
+     * isso sozinho e cara-ou-coroa: o player do telefone leva dezenas de ms
+     * para inicializar a reproducao e absorve como no-op um pause que chega
+     * nessa janela. Os companheiros escalonados
+     * ([MediaResumeGuardPolicy.PREEMPTIVE_PAUSE_DELAYS_MS]) chegam apos a
+     * inicializacao e registram de fato, cobrindo a corrida sem esperar a
+     * propagacao do estado PLAYING — piso de ~150-250 ms com jitter ate
+     * ~900 ms que alimenta a defesa reativa e produzia o blip residual.
      *
-     * Seguranca: so e enviado quando a protecao armou, ou seja, a midia
-     * estava PAUSADA no momento da interrupcao — um pause a mais sobre
-     * midia pausada e no-op invisivel.
+     * Seguranca: so dispara quando a protecao armou, ou seja, a midia
+     * estava PAUSADA no momento da interrupcao — pause sobre midia pausada
+     * e no-op invisivel. Cada disparo tardio confere se a MESMA instancia
+     * de protecao continua ativa: se foi consumida pela defesa reativa,
+     * cancelada por play do usuario ou substituida por rearme mais recente,
+     * a rajada morre — nao lutamos contra o usuario nem duplicamos rajadas.
      *
      * NAO pode ser antecipado para antes da injecao (ex.: onNewIntent,
      * que precede o PLAY em 2-6 ms): um pause que chega ao telefone
@@ -140,19 +148,46 @@ internal class MediaResumeGuardController(
      * A protecao NAO e consumida aqui: a cauda reativa continua valendo
      * como backup para injecoes tardias ou pause perdido.
      */
-    private fun sendPreemptivePause(
+    private fun sendPreemptivePauseBurst(
         controller: MediaController,
-        kind: MediaInterruptionKind,
+        active: MediaResumeProtection.Active,
         info: MediaInfo?,
     ) {
         scope.launch(Dispatchers.IO) {
-            val result = runCatching { controller.transportControls.pause() }
-            result.onSuccess {
-                FieldLog.log(context, TAG, "guard $kind: pause preventivo enviado para ${info?.packageName}")
-            }
-            result.onFailure { error ->
-                Timber.w(error, "MediaRepository: pause preventivo falhou")
-                FieldLog.log(context, TAG, "guard $kind: pause preventivo falhou: ${error.message}")
+            var elapsedMs = 0L
+            for (delayMs in MediaResumeGuardPolicy.PREEMPTIVE_PAUSE_DELAYS_MS) {
+                if (delayMs > elapsedMs) {
+                    delay(delayMs - elapsedMs)
+                }
+                elapsedMs = delayMs
+                val stillActive =
+                    withProtectionLock { protectionMap ->
+                        protectionMap[active.kind] === active
+                    }
+                if (!stillActive) {
+                    FieldLog.log(
+                        context,
+                        TAG,
+                        "guard ${active.kind}: rajada preventiva encerrada antes de +${delayMs}ms",
+                    )
+                    return@launch
+                }
+                val result = runCatching { controller.transportControls.pause() }
+                result.onSuccess {
+                    FieldLog.log(
+                        context,
+                        TAG,
+                        "guard ${active.kind}: pause preventivo +${delayMs}ms enviado para ${info?.packageName}",
+                    )
+                }
+                result.onFailure { error ->
+                    Timber.w(error, "MediaRepository: pause preventivo falhou")
+                    FieldLog.log(
+                        context,
+                        TAG,
+                        "guard ${active.kind}: pause preventivo +${delayMs}ms falhou: ${error.message}",
+                    )
+                }
             }
         }
     }

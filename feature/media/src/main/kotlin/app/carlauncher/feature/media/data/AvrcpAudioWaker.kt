@@ -9,8 +9,9 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
-import app.carlauncher.core.common.media.AvrcpWakerPolicy
+import app.carlauncher.core.common.media.AvrcpWakeLatches
 import app.carlauncher.core.common.media.BootSessionPolicy
+import app.carlauncher.core.common.media.MediaPlayState
 import app.carlauncher.core.ui.debug.FieldLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -29,7 +30,7 @@ import timber.log.Timber
  *
  * Regras:
  * - `STATE_PLAYING`: envia `play()` uma vez por ativacao da sessao
- *   ([wakePending], rearmado em STOPPED/NONE/ERROR ou [reset]).
+ *   ([AvrcpWakeLatches], rearmado em STOPPED ou reset de sessao/link).
  * - `STATE_PAUSED`/`STATE_STOPPED`: probe unico `play()` + `pause()`
  *   apos [PROBE_PAUSE_MS]. Com `btAutoPlay` ligado envia so `play()` e
  *   a musica comeca. O delay fixo e o unico que vinculou o SWC na
@@ -57,32 +58,16 @@ internal class AvrcpAudioWaker(
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val stateStore = WakerStateStore(context)
-    private var wakePending = true
-    private var probeSent = false
-    private var seenPlaying = false
+    private val latches = AvrcpWakeLatches()
     private var devicesLogged = false
     private var lastState: Int? = null
     private var pendingPause: Runnable? = null
-
-    /**
-     * Probe de NONE ja disparou nesta conexao: latch separado que NAO
-     * e rearmado pelo churn de NONE/ERROR (diferente de [probeSent]) —
-     * senao a sequencia ERROR->NONE->PAUSED do boot dispararia varios.
-     */
-    private var noneProbeSent = false
 
     /** Timestamp do play() do probe — mede a latencia ate PLAYING. */
     private var probePlaySentAtMs = 0L
 
     /** true apos o primeiro onPlaybackState do attach atual (semeia flags). */
     private var seeded = false
-
-    /**
-     * Sessao ja existia antes deste processo subir (estado persistido era
-     * PLAYING/PAUSED/STOPPED): probes de PAUSED/STOPPED ficam suprimidos
-     * ate a sessao terminar — play automatico so vale em conexao BT nova.
-     */
-    private var preexistingSession = false
 
     /** Loads persisted state off the main thread before AVRCP callbacks are registered. */
     suspend fun prepare() = stateStore.load()
@@ -103,17 +88,16 @@ internal class AvrcpAudioWaker(
             context,
             TAG,
             "state=${stateName(state?.state)} a2dp=${if (a2dpOn()) "on" else "off"} " +
-                "wakePending=$wakePending probeSent=$probeSent",
+                "wakePending=${latches.wakePending} probeSent=${latches.probeSent}",
         )
         when (state?.state) {
             PlaybackState.STATE_PLAYING -> {
                 // Ja houve reproducao nesta ativacao: o probe de
                 // PAUSED/STOPPED nao pode mais disparar — senao um
                 // pause do usuario seria revertido por um play().
-                seenPlaying = true
+                val shouldWake = latches.onPlaying()
                 logProbePlayLatency()
-                if (wakePending) {
-                    wakePending = false
+                if (shouldWake) {
                     send(controller, play = true, reason = "STATE_PLAYING")
                 }
             }
@@ -123,31 +107,28 @@ internal class AvrcpAudioWaker(
                 // decide a estrategia; play() puro quando btAutoPlay
                 // esta ligado). So vale se a sessao nunca tocou nesta
                 // ativacao e nao e uma sessao pre-existente.
-                if (AvrcpWakerPolicy.shouldProbe(preexistingSession, probeSent, seenPlaying)) {
-                    probeSent = true
+                if (latches.shouldProbe()) {
+                    latches.markProbeSent()
                     runProbe(controller, "PAUSED")
                 }
             }
             PlaybackState.STATE_STOPPED -> {
                 // Sessao existe mas parada: mesmo probe do PAUSED e
                 // rearma o wake de play (nova ativacao adiante).
-                if (AvrcpWakerPolicy.shouldProbe(preexistingSession, probeSent, seenPlaying)) {
-                    probeSent = true
+                if (latches.shouldProbe()) {
+                    latches.markProbeSent()
                     runProbe(controller, "STOPPED")
                 }
-                wakePending = true
+                latches.onStopped()
             }
             PlaybackState.STATE_NONE,
             PlaybackState.STATE_ERROR,
             -> {
-                wakePending = true
-                // Sessao pre-existente: NONE/ERROR no meio do attach
-                // (ex.: ERROR->NONE->PAUSED no boot) nao pode rearmar
-                // os probes — a sessao ja existia antes do processo.
-                if (!preexistingSession) {
-                    probeSent = false
-                    seenPlaying = false
-                }
+                // NONE/ERROR sao estados transientes da ROM/IPC, nao uma
+                // conexao BT nova. Rearmar wake/probes aqui permitia que
+                // o churn ERROR->NONE->PAUSED repetisse o blip e abrisse
+                // porta para retomadas automaticas apos o probe inicial.
+                latches.onStatelessChurn()
                 cancelProbePause()
                 probePlaySentAtMs = 0L
                 // Probe de NONE (depois do housekeeping — o cancel acima
@@ -160,14 +141,9 @@ internal class AvrcpAudioWaker(
                 // ACL observada (ROM nao emite) o gate fecha e o
                 // comportamento fica como antes.
                 if (state?.state == PlaybackState.STATE_NONE &&
-                    AvrcpWakerPolicy.shouldProbeOnNone(
-                        btLinkUp(),
-                        preexistingSession,
-                        noneProbeSent,
-                        seenPlaying,
-                    )
+                    latches.shouldProbeOnNone(btLinkUp())
                 ) {
-                    noneProbeSent = true
+                    latches.markNoneProbeSent()
                     runProbe(controller, "NONE")
                 }
             }
@@ -212,14 +188,10 @@ internal class AvrcpAudioWaker(
     }
 
     private fun clearFlags() {
-        wakePending = true
-        probeSent = false
-        seenPlaying = false
+        latches.reset()
         devicesLogged = false
         lastState = null
         seeded = false
-        preexistingSession = false
-        noneProbeSent = false
         cancelProbePause()
         probePlaySentAtMs = 0L
     }
@@ -262,19 +234,14 @@ internal class AvrcpAudioWaker(
      * uma conexao BT nova.
      */
     private fun seedFromPersisted(controller: MediaController) {
-        when (stateStore.lastStateFor(controller.packageName)) {
-            PlaybackState.STATE_PLAYING -> {
-                preexistingSession = true
-                seenPlaying = true
+        val persisted =
+            when (stateStore.lastStateFor(controller.packageName)) {
+                PlaybackState.STATE_PLAYING -> MediaPlayState.Playing
+                PlaybackState.STATE_PAUSED -> MediaPlayState.Paused
+                PlaybackState.STATE_STOPPED -> MediaPlayState.Stopped
+                else -> null
             }
-            PlaybackState.STATE_PAUSED,
-            PlaybackState.STATE_STOPPED,
-            -> {
-                preexistingSession = true
-                seenPlaying = true
-                probeSent = true
-            }
-        }
+        latches.seedFromPersisted(persisted)
     }
 
     /**

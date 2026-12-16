@@ -73,7 +73,7 @@
     <string name="settings_bt_autoplay">Retomar música ao conectar Bluetooth</string>
     <string name="settings_bt_autoplay_hint">Ligado: a música pausada volta a tocar sozinha. Desligado: registra a sessão sem iniciar o som.</string>
     <string name="settings_passive_media">Modo passivo de mídia (experimento)</string>
-    <string name="settings_passive_media_hint">Teste de diagnóstico: observa a sessão Bluetooth sem conexão ativa, como o launcher de fábrica. O card e os botões do volante podem demorar a aparecer. Vale após reiniciar o app.</string>
+    <string name="settings_passive_media_hint">Diagnóstico: observa a sessão Bluetooth sem conexão ativa. Experimento concluído (dez/2026): não elimina as retomadas da firmware e atrasa os metadados do card — manter desligado em uso normal. Vale após reiniciar o app.</string>
     <string name="settings_appearance">Aparência</string>
     <string name="theme_system">Seguir o sistema</string>
     <string name="theme_light">Claro</string>

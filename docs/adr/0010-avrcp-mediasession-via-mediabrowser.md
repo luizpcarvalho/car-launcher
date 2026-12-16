@@ -245,3 +245,56 @@ logs foi o teste intencional de desconectar BT — a morte da sessao e
 o re-attach com novo probe 30 s depois sao o comportamento esperado
 da reconexao, nao um bug.
 
+
+### Emenda 2026-12-15 (analise de `logs-test2`): retomada fantasma fora do boot
+
+A rodada `logs-test2` mostrou que o problema nao era apenas o blip
+esperado do probe de boot. Apos o probe terminar em PAUSED
+(18:17:51), a sessao voltou a PLAYING exatamente no mesmo milissegundo
+de um `home_ready` (18:18:17.283), sem nenhum `wake play()` novo do
+launcher. Depois, churn `ERROR -> NONE -> PAUSED` voltou a disparar o
+probe completo (18:22:18) porque os latches eram zerados nesses estados
+transientes. Ou seja, havia dois mecanismos sobrepostos:
+
+1. a propria head unit/firmware pode mandar PLAY AVRCP quando a HOME
+   recupera foco/visibilidade ou quando o audio focus de navegacao e
+   devolvido;
+2. o waker podia rearmar probes em churn de IPC/ROM que nao representava
+   uma conexao Bluetooth nova, ampliando o problema.
+
+Decisoes:
+
+- **NONE/ERROR nunca rearmam wake nem probes.** A transicao foi movida
+  para `AvrcpWakeLatches` (core:common, testavel em JVM): somente fim
+  genuino de sessao ou borda ACL tratada como conexao nova chama
+  `reset()`. `STATE_STOPPED` continua rearmando apenas o wake de
+  PLAYING, como antes.
+- **Interrupcoes do launcher viram eventos sincronos process-wide.**
+  `MediaInterruptionEvents` atravessa os modulos independentes: a HOME
+  publica inicio/fim via `LifecycleResumeEffect` (sair/voltar da HOME)
+  e `OmTurnSpeaker` publica inicio/fim em volta do focus de
+  `USAGE_ASSISTANCE_NAVIGATION_GUIDANCE`. A entrega e sincrona porque
+  uma fila reativa perderia a corrida para a devolucao do audio focus.
+- **Pausa restauradora em cauda curta.** `MediaResumeGuardController`
+  arma protecao somente se a midia estiver pausada no inicio da
+  interrupcao. Ao fim, abre uma janela de 1,2 s se ela continuar pausada
+  — ou se tiver virado PLAYING nos ultimos 300 ms, porque no log real a
+  retomada fantasma disputa o mesmo milissegundo do retorno da HOME e
+  tratar esse caso como play legitimo cancelaria a protecao exatamente
+  na corrida-alvo. Uma transicao espontanea para PLAYING na janela recebe
+  um unico `pause()` restaurador. Isso nao reintroduz autoplay nem probe:
+  e apenas a reversao de uma retomada externa correlacionada ao evento.
+- **Play legitimo continua preservado dentro do que e observavel.**
+  Play observado ha mais de 300 ms ao fim da interrupcao cancela a
+  protecao; play feito pela UI do launcher cancela qualquer protecao.
+  Nao ha API que informe se um PLAY AVRCP externo veio do usuario ou da
+  firmware, entao a cauda curta e o compromisso deliberado: cobre a
+  retomada fantasma e limita a interferencia em um play manual feito
+  fora do launcher imediatamente apos voltar a HOME ou no raro caso de
+  o callback de midia so chegar colado nesse retorno.
+
+Validacao pendente na TS18: musica pausada -> abrir gaveta/ajustes/app
+externo -> voltar a HOME nao pode deixar a musica tocando; teste longo
+de TTS com musica pausada idem. O FieldLog deve mostrar `MediaGuard`
+com `pausa registrada`, `janela`, `resume externo` e `guard pause
+enviado` quando a firmware tentar retomar.

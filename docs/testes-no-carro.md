@@ -995,3 +995,24 @@ Validação necessária na próxima rodada:
       e apertar Home deve continuar voltando para a HOME do launcher.
 - [ ] Regressão de splash: a logo continua restrita ao cold start; voltar de
       apps externos não pode exibir splash nem recriar a HOME visivelmente.
+- [ ] **Mídia pausada ao voltar à HOME:** com `btAutoPlay` desligado e uma
+      faixa pausada, abrir gaveta de apps, Configurações e um app externo,
+      voltando à HOME em cada caso. A música não pode continuar tocando.
+      Se a firmware tentar retomar, o `field-debug.log` deve mostrar a
+      sequência `MediaGuard: guard HOME_RETURN: pausa registrada`,
+      `janela`, `resume externo` e `guard pause enviado`.
+- [ ] **Mídia pausada no teste de voz:** com a mesma faixa pausada, iniciar
+      uma rota e usar clique longo no botão de voz para reproduzir o teste.
+      Ao fim da fala a música não pode continuar tocando; procurar
+      `guard NAVIGATION_GUIDANCE` no FieldLog. Repetir com a música já
+      tocando antes do teste: ela deve continuar tocando depois da fala
+      (a proteção só vale para mídia que estava pausada).
+- [ ] **Play legítimo:** ainda com a proteção em uso, sair da HOME, dar play
+      pelo celular/volante, aguardar 2–3 s e só então voltar. Como a mídia
+      já estará tocando bem antes do fim da interrupção, a proteção não deve
+      pausar essa reprodução. Dar play pela UI do launcher também deve
+      cancelar o guarda.
+- [ ] **Sem probes repetidos:** depois do blip único de boot, navegar entre
+      HOME/apps/apps externos por alguns minutos e procurar no FieldLog por
+      novos `wake play(): probe` sem uma desconexão Bluetooth real. Não deve
+      haver sequência `ERROR -> NONE -> PAUSED` rearmando probe.

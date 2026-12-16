@@ -270,9 +270,9 @@ Decisoes:
   `reset()`. `STATE_STOPPED` continua rearmando apenas o wake de
   PLAYING, como antes.
 - **Interrupcoes do launcher viram eventos sincronos process-wide.**
-  `MediaInterruptionEvents` atravessa os modulos independentes: a HOME
-  publica inicio/fim via `LifecycleResumeEffect` (sair/voltar da HOME)
-  e `OmTurnSpeaker` publica inicio/fim em volta do focus de
+  `MediaInterruptionEvents` atravessa os modulos independentes: a
+  `MainActivity` publica inicio/fim no `ON_PAUSE`/`ON_RESUME` da Activity
+  HOME e `OmTurnSpeaker` publica inicio/fim em volta do focus de
   `USAGE_ASSISTANCE_NAVIGATION_GUIDANCE`. A entrega e sincrona porque
   uma fila reativa perderia a corrida para a devolucao do audio focus.
 - **Pausa restauradora em cauda curta.** `MediaResumeGuardController`
@@ -298,3 +298,37 @@ externo -> voltar a HOME nao pode deixar a musica tocando; teste longo
 de TTS com musica pausada idem. O FieldLog deve mostrar `MediaGuard`
 com `pausa registrada`, `janela`, `resume externo` e `guard pause
 enviado` quando a firmware tentar retomar.
+
+### Emenda 2026-12-16 (analise de `logs-test3`): o gatilho e a Activity, nao a rota Compose
+
+A rodada `logs-test3` separou melhor os mecanismos. Houve **um unico**
+`wake play(): probe` no boot; os dois blips seguintes nao foram probes
+repetidos, mas transicoes externas para PLAYING depois de bounces de
+`onPause`/`onResume` da Activity (23:53:09/10 e 23:53:22/23), revertidas
+pelo guarda. O mesmo padrao apareceu ao voltar pelo botao Home fisico:
+`onPause`/`onResume` da Activity acontecem centenas de milissegundos antes
+do PLAYING externo. Voltar pela navegacao interna nao gera esse bounce e,
+na mesma rodada, nao gerou retomada.
+
+A instrumentacao anterior usava `LifecycleResumeEffect` na rota Compose
+`home`. Esse sinal era indireto e atrasado: em varios retornos a janela
+do guarda so aparecia ~600 ms depois de `home_ready`; em outros nem
+aparecia, enquanto o PLAYING externo chegava 30-400 ms apos o bounce da
+Activity. Assim, a protecao podia funcionar na primeira tentativa e
+perder a corrida nas seguintes — exatamente o comportamento observado.
+
+Decisao: `HOME_RETURN` passa a ser produzido pela propria `MainActivity`
+(`Started` em `ON_PAUSE`, `Ended` em `ON_RESUME`) e a instrumentacao da
+rota Compose foi removida. Isso cobre tanto o botao Home fisico quanto
+saida/retorno de app externo, sem armar protecao em simples navegacao
+interna por botoes de voltar. `HomeLife` no FieldLog registra
+`activity pause/resume` e `onNewIntent HOME` para distinguir, na proxima
+rodada, bounce generico de ciclo de vida de intent HOME explicita.
+
+Limite conhecido: quando a firmware envia PLAY AVRCP por conta propria,
+o launcher nao consegue impedir que o audio comece; so consegue enviar
+`pause()` assim que a transicao e observada. Portanto um blip curto pode
+continuar existindo em cada tentativa externa de retomada, inclusive nos
+bounces espurios do boot. A alternativa de nao pausar deixaria a musica
+tocando, e mutar o stream Android ja foi refutado porque o audio BT da
+TS18 segue caminho de hardware fora do mixer do Android.

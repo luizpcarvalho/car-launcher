@@ -995,12 +995,20 @@ Validação necessária na próxima rodada:
       e apertar Home deve continuar voltando para a HOME do launcher.
 - [ ] Regressão de splash: a logo continua restrita ao cold start; voltar de
       apps externos não pode exibir splash nem recriar a HOME visivelmente.
-- [ ] **Mídia pausada ao voltar à HOME:** com `btAutoPlay` desligado e uma
-      faixa pausada, abrir gaveta de apps, Configurações e um app externo,
-      voltando à HOME em cada caso. A música não pode continuar tocando.
-      Se a firmware tentar retomar, o `field-debug.log` deve mostrar a
-      sequência `MediaGuard: guard HOME_RETURN: pausa registrada`,
-      `janela`, `resume externo` e `guard pause enviado`.
+- [ ] **Mídia pausada ao voltar pelo botão Home:** com `btAutoPlay`
+      desligado e uma faixa pausada, abrir gaveta de apps, Configurações
+      e um app externo, voltando pelo botão Home em cada caso e repetindo
+      o fluxo pelo menos três vezes. A música não pode continuar tocando.
+      Um blip curto ainda é aceitável quando a firmware tenta retomar por
+      conta própria, mas o `field-debug.log` deve mostrar `HomeLife` com
+      `activity pause`/`activity resume` seguidos de
+      `MediaGuard: guard HOME_RETURN: pausa registrada`, `janela`,
+      `resume externo` e `guard pause enviado`.
+- [ ] **Voltar pela navegação interna:** repetir os mesmos fluxos usando
+      o botão de voltar na tela. Isso não deve gerar retomada nem blip;
+      também não deve aparecer um par `HomeLife activity pause/resume`
+      correspondente, porque a Activity do launcher permanece em primeiro
+      plano.
 - [ ] **Mídia pausada no teste de voz:** com a mesma faixa pausada, iniciar
       uma rota e usar clique longo no botão de voz para reproduzir o teste.
       Ao fim da fala a música não pode continuar tocando; procurar
@@ -1015,4 +1023,7 @@ Validação necessária na próxima rodada:
 - [ ] **Sem probes repetidos:** depois do blip único de boot, navegar entre
       HOME/apps/apps externos por alguns minutos e procurar no FieldLog por
       novos `wake play(): probe` sem uma desconexão Bluetooth real. Não deve
-      haver sequência `ERROR -> NONE -> PAUSED` rearmando probe.
+      haver sequência `ERROR -> NONE -> PAUSED` rearmando probe. Se houver
+      blips adicionais no boot, verificar se cada um segue um bounce
+      `HomeLife activity pause/resume` e é revertido pelo `MediaGuard` —
+      isso indica retomada externa da firmware, não probe do launcher.

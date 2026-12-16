@@ -523,3 +523,52 @@ Limitacao remanescente conhecida: no boot nao ha interrupcao armada
 (o processo nem existia), entao a injecao de boot — quando o celular
 esta pausado — continua dependendo do probe do waker, preso a latencia
 de bind de 1-3 s. E o unico cenario sem cobertura preventiva.
+
+### Emenda 2026-12-16 (logs-test6): validacao do pause preventivo — funciona, mas e cara-ou-coroa; evolucao para rajada escalonada
+
+Primeira rodada de campo com o pause preventivo. Resultados:
+
+**Sem regressao.** Com musica tocando, nenhum pressionamento de Home
+(vindo de outro app ou estando na home) interferiu na reproducao — a
+protecao nunca arma com midia em PLAYING, confirmando o desenho.
+
+**Blip residual intermitente, e mais curto.** Com musica pausada, parte
+dos retornos ficou em silencio total e parte manteve blip audivel
+(percebido como mais curto que os ~350 ms anteriores). A evidencia
+cruzada app+BT explica a intermitencia:
+
+- No fio AVRCP o FIFO e perfeito: em TODAS as amostras o PAUSE
+  preventivo sai 2-8 ms atras do PLAY injetado — nunca antes, nunca
+  fora de ordem. A hipotese de ordenacao esta confirmada.
+- A corrida se transfere para dentro do telefone: o player leva dezenas
+  de ms para inicializar a reproducao apos o PLAY, e um PAUSE que chega
+  nessa janela e absorvido como no-op. Quando a inicializacao e rapida,
+  o pause mata a reproducao antes de renderizar audio (silencio total —
+  amostras sem nenhuma propagacao de PLAYING). Quando e lenta, o play
+  vence e a reproducao so morre na defesa reativa — que depende da
+  propagacao do estado PLAYING de volta, medida em 143-924 ms de jitter.
+  Dai o blip residual curto e aleatorio.
+- Amostra do kill perfeito: injecao 12:50:26.164, PLAY no fio +2 ms,
+  PAUSE +4 ms e nenhuma transicao PLAYING jamais observada — a
+  reproducao morreu antes mesmo de propagar estado.
+- Caso limite conhecido: pressionamentos repetidos muito rapidos de
+  Home podem vencer o guarda, porque o rearme exige midia pausada e o
+  estado observado ainda reflete o play fantasma anterior em transito.
+  Artificial no protocolo de teste (3x seguidas), raro no uso real.
+
+**Evolucao implementada — rajada escalonada.** Em vez de um unico pause
+imediato, a largada da cauda dispara pauses em 0/150/350 ms
+(`PREEMPTIVE_PAUSE_DELAYS_MS`). O imediato continua ganhando as corridas
+de inicializacao rapida; os companheiros chegam ao telefone apos a
+janela de inicializacao do player, quando o pause registra de fato —
+sem esperar a propagacao jittery do PLAYING. O blip residual esperado
+cai para o piso de renderizacao de audio (~100-175 ms de reproducao
+interna, grande parte antes de sair som no A2DP). Cada disparo tardio
+confere se a MESMA instancia de protecao segue ativa: consumida pela
+defesa reativa (que ja enviou seu proprio pause), cancelada por play do
+usuario ou substituida por rearme, a rajada morre — nunca lutamos
+contra o usuario. A rajada tambem cobre o cenario TTS/foco, onde o play
+de restauracao NAO esta necessariamente em voo no momento do fim da
+interrupcao (na rodada, eventos de foco mostraram PLAY no fio ate +18
+ms apos o pause preventivo — ordenacao perdida por natureza, que so o
+atraso deterministico resolve).

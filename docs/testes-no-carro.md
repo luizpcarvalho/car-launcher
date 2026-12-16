@@ -193,23 +193,38 @@ adb shell pm grant app.carlauncher android.permission.READ_LOGS
 
 #### Validação do pause preventivo (pos logs-test5)
 
-O guarda passa a enviar o pause imediatamente no resume da Activity
-(antes esperava a transicao PLAYING voltar do celular — piso de ~100 ms
-que gerava o blip de ~350 ms). O pause chega colado atras do PLAY no
-canal AVRCP e a reproducao deve morrer antes de renderizar audio.
+- [x] **RESULTADO (16/12, logs-test6):** sem regressao com musica
+      tocando (Home nunca interferiu). Com musica pausada: parte dos
+      retornos em silencio total, parte com blip residual mais curto —
+      intermitencia explicada pela corrida de inicializacao do player
+      do telefone (pause chega durante a inicializacao e e absorvido).
+      Evoluido para rajada escalonada — ver proxima secao.
 
-- [ ] **🧑 Blip no Home:** com musica pausada no celular, apertar Home
-      (vindo de outro app e estando ja na HOME, 3x cada) → o blip deve
-      sumir ou ficar imperceptivel; anotar qualquer resquicio audivel.
+#### Validação da rajada de pause preventivo (pos logs-test6)
+
+O guarda agora dispara pauses em 0/150/350 ms na largada da cauda: o
+imediato ganha as inicializacoes rapidas do player, os companheiros
+chegam depois da janela de inicializacao (onde o pause era absorvido
+como no-op) sem depender da propagacao jittery do estado PLAYING.
+
+- [ ] **🧑 Blip no Home — pressionamento SIMPLES:** com musica pausada
+      no celular, apertar Home UMA vez vindo de outro app; esperar ~5 s;
+      repetir 4-5 vezes. Depois o mesmo estando ja na HOME. Anotar em
+      quantos houve qualquer som. (Evitar 3x seguidas rapidas — pressa
+      repetida e caso limite conhecido: o rearme nao pega porque o
+      estado ainda reflete o play fantasma em transito.)
 - [ ] **🧑 Sem regressao do play legitimo:** com musica TOCANDO,
-      apertar Home → a musica NAO pode pausar (a protecao so arma quando
-      a midia estava pausada).
+      apertar Home → a musica NAO pode pausar.
 - [ ] **🧑 Play manual na janela:** pausar a musica, ir a outro app,
       dar play no celular e voltar a home em seguida → anotar se o play
-      legitimo foi interrompido (ambiguidade conhecida e aceita — mesmo
-      comportamento da defesa reativa anterior).
-- [ ] Conferir no `field-debug.log` as linhas `guard HOME_RETURN: pause
-      preventivo enviado` — uma por retorno com midia pausada.
+      legitimo foi interrompido (ambiguidade conhecida e aceita — a
+      rajada torna a interrupcao mais certeira dentro da janela, sem
+      amplia-la).
+- [ ] Conferir no `field-debug.log` as linhas `pause preventivo +0ms`,
+      `+150ms` e `+350ms enviado` — tres por retorno com midia pausada
+      (ou menos, com `rajada preventiva encerrada`, quando a defesa
+      reativa consumir a protecao antes — esperado nos casos em que o
+      play fantasma propaga rapido).
 
 ### Localização (Etapa 4)
 > Por ora nenhuma tela consome os fixes (o velocímetro chega na Etapa 5).

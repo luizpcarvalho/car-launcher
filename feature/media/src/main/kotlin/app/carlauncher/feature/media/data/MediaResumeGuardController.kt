@@ -108,8 +108,51 @@ internal class MediaResumeGuardController(
                 TAG,
                 "guard ${event.kind}: janela ate ${active.expiresAtElapsedMs}",
             )
-            if (info?.isPlaying == true) {
-                activeController()?.let { enforce(it, info) }
+            val controller = activeController()
+            if (controller != null) {
+                if (info?.isPlaying == true) {
+                    enforce(controller, info)
+                } else {
+                    sendPreemptivePause(controller, event.kind, info)
+                }
+            }
+        }
+    }
+
+    /**
+     * Pause preventivo na largada da cauda (mecanismo confirmado na
+     * rodada logs-test5 — ADR 0010): a firmware injeta um PLAY sintetico
+     * 1-5 ms antes do resume da Activity a cada pressionamento do Home.
+     * A defesa puramente reativa so dispara depois que a transicao
+     * PLAYING volta do telefone (~100 ms) — e o blip audivel de ~350 ms.
+     * Enviando o pause imediatamente no resume, o comando chega ao
+     * telefone colado no PLAY (AVRCP passthrough e FIFO no mesmo canal)
+     * e interrompe a reproducao antes de o audio ser renderizado.
+     *
+     * Seguranca: so e enviado quando a protecao armou, ou seja, a midia
+     * estava PAUSADA no momento da interrupcao — um pause a mais sobre
+     * midia pausada e no-op invisivel.
+     *
+     * NAO pode ser antecipado para antes da injecao (ex.: onNewIntent,
+     * que precede o PLAY em 2-6 ms): um pause que chega ao telefone
+     * antes do play e absorvido como no-op e o play vence. O resume e o
+     * primeiro sinal do app posterior a injecao — e o ponto correto.
+     * A protecao NAO e consumida aqui: a cauda reativa continua valendo
+     * como backup para injecoes tardias ou pause perdido.
+     */
+    private fun sendPreemptivePause(
+        controller: MediaController,
+        kind: MediaInterruptionKind,
+        info: MediaInfo?,
+    ) {
+        scope.launch(Dispatchers.IO) {
+            val result = runCatching { controller.transportControls.pause() }
+            result.onSuccess {
+                FieldLog.log(context, TAG, "guard $kind: pause preventivo enviado para ${info?.packageName}")
+            }
+            result.onFailure { error ->
+                Timber.w(error, "MediaRepository: pause preventivo falhou")
+                FieldLog.log(context, TAG, "guard $kind: pause preventivo falhou: ${error.message}")
             }
         }
     }

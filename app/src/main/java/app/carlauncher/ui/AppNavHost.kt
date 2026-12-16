@@ -17,11 +17,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import app.carlauncher.core.common.media.MediaInterruptionEvent
+import app.carlauncher.core.common.media.MediaInterruptionEvents
+import app.carlauncher.core.common.media.MediaInterruptionKind
 import app.carlauncher.core.data.perf.StartupTimer
 import app.carlauncher.feature.launcher.ui.LauncherActions
 import app.carlauncher.feature.launcher.ui.LauncherScreen
@@ -142,6 +146,19 @@ private fun androidx.navigation.NavGraphBuilder.homeRoute(
     isDark: Boolean,
 ) {
     composable(Routes.HOME) {
+        // Sair/voltar da HOME e um dos gatilhos que a TS18 usa para
+        // retomar AVRCP. A protecao so e ativada se a midia estiver
+        // pausada e expira em janela curta (ver ADR 0010).
+        LifecycleResumeEffect(Routes.HOME) {
+            MediaInterruptionEvents.publish(
+                MediaInterruptionEvent.Ended(MediaInterruptionKind.HOME_RETURN),
+            )
+            onPauseOrDispose {
+                MediaInterruptionEvents.publish(
+                    MediaInterruptionEvent.Started(MediaInterruptionKind.HOME_RETURN),
+                )
+            }
+        }
         // Estabilidade de entrada: uma instancia nova por recomposicao
         // derruba o skipping da arvore da home inteira.
         val actions = remember(navController) { homeActions(navController) }

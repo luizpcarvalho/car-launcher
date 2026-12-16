@@ -7,6 +7,7 @@ import android.media.session.MediaController
 import android.media.session.PlaybackState
 import android.os.SystemClock
 import app.carlauncher.core.common.media.MediaAccessPolicy
+import app.carlauncher.core.common.media.MediaInterruptionEvents
 import app.carlauncher.core.common.media.MediaPlayState
 import app.carlauncher.core.common.media.MediaSessionSelector
 import app.carlauncher.core.common.media.MediaSessionSnapshot
@@ -57,9 +58,18 @@ class MediaRepository
         private val _uiState = MutableStateFlow<MediaUiState>(MediaUiState.Empty)
         val uiState: StateFlow<MediaUiState> = _uiState.asStateFlow()
 
+        private val resumeGuard =
+            MediaResumeGuardController(
+                context = context,
+                scope = scope,
+                currentInfo = { (_uiState.value as? MediaUiState.Active)?.info },
+                activeController = { activeController() },
+            )
+
         init {
             MediaBroadcastSniffer.start(context)
             registry.start()
+            MediaInterruptionEvents.registerListener(resumeGuard::onInterruptionEvent)
             scope.launch {
                 registry.sessions.collectLatest { sessions -> rebuild(sessions) }
             }
@@ -181,6 +191,7 @@ class MediaRepository
                 } else {
                     lastActivePackage = controller.packageName
                     val newInfo = buildMediaInfo(controller)
+                    resumeGuard.enforce(controller, newInfo)
                     // Dedupe semantica: o poll de 2 s existe para cobrir
                     // callbacks perdidos e corrigir deriva de posicao — nao
                     // para recompor o card quando nada mudou. Se o conteudo e
@@ -289,9 +300,13 @@ class MediaRepository
 
         /** Acoes de transporte delegadas ao controller ativo. */
         val transport =
-            MediaTransport({ activeController() }) {
-                (_uiState.value as? MediaUiState.Active)?.info?.isPlaying == true
-            }
+            MediaTransport(
+                activeController = { activeController() },
+                isPlaying = {
+                    (_uiState.value as? MediaUiState.Active)?.info?.isPlaying == true
+                },
+                onUserPlay = resumeGuard::cancel,
+            )
 
         /** Abre o app de origem da midia (toque na capa, tarefa 3.6). */
         fun openSourceApp() {

@@ -10,6 +10,7 @@ import android.media.session.MediaController
 class MediaTransport(
     private val activeController: () -> MediaController?,
     private val isPlaying: () -> Boolean,
+    private val onUserPlay: () -> Unit = {},
 ) {
     fun playPause() {
         val controller = activeController() ?: return
@@ -21,6 +22,7 @@ class MediaTransport(
         if (isPlaying()) {
             controller.transportControls.pause()
         } else {
+            onUserPlay()
             controller.transportControls.play()
         }
     }

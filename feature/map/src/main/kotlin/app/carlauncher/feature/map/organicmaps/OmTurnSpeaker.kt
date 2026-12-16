@@ -7,6 +7,9 @@ import android.media.AudioManager
 import android.media.AudioTrack
 import android.os.Build
 import android.os.Process
+import app.carlauncher.core.common.media.MediaInterruptionEvent
+import app.carlauncher.core.common.media.MediaInterruptionEvents
+import app.carlauncher.core.common.media.MediaInterruptionKind
 import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.util.Config
 import com.github.csukuangfj.piper.phonemize.piperPhonemizeInitialize
@@ -365,6 +368,9 @@ object OmTurnSpeaker {
                 .setTransferMode(AudioTrack.MODE_STREAM)
                 .build()
         audioTrack = track
+        MediaInterruptionEvents.publish(
+            MediaInterruptionEvent.Started(MediaInterruptionKind.NAVIGATION_GUIDANCE),
+        )
         requestFocus()
         try {
             track.play()
@@ -393,6 +399,11 @@ object OmTurnSpeaker {
                 track.release()
             }
             audioTrack = null
+            // Ativa a cauda curta antes de devolver o foco: e exatamente
+            // nesse instante que a firmware costuma retomar o A2DP.
+            MediaInterruptionEvents.publish(
+                MediaInterruptionEvent.Ended(MediaInterruptionKind.NAVIGATION_GUIDANCE),
+            )
             abandonFocus()
         }
     }

@@ -332,3 +332,114 @@ continuar existindo em cada tentativa externa de retomada, inclusive nos
 bounces espurios do boot. A alternativa de nao pausar deixaria a musica
 tocando, e mutar o stream Android ja foi refutado porque o audio BT da
 TS18 segue caminho de hardware fora do mixer do Android.
+
+### Emenda 2026-12-16 (pesquisa de ecossistema): a retomada depende do launcher — hipoteses e experimento decisivo
+
+Dado novo do usuario: **ate apertar Home estando ja na HOME causa o play**,
+e o problema **nao acontece com o widget de midia do launcher de fabrica**.
+Como o gatilho persiste sem nenhuma mudanca de ciclo de vida da nossa
+Activity, a causa nao pode ser o bounce — e algo que a firmware/system
+faz no evento Home e que depende de qual launcher esta instalado.
+
+Pesquisa de tres launchers feitos para essas unidades e do ecossistema
+documentado pela comunidade:
+
+1. **CleanDash** (github.com/donnyyu/CleanDash, TS10/TS18) e
+   **FazzLauncher** (github.com/fazrilamin/fazzlauncher, Topway T9):
+   ambos observam midia exclusivamente por `MediaSessionManager
+   .getActiveSessions()` com notification listener — **nenhum dos dois
+   faz bind no MediaBrowser do `com.android.bluetooth`**. CleanDash
+   inclusive desregistra tudo no `onStop`.
+2. **O launcher de fabrica da propria unidade faz o mesmo**: o settings
+   de notification listeners da TS18 mostra
+   `com.dofun.variety/cn.cardoor.basic.media.NotifyService` — o widget
+   de midia de fabrica usa o caminho passivo, nao bind.
+3. **StradaOS** (github.com/lordnordic-debug/stradaos) reverse-engineered
+   as APIs vendor: em head units chinesas **a fonte de audio segue o
+   ultimo "app de fonte" em foreground**; os players BT de fabrica
+   **enviam `play` ao celular quando o modo de audio BT e ativado**
+   (`setBTMusicMode()` na Clinkway — "se o celular esta pausado, a app
+   ainda envia play"). Nas Topway: metadados via
+   `com.unisound.intent.action.GET_ID3_INFO`/`SEND_ID3_INFO`, transporte
+   pelo servico `com.tw.service.xt/.CommandService` (transacts 23/24/25),
+   aviso de conexao `com.android.bt.connected`.
+4. **AOSP Android 10** (`avrcpcontroller/BluetoothMediaBrowserService`)
+   expoe metodos estaticos `play()`, `pause()` e `setActive()` —
+   explicitamente desenhados para integracao vendor ("Set Media session
+   active whenever we have Focus of any kind"). A cola MCU/vendor da
+   TS18 certamente usa esses ganchos: **ativacao da fonte/foco de audio
+   BT dispara PLAY AVRCP**. Isso e consistente com tudo que ja vimos no
+   wake probe (so `play()` vincula o SWC — a pilha associa transporte a
+   foco/fonte).
+5. Existe ainda um canal AVRCP passivo por broadcast:
+   `android.bluetooth.avrcp-controller.profile.action.TRACK_EVENT`
+   (documentado no AvrcpMeta do StradaOS) — se a ROM o emite, da para
+   observar midia BT sem bind nenhum.
+
+**Hipotese unificadora H1 (fonte/foco):** a firmware acopla PLAY a
+ativacao da fonte de audio BT. Com o launcher de fabrica, o ecossistema
+vendor gerencia a fonte e nao ha transicao espuria; com um home
+third-party, o evento Home do MCU/SystemUI reativa a fonte BT ("voltar
+ao som do carro") e a ativacao auto-toca. Variantes: o edge pode vir da
+troca de foco de audio, do start de um componente vendor ou de logica
+condicionada ao pacote home instalado.
+
+**Hipotese H2 (bind como condicao habilitante):** a firmware/vendor so
+dispara o auto-resume quando ha um cliente ligado ao
+`BluetoothMediaBrowserService` (interpretado como "app de midia do carro
+presente"). Se verdade, o modo passivo elimina a retomada por completo.
+
+**Experimento decisivo implementado nesta emenda:**
+
+- `SystemLogCapture` (core:ui): com `READ_LOGS` concedida uma vez via
+  adb, grava linhas relevantes do logcat do sistema em
+  `system-evidence.log` (rotacao 2 MB + `.prev`) — starts de Activity,
+  foco de audio, pilha BT e componentes vendor no instante exato do
+  play. Responde H1/H3 sem laptop no carro.
+- `VendorCensus`: uma linha por pacote vendor candidato (versao ou
+  ausencia) no FieldLog do boot — diz se `com.tw.bt`, `com.tw.service.xt`
+  etc. existem nesta ROM antes de qualquer integracao vendor.
+- `MediaBroadcastSniffer`: passa a rodar em release (antes so debug —
+  nunca coletou nada em campo!), ganha as actions documentadas pelo
+  StradaOS e passa a espelhar tudo no FieldLog.
+- **Toggle "Modo passivo de midia"** em Configuracoes: desliga o bind
+  do `AvrcpMediaBrowser` no processo inteiro (teste direto de H2).
+  Efeito colateral aceito: card e SWC podem depender do player de
+  fabrica abrir/first play manual.
+
+Protocolo de campo: (1) conceder READ_LOGS via adb uma vez; (2) rodar
+uma rodada normal e copiar `system-evidence.log` + `field-debug.log`;
+(3) ligar o modo passivo, repetir os mesmos fluxos e comparar: se as
+retomadas pararem, H2 confirmada e o caminho passivo vira candidato a
+arquitetura definitiva; se continuarem, H1/H3 e a evidencia do logcat
+dira exatamente qual componente vendor age — ai a contramedida passa a
+ser especifica (ex.: manter a fonte BT ativa como o launcher de fabrica
+faz, ou neutralizar o componente).
+
+Evidencia da rodada logs-test4 (16/12, release 0.14.0 com guarda por
+lifecycle da Activity):
+
+1. **Home estando na Home tambem cicla a Activity.** Nos dois testes em
+   que o usuario apertou Home ja estando na HOME, o log mostra
+   `activity pause` -> `onNewIntent HOME` -> `activity resume` em 9-14 ms
+   (01:12:32.421-.430 e 01:14:41.405-.419). O sistema re-entrega a
+   intent HOME ao launcher mesmo quando ele ja esta na frente, e o ciclo
+   de vida acompanha — nao existe "apertar Home sem bounce". A retomada
+   fantasma veio ~500-970 ms depois em ambos. Portanto o gatilho pode
+   continuar sendo o bounce/ciclo (visao da nossa Activity) OU a tecla
+   Home em si (visao do sistema) — os dois sao inseparaveis olhando so
+   de dentro do app, o que reforca a necessidade da captura de logcat.
+2. **O guarda funciona como projetado, mas e single-shot:** cada
+   retomada foi revertida 15-350 ms apos o PLAYING (blip residual
+   esperado). Na sequencia 01:12:36+ houve oscilacoes PLAYING/PAUSED sem
+   novos eventos Home — ambiguo entre teste manual do usuario e
+   insistencia da firmware; a protecao consumida no primeiro disparo nao
+   reverte repeticoes dentro da mesma janela. Se a rodada A/B mostrar
+   retomadas repetitivas da firmware, a politica single-shot precisa ser
+   revista.
+3. **Caminho passivo confirmado nesta unidade:** a lista de notification
+   listeners habilitados inclui
+   `com.dofun.variety/cn.cardoor.basic.media.NotifyService` — o widget de
+   midia de fabrica observa sessoes por notification listener, sem bind
+   no `BluetoothMediaBrowserService`. E exatamente esse o caminho que o
+   modo passivo do experimento reproduz.

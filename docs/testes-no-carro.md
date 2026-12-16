@@ -129,6 +129,64 @@ Diferencas operacionais do release (cuidado — e OUTRO app):
 - [ ] Sem nenhum app tocando: card "Nenhuma mídia tocando" (sem crash)
 - [ ] Metadados nulos/capa gigante não causam crash nem OOM
 
+#### Investigação da retomada fantasma (ADR 0010 — rodada A/B)
+
+Objetivo: descobrir qual componente do sistema dispara o `PLAY`
+espúrio ao apertar Home (inclusive já estando na Home) e testar se o
+bind do `MediaBrowser` é a condição habilitante. Fundamento na emenda
+2026-12-16 do ADR 0010.
+
+**Preparação (uma vez, via adb com a unidade conectada):**
+
+```sh
+adb shell pm grant app.carlauncher android.permission.READ_LOGS
+```
+
+- [ ] Permissão concedida → no boot seguinte, `field-debug.log` deve
+      mostrar `SystemLog` com `captura iniciada` e o censo `VendorCensus`
+      (uma linha por pacote `com.tw.*`/`com.syu.*`/`com.dofun.*` — anotar
+      quais existem na unidade). Sem o grant, o log mostra instrução de
+      concessão e nenhuma captura acontece.
+
+**Rodada A — modo atual (com bind):**
+
+- [ ] Boot frio com celular BT conectado e música pausada → comportamento
+      como antes (blips esperados nos bounces do boot).
+- [ ] **Estando já na HOME**, apertar o botão Home físico 3 vezes com
+      ~10 s de intervalo, música pausada no celular → anotar quantas
+      vezes houve blip/play.
+- [ ] Copiar da unidade ANTES de desligar (a captura faz append entre
+      boots — não precisa copiar a cada reboot, mas a rotação é de 2 MB):
+      `adb pull /sdcard/Android/data/app.carlauncher/files/system-evidence.log`
+      `adb pull /sdcard/Android/data/app.carlauncher/files/system-evidence.prev.log`
+      `adb pull /sdcard/Android/data/app.carlauncher/files/field-debug.log`
+- [ ] **Não sanitizar nem editar os arquivos na unidade** — copiar
+      crus; a sanitização (coordenadas etc.) acontece na máquina antes
+      de qualquer commit.
+
+**Rodada B — modo passivo (experimento):**
+
+- [ ] Configurações → Mídia → ligar **"Modo passivo de mídia
+      (experimento)"** → matar o app (`adb shell am force-stop
+      app.carlauncher`) e reabrir — o modo só vale para processo novo;
+      `field-debug.log` deve mostrar `modo passivo: bind AVRCP
+      desativado`.
+- [ ] Repetir exatamente os mesmos fluxos da rodada A.
+- [ ] Resultado esperado/aceito: o card pode demorar a mostrar a faixa
+      (ou só aparecer depois de abrir o player BT de fábrica uma vez) e
+      o SWC pode não responder no início — isso é do experimento, não
+      bug novo. **Anotar essas regressões separadamente do resultado
+      principal.**
+- [ ] Resultado principal: se as retomadas fantasma **sumirem** no modo
+      passivo → hipótese H2 confirmada (o bind habilita o auto-resume);
+      se **continuarem** → a causa é independente do nosso acesso à
+      mídia e o `system-evidence.log` da rodada B vira a evidência
+      decisiva (STARTs de Activity, foco de áudio e componentes vendor
+      no instante exato do play).
+- [ ] Ao final, copiar os mesmos arquivos da rodada A e desligar o
+      modo passivo (ou deixar ligado se o resultado for melhor — decidir
+      com base nos logs).
+
 ### Localização (Etapa 4)
 > Por ora nenhuma tela consome os fixes (o velocímetro chega na Etapa 5).
 > Validar por enquanto via `adb logcat | grep -i carlauncher` ou aguardando

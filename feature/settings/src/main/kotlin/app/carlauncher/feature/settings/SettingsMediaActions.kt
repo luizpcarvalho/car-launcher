@@ -12,3 +12,8 @@ fun SettingsViewModel.onBtAutoPlayChange(enabled: Boolean) {
 fun SettingsViewModel.onPassiveMediaModeChange(enabled: Boolean) {
     viewModelScope.launch { prefs.media.setPassiveMediaMode(enabled) }
 }
+
+/** Acao do toggle da sessao-escudo (experimento — ADR 0010). */
+fun SettingsViewModel.onMediaShieldChange(enabled: Boolean) {
+    viewModelScope.launch { prefs.media.setMediaShieldEnabled(enabled) }
+}

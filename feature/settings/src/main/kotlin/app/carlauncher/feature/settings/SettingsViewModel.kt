@@ -83,6 +83,7 @@ private data class MediaMapPrefs(
     val timeOfDayTheme: Boolean,
     val btAutoPlay: Boolean,
     val passiveMediaMode: Boolean,
+    val mediaShieldEnabled: Boolean,
 )
 
 data class SettingsUiState(
@@ -101,6 +102,8 @@ data class SettingsUiState(
     val btAutoPlay: Boolean = false,
     /** Experimento A/B: observar a sessão AVRCP sem bind no MediaBrowser (ADR 0010). */
     val passiveMediaMode: Boolean = false,
+    /** Experimento: sessao-escudo para interceptar injecoes sinteticas de PLAY (ADR 0010). */
+    val mediaShieldEnabled: Boolean = false,
     val avoidTolls: Boolean = false,
     val avoidUnpaved: Boolean = false,
     /** Estado das campanhas de clima (card de clima, plano weather-card). */
@@ -225,7 +228,8 @@ class SettingsViewModel
                     prefs.appearance.mapTimeOfDayTheme,
                     prefs.media.btAutoPlay,
                     prefs.media.passiveMediaMode,
-                ) { h, t, bt, passive -> MediaMapPrefs(h, t, bt, passive) },
+                    prefs.media.mediaShieldEnabled,
+                ) { h, t, bt, passive, shield -> MediaMapPrefs(h, t, bt, passive, shield) },
                 prefs.routing.options,
                 weatherRepository.campaign,
             ) { state, has, mapPrefs, routing, weatherCampaign ->
@@ -235,6 +239,7 @@ class SettingsViewModel
                     mapTimeOfDayTheme = mapPrefs.timeOfDayTheme,
                     btAutoPlay = mapPrefs.btAutoPlay,
                     passiveMediaMode = mapPrefs.passiveMediaMode,
+                    mediaShieldEnabled = mapPrefs.mediaShieldEnabled,
                     avoidTolls = routing.avoidTolls,
                     avoidUnpaved = routing.avoidUnpaved,
                     weather = weatherCampaign,

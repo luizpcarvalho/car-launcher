@@ -1141,32 +1141,33 @@ o toggle, o app cria a sessão "CarLauncherShield" e mantém reprodução
 silenciosa contínua; as teclas interceptadas aparecem no
 `field-debug.log` como `MediaShield: tecla recebida: ... -> DISCARD/PROXY`.
 
-- [ ] **Blip zero no Home (pergunta principal):** com o toggle ligado e
-      música pausada, voltar ao Home pelo botão uma vez, aguardar ~5 s,
-      repetir 4–5 vezes. O objetivo é silêncio total — qualquer blip
-      indica que a injeção ainda alcançou o celular (titularidade não
-      vencida ou conquista lenta). Comparar com o comportamento com o
-      toggle desligado.
-- [ ] **Teclas do volante:** play/pause, próxima e anterior devem
-      continuar funcionando normalmente. No `field-debug.log` cada uma
-      deve aparecer como `tecla recebida` com timestamps reais seguida
-      de `proxy entregue a sessao AVRCP` — ou não aparecer de forma
-      alguma (o que indicaria caminho vendor nativo por fora da sessão,
-      também aceitável desde que funcionem).
-- [ ] **Sem áudio fantasma da escudo:** a reprodução silenciosa não pode
-      ser audível em nenhum cenário (nem estática, nem pops, nem
-      interferência na música). Testar com música tocando, pausada e
-      durante chamada.
-- [ ] **Boot/connect:** ligar a unidade com o celular por perto e
-      observar o cenário de boot — a expectativa é redução forte dos
-      blips de connect (as injeções de boot também caem na escudo),
-      embora a briga de controllers vendor continue fora do alcance.
+- [x] **RESULTADO (16/12, logs-test8): HIPÓTESE CENTRAL CONFIRMADA.**
+      Blip zero no Home em todos os cenarios testados (Home na home,
+      gaveta de apps, outros apps — retorno por botao): 28 pares
+      DOWN/UP do fantasma descartados na escudo, silencio total. O
+      titularidade e vencivel sem privilegio.
+- [x] **Teclas do volante fingerprintadas e preservadas:** chegam pela
+      sessao com `eventTime==downTime` reais, `deviceId=-1`,
+      `source=0x101` — claramente distinguiveis do fantasma — e o proxy
+      verbatim entregou todas ao AVRCP (play/pause, proxima). Controle
+      do volante pleno com a escudo ativa.
+- [x] **Sem audio fantasma da escudo:** nenhum som, estatica ou pop
+      atribuivel a reproducao silenciosa em nenhum cenario.
+- [x] **Boot muito mais limpo, com ressalvas:** as injecoes tardias de
+      boot (~+16 s pos-connect) cairam na escudo e morreram. O blip
+      play->pause unico observado no boot foi atribuido ao proprio
+      wake probe (PLAYING de ~600 ms com `probeSent=true` — mecanismo
+      nosso, nao vendor). Porem dois efeitos novos emergiram, ambos da
+      convivencia guarda+escudo — ver ADR 0010 emenda 2026-12-16b:
+      (1) o guarda matou um play legitimo do volante por falso positivo
+      (janela HOME_RETURN armada por piscada vendor da home activity
+      durante o boot); (2) um PLAY espurio sem nenhuma tecla na escudo
+      apos o TTS de navegacao — evidencia ao vivo do canal de
+      controller direto, contido pela defesa reativa em ~300 ms.
 - [ ] **Sem regressão de chamadas:** receber/fazer uma chamada e
-      confirmar áudio e microfone normais.
-- [ ] **Card de mídia íntegro:** metadados, capa e transporte do card
-      continuam corretos; a sessão-escudo não pode aparecer como fonte
-      de mídia.
-- [ ] Evidência complementar se houver adb à mão:
-      `dumpsys media_session | grep "Media button session is"` deve
-      mostrar `app.carlauncher` com música pausada e o toggle ligado.
+      confirmar áudio e microfone normais. **(nao exercitado na
+      rodada — manter na proxima)**
+- [x] **Card de mídia íntegro:** metadados e transporte corretos o
+      tempo todo; nenhuma dessincronia observada; a escudo nao aparece
+      como fonte de midia.
 

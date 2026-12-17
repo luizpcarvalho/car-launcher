@@ -655,3 +655,77 @@ pelas linhas `tecla recebida` do field log; (b) as teclas do volante
 chegam a escudo e voltam a funcionar via proxy — ou ja trafegam por
 fora e nao sao afetadas; (c) a reproducao silenciosa nao produz
 artefatos audiveis nem efeitos colaterais de foco.
+
+## Emenda 2026-12-16b — validacao de campo da escudo (logs-test8)
+
+Primeira rodada com a escudo ativa (APK instalado, boot observado
+desde o inicio). Resultado central: **a titularidade e vencivel sem
+privilegio e o blip zero no Home e real** — silencio total em todos
+os cenarios de retorno ao Home (botao na home, gaveta, apps de
+terceiros), com 28 pares DOWN/UP do fantasma descartados na escudo.
+As tres hipoteses da emenda anterior responderam-se:
+
+(a) **Titularidade vencida.** Toda injecao de Home caiu na escudo —
+nenhuma alcancou o celular. O mecanismo de prioridade do AOSP comporta
+-se exatamente como previsto nesta firmware.
+(b) **Teclas do volante chegam pela sessao** — misterio da rodada adb
+resolvido: fingerprint real `eventTime==downTime` (ms reais),
+`deviceId=-1`, `source=0x101`, keycodes PLAY_PAUSE/NEXT. O proxy
+verbatim entregou todas ao AVRCP e o controle ficou pleno. O
+descarte por `eventTime==0` nao risca tecla legitima nenhuma nesta
+firmware.
+(c) **Silencio realmente inaudivel** — nenhum artefato em nenhum
+cenario, e o card de midia permaneceu integro (a escudo nao vaza
+como fonte — filtro de pacote proprio do registry).
+
+### Tres descobertas novas, todas com evidencia em log
+
+**1. O blip do boot restante e auto-infligido pelo wake probe.** No
+boot, a escudo ativou ANTES do connect BT (16.016 vs 16.530) e a
+injecao tardia de boot (~+16 s pos-connect) foi descartada. O unico
+blip play->pause do boot corresponde ao PLAYING de ~600 ms com
+`probeSent=true` — o probe de wake do AvrcpAudioWaker, nao o vendor.
+O boot caotico das rodadas anteriores (multiplos blips + playback
+sustentado) nao se repetiu.
+
+**2. A injecao vendor reage a QUALQUER pause/resume da home
+activity — e a firmware pisca a home no boot.** Durante a janela de
+boot (~16 s pos-connect) a home activity sofreu pause+resume de 8 ms
+sem acao do usuario (efeito colateral vendor, provavelmente a UI de
+BT), e a injecao veio ~15 ms depois — mesmo padrao do botao Home.
+A escudo descartou. Mas a piscada armou a janela HOME_RETURN do
+guarda exatamente quando o usuario deu play legitimo pelo volante
+(600 ms antes): a rajada preventiva + a defesa reativa pausaram o
+play legitimo. **O guarda completou o trabalho que a escudo tinha
+impedido.** A convivencia guarda+escudo no caminho HOME_RETURN e
+prejudicial: a ameaca daquele caminho (injecao de tecla) ja morre
+na escudo — a rajada e a defesa reativa viraram fonte pura de falsos
+positivos.
+
+**3. Canal de controller direto flagrado ao vivo.** Apos o primeiro
+TTS de navegacao, um PLAY espurio atingiu o celular sem NENHUMA
+tecla registrada na escudo — impossivel por roteamento de teclas;
+so resta chamada direta de controller (a familia da briga de boot:
+com.tw.bt e/ou servicos de midia do launcher de fabrica reagindo a
+mudanca de foco/duck do TTS). A defesa reativa do guarda, armada por
+NAVIGATION_GUIDANCE, pausou em ~10 ms — blip de ~300 ms, que e o piso
+estrutural dessa familia. Nao repetiu nos dois TTS seguintes (a briga
+vendor parece se aquietar apos o primeiro evento).
+
+### Consequencias para o design
+
+- **Rajada preventiva e defesa reativa HOME_RETURN perdem a razao de
+  existir com a escudo ativa** — a injecao nunca chega. O guarda deve
+  ser re-planejado: ou desarma HOME_RETURN quando a escudo esta ativa,
+  ou ganha sinal de legitimidade (play com proxy recente pela escudo
+  nao e alvo de pause) para cobrir plays do volante/card.
+- **A defesa reativa segue indispensavel para o canal direto** — o
+  caso TTS provou que ela e a unica protecao possivel contra
+  controllers vendor, com blip residual de ~300 ms como piso.
+- **Reavaliar o wake probe**: o blip de boot agora e nosso. Com a
+  escudo+proxy, investigar se o probe ainda e necessario na mesma
+  forma (ou se pode ser menos audivel) e trabalho futuro — depende de
+  saber se o passthrough acorda o player do telefone por conta propria.
+- O caso TTS nao e regressao: e a primeira evidencia ao vivo isolada
+  do canal direto, e quantifica o que a futura protecao de janela de
+  boot/connect precisa cobrir.

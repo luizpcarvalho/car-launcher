@@ -72,7 +72,8 @@ class SettingsBackup
                     "media",
                     JSONObject()
                         .put("btAutoPlay", media.btAutoPlay.first())
-                        .put("passiveMediaMode", media.passiveMediaMode.first()),
+                        .put("passiveMediaMode", media.passiveMediaMode.first())
+                        .put("mediaShieldEnabled", media.mediaShieldEnabled.first()),
                 ).put(
                     "routing",
                     routing.options.first().let { options ->
@@ -159,6 +160,9 @@ class SettingsBackup
                 }
                 if (m.has("passiveMediaMode")) {
                     media.setPassiveMediaMode(m.getBoolean("passiveMediaMode"))
+                }
+                if (m.has("mediaShieldEnabled")) {
+                    media.setMediaShieldEnabled(m.getBoolean("mediaShieldEnabled"))
                 }
             }
             root.optJSONObject("routing")?.let { r ->

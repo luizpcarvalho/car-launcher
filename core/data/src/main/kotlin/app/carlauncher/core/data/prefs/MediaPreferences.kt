@@ -60,8 +60,34 @@ class MediaPreferences
             context.mediaPreferencesDataStore.edit { it[PASSIVE_MEDIA_MODE_KEY] = value }
         }
 
+        /**
+         * Experimento de campo (ADR 0010): sessao-escudo. Quando true,
+         * o app cria uma `MediaSession` propria e uma reproducao
+         * continua de zeros digitais (inaudivel) para se tornar a media
+         * button session do sistema — as injecoes sinteticas de PLAY
+         * da firmware (Home e boot) passam a cair na escudo, onde sao
+         * identificadas pelo fingerprint (`eventTime == 0`) e
+         * descartadas antes de virar passthrough AVRCP. Teclas reais
+         * (volante/card) sao reemitidas por proxy a sessao BT.
+         *
+         * E o unico caminho conhecido para blip zero no retorno ao
+         * Home — a arquitetura de pause reativo tem piso estrutural de
+         * ~150-500 ms de reproducao fantasma. Hipotese central a
+         * validar em campo: a titularidade e vencivel sem privilegio
+         * de sistema (ver MediaShieldController).
+         */
+        val mediaShieldEnabled: Flow<Boolean> =
+            context.mediaPreferencesDataStore.data.map {
+                it[MEDIA_SHIELD_ENABLED_KEY] ?: false
+            }
+
+        suspend fun setMediaShieldEnabled(value: Boolean) {
+            context.mediaPreferencesDataStore.edit { it[MEDIA_SHIELD_ENABLED_KEY] = value }
+        }
+
         private companion object {
             val BT_AUTO_PLAY_KEY = booleanPreferencesKey("bt_auto_play")
             val PASSIVE_MEDIA_MODE_KEY = booleanPreferencesKey("passive_media_mode")
+            val MEDIA_SHIELD_ENABLED_KEY = booleanPreferencesKey("media_shield_enabled")
         }
     }

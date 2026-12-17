@@ -14,6 +14,7 @@ import app.carlauncher.core.common.media.MediaSessionSnapshot
 import app.carlauncher.core.common.media.NotificationAccessTrust
 import app.carlauncher.core.common.media.PlaybackPosition
 import app.carlauncher.core.common.media.playbackPositionMs
+import app.carlauncher.core.data.prefs.MediaPreferences
 import app.carlauncher.feature.media.MediaAction
 import app.carlauncher.feature.media.MediaInfo
 import app.carlauncher.feature.media.MediaUiState
@@ -48,6 +49,8 @@ class MediaRepository
         @ApplicationContext private val context: Context,
         private val registry: MediaSessionRegistry,
         private val albumArtLoader: AlbumArtLoader,
+        private val mediaShield: MediaShieldController,
+        private val mediaPreferences: MediaPreferences,
     ) {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -70,6 +73,18 @@ class MediaRepository
             MediaBroadcastSniffer.start(context)
             registry.start()
             MediaInterruptionEvents.registerListener(resumeGuard::onInterruptionEvent)
+            scope.launch {
+                // Sessao-escudo (ADR 0010): ciclo de vida atrelado ao
+                // toggle de diagnostico. Aplica na hora — a sessao e
+                // criada/destruida sem depender de restart do processo.
+                mediaPreferences.mediaShieldEnabled.collectLatest { enabled ->
+                    if (enabled) {
+                        mediaShield.start()
+                    } else {
+                        mediaShield.stop()
+                    }
+                }
+            }
             scope.launch {
                 registry.sessions.collectLatest { sessions -> rebuild(sessions) }
             }

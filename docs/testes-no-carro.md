@@ -1208,3 +1208,90 @@ real proxied. No `field-debug.log` as marcas novas sao
       `guard pause enviado` somente para PLAYING sem tecla previa
       (canal direto).
 
+
+## Rodada logs-test9 — a armadilha da reinstalação (2026-12-17)
+
+Relato inicial de "regressão gigantesca" que a análise desmontou: o app
+foi **desinstalado antes da instalação do APK novo**, o que apagou as
+preferências — o toggle da escudo (off por padrão) nunca foi religado.
+**Zero linhas `MediaShield` na rodada inteira**; tudo rodou em modo
+legado pré-escudo e reproduziu o piso já conhecido (blips de Home
+idênticos ao logs-test7, rajada presente, defesa reativa ~500-800 ms).
+
+Achados independentes da configuração:
+
+- **Morte do volante na 1ª sessão é upstream do Android:** zero teclas
+  PLAY_PAUSE chegaram ao `MediaSessionService` antes do reboot (a
+  captura de sistema cobre todos os despachos). O afogamento é na
+  camada vendor/nativa — nem reconexão BT resolve; só reboot.
+- **Wake probe caótico no pós-instalação:** probe em STOPPED propagou
+  com ~34 s de atraso vendor e a máquina do waker reagiu ao PLAYING
+  tardio com mais plays — o player ficou ~4,5 min em PLAYING fantasma.
+  Candidato a revisão/simplificação.
+- **Notificação do celular retomou música pausada:** o som de
+  notificação toca pelo A2DP sem passar pelo foco local — evidência de
+  que o gatilho vendor é **transição de atividade de áudio**, não o
+  ciclo de foco. Classe de gatilho insuprimível (é phone-side).
+- **TTS ponto-a-ponto nunca é gerado:** engine funciona (sintetizou
+  "Recalculando rota" 4x) e a rota tem instruções, mas nenhum anúncio
+  de curva foi emitido — problema no pipeline de guidance do núcleo
+  Organic Maps, não no speaker nem na mídia. Bug separado, em aberto.
+- **Bug do painel de navegação:** ao sair da rota, o painel de lugar
+  abre, o painel de navegação some, e fechar o painel de lugar encerra
+  a rota ativa. Bug separado, em aberto.
+
+## Rodada logs-test10 — escudo ativa: validação ampla (2026-12-17)
+
+Com o toggle religado. Resumo do relato: notificação, TTS e navegação
+essencialmente silenciosos; primeiro-evento-de-áudio de cada "estado
+fresco" ainda produz um blip curto único.
+
+Evidência dos logs:
+
+- **Roteamento confirmado pelo próprio sistema:** logcat mostra
+  `Sending KeyEvent ... to app.carlauncher/CarLauncherShield` — a
+  escudo é a media button session. 42 teclas PLAY fantasma descartadas;
+  60 PLAY_PAUSE reais (volante) proxied; **zero falhas de proxy**.
+- **Notificação com música pausada — silêncio total:** o PLAYING de
+  ~6,5 s (o próprio som da notificação refletido no estado AVRCP) veio
+  e foi embora sem nenhuma resposta vendor — nem tecla fantasma, nem
+  PLAYING espúrio posterior. Inconclusivo se o vendor sequer disparou
+  ou se a resposta morreu na escudo (nenhuma tecla de descarte na
+  janela sugere que nem disparou — hipótese: o vendor retoma só quando
+  havia música tocando antes da interrupção).
+- **Blip de TTS é controller direto — prova conclusiva:** no primeiro
+  teste de voz (16:07:43) o PLAYING espúrio apareceu **sem nenhum
+  despacho de tecla em todo o logcat do sistema** — nem na escudo, nem
+  na sessão BT. O canal de resposta a áudio-transiente é
+  controller-direto. A defesa reativa pausou em **11 ms** após a
+  observação (blip total ~300 ms). TTS seguintes: silêncio total.
+- **Padrão "primeiro dispara, demais não":** consistente no TTS de
+  teste, nos "Recalculando rota" pré-reboot (zero blips) e pós-reboot
+  (primeiro blipou — 16:17:40, morto pelo guarda — demais silenciosos).
+  O ator vendor de controller-direto parece disparar uma única vez por
+  estado fresco e aquietar-se (ou a supressão rápida do guarda inviabiliza
+  a retomada sustentada).
+- **Home: silencioso** — nenhum relato de blip nos retornos; phantoms
+  descartados na escudo (ex.: 16:17:10, logo após boot, PLAY fantasma
+  sincronizado com janela HOME_RETURN morreu na escudo).
+- **Boot ainda é a fronteira aberta:** num dos boots, PLAYING externo
+  apareceu ~5 s após o boot com `probeSent=false` (não foi nosso probe)
+  e tocou ~21 s até o usuário pausar pelo volante — canal direto ou
+  auto-resume do telefone fora de qualquer janela armada. O guarda não
+  tem proteção de boot porque suas janelas são orientadas a eventos
+  (Home, guidance). Lacuna documentada.
+- **Volante bugou uma vez ao ligar o toggle da escudo** (relato,
+  resolvido com reboot): teclas chegavam e eram proxied (ex.: rajada de
+  presses 15:59:51-55 com proxy entregue), mas o estado AVRCP não
+  respondia — plausível estado STOPPED confuso do player phone-side no
+  pós-reboot, não falha da escudo. Observar em rodadas futuras.
+- **Áudio de WhatsApp com música pausada não sai no alto-falante** (o
+  card reage, mas silêncio); funciona se a música estiver tocando ou se
+  o play vier logo após pausar. Com música tocando, ducking correto.
+  Comportamento phone-side/vendor a investigar — não é ação do guarda
+  (sem janelas armadas nos horários) nem da escudo (não intercepta
+  nada além de teclas).
+
+Pendentes para próximas rodadas: chamadas telefônicas (ainda não
+exercitadas), repetição do boot para medir a frequência do play
+contínuo, e observação do comportamento de áudio WhatsApp.

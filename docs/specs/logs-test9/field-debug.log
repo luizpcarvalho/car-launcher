@@ -1,0 +1,655 @@
+device: sprd s9863a1h10_Natv android=10 sdk=29 fp=SPRD/s9863a1h10_Natv/s9863a1h10:10/QP1A.190711.020/50216:user/release-keys
+12-17 14:05:03.656 SysLogCapture: captura de logcat iniciada
+12-17 14:05:03.657 VendorCensus: com.tw.bt PRESENTE v=master_Android10.20241023 (32)
+12-17 14:05:03.658 VendorCensus: com.tw.service PRESENTE v=1.0 (1)
+12-17 14:05:03.658 VendorCensus: com.tw.service.xt PRESENTE v=2022.02.17 (2)
+12-17 14:05:03.659 VendorCensus: com.tw.radio PRESENTE v=TW_THEME.20240827 (75)
+12-17 14:05:03.659 VendorCensus: com.tw.music PRESENTE v=TW_THEME.20240715 (118)
+12-17 14:05:03.660 VendorCensus: com.dofun.variety PRESENTE v=V9.9.6.393.260901 (393)
+12-17 14:05:03.660 VendorCensus: com.dofun.carsetting PRESENTE v=master_1025_241209 (1025)
+12-17 14:05:03.661 VendorCensus: com.ts.MainUI ausente
+12-17 14:05:03.661 VendorCensus: com.clw.btmusic ausente
+12-17 14:05:03.662 VendorCensus: com.microntek.bluetooth ausente
+12-17 14:05:03.663 VendorCensus: com.syu.bt ausente
+12-17 14:05:03.664 VendorCensus: com.android.bluetooth PRESENTE v=10 (29)
+12-17 14:05:03.665 VendorCensus: com.google.android.projection.gearhead PRESENTE v=18.1.664444-release (181664444)
+12-17 14:05:03.666 VendorCensus: net.easyconn ausente
+12-17 14:05:03.667 VendorCensus: com.zjinnova.zlink PRESENTE v=5.4.101 (504101)
+12-17 14:05:03.779 HomeLife: activity resume
+12-17 14:05:03.957 AvrcpMedia: listener AUSENTE no settings: [com.google.android.projection.gearhead/com.google.android.gearhead.notifications.SharedNotificationListenerManager$ListenerService:com.dofun.variety/cn.cardoor.basic.media.NotifyService]
+12-17 14:05:04.198 OmMap: storage visivel apos 512ms
+12-17 14:05:04.728 OmLog: file logging ON: /storage/emulated/0/Android/data/app.carlauncher/files/logs
+12-17 14:05:05.802 OmMap: engine ready: mwm visiveis=0
+12-17 14:05:05.860 OmLoc: acquire holds=1
+12-17 14:05:05.908 AvrcpMedia: controller attach #82417164 fresh=true
+12-17 14:05:05.914 AvrcpMedia: onConnected: controller AVRCP criado
+12-17 14:05:06.011 AvrcpMedia: state=STOPPED a2dp=off wakePending=true probeSent=false
+12-17 14:05:06.012 AvrcpMedia: wake play(): probe (STOPPED) (a2dp=off)
+12-17 14:05:06.013 AvrcpMedia: audio outputs: 1,2,4
+12-17 14:05:06.149 OmMap: surface created: minimap
+12-17 14:05:06.163 OmMap: storage visivel apos 517ms
+12-17 14:05:06.171 OmLog: file logging ON: /storage/emulated/0/Android/data/app.carlauncher/files/logs
+12-17 14:05:06.234 om-tts: locale anuncios=pt-BR (pedido pt-BR)
+12-17 14:05:06.770 OmMap: surface destroyed
+12-17 14:05:07.225 AvrcpMedia: wake pause(): probe pause() (a2dp=off)
+12-17 14:05:07.556 OmLoc: release holds=0: gps parado
+12-17 14:05:15.100 OmLoc: acquire holds=1
+12-17 14:05:40.355 AvrcpMedia: state=PLAYING a2dp=off wakePending=true probeSent=true
+12-17 14:05:40.357 AvrcpMedia: probe: play->PLAYING em 34344ms
+12-17 14:05:40.358 AvrcpMedia: wake play(): STATE_PLAYING (a2dp=off)
+12-17 14:05:40.377 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:05:40.387 AvrcpMedia: pos: raw=33 updAge=-1 speed=1.0 buf=0
+12-17 14:05:40.413 AvrcpMedia: metadata: titulo=How Alex Pereira KO'd Sergei Pavlovich – The Biomechanics Behind the KO ctrl=#82417164
+12-17 14:05:40.416 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:05:40.416 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:05:42.869 AvrcpMedia: state=STOPPED a2dp=off wakePending=false probeSent=true
+12-17 14:05:43.064 AvrcpMedia: state=STOPPED a2dp=off wakePending=true probeSent=true
+12-17 14:05:43.067 AvrcpMedia: state=STOPPED a2dp=off wakePending=true probeSent=true
+12-17 14:05:43.069 AvrcpMedia: metadata: titulo=Not Provided ctrl=#82417164
+12-17 14:05:43.073 AvrcpMedia: state=STOPPED a2dp=off wakePending=true probeSent=true
+12-17 14:05:43.389 AvrcpMedia: state=STOPPED a2dp=off wakePending=true probeSent=true
+12-17 14:05:43.391 AvrcpMedia: state=STOPPED a2dp=off wakePending=true probeSent=true
+12-17 14:07:13.389 AvrcpMedia: state=PLAYING a2dp=off wakePending=true probeSent=true
+12-17 14:07:13.390 AvrcpMedia: wake play(): STATE_PLAYING (a2dp=off)
+12-17 14:07:13.398 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:07:13.409 AvrcpMedia: metadata: titulo=Not Provided ctrl=#82417164
+12-17 14:07:13.410 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:07:13.414 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:07:14.567 AvrcpMedia: pos: raw=0 updAge=-1 speed=1.0 buf=0
+12-17 14:07:14.630 AvrcpMedia: state=STOPPED a2dp=off wakePending=false probeSent=true
+12-17 14:07:14.762 AvrcpMedia: state=STOPPED a2dp=off wakePending=true probeSent=true
+12-17 14:07:14.766 AvrcpMedia: state=STOPPED a2dp=off wakePending=true probeSent=true
+12-17 14:07:14.769 AvrcpMedia: state=PAUSED a2dp=off wakePending=true probeSent=true
+12-17 14:07:14.772 AvrcpMedia: state=PLAYING a2dp=off wakePending=true probeSent=true
+12-17 14:07:14.773 AvrcpMedia: wake play(): STATE_PLAYING (a2dp=off)
+12-17 14:07:14.957 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:07:14.960 AvrcpMedia: metadata: titulo=New Skin ctrl=#82417164
+12-17 14:07:14.961 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:07:14.962 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:07:14.962 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:07:14.966 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:07:14.978 AvrcpMedia: metadata: titulo=New Skin ctrl=#82417164
+12-17 14:07:14.980 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:07:14.981 AvrcpMedia: metadata: titulo=New Skin ctrl=#82417164
+12-17 14:07:14.985 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:07:14.986 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:07:15.007 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:07:15.009 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:07:15.219 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:07:16.197 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:07:20.585 AvrcpMedia: pos: raw=12608 updAge=-1 speed=1.0 buf=0
+12-17 14:07:26.603 AvrcpMedia: pos: raw=18627 updAge=-1 speed=1.0 buf=0
+12-17 14:07:32.618 AvrcpMedia: pos: raw=24641 updAge=0 speed=1.0 buf=0
+12-17 14:07:38.184 HomeLife: activity pause
+12-17 14:07:38.643 AvrcpMedia: pos: raw=30667 updAge=-1 speed=1.0 buf=0
+12-17 14:07:44.671 AvrcpMedia: pos: raw=36693 updAge=0 speed=1.0 buf=0
+12-17 14:07:50.690 AvrcpMedia: pos: raw=42713 updAge=-1 speed=1.0 buf=0
+12-17 14:07:56.711 AvrcpMedia: pos: raw=48734 updAge=0 speed=1.0 buf=0
+12-17 14:08:02.733 AvrcpMedia: pos: raw=54756 updAge=-1 speed=1.0 buf=0
+12-17 14:08:07.479 HomeLife: activity resume
+12-17 14:08:08.760 AvrcpMedia: pos: raw=60783 updAge=0 speed=1.0 buf=0
+12-17 14:08:09.055 WxRepo: auto campaign reservada; aguardando fix utilizavel
+12-17 14:08:09.057 WxRepo: campaign AUTO inicio: center=-18,9610,-47,0023
+12-17 14:08:14.780 AvrcpMedia: pos: raw=66803 updAge=-1 speed=1.0 buf=0
+12-17 14:08:20.797 AvrcpMedia: pos: raw=72820 updAge=0 speed=1.0 buf=0
+12-17 14:08:26.815 AvrcpMedia: pos: raw=78839 updAge=-1 speed=1.0 buf=0
+12-17 14:08:32.832 AvrcpMedia: pos: raw=84855 updAge=-1 speed=1.0 buf=0
+12-17 14:08:38.859 AvrcpMedia: pos: raw=90882 updAge=-3 speed=1.0 buf=0
+12-17 14:08:44.881 AvrcpMedia: pos: raw=96904 updAge=0 speed=1.0 buf=0
+12-17 14:08:50.897 AvrcpMedia: pos: raw=102921 updAge=-1 speed=1.0 buf=0
+12-17 14:08:56.915 AvrcpMedia: pos: raw=108938 updAge=-1 speed=1.0 buf=0
+12-17 14:09:02.929 AvrcpMedia: pos: raw=114952 updAge=0 speed=1.0 buf=0
+12-17 14:09:02.952 WxRepo: overpass overpass-api.de: http=200 em 53892ms
+12-17 14:09:02.982 WxRepo: campaign AUTO: reuseDiscovery=false settlements=131
+12-17 14:09:08.947 AvrcpMedia: pos: raw=120970 updAge=0 speed=1.0 buf=0
+12-17 14:09:14.975 AvrcpMedia: pos: raw=126998 updAge=-1 speed=1.0 buf=0
+12-17 14:09:18.720 WxRepo: open-meteo batch n=50: http=200 em 15729ms
+12-17 14:09:20.258 WxRepo: open-meteo batch n=50: http=200 em 1294ms
+12-17 14:09:20.982 WxRepo: open-meteo batch n=32: http=200 em 494ms
+12-17 14:09:20.993 AvrcpMedia: pos: raw=133016 updAge=0 speed=1.0 buf=0
+12-17 14:09:21.188 WxRepo: campaign AUTO: ok=132 failed=0 total=132 em 72129ms
+12-17 14:09:27.006 AvrcpMedia: pos: raw=139030 updAge=-1 speed=1.0 buf=0
+12-17 14:09:33.024 AvrcpMedia: pos: raw=145047 updAge=0 speed=1.0 buf=0
+12-17 14:09:39.040 AvrcpMedia: pos: raw=151064 updAge=-1 speed=1.0 buf=0
+12-17 14:09:45.059 AvrcpMedia: pos: raw=157082 updAge=-1 speed=1.0 buf=0
+12-17 14:09:51.076 AvrcpMedia: pos: raw=163098 updAge=0 speed=1.0 buf=0
+12-17 14:09:57.098 AvrcpMedia: pos: raw=169122 updAge=-1 speed=1.0 buf=0
+12-17 14:10:03.120 AvrcpMedia: pos: raw=175143 updAge=0 speed=1.0 buf=0
+12-17 14:10:09.135 AvrcpMedia: pos: raw=181158 updAge=0 speed=1.0 buf=0
+12-17 14:10:15.153 AvrcpMedia: pos: raw=187176 updAge=0 speed=1.0 buf=0
+12-17 14:10:21.167 AvrcpMedia: pos: raw=193190 updAge=0 speed=1.0 buf=0
+12-17 14:10:27.185 AvrcpMedia: pos: raw=199208 updAge=-1 speed=1.0 buf=0
+12-17 14:10:33.201 AvrcpMedia: pos: raw=205224 updAge=-1 speed=1.0 buf=0
+12-17 14:10:39.215 AvrcpMedia: pos: raw=211238 updAge=0 speed=1.0 buf=0
+12-17 14:10:45.230 AvrcpMedia: pos: raw=217253 updAge=0 speed=1.0 buf=0
+12-17 14:10:51.246 AvrcpMedia: pos: raw=223269 updAge=0 speed=1.0 buf=0
+12-17 14:10:56.286 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:10:57.264 AvrcpMedia: pos: raw=229387 updAge=0 speed=1.0 buf=0
+12-17 14:10:58.236 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:10:59.346 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:10:59.350 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#82417164
+12-17 14:10:59.351 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:10:59.478 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:11:03.281 AvrcpMedia: pos: raw=3804 updAge=0 speed=1.0 buf=0
+12-17 14:11:09.298 AvrcpMedia: pos: raw=9821 updAge=0 speed=1.0 buf=0
+12-17 14:11:15.314 AvrcpMedia: pos: raw=15837 updAge=0 speed=1.0 buf=0
+12-17 14:11:21.332 AvrcpMedia: pos: raw=21856 updAge=-1 speed=1.0 buf=0
+12-17 14:11:27.349 AvrcpMedia: pos: raw=27872 updAge=-1 speed=1.0 buf=0
+12-17 14:11:33.369 AvrcpMedia: pos: raw=33892 updAge=0 speed=1.0 buf=0
+12-17 14:11:34.850 HomeLife: activity pause
+12-17 14:11:34.853 HomeLife: onNewIntent HOME
+12-17 14:11:34.859 HomeLife: activity resume
+12-17 14:11:34.991 OmLoc: acquire holds=2
+12-17 14:11:35.629 OmLoc: release holds=1
+12-17 14:11:39.403 AvrcpMedia: pos: raw=39926 updAge=0 speed=1.0 buf=0
+12-17 14:11:45.425 AvrcpMedia: pos: raw=45948 updAge=-1 speed=1.0 buf=0
+12-17 14:11:48.133 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:11:48.259 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:11:48.260 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:11:48.299 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:12:01.496 HomeLife: activity pause
+12-17 14:12:01.498 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-17 14:12:15.045 HomeLife: onNewIntent HOME
+12-17 14:12:15.050 HomeLife: activity resume
+12-17 14:12:15.051 MediaGuard: guard HOME_RETURN: janela ate 549495
+12-17 14:12:15.053 MediaGuard: guard HOME_RETURN: pause preventivo +0ms enviado para com.android.bluetooth
+12-17 14:12:15.208 MediaGuard: guard HOME_RETURN: pause preventivo +150ms enviado para com.android.bluetooth
+12-17 14:12:15.409 MediaGuard: guard HOME_RETURN: pause preventivo +350ms enviado para com.android.bluetooth
+12-17 14:12:17.500 OmLoc: release holds=0: gps parado
+12-17 14:12:17.536 MediaGuard: guard HOME_RETURN expirou
+12-17 14:12:19.251 OmLoc: acquire holds=1
+12-17 14:12:39.816 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:12:39.847 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:12:39.849 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#82417164
+12-17 14:12:39.850 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:12:39.882 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:12:41.604 AvrcpMedia: pos: raw=50081 updAge=-1 speed=1.0 buf=0
+12-17 14:12:43.305 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:12:43.413 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:12:43.415 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:12:43.455 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:14:28.493 OmLoc: release holds=0: gps parado
+12-17 14:14:28.580 HomeLife: activity pause
+12-17 14:14:28.580 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-17 14:14:28.581 HomeLife: onNewIntent HOME
+12-17 14:14:28.586 HomeLife: activity resume
+12-17 14:14:28.588 MediaGuard: guard HOME_RETURN: janela ate 683031
+12-17 14:14:28.589 MediaGuard: guard HOME_RETURN: pause preventivo +0ms enviado para com.android.bluetooth
+12-17 14:14:28.709 OmLoc: acquire holds=1
+12-17 14:14:28.740 MediaGuard: guard HOME_RETURN: pause preventivo +150ms enviado para com.android.bluetooth
+12-17 14:14:28.943 MediaGuard: guard HOME_RETURN: pause preventivo +350ms enviado para com.android.bluetooth
+12-17 14:14:29.885 MediaGuard: guard HOME_RETURN expirou
+12-17 14:14:32.618 AvrcpMedia: state=ERROR a2dp=off wakePending=false probeSent=true
+12-17 14:14:32.656 AvrcpMedia: metadata: titulo=null ctrl=#82417164
+12-17 14:14:32.672 AvrcpMedia: state=ERROR a2dp=off wakePending=false probeSent=true
+12-17 14:14:37.849 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:37.956 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:37.960 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:38.048 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:38.067 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:38.096 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:38.128 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:38.164 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:38.181 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:38.217 AvrcpMedia: state=NONE a2dp=off wakePending=false probeSent=true
+12-17 14:14:38.234 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:38.241 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:14:38.245 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:14:38.262 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:38.316 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:38.341 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:38.350 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:14:38.358 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:14:38.555 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#82417164
+12-17 14:14:38.556 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:14:40.510 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:40.721 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:40.728 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:40.756 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:40.778 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:40.974 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:40.978 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:41.046 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:41.070 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:41.097 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:41.122 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:41.161 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:41.182 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:41.227 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:41.264 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:41.316 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:41.341 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:14:48.417 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:14:48.432 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:14:48.437 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#82417164
+12-17 14:14:48.439 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:14:48.450 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:14:49.933 AvrcpMedia: pos: raw=49851 updAge=-1 speed=1.0 buf=0
+12-17 14:14:51.661 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:14:51.690 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:14:51.691 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:14:51.699 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:15:07.585 OmLoc: release holds=0: gps parado
+12-17 14:15:08.896 HomeLife: activity pause
+12-17 14:15:08.900 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+device: sprd s9863a1h10_Natv android=10 sdk=29 fp=SPRD/s9863a1h10_Natv/s9863a1h10:10/QP1A.190711.020/50216:user/release-keys
+12-17 14:15:55.748 SysLogCapture: captura de logcat iniciada
+12-17 14:15:55.750 VendorCensus: com.tw.bt PRESENTE v=master_Android10.20241023 (32)
+12-17 14:15:55.750 VendorCensus: com.tw.service PRESENTE v=1.0 (1)
+12-17 14:15:55.752 VendorCensus: com.tw.service.xt PRESENTE v=2022.02.17 (2)
+12-17 14:15:55.753 VendorCensus: com.tw.radio PRESENTE v=TW_THEME.20240827 (75)
+12-17 14:15:55.757 VendorCensus: com.tw.music PRESENTE v=TW_THEME.20240715 (118)
+12-17 14:15:55.758 VendorCensus: com.dofun.variety PRESENTE v=V9.9.6.393.260901 (393)
+12-17 14:15:55.758 VendorCensus: com.dofun.carsetting PRESENTE v=master_1025_241209 (1025)
+12-17 14:15:55.760 VendorCensus: com.ts.MainUI ausente
+12-17 14:15:55.761 VendorCensus: com.clw.btmusic ausente
+12-17 14:15:55.769 VendorCensus: com.microntek.bluetooth ausente
+12-17 14:15:55.780 VendorCensus: com.syu.bt ausente
+12-17 14:15:55.786 VendorCensus: com.android.bluetooth PRESENTE v=10 (29)
+12-17 14:15:55.787 VendorCensus: com.google.android.projection.gearhead PRESENTE v=18.1.664444-release (181664444)
+12-17 14:15:55.787 VendorCensus: net.easyconn ausente
+12-17 14:15:55.790 VendorCensus: com.zjinnova.zlink PRESENTE v=5.4.101 (504101)
+12-17 14:15:56.090 HomeLife: activity resume
+12-17 14:15:56.299 OmMap: storage visivel apos 511ms
+12-17 14:15:56.321 AvrcpMedia: listener AUSENTE no settings: [com.google.android.projection.gearhead/com.google.android.gearhead.notifications.SharedNotificationListenerManager$ListenerService:com.dofun.variety/cn.cardoor.basic.media.NotifyService]
+12-17 14:15:57.443 OmLog: file logging ON: /storage/emulated/0/Android/data/app.carlauncher/files/logs
+12-17 14:15:59.381 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:15:59.542 OmLoc: acquire holds=1
+12-17 14:15:59.666 OmMap: engine ready: mwm visiveis=1
+12-17 14:15:59.667 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:15:59.689 OmMap: storage visivel apos 586ms
+12-17 14:15:59.752 AvrcpMedia: controller attach #74909439 fresh=true
+12-17 14:15:59.759 AvrcpMedia: onConnected: controller AVRCP criado
+12-17 14:15:59.765 OmLog: file logging ON: /storage/emulated/0/Android/data/app.carlauncher/files/logs
+12-17 14:15:59.794 om-tts: locale anuncios=pt-BR (pedido pt-BR)
+12-17 14:15:59.812 AvrcpMedia: state=PAUSED a2dp=off wakePending=true probeSent=false
+12-17 14:15:59.813 AvrcpMedia: wake play(): probe (PAUSED) (a2dp=off)
+12-17 14:15:59.815 AvrcpMedia: audio outputs: 1,2,4
+12-17 14:16:00.225 OmMap: surface created: minimap
+12-17 14:16:00.299 AvrcpMedia: state=PLAYING a2dp=off wakePending=true probeSent=true
+12-17 14:16:00.299 AvrcpMedia: probe: play->PLAYING em 470ms
+12-17 14:16:00.300 AvrcpMedia: wake play(): STATE_PLAYING (a2dp=off)
+12-17 14:16:00.301 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:00.309 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:00.310 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#74909439
+12-17 14:16:00.310 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:00.353 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:01.035 AvrcpMedia: wake pause(): probe pause() (a2dp=off)
+12-17 14:16:01.223 AvrcpMedia: pos: raw=49956 updAge=-11 speed=1.0 buf=0
+12-17 14:16:01.671 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:16:01.774 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:02.118 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:02.119 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:02.372 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-17 14:16:02.392 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:03.398 HomeLife: activity pause
+12-17 14:16:03.403 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-17 14:16:03.499 OmMap: surface destroyed
+12-17 14:16:04.443 HomeLife: activity resume
+12-17 14:16:04.447 MediaGuard: guard HOME_RETURN: janela ate 34420
+12-17 14:16:04.450 MediaGuard: guard HOME_RETURN: pause preventivo +0ms enviado para com.android.bluetooth
+12-17 14:16:04.604 MediaGuard: guard HOME_RETURN: pause preventivo +150ms enviado para com.android.bluetooth
+12-17 14:16:04.807 MediaGuard: guard HOME_RETURN: pause preventivo +350ms enviado para com.android.bluetooth
+12-17 14:16:04.984 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:05.010 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-17 14:16:05.019 MediaGuard: guard pause enviado para com.android.bluetooth
+12-17 14:16:05.058 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:05.074 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:05.082 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#74909439
+12-17 14:16:05.083 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:05.084 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:05.119 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:05.121 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:05.130 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:05.192 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:05.338 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:05.349 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:05.350 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:05.356 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#74909439
+12-17 14:16:05.364 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:05.365 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:05.407 AvrcpMedia: pos: raw=50828 updAge=-2 speed=1.0 buf=0
+12-17 14:16:11.448 AvrcpMedia: pos: raw=56870 updAge=-2 speed=1.0 buf=0
+12-17 14:16:12.016 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:12.082 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:12.087 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:12.143 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:15.984 OmLoc: release holds=0: gps parado
+12-17 14:16:16.844 HomeLife: activity pause
+12-17 14:16:16.844 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-17 14:16:16.847 HomeLife: onNewIntent HOME
+12-17 14:16:16.854 HomeLife: activity resume
+12-17 14:16:16.855 MediaGuard: guard HOME_RETURN: janela ate 47023
+12-17 14:16:16.876 MediaGuard: guard HOME_RETURN: pause preventivo +0ms enviado para com.android.bluetooth
+12-17 14:16:17.030 MediaGuard: guard HOME_RETURN: pause preventivo +150ms enviado para com.android.bluetooth
+12-17 14:16:17.070 OmLoc: acquire holds=1
+12-17 14:16:17.237 MediaGuard: guard HOME_RETURN: pause preventivo +350ms enviado para com.android.bluetooth
+12-17 14:16:17.418 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:17.419 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:17.420 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:17.421 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#74909439
+12-17 14:16:17.422 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:17.433 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:17.435 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:17.437 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:17.451 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:17.453 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:18.156 HomeLife: activity pause
+12-17 14:16:18.157 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-17 14:16:18.173 HomeLife: activity resume
+12-17 14:16:18.174 MediaGuard: guard HOME_RETURN: janela ate 48342
+12-17 14:16:18.179 MediaGuard: guard HOME_RETURN: pause preventivo +0ms enviado para com.android.bluetooth
+12-17 14:16:18.289 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:18.303 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-17 14:16:18.307 MediaGuard: guard pause enviado para com.android.bluetooth
+12-17 14:16:18.329 MediaGuard: guard HOME_RETURN: rajada preventiva encerrada antes de +150ms
+12-17 14:16:18.351 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:18.362 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:18.364 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#74909439
+12-17 14:16:18.366 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:18.373 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:18.672 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:18.684 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:18.698 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:18.737 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:20.632 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:20.650 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:20.651 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:20.652 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#74909439
+12-17 14:16:20.654 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:20.661 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:22.205 AvrcpMedia: pos: raw=59787 updAge=-1 speed=1.0 buf=0
+12-17 14:16:22.728 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:22.739 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:22.746 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:22.810 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:25.720 OmLoc: release holds=0: gps parado
+12-17 14:16:26.925 HomeLife: activity pause
+12-17 14:16:26.926 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-17 14:16:26.928 HomeLife: onNewIntent HOME
+12-17 14:16:26.936 HomeLife: activity resume
+12-17 14:16:26.937 MediaGuard: guard HOME_RETURN: janela ate 57105
+12-17 14:16:26.940 MediaGuard: guard HOME_RETURN: pause preventivo +0ms enviado para com.android.bluetooth
+12-17 14:16:27.093 MediaGuard: guard HOME_RETURN: pause preventivo +150ms enviado para com.android.bluetooth
+12-17 14:16:27.110 OmLoc: acquire holds=1
+12-17 14:16:27.274 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:27.274 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:27.276 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:27.284 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#74909439
+12-17 14:16:27.289 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:27.347 MediaGuard: guard HOME_RETURN: pause preventivo +350ms enviado para com.android.bluetooth
+12-17 14:16:27.368 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:27.398 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-17 14:16:27.399 MediaGuard: guard pause enviado para com.android.bluetooth
+12-17 14:16:27.408 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:27.446 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:27.451 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:27.455 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:28.866 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:28.871 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:28.882 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:28.889 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#74909439
+12-17 14:16:28.893 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:28.894 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:30.248 AvrcpMedia: pos: raw=62120 updAge=-1 speed=1.0 buf=0
+12-17 14:16:31.232 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:31.244 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:31.248 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:31.297 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:33.031 OmLoc: release holds=0: gps parado
+12-17 14:16:34.091 HomeLife: activity pause
+12-17 14:16:34.092 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-17 14:16:36.661 HomeLife: onNewIntent HOME
+12-17 14:16:36.672 HomeLife: activity resume
+12-17 14:16:36.674 MediaGuard: guard HOME_RETURN: janela ate 66841
+12-17 14:16:36.674 MediaGuard: guard HOME_RETURN: pause preventivo +0ms enviado para com.android.bluetooth
+12-17 14:16:36.829 MediaGuard: guard HOME_RETURN: pause preventivo +150ms enviado para com.android.bluetooth
+12-17 14:16:36.931 OmLoc: acquire holds=1
+12-17 14:16:37.041 MediaGuard: guard HOME_RETURN: pause preventivo +350ms enviado para com.android.bluetooth
+12-17 14:16:37.223 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:37.223 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:37.225 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:37.226 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#74909439
+12-17 14:16:37.227 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:37.244 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:37.250 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:37.251 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:37.278 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:37.281 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:37.960 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:37.968 MediaGuard: guard HOME_RETURN expirou
+12-17 14:16:38.023 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:38.027 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:38.028 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#74909439
+12-17 14:16:38.029 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:38.039 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:39.319 AvrcpMedia: pos: raw=64807 updAge=-1 speed=1.0 buf=0
+12-17 14:16:39.824 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:39.874 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:39.878 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:39.939 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:40.810 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:40.824 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:40.838 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:40.839 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#74909439
+12-17 14:16:40.841 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:40.873 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:43.180 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:43.211 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:43.213 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:43.249 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:44.232 HomeLife: activity pause
+12-17 14:16:44.233 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-17 14:16:44.235 HomeLife: onNewIntent HOME
+12-17 14:16:44.245 HomeLife: activity resume
+12-17 14:16:44.246 MediaGuard: guard HOME_RETURN: janela ate 74469
+12-17 14:16:44.254 MediaGuard: guard HOME_RETURN: pause preventivo +0ms enviado para com.android.bluetooth
+12-17 14:16:44.310 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:44.319 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-17 14:16:44.321 MediaGuard: guard pause enviado para com.android.bluetooth
+12-17 14:16:44.371 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:44.379 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:44.381 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#74909439
+12-17 14:16:44.383 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:44.393 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:44.406 MediaGuard: guard HOME_RETURN: rajada preventiva encerrada antes de +150ms
+12-17 14:16:44.669 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:44.716 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:44.718 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:44.727 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:45.668 HomeLife: activity pause
+12-17 14:16:45.669 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-17 14:16:45.674 HomeLife: onNewIntent HOME
+12-17 14:16:45.686 HomeLife: activity resume
+12-17 14:16:45.686 MediaGuard: guard HOME_RETURN: janela ate 75913
+12-17 14:16:45.693 MediaGuard: guard HOME_RETURN: pause preventivo +0ms enviado para com.android.bluetooth
+12-17 14:16:45.789 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:45.801 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-17 14:16:45.809 MediaGuard: guard pause enviado para com.android.bluetooth
+12-17 14:16:45.840 MediaGuard: guard HOME_RETURN: rajada preventiva encerrada antes de +150ms
+12-17 14:16:45.848 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:45.849 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:45.850 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#74909439
+12-17 14:16:45.852 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:45.866 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:46.147 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:46.149 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:46.154 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:46.198 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:48.478 HomeLife: activity pause
+12-17 14:16:48.481 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-17 14:16:48.483 HomeLife: onNewIntent HOME
+12-17 14:16:48.495 HomeLife: activity resume
+12-17 14:16:48.495 MediaGuard: guard HOME_RETURN: janela ate 78719
+12-17 14:16:48.496 MediaGuard: guard HOME_RETURN: pause preventivo +0ms enviado para com.android.bluetooth
+12-17 14:16:48.551 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:48.559 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-17 14:16:48.563 MediaGuard: guard pause enviado para com.android.bluetooth
+12-17 14:16:48.579 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:48.580 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:48.582 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#74909439
+12-17 14:16:48.583 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:48.637 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:48.645 MediaGuard: guard HOME_RETURN: rajada preventiva encerrada antes de +150ms
+12-17 14:16:48.874 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:48.899 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:48.901 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:48.931 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:49.532 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:49.552 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:49.557 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:49.558 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#74909439
+12-17 14:16:49.558 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:49.592 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:16:51.305 AvrcpMedia: pos: raw=70449 updAge=0 speed=1.0 buf=0
+12-17 14:16:51.787 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:51.798 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:51.829 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:51.856 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:16:58.923 om-place: ativacao aceita (touchAge=312ms obj=Praça Rotary Internacional)
+12-17 14:17:00.990 om-route: selectDestination 'Praça Rotary Internacional' navigating=false
+12-17 14:17:00.991 om-place: deactivated
+12-17 14:17:06.586 om-nav: navigationListener active=true
+12-17 14:17:06.621 om-place: deactivated
+12-17 14:17:06.636 OmLoc: acquire holds=2
+12-17 14:17:15.598 om-nav: tick #10: navigating=true finished=false
+12-17 14:17:16.987 om-tts: engine READY lang=pt-br sr=22050
+12-17 14:17:25.610 om-nav: tick #20: navigating=true finished=false
+12-17 14:17:35.620 om-nav: tick #30: navigating=true finished=false
+12-17 14:17:45.632 om-nav: tick #40: navigating=true finished=false
+12-17 14:17:55.641 om-nav: tick #50: navigating=true finished=false
+12-17 14:18:05.649 om-nav: tick #60: navigating=true finished=false
+12-17 14:18:07.650 om-tts: anuncio: Recalculando rota
+12-17 14:18:09.417 om-tts: sintetizado 'Recalculando rota' -> 24064 samples
+12-17 14:18:09.499 MediaGuard: guard NAVIGATION_GUIDANCE: pausa registrada pkg=com.android.bluetooth
+12-17 14:18:10.798 MediaGuard: guard NAVIGATION_GUIDANCE: janela ate 161025
+12-17 14:18:10.803 MediaGuard: guard NAVIGATION_GUIDANCE: pause preventivo +0ms enviado para com.android.bluetooth
+12-17 14:18:10.954 MediaGuard: guard NAVIGATION_GUIDANCE: pause preventivo +150ms enviado para com.android.bluetooth
+12-17 14:18:11.156 MediaGuard: guard NAVIGATION_GUIDANCE: pause preventivo +350ms enviado para com.android.bluetooth
+12-17 14:18:11.682 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:18:11.689 MediaGuard: resume externo em com.android.bluetooth apos NAVIGATION_GUIDANCE; pausando
+12-17 14:18:11.694 MediaGuard: guard pause enviado para com.android.bluetooth
+12-17 14:18:11.700 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:18:11.701 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:18:11.714 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#74909439
+12-17 14:18:11.717 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:18:11.718 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:18:11.996 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:18:12.015 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:18:12.016 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:18:12.063 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:18:15.155 om-route: clearRoute navigating=true
+12-17 14:18:15.159 om-nav: navigationListener active=false
+12-17 14:18:15.162 OmLoc: release holds=1
+12-17 14:18:49.380 om-place: ativacao aceita (touchAge=281ms obj=Rua Dona Leopoldina)
+12-17 14:18:50.856 om-route: selectDestination 'Rua Dona Leopoldina' navigating=false
+12-17 14:18:50.857 om-place: deactivated
+12-17 14:18:58.727 om-nav: navigationListener active=true
+12-17 14:18:58.756 om-place: deactivated
+12-17 14:18:58.773 OmLoc: acquire holds=2
+12-17 14:19:05.744 om-nav: tick #70: navigating=true finished=false
+12-17 14:19:15.753 om-nav: tick #80: navigating=true finished=false
+12-17 14:19:25.758 om-nav: tick #90: navigating=true finished=false
+12-17 14:19:27.733 om-tts: anuncio: Recalculando rota
+12-17 14:19:29.525 om-tts: sintetizado 'Recalculando rota' -> 25344 samples
+12-17 14:19:29.536 MediaGuard: guard NAVIGATION_GUIDANCE: pausa registrada pkg=com.android.bluetooth
+12-17 14:19:30.804 MediaGuard: guard NAVIGATION_GUIDANCE: janela ate 241031
+12-17 14:19:30.806 MediaGuard: guard NAVIGATION_GUIDANCE: pause preventivo +0ms enviado para com.android.bluetooth
+12-17 14:19:30.957 MediaGuard: guard NAVIGATION_GUIDANCE: pause preventivo +150ms enviado para com.android.bluetooth
+12-17 14:19:31.160 MediaGuard: guard NAVIGATION_GUIDANCE: pause preventivo +350ms enviado para com.android.bluetooth
+12-17 14:19:33.755 MediaGuard: guard NAVIGATION_GUIDANCE expirou
+12-17 14:19:39.728 om-tts: anuncio: Recalculando rota
+12-17 14:19:41.448 om-tts: sintetizado 'Recalculando rota' -> 24320 samples
+12-17 14:19:41.458 MediaGuard: guard NAVIGATION_GUIDANCE: pausa registrada pkg=com.android.bluetooth
+12-17 14:19:42.672 MediaGuard: guard NAVIGATION_GUIDANCE: janela ate 252899
+12-17 14:19:42.674 MediaGuard: guard NAVIGATION_GUIDANCE: pause preventivo +0ms enviado para com.android.bluetooth
+12-17 14:19:42.825 MediaGuard: guard NAVIGATION_GUIDANCE: pause preventivo +150ms enviado para com.android.bluetooth
+12-17 14:19:43.027 MediaGuard: guard NAVIGATION_GUIDANCE: pause preventivo +350ms enviado para com.android.bluetooth
+12-17 14:19:45.782 MediaGuard: guard NAVIGATION_GUIDANCE expirou
+12-17 14:19:56.793 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:19:56.812 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:19:56.813 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:19:56.818 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#74909439
+12-17 14:19:56.819 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:19:56.819 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:19:57.810 AvrcpMedia: pos: raw=72670 updAge=-1 speed=1.0 buf=0
+12-17 14:20:03.825 AvrcpMedia: pos: raw=78684 updAge=0 speed=1.0 buf=0
+12-17 14:20:09.839 AvrcpMedia: pos: raw=84699 updAge=0 speed=1.0 buf=0
+12-17 14:20:15.853 AvrcpMedia: pos: raw=90712 updAge=-1 speed=1.0 buf=0
+12-17 14:20:21.867 AvrcpMedia: pos: raw=96726 updAge=0 speed=1.0 buf=0
+12-17 14:20:27.888 AvrcpMedia: pos: raw=102747 updAge=0 speed=1.0 buf=0
+12-17 14:20:30.740 om-tts: anuncio: Recalculando rota
+12-17 14:20:32.413 om-tts: sintetizado 'Recalculando rota' -> 23552 samples
+12-17 14:20:33.902 AvrcpMedia: pos: raw=108761 updAge=0 speed=1.0 buf=0
+12-17 14:20:39.919 AvrcpMedia: pos: raw=114779 updAge=-1 speed=1.0 buf=0
+12-17 14:20:45.934 AvrcpMedia: pos: raw=120793 updAge=0 speed=1.0 buf=0
+12-17 14:20:51.949 AvrcpMedia: pos: raw=126809 updAge=-1 speed=1.0 buf=0
+12-17 14:20:54.275 om-route: clearRoute navigating=true
+12-17 14:20:54.282 om-nav: navigationListener active=false
+12-17 14:20:54.283 OmLoc: release holds=1
+12-17 14:20:57.967 AvrcpMedia: pos: raw=132827 updAge=-1 speed=1.0 buf=0
+12-17 14:21:03.983 AvrcpMedia: pos: raw=138843 updAge=-1 speed=1.0 buf=0
+12-17 14:21:09.999 AvrcpMedia: pos: raw=144858 updAge=0 speed=1.0 buf=0
+12-17 14:21:13.379 HomeLife: activity pause
+12-17 14:21:16.012 AvrcpMedia: pos: raw=150872 updAge=0 speed=1.0 buf=0
+12-17 14:21:20.625 HomeLife: activity resume
+12-17 14:21:22.026 AvrcpMedia: pos: raw=156885 updAge=0 speed=1.0 buf=0
+12-17 14:21:23.409 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:21:23.477 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:21:23.478 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:21:23.482 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:21:27.303 HomeLife: activity pause
+12-17 14:21:27.304 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-17 14:21:40.441 HomeLife: activity resume
+12-17 14:21:40.442 MediaGuard: guard HOME_RETURN: janela ate 370668
+12-17 14:21:40.445 MediaGuard: guard HOME_RETURN: pause preventivo +0ms enviado para com.android.bluetooth
+12-17 14:21:40.601 MediaGuard: guard HOME_RETURN: pause preventivo +150ms enviado para com.android.bluetooth
+12-17 14:21:40.804 MediaGuard: guard HOME_RETURN: pause preventivo +350ms enviado para com.android.bluetooth
+12-17 14:21:41.442 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:21:41.449 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-17 14:21:41.451 MediaGuard: guard pause enviado para com.android.bluetooth
+12-17 14:21:41.453 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:21:41.455 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:21:41.468 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#74909439
+12-17 14:21:41.469 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:21:41.470 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:21:41.755 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:21:41.766 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:21:41.770 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:21:41.820 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:21:45.095 HomeLife: activity pause
+12-17 14:21:45.097 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth
+12-17 14:22:03.642 HomeLife: activity resume
+12-17 14:22:03.643 MediaGuard: guard HOME_RETURN: janela ate 393869
+12-17 14:22:03.644 MediaGuard: guard HOME_RETURN: pause preventivo +0ms enviado para com.android.bluetooth
+12-17 14:22:03.798 MediaGuard: guard HOME_RETURN: pause preventivo +150ms enviado para com.android.bluetooth
+12-17 14:22:04.000 MediaGuard: guard HOME_RETURN: pause preventivo +350ms enviado para com.android.bluetooth
+12-17 14:22:04.485 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:22:04.492 MediaGuard: resume externo em com.android.bluetooth apos HOME_RETURN; pausando
+12-17 14:22:04.495 MediaGuard: guard pause enviado para com.android.bluetooth
+12-17 14:22:04.498 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:22:04.503 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:22:04.517 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#74909439
+12-17 14:22:04.518 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:22:04.519 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:22:04.757 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:22:04.781 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:22:04.811 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:22:04.819 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:22:06.380 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:22:06.389 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:22:06.394 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:22:06.397 AvrcpMedia: metadata: titulo=Megalomaniac ctrl=#74909439
+12-17 14:22:06.398 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:22:06.398 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-17 14:22:08.154 AvrcpMedia: pos: raw=160255 updAge=0 speed=1.0 buf=0
+12-17 14:22:08.327 HomeLife: activity pause
+12-17 14:22:14.172 AvrcpMedia: pos: raw=166274 updAge=-1 speed=1.0 buf=0
+12-17 14:22:14.438 HomeLife: activity resume
+12-17 14:22:17.264 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:22:17.329 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:22:17.334 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:22:17.393 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-17 14:22:26.574 OmLoc: release holds=0: gps parado
+12-17 14:22:28.405 HomeLife: activity pause
+12-17 14:22:28.406 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth

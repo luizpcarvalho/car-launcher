@@ -175,6 +175,71 @@ class MediaResumeGuardPolicyTest {
         )
     }
 
+    @Test
+    fun `tecla real recente torna o play legitimo mesmo dentro da janela`() {
+        val active = activeProtection()
+        // Cenario da rodada logs-test8: usuario apertou play no volante em
+        // t=1000, a transicao PLAYING so propagou ~1 s depois — dentro da
+        // janela de protecao. Sem o sinal de legitimidade, a defesa reativa
+        // matava o play pedido pelo usuario.
+        assertFalse(
+            MediaResumeGuardPolicy.shouldRestorePause(
+                active,
+                packageName = PKG,
+                isPlaying = true,
+                nowElapsedMs = 2_000L,
+                lastLegitimateKeyAtElapsedMs = 1_000L,
+            ),
+        )
+    }
+
+    @Test
+    fun `play sem tecla recente continua protegido dentro da janela`() {
+        val active = activeProtection()
+        assertTrue(
+            MediaResumeGuardPolicy.shouldRestorePause(
+                active,
+                packageName = PKG,
+                isPlaying = true,
+                nowElapsedMs = 2_000L,
+                lastLegitimateKeyAtElapsedMs = 0L,
+            ),
+        )
+        // Tecla fora da graca (mais de 3 s) nao legitima.
+        assertTrue(
+            MediaResumeGuardPolicy.shouldRestorePause(
+                active,
+                packageName = PKG,
+                isPlaying = true,
+                nowElapsedMs = 5_000L,
+                lastLegitimateKeyAtElapsedMs = 1_000L,
+            ),
+        )
+    }
+
+    @Test
+    fun `isLegitimatePlay cobre bordas da graca`() {
+        assertTrue(MediaResumeGuardPolicy.isLegitimatePlay(1_000L, 1_000L))
+        assertTrue(MediaResumeGuardPolicy.isLegitimatePlay(1_000L, 4_000L))
+        assertFalse(MediaResumeGuardPolicy.isLegitimatePlay(1_000L, 4_001L))
+        assertFalse(MediaResumeGuardPolicy.isLegitimatePlay(0L, 1_000L))
+        // Relogio nao anda para tras: timestamp "do futuro" nao legitima.
+        assertFalse(MediaResumeGuardPolicy.isLegitimatePlay(5_000L, 1_000L))
+    }
+
+    @Test
+    fun `rajada preventiva e suprimida somente com a escudo ativa`() {
+        assertFalse(MediaResumeGuardPolicy.preemptiveBurstEnabled(shieldActive = true))
+        assertTrue(MediaResumeGuardPolicy.preemptiveBurstEnabled(shieldActive = false))
+    }
+
+    private fun activeProtection(): MediaResumeProtection.Active =
+        MediaResumeProtection.Active(
+            kind = MediaInterruptionKind.HOME_RETURN,
+            packageName = PKG,
+            expiresAtElapsedMs = 10_000L,
+        )
+
     private fun snapshot(
         isPlaying: Boolean,
         playingSinceElapsedMs: Long? = null,

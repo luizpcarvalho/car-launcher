@@ -27,6 +27,8 @@ internal class MediaResumeGuardController(
     private val scope: CoroutineScope,
     private val currentInfo: () -> MediaInfo?,
     private val activeController: () -> MediaController?,
+    private val shieldActive: () -> Boolean = { false },
+    private val lastLegitimateKeyAtElapsedMs: () -> Long = { 0L },
 ) {
     private data class PlaybackObservation(
         val packageName: String,
@@ -113,8 +115,14 @@ internal class MediaResumeGuardController(
             if (controller != null) {
                 if (info?.isPlaying == true) {
                     enforce(controller, info)
-                } else {
+                } else if (MediaResumeGuardPolicy.preemptiveBurstEnabled(shieldActive())) {
                     sendPreemptivePauseBurst(controller, active, info)
+                } else {
+                    FieldLog.log(
+                        context,
+                        TAG,
+                        "guard ${event.kind}: rajada suprimida (escudo ativa cobre injecoes)",
+                    )
                 }
             }
         }
@@ -204,6 +212,7 @@ internal class MediaResumeGuardController(
         observePlayback(info)
         val nowElapsedMs = info.positionUpdatedAtElapsedMs
         pruneExpired(nowElapsedMs)
+        val legitKeyAtElapsedMs = lastLegitimateKeyAtElapsedMs()
         val matches =
             withProtectionLock { protectionMap ->
                 protectionMap
@@ -214,13 +223,17 @@ internal class MediaResumeGuardController(
                                 packageName = info.packageName,
                                 isPlaying = info.isPlaying,
                                 nowElapsedMs = nowElapsedMs,
+                                lastLegitimateKeyAtElapsedMs = legitKeyAtElapsedMs,
                             )
                         } == true
                     }.also { matched ->
                         matched.keys.forEach { protectionMap.remove(it) }
                     }
             }
-        if (matches.isEmpty()) return
+        if (matches.isEmpty()) {
+            spareLegitimatePlay(info, nowElapsedMs, legitKeyAtElapsedMs)
+            return
+        }
         val reasons = matches.keys.joinToString("+")
         FieldLog.log(
             context,
@@ -236,6 +249,44 @@ internal class MediaResumeGuardController(
                 Timber.w(error, "MediaRepository: guard pause falhou")
                 FieldLog.log(context, TAG, "guard pause falhou: ${error.message}")
             }
+        }
+    }
+
+    /**
+     * Consome protecoes ativas quando o PLAYING observado e a resposta a
+     * uma tecla real proxied pela escudo nos ultimos
+     * [MediaResumeGuardPolicy.LEGITIMATE_KEY_GRACE_MS] — o usuario pediu
+     * a musica, a premissa da protecao (midia pausada contra a vontade
+     * dele) morreu. Sem este sinal, a defesa reativa matava o play
+     * legitimo do volante: a tecla propagava em ~1 s enquanto a janela
+     * ja estava armada (rodada logs-test8, ADR 0010 emenda 2026-12-16b).
+     */
+    private fun spareLegitimatePlay(
+        info: MediaInfo,
+        nowElapsedMs: Long,
+        legitKeyAtElapsedMs: Long,
+    ) {
+        if (!info.isPlaying) return
+        if (!MediaResumeGuardPolicy.isLegitimatePlay(legitKeyAtElapsedMs, nowElapsedMs)) return
+        val spared =
+            withProtectionLock { protectionMap ->
+                protectionMap
+                    .filterValues { protection ->
+                        (protection as? MediaResumeProtection.Active)?.let { active ->
+                            active.packageName == info.packageName &&
+                                nowElapsedMs <= active.expiresAtElapsedMs
+                        } == true
+                    }.also { matched ->
+                        matched.keys.forEach { protectionMap.remove(it) }
+                    }
+            }
+        if (spared.isNotEmpty()) {
+            val kinds = spared.keys.joinToString("+")
+            FieldLog.log(
+                context,
+                TAG,
+                "play legitimado por tecla real recente; protecao $kinds encerrada",
+            )
         }
     }
 

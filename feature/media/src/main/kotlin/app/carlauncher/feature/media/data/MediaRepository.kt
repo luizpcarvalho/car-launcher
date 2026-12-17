@@ -67,6 +67,8 @@ class MediaRepository
                 scope = scope,
                 currentInfo = { (_uiState.value as? MediaUiState.Active)?.info },
                 activeController = { activeController() },
+                shieldActive = { mediaShield.isActive },
+                lastLegitimateKeyAtElapsedMs = { mediaShield.lastEffectfulProxyAtElapsedMs },
             )
 
         init {

@@ -45,6 +45,20 @@ object MediaResumeGuardPolicy {
     const val RESUME_NEAR_END_GRACE_MS = 300L
 
     /**
+     * Janela de legitimidade por tecla real (ADR 0010, emenda 2026-12-16b):
+     * com a sessao-escudo ativa, toda tecla de midia do usuario passa pelo
+     * proxy da escudo — um timestamp de intencao infalivel, imune ao jitter
+     * de propagacao AVRCP (play do volante levou ~1 s para virar PLAYING
+     * observado na rodada logs-test8). Uma transicao para PLAYING dentro
+     * desta graca apos uma tecla real e tratada como resposta ao proprio
+     * usuario e nunca e pausada. A inferencia por estado
+     * ([RESUME_NEAR_END_GRACE_MS]) falhava exatamente nesse cenario: o play
+     * legitimo ainda nao tinha propagado quando a protecao armou, e a
+     * defesa reativa matou o pedido do usuario.
+     */
+    const val LEGITIMATE_KEY_GRACE_MS = 3_000L
+
+    /**
      * Escalonamento da rajada de pause preventivo disparada na largada da
      * cauda. A evidencia da rodada logs-test6 mostrou que um pause unico
      * imediato e cara-ou-coroa: no fio AVRCP ele chega ao telefone 2-8 ms
@@ -102,16 +116,40 @@ object MediaResumeGuardPolicy {
         }
     }
 
+    /**
+     * Uma tecla real proxied pela escudo nos ultimos [graceMs] torna o
+     * PLAYING resultante legitimo por construcao: o usuario pediu, a
+     * transicao e a resposta. Ver [LEGITIMATE_KEY_GRACE_MS].
+     */
+    fun isLegitimatePlay(
+        lastLegitimateKeyAtElapsedMs: Long,
+        nowElapsedMs: Long,
+        graceMs: Long = LEGITIMATE_KEY_GRACE_MS,
+    ): Boolean =
+        lastLegitimateKeyAtElapsedMs > 0L &&
+            nowElapsedMs - lastLegitimateKeyAtElapsedMs in 0..graceMs
+
+    /**
+     * Com a escudo ativa a rajada preventiva perde a funcao: a ameaca que
+     * ela cobria (injecao de tecla sintetica) morre na escudo antes de
+     * virar passthrough, e contra o canal restante (controllers vendor
+     * diretos) a rajada nada pode — resta so o custo, pause cego contra
+     * play legitimo em transito. A defesa reativa continua armada.
+     */
+    fun preemptiveBurstEnabled(shieldActive: Boolean): Boolean = !shieldActive
+
     fun shouldRestorePause(
         active: MediaResumeProtection.Active?,
         packageName: String,
         isPlaying: Boolean,
         nowElapsedMs: Long,
+        lastLegitimateKeyAtElapsedMs: Long = 0L,
     ): Boolean =
         active != null &&
             active.packageName == packageName &&
             isPlaying &&
-            nowElapsedMs <= active.expiresAtElapsedMs
+            nowElapsedMs <= active.expiresAtElapsedMs &&
+            !isLegitimatePlay(lastLegitimateKeyAtElapsedMs, nowElapsedMs)
 
     fun isExpired(
         active: MediaResumeProtection.Active,

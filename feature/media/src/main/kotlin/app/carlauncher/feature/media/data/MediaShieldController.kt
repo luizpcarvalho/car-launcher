@@ -62,6 +62,23 @@ class MediaShieldController
         @Volatile
         private var running = false
 
+        /**
+         * Timestamp (elapsedRealtime) do ultimo ACTION_DOWN de tecla real
+         * capaz de iniciar reproducao proxied ao AVRCP. Zero = nenhuma.
+         * E o sinal de legitimidade consumido pelo guarda de retomada:
+         * uma transicao para PLAYING logo apos uma dessas teclas e a
+         * resposta ao pedido do usuario, nunca retomada fantasma — ver
+         * [MediaResumeGuardPolicy.LEGITIMATE_KEY_GRACE_MS]. PAUSE/STOP
+         * ficam de fora porque nao produzem PLAYING e abririam uma
+         * janela cega sem beneficio.
+         */
+        @Volatile
+        var lastEffectfulProxyAtElapsedMs: Long = 0L
+            private set
+
+        val isActive: Boolean
+            get() = running
+
         private var session: MediaSession? = null
 
         // Mutado pelo watchdog (IO) e lido pelo stop() (main): sem
@@ -159,6 +176,9 @@ class MediaShieldController
                 FieldLog.log(context, TAG, "proxy perdido: sem controller AVRCP")
                 return
             }
+            if (event.action == KeyEvent.ACTION_DOWN && canStartPlayback(event.keyCode)) {
+                lastEffectfulProxyAtElapsedMs = SystemClock.elapsedRealtime()
+            }
             scope.launch(Dispatchers.IO) {
                 val result = runCatching { controller.dispatchMediaButtonEvent(event) }
                 result.onSuccess {
@@ -192,6 +212,16 @@ class MediaShieldController
                 }
             }
         }
+
+        private fun canStartPlayback(keyCode: Int): Boolean =
+            when (keyCode) {
+                KeyEvent.KEYCODE_MEDIA_PLAY,
+                KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+                KeyEvent.KEYCODE_MEDIA_NEXT,
+                KeyEvent.KEYCODE_MEDIA_PREVIOUS,
+                -> true
+                else -> false
+            }
 
         private fun shieldPlaybackState() =
             android.media.session.PlaybackState

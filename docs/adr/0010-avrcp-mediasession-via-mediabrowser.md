@@ -729,3 +729,38 @@ vendor parece se aquietar apos o primeiro evento).
 - O caso TTS nao e regressao: e a primeira evidencia ao vivo isolada
   do canal direto, e quantifica o que a futura protecao de janela de
   boot/connect precisa cobrir.
+
+### Convivencia guarda+escudo implementada (2026-12-16c)
+
+O re-planejamento escolheu o **sinal de legitimidade** em vez do
+desarme — estritamente superior porque preserva a protecao contra os
+dois canais restantes (controller direto e eventual injecao que
+vaze por uma janela de perda de titularidade):
+
+1. **Timestamp de intencao na escudo.** Todo ACTION_DOWN de tecla
+   capaz de iniciar reproducao (PLAY, PLAY_PAUSE, NEXT, PREVIOUS)
+   proxied ao AVRCP grava `lastEffectfulProxyAtElapsedMs`. PAUSE/STOP
+   ficam de fora — nao produzem PLAYING e abririam janela cega sem
+   beneficio.
+2. **Graca de legitimidade no guarda**
+   (`MediaResumeGuardPolicy.LEGITIMATE_KEY_GRACE_MS = 3 s`): transicao
+   para PLAYING dentro de 3 s de uma tecla real e a resposta ao
+   usuario — a defesa reativa nao pausa e a protecao se encerra
+   ("play legitimado por tecla real recente"). O replay do incidente
+   da logs-test8 com a logica nova: tecla em t=0, piscada vendor arma
+   a janela em t+600 ms, PLAYING propaga em t+980 ms — dentro da
+   graca, play sobrevive. Os 3 s cobrem o jitter AVRCP observado
+   (~1 s) com folga; o custo (um PLAY de controller direto colado numa
+   tecla do usuario ser tolerado) e raro contra raro.
+3. **Rajada preventiva suprimida com a escudo ativa**
+   (`preemptiveBurstEnabled`): o alvo dela (injecao de tecla) morre
+   na escudo; contra controller direto ela nada pode — sobrava so o
+   custo, pause cego contra play legitimo em transito. Com a escudo
+   desligada, todo o comportamento anterior se preserva (a graca de
+   legitimidade e inerte porque nenhum proxy acontece).
+
+A defesa reativa permanece armada em todos os caminhos — inclusive
+HOME_RETURN — porque o sinal de legitimidade a torna precisa: ela so
+dispara contra PLAYING sem intencao do usuario, que e exatamente a
+assinatura do canal de controller direto. A validacao em campo desta
+convivencia e o proximo passo (protocolo em testes-no-carro.md).

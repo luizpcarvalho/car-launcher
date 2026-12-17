@@ -1171,3 +1171,40 @@ silenciosa contínua; as teclas interceptadas aparecem no
       tempo todo; nenhuma dessincronia observada; a escudo nao aparece
       como fonte de midia.
 
+#### Convivência guarda+escudo (pos logs-test8)
+
+O guarda foi re-planejado sobre o sinal de legitimidade da escudo
+(ADR 0010 emenda 2026-12-16c): rajada preventiva suprimida com a
+escudo ativa; defesa reativa poupa PLAYING dentro de 3 s de tecla
+real proxied. No `field-debug.log` as marcas novas sao
+`rajada suprimida (escudo ativa cobre injecoes)` e
+`play legitimado por tecla real recente; protecao ... encerrada`.
+
+- [ ] **🧑 Play do volante sobrevive à janela (o teste decisivo):**
+      música pausada; voltar ao Home pelo botão e IMEDIATAMENTE
+      apertar play no volante — repetir algumas vezes variando a
+      pressa. O play NUNCA pode ser pausado. É a reprodução direta
+      do falso positivo da rodada anterior.
+- [ ] **🧑 Play do volante no boot:** repetir o cenário original do
+      incidente — play pelo volante alguns segundos após o boot,
+      dentro da janela de piscadas vendor. A música deve tocar e
+      permanecer.
+- [ ] **🧑 Home continua silencioso:** mesma bateria da rodada
+      anterior — nenhum blip em nenhum retorno.
+- [ ] **🧑 TTS de navegação:** repetir o toque longo de teste de voz
+      com música pausada. Se o blip de controller direto se repetir,
+      ele deve ser revertido rapidamente (defesa reativa) — anotar a
+      duração percebida. Se NÃO houver blip algum, a briga vendor
+      aquietou-se de vez — registrar.
+- [ ] **🧑 Pausa pelo volante não legitima nada:** pausar a música
+      pelo volante e em seguida voltar ao Home — o silêncio deve
+      permanecer (PAUSE não gera legitimidade).
+- [ ] **🧑 Chamadas telefônicas** (pendente da rodada anterior):
+      receber/fazer uma chamada — áudio, microfone e retorno da
+      música ao fim.
+- [ ] Conferir no `field-debug.log`: nenhuma linha
+      `pause preventivo` nas janelas (rajada suprimida); as linhas
+      `play legitimado` nos plays do volante dentro de janelas;
+      `guard pause enviado` somente para PLAYING sem tecla previa
+      (canal direto).
+

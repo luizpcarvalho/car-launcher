@@ -572,3 +572,86 @@ de restauracao NAO esta necessariamente em voo no momento do fim da
 interrupcao (na rodada, eventos de foco mostraram PLAY no fio ate +18
 ms apos o pause preventivo — ordenacao perdida por natureza, que so o
 atraso deterministico resolve).
+
+## 2026-12-16 — experimento ao vivo via adb e a sessao-escudo
+
+**Rodada de validacao da logs-test7 (campo).** Com a rajada 0/150/350 ms
+o cenario Home fechou em 100% de kill (a musica nunca continua tocando)
+mas com blip curto audivel em 100% dos casos — o piso estrutural da
+arquitetura de pause: o PLAY chega ao telefone ~30 ms apos a injecao e
+qualquer pause, mesmo perfeitamente ordenado atras dele, so vira efeito
+depois que o player ja inicializou e renderizou algum audio. O boot
+mostrou-se uma briga distinta: PLAYs/PAUSEs diretos de `transportControls`
+por atores vendor (com.tw.bt, o media center do launcher de fabrica
+`com.dofun.variety` — que tem `cn.cardoor.libs.media.RemoteMediaService`
+e `MediaSourceService`), mais injecoes de tecla de boot em +5,7 s/+19 s
+apos o connect — sem nenhum Home associado. O guarda nao cobre boot
+porque so arma em interrupcoes do launcher.
+
+**Privilegios investigados e descartados.** A unidade e build de
+producao: `ro.build.type=user`, `ro.debuggable=0`, `release-keys` com
+chave privada do vendor (ODM identificado como "Tianyuan" pelo log do
+proprio adbd; fingerprint SPRD/s9863a1h10, Android 10/API 29). Sem
+`adb root`, sem assinatura de plataforma — caminho C estrutural morto.
+`com.tw.bt` e intocavel por outro motivo: detem `RECORD_AUDIO`,
+`MODIFY_AUDIO_ROUTING`, `MODIFY_PHONE_STATE`, discador e integracao
+Unisound — e a aplicacao de telefonia completa da unidade (chamadas e
+microfone dependem dele).
+
+**Mecanismo de prioridade confirmado no fonte AOSP (android-10.0.0_r47).**
+`MediaSessionService.dispatchMediaKeyEventLocked` roteia qualquer tecla
+injetada para a "media button session" corrente — e o formato de log
+`Sending KeyEvent ... to` presente em todas as injecoes fantasma so
+existe nessa rota generica, provando que o injetor nao mira a sessao BT
+explicitamente. A titularidade (`MediaSessionStack` +
+`AudioPlayerStateMonitor`) pertence a sessao do uid que iniciou
+reproducao de audio mais recentemente; quando o uid no topo esta
+inativo mas outro uid toca ativamente, o uid ativo e promovido (regra
+de bonus). O stream A2DP e renderizado localmente pelo processo
+bluetooth (uid 1002) — por isso a sessao BT e quase sempre a dona.
+
+**Experimentos ao vivo (2026-12-16, adb wireless — 2,4 GHz; 5 GHz se
+mostrou inutilizavel com o carro fora de casa: handshake TCP passa,
+fluxo de dados colapsa):**
+
+1. Celular conectado e musica pausada pelo usuario — minutos depois o
+   baseline mostrava `state=3 PLAYING` sem input algum: o fantasma do
+   connect pego em flagrante mais uma vez. Controllers na sessao BT
+   saltam de 1 para 4 com o celular conectado.
+2. `input keyevent KEYCODE_MEDIA_PLAY` via shell e despachado a sessao
+   BT com **timestamps reais** (`eventTime=2034272`), `deviceId=-1`,
+   `displayId=-1` — distinguivel do fantasma (`eventTime=0` exato,
+   `displayId=0`) e vira passthrough normalmente.
+3. **`input keyevent KEYCODE_HOME` reproduz o fantasma com fingerprint
+   identico ao botao fisico**: `startHomeActivity` 20:45:35.880,
+   injecao `KEYCODE_MEDIA_PLAY eventTime=0` em .890 (+10 ms),
+   passthrough key_code 68 em .893. A injecao nao depende do botao
+   fisico — depende do caminho generico do home + celular BT conectado
+   (sem celular, nao dispara). Ganho operacional enorme: iteracao de
+   campo passa a poder ser disparada remotamente.
+4. Teclas do volante funcionaram (musica respondeu) mas nao deixaram
+   NENHUM rastro em MediaSessionService, JNI de passthrough ou
+   callbacks AVRCP na janela capturada — ou trafegam por caminho
+   vendor nativo invisivel ao logcat, ou entraram fora da janela de
+   captura. Pergunta em aberto que a propria escudo responde: toda
+   tecla que cair nela e logada com fingerprint completo.
+
+**Sessao-escudo implementada (toggle de diagnostico).** Se as injecoes
+sao roteadas por prioridade, basta sermos a media button session para
+intercepta-las. `MediaShieldController` cria a `MediaSession`
+"CarLauncherShield" e mantem reproducao continua de zeros digitais
+(`SilentAudioPlayer` — inaudivel por construcao, mas atividade real
+para o `AudioPlayerStateMonitor`): BT tocando → BT e dono (cenario sem
+ameaca); BT pausado → somos o unico uid ativo, promovidos pela regra
+de bonus, e as injecoes caem na escudo. A politica
+(`ShieldKeyPolicy`, JVM puro): `eventTime == 0 && downTime == 0` →
+DISCARD (o play fantasma morre antes de virar passthrough — unico
+caminho de blip zero); qualquer tecla real → proxy verbatim (DOWN e
+UP) via `MediaController.dispatchMediaButtonEvent` na sessao AVRCP.
+O guarda reativo continua armado como rede de seguranca. Hipoteses a
+validar em campo: (a) a titularidade e vencivel sem privilegio —
+observavel em `dumpsys media_session` ("Media button session is") e
+pelas linhas `tecla recebida` do field log; (b) as teclas do volante
+chegam a escudo e voltam a funcionar via proxy — ou ja trafegam por
+fora e nao sao afetadas; (c) a reproducao silenciosa nao produz
+artefatos audiveis nem efeitos colaterais de foco.

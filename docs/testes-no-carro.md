@@ -207,12 +207,20 @@ imediato ganha as inicializacoes rapidas do player, os companheiros
 chegam depois da janela de inicializacao (onde o pause era absorvido
 como no-op) sem depender da propagacao jittery do estado PLAYING.
 
-- [ ] **🧑 Blip no Home — pressionamento SIMPLES:** com musica pausada
-      no celular, apertar Home UMA vez vindo de outro app; esperar ~5 s;
-      repetir 4-5 vezes. Depois o mesmo estando ja na HOME. Anotar em
-      quantos houve qualquer som. (Evitar 3x seguidas rapidas — pressa
-      repetida e caso limite conhecido: o rearme nao pega porque o
-      estado ainda reflete o play fantasma em transito.)
+- [x] **RESULTADO (16/12, logs-test7): 100% de kill no Home (a musica
+      nunca continua tocando), mas blip curto audivel em 100% dos
+      casos — o mais curto ate aqui e ainda perceptivel. E o piso
+      estrutural da arquitetura de pause: o PLAY alcanca o telefone
+      ~30 ms apos a injecao e renderiza audio antes de qualquer pause
+      possivel. Blip zero exige impedir o PLAY de sair da unidade —
+      motiva a sessao-escudo (secao propria ao fim). No boot/connect
+      persistiram multiplos blips e um caso de musica tocando ~28 s sem
+      pausar: evidencia de briga de controllers vendor diretos na
+      sessao (com.tw.bt, RemoteMediaService/MediaSourceService do
+      launcher de fabrica) + injecoes de tecla de boot em +5,7 s/+19 s
+      pos-connect — fora do alcance do guarda, que so arma em
+      interrupcoes do launcher. Detalhes na emenda 2026-12-16 do
+      ADR 0010.**
 - [ ] **🧑 Sem regressao do play legitimo:** com musica TOCANDO,
       apertar Home → a musica NAO pode pausar.
 - [ ] **🧑 Play manual na janela:** pausar a musica, ir a outro app,
@@ -1124,3 +1132,41 @@ Validação necessária na próxima rodada:
       blips adicionais no boot, verificar se cada um segue um bounce
       `HomeLife activity pause/resume` e é revertido pelo `MediaGuard` —
       isso indica retomada externa da firmware, não probe do launcher.
+
+## Experimento: sessão-escudo (toggle em Configurações → Mídia)
+
+Rodada dedicada a validar a hipótese central do ADR 0010 — se a
+titularidade de media button session é vencível sem privilégio. Ligado
+o toggle, o app cria a sessão "CarLauncherShield" e mantém reprodução
+silenciosa contínua; as teclas interceptadas aparecem no
+`field-debug.log` como `MediaShield: tecla recebida: ... -> DISCARD/PROXY`.
+
+- [ ] **Blip zero no Home (pergunta principal):** com o toggle ligado e
+      música pausada, voltar ao Home pelo botão uma vez, aguardar ~5 s,
+      repetir 4–5 vezes. O objetivo é silêncio total — qualquer blip
+      indica que a injeção ainda alcançou o celular (titularidade não
+      vencida ou conquista lenta). Comparar com o comportamento com o
+      toggle desligado.
+- [ ] **Teclas do volante:** play/pause, próxima e anterior devem
+      continuar funcionando normalmente. No `field-debug.log` cada uma
+      deve aparecer como `tecla recebida` com timestamps reais seguida
+      de `proxy entregue a sessao AVRCP` — ou não aparecer de forma
+      alguma (o que indicaria caminho vendor nativo por fora da sessão,
+      também aceitável desde que funcionem).
+- [ ] **Sem áudio fantasma da escudo:** a reprodução silenciosa não pode
+      ser audível em nenhum cenário (nem estática, nem pops, nem
+      interferência na música). Testar com música tocando, pausada e
+      durante chamada.
+- [ ] **Boot/connect:** ligar a unidade com o celular por perto e
+      observar o cenário de boot — a expectativa é redução forte dos
+      blips de connect (as injeções de boot também caem na escudo),
+      embora a briga de controllers vendor continue fora do alcance.
+- [ ] **Sem regressão de chamadas:** receber/fazer uma chamada e
+      confirmar áudio e microfone normais.
+- [ ] **Card de mídia íntegro:** metadados, capa e transporte do card
+      continuam corretos; a sessão-escudo não pode aparecer como fonte
+      de mídia.
+- [ ] Evidência complementar se houver adb à mão:
+      `dumpsys media_session | grep "Media button session is"` deve
+      mostrar `app.carlauncher` com música pausada e o toggle ligado.
+

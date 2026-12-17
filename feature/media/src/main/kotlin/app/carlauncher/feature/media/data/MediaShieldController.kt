@@ -63,6 +63,11 @@ class MediaShieldController
         private var running = false
 
         private var session: MediaSession? = null
+
+        // Mutado pelo watchdog (IO) e lido pelo stop() (main): sem
+        // visibilidade garantida, uma track recriada poderia vazar e
+        // seguir tocando silencio mesmo com o toggle desligado.
+        @Volatile
         private var silentPlayer: SilentAudioPlayer? = null
 
         private val sessionCallback =

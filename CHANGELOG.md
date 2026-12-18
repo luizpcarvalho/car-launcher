@@ -100,6 +100,23 @@
   existe; o áudio do TTS sai normalmente (foco é cooperativo). Estado
   de reprodução chega ao speaker via `MediaPlaybackMirror`
   (process-wide, JVM-puro).
+- **Anúncios de voz de manobra nunca gerados (ADR 0009, emenda 18/12):**
+  o `NotificationManager` do núcleo OM nasce com `m_enabled=false` e o
+  gate só abre via `TtsPlayer.nativeEnableTurnNotifications` — chamado
+  pelo `TtsPlayer` oficial, que bypassamos por exigir o TTS de sistema
+  da ROM. "Recalculando rota" era o único anúncio que escapava do gate
+  (não confere `m_enabled`), daí o padrão de campo. O `OmTurnSpeaker`
+  agora sincroniza o gate nativo com a preferência no attach e a cada
+  toggle de voz (reflexão, mesmo padrão do locale pt-BR).
+- **Faixa de navegação sumia no primeiro desvio de rota:** o recálculo
+  automático completa pelo mesmo canal nativo do build inicial
+  (`onRoutingEvent` → `onBuiltRoute`) e o container reescrevia o estado
+  para `Ready` — a faixa de manobras sumia, o poll de navegação morria
+  e a UI inteira de guidance evaporava no meio do trajeto com a
+  navegação real seguindo ativa no núcleo. `onBuiltRoute`/
+  `onCommonBuildError` agora preservam `Navigating` quando o
+  `RoutingController` Java segue navegando (no erro de recálculo o
+  núcleo mantém a rota anterior, como no app oficial).
 
 ### Adicionado
 - **Sessão-escudo AVRCP** (Configurações → Mídia; ADR 0010, validada

@@ -1363,3 +1363,57 @@ somente com a escudo ligada:
       no máximo UM disparo da defesa de boot por boot; nenhum pause
       da defesa em cima de play legítimo do usuário (o teste decisivo
       da lógica de desarme).
+
+### Navegação — gate nativo de voz e estado da rota no recálculo (mesma build)
+
+Duas correções de bugs da rodada logs-test9 entram nesta build
+(ADR 0009, emenda 18/12):
+
+1. **Anúncios de curva nunca gerados** — o gate nativo
+   (`nativeEnableTurnNotifications`) nunca era aberto porque o
+   TtsPlayer oficial é bypassed. Agora o attach e o toggle de voz
+   sincronizam o gate com a preferência. Marca no log:
+   `gate nativo anuncios=true (pedido true)`.
+2. **Faixa de navegação sumia no primeiro desvio** — o recálculo
+   automático completava pelo canal do build inicial e derrubava o
+   estado para Ready. Agora `Navigating` é preservado durante o
+   recálculo. Marcas no log: `recalculo concluido em navegacao;
+   estado preservado`.
+
+#### Bateria de navegação
+
+- [ ] **🧑 TESTE CENTRAL — anúncio de curva falado:** planejar rota
+      real e dirigir em velocidade de via. Ao se aproximar de uma
+      curva/manobra (o núcleo anuncia ~8 s antes, 35-150 m conforme a
+      velocidade), a voz DEVE anunciar em pt-BR — primeira vez na
+      história do app. Importante: parado ou em manobra de
+      estacionamento (0-2 m/s) NÃO vale — os anúncios dependem de
+      progresso real ao longo da rota.
+- [ ] **🧑 Faixa de navegação sobrevive ao desvio:** durante a
+      navegação, desviar propositalmente (entrar numa rua fora).
+      Esperado: "Recalculando rota" falado, a faixa de navegação
+      (manobra/distância/ETA) PERMANECE o tempo todo e segue
+      atualizando após o recálculo. Se sumir, coletar o log — as
+      marcas `recalculo concluido em navegacao` discriminem se o
+      callback chegou.
+- [ ] **🧑 Voz nas manobras seguintes ao recálculo:** após o desvio
+      acima, continuar dirigindo — os anúncios de curva devem sair na
+      rota recalculada (o poll de manobras não pode mais morrer no
+      recálculo).
+- [ ] **🧑 Regressão do planejamento:** sem navegação ativa, planejar
+      uma rota — a barra de rota mostra distância/tempo e o botão de
+      iniciar normalmente (o caminho Ready fora de navegação está
+      inalterado). Iniciar navegação, encerrar pelo botão — volta ao
+      estado inicial.
+- [ ] **🧑 Painel de lugar em navegação:** com navegação ativa, tocar
+      numa rua de propósito — painel abre; fechar pelo X — a rota e a
+      faixa de navegação CONTINUAM. E o painel não pode abrir sozinho
+      no recálculo (regressão do gate de toque).
+- [ ] **🧑 Toggle de voz:** desligar a voz no botão da faixa — os
+      anúncios param (a geração nativa também para — log
+      `gate nativo anuncios=false`); religar — voltam.
+- [ ] Conferir no `field-debug.log`: `gate nativo anuncios=true`
+      logo após o attach; `anuncio: <texto de manobra>` (não só
+      "Recalculando rota"); `recalculo concluido em navegacao; estado
+      preservado` a cada desvio; AUSÊNCIA de queda para Ready/Failed
+      durante navegação ativa.

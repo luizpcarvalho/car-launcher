@@ -12,8 +12,9 @@ enum class MapThemeMode {
     DARK,
 
     /**
-     * claro em manha/tarde e escuro em noite/madrugada, pelas faixas
-     * fixas de TimeOfDay (core:common) — antes uma toggle avulsa das
+     * claro/escuro pelo nascer/por do sol reais (SunCalc offline,
+     * algoritmo NOAA) na ultima posicao conhecida — o mesmo insumo do
+     * tema automatico do app. Antes uma toggle avulsa das
      * configuracoes, integrada ao seletor de tema em dez/2026.
      */
     TIME_OF_DAY,

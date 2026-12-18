@@ -158,11 +158,14 @@
   depender de foco. Quando o texto cabe, nada muda.
 - **"Tema do mapa por horário" integrado ao seletor de tema:** a toggle
   avulsa virou a opção "Automático por horário" do combobox Tema do
-  mapa (`MapThemeMode.TIME_OF_DAY`). O comportamento é idêntico —
-  claro/escuro pelas mesmas faixas de horário de antes — e instalações
-  com a toggle ligada migram automaticamente para a nova opção (no
-  backup também: `mapTimeOfDayTheme: true` de arquivos antigos importa
-  como TIME_OF_DAY).
+  mapa (`MapThemeMode.TIME_OF_DAY`) — e o mecanismo ganhou precisão na
+  mesma passada: claro/escuro agora segue o **nascer/pôr do sol reais**
+  (SunCalc offline, última posição conhecida — o mesmo insumo do tema
+  automático do app) em vez das faixas fixas 6h–18h; sem nenhum fix de
+  localização, cai no tema do app. Instalações com a toggle ligada
+  migram automaticamente para a nova opção (no backup também:
+  `mapTimeOfDayTheme: true` de arquivos antigos importa como
+  TIME_OF_DAY).
 - **Sessão-escudo AVRCP** (ADR 0010; validada em campo nas rodadas
   logs-test8/10/11 e promovida a comportamento permanente em 18/12 —
   sem toggle, sempre ativa): media session própria

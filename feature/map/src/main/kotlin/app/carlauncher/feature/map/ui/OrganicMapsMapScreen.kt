@@ -92,7 +92,7 @@ fun OrganicMapsMapScreen(
     val ui = remember { OrganicMapsUiState() }
 
     // Tema efetivo do mapa (Config -> Tema do mapa; AUTO segue o app;
-    // opcao "por horario" troca claro/escuro pelas faixas do dia).
+    // opcao "por horario" troca claro/escuro pelo nascer/por do sol).
     // Os overlays flutuantes leem via LocalOmMapDark para contrastar
     // com o mapa, nao com o tema do launcher.
     val mapDark = rememberOmMapDark(appDarkTheme)

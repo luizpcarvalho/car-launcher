@@ -164,7 +164,7 @@ private fun OrganicMapsMiniMapView(
 
     // Tema do mapa configuravel (Config -> Tema do mapa); AUTO segue o
     // tema efetivo do app recebido em inputs.darkTheme; a opcao "por
-    // horario" sobrepoe tudo pelas faixas do dia.
+    // horario" sobrepoe tudo pelo nascer/por do sol.
     val mapDark = rememberOmMapDark(darkTheme)
 
     // Mesma preferencia da tela cheia: mapa gira com o rumo do puck.

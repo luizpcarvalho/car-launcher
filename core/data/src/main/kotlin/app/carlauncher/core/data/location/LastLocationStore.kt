@@ -1,6 +1,7 @@
 package app.carlauncher.core.data.location
 
 import android.content.Context
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -28,19 +29,7 @@ class LastLocationStore
     ) : LocationFixSource {
         /** Ultimo fix conhecido, ou null se nunca houve fix. */
         override val lastFix: Flow<GeoFix?> =
-            context.lastLocationDataStore.data.map { prefs ->
-                val lat = prefs[LAT_KEY] ?: return@map null
-                val lon = prefs[LON_KEY] ?: return@map null
-                GeoFix(
-                    lat = lat,
-                    lon = lon,
-                    speedMps = prefs[SPEED_KEY]?.toFloat(),
-                    bearingDeg = prefs[BEARING_KEY]?.toFloat(),
-                    accuracyM = prefs[ACCURACY_KEY]?.toFloat(),
-                    altitudeM = prefs[ALTITUDE_KEY],
-                    timeMs = prefs[TIME_KEY] ?: 0L,
-                )
-            }
+            context.lastLocationDataStore.data.map { readFix(it) }
 
         suspend fun save(fix: GeoFix) {
             context.lastLocationDataStore.edit { prefs ->
@@ -56,14 +45,42 @@ class LastLocationStore
 
         /** Leitura unica (ex.: camera inicial do mapa). */
         suspend fun lastKnown(): GeoFix? = lastFix.first()
-
-        private companion object {
-            val LAT_KEY = doublePreferencesKey("last_lat")
-            val LON_KEY = doublePreferencesKey("last_lon")
-            val SPEED_KEY = doublePreferencesKey("last_speed_mps")
-            val BEARING_KEY = doublePreferencesKey("last_bearing_deg")
-            val ACCURACY_KEY = doublePreferencesKey("last_accuracy_m")
-            val ALTITUDE_KEY = doublePreferencesKey("last_altitude_m")
-            val TIME_KEY = longPreferencesKey("last_time_ms")
-        }
     }
+
+private val LAT_KEY = doublePreferencesKey("last_lat")
+private val LON_KEY = doublePreferencesKey("last_lon")
+private val SPEED_KEY = doublePreferencesKey("last_speed_mps")
+private val BEARING_KEY = doublePreferencesKey("last_bearing_deg")
+private val ACCURACY_KEY = doublePreferencesKey("last_accuracy_m")
+private val ALTITUDE_KEY = doublePreferencesKey("last_altitude_m")
+private val TIME_KEY = longPreferencesKey("last_time_ms")
+
+private fun readFix(prefs: Preferences): GeoFix? {
+    val lat = prefs[LAT_KEY]
+    val lon = prefs[LON_KEY]
+    return when {
+        lat == null || lon == null -> null
+        else ->
+            GeoFix(
+                lat = lat,
+                lon = lon,
+                speedMps = prefs[SPEED_KEY]?.toFloat(),
+                bearingDeg = prefs[BEARING_KEY]?.toFloat(),
+                accuracyM = prefs[ACCURACY_KEY]?.toFloat(),
+                altitudeM = prefs[ALTITUDE_KEY],
+                timeMs = prefs[TIME_KEY] ?: 0L,
+            )
+    }
+}
+
+/**
+ * Leitura do ultimo fix para composables sem injecao Hilt (mini-mapa,
+ * tela cheia) — mesmo padrao de MapThemeStore: o delegate
+ * `lastLocationDataStore` e compartilhado no arquivo, logo e a mesma
+ * instancia de DataStore, sem duplicar store.
+ */
+object LastLocationReader {
+    /** Ultimo fix conhecido, ou null se nunca houve fix. */
+    val Context.lastFix: Flow<GeoFix?>
+        get() = lastLocationDataStore.data.map { readFix(it) }
+}

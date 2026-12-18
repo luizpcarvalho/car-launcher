@@ -121,6 +121,7 @@ object OmTurnSpeaker {
         appContext = context.applicationContext
         mutableVoiceEnabled.value = Config.TTS.isEnabled()
         applyNotificationLocale(context)
+        applyNotificationEnabled(context, Config.TTS.isEnabled())
         scope.launch { playbackLoop() }
         Timber.d("OM turn speaker attached (embedded TTS)")
     }
@@ -190,6 +191,51 @@ object OmTurnSpeaker {
                 context,
                 "om-tts",
                 "locale anuncios FALHOU: ${it.message}",
+            )
+        }
+    }
+
+    /**
+     * Liga o gerador de anuncios de manobra no nucleo OM. Bug de campo
+     * 12/2025 (logs-test9): os anuncios de curva nunca eram gerados —
+     * "Recalculando rota" saía, curvas nunca. Causa raiz: o
+     * `NotificationManager` do nucleo nasce com `m_enabled=false` e
+     * `GenerateTurnNotifications` retorna vazio sem ele; o gate so
+     * abre via `TtsPlayer.nativeEnableTurnNotifications`, que o app
+     * oficial chama dentro de `TtsPlayer.setEnabled` — e nos bypassa-
+     * mos o TtsPlayer inteiro (ele exige o TTS de sistema, inexistente
+     * na TS18). O anuncio de recalculo escapava do gate porque
+     * `GenerateRecalculatingText` nao confere `m_enabled` — dai o
+     * padrao estranho de campo. Config.TTS.setEnabled e so preferencia
+     * Java; o nucleo nunca a le. Espelha o oficial: toda mudanca de
+     * voz (e o attach) empurra o valor para o nativo.
+     */
+    private fun applyNotificationEnabled(
+        context: Context,
+        enabled: Boolean,
+    ) {
+        runCatching {
+            val ttsPlayer = Class.forName("app.organicmaps.sdk.sound.TtsPlayer")
+            val enabler =
+                ttsPlayer.getDeclaredMethod(
+                    "nativeEnableTurnNotifications",
+                    Boolean::class.javaPrimitiveType,
+                )
+            enabler.isAccessible = true
+            enabler.invoke(null, enabled)
+            val checker = ttsPlayer.getDeclaredMethod("nativeAreTurnNotificationsEnabled")
+            checker.isAccessible = true
+            val applied = checker.invoke(null)
+            app.carlauncher.core.ui.debug.FieldLog.log(
+                context,
+                "om-tts",
+                "gate nativo anuncios=$applied (pedido $enabled)",
+            )
+        }.onFailure {
+            app.carlauncher.core.ui.debug.FieldLog.log(
+                context,
+                "om-tts",
+                "gate nativo anuncios FALHOU: ${it.message}",
             )
         }
     }
@@ -288,6 +334,7 @@ object OmTurnSpeaker {
         val enabled = !Config.TTS.isEnabled()
         Config.TTS.setEnabled(enabled)
         mutableVoiceEnabled.value = enabled
+        appContext?.let { applyNotificationEnabled(it, enabled) }
     }
 
     /** Interrompe a fala e drena anuncios pendentes. */

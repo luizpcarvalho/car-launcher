@@ -28,10 +28,14 @@ class MediaTransport(
     }
 
     fun next() {
+        // Troca de faixa tambem e acao deliberada capaz de iniciar a
+        // reproducao numa sessao pausada — mesmo sinal do play.
+        onUserPlay()
         activeController()?.transportControls?.skipToNext()
     }
 
     fun previous() {
+        onUserPlay()
         activeController()?.transportControls?.skipToPrevious()
     }
 

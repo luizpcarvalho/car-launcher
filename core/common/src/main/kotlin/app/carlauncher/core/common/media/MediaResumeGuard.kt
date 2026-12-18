@@ -59,6 +59,38 @@ object MediaResumeGuardPolicy {
     const val LEGITIMATE_KEY_GRACE_MS = 3_000L
 
     /**
+     * Janela da defesa de boot (ADR 0010, emenda 2026-12-18): nos
+     * primeiros instantes apos o boot da unidade o telefone pode
+     * auto-retomar a reproducao ao conectar o BT — PLAYING sem nenhuma
+     * intencao do usuario, as vezes antes mesmo do primeiro attach do
+     * controller (rodada logs-test10, boot 3: ~21 s de musica ate o
+     * pause manual). As protecoes orientadas a evento (HOME_RETURN,
+     * NAVIGATION_GUIDANCE) nao cobrem esse cenario porque nenhuma
+     * interrupcao do launcher esta envolvida. A defesa de boot cobre:
+     * dentro desta janela desde o boot do aparelho, um PLAYING sem
+     * tecla legitimante recente e pausado uma unica vez.
+     *
+     * A janela usa elapsedRealtime (ms desde o boot do aparelho), nao
+     * o tempo de processo: o alvo e o auto-resume de conexao BT, que
+     * acontece dezenas de segundos apos o boot mesmo quando nosso
+     * processo ja estava vivo.
+     */
+    const val BOOT_DEFENSE_WINDOW_MS = 120_000L
+
+    /**
+     * true enquanto a defesa de boot pode disparar. O limite superior
+     * e o que separa "auto-resume de conexao" de uso normal: alem da
+     * janela, um PLAYING sem tecla e quase sempre o usuario retomando
+     * a musica pelo proprio telefone — pausar ali seria lutar contra
+     * ele. Dentro da janela o custo do falso positivo e baixo (um
+     * segundo toque) porque a defesa dispara uma unica vez.
+     */
+    fun bootDefenseWindowActive(
+        nowElapsedMs: Long,
+        windowMs: Long = BOOT_DEFENSE_WINDOW_MS,
+    ): Boolean = nowElapsedMs in 0..windowMs
+
+    /**
      * Escalonamento da rajada de pause preventivo disparada na largada da
      * cauda. A evidencia da rodada logs-test6 mostrou que um pause unico
      * imediato e cara-ou-coroa: no fio AVRCP ele chega ao telefone 2-8 ms

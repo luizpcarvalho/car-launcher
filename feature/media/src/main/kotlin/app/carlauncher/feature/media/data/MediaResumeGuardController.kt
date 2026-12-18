@@ -22,6 +22,7 @@ import timber.log.Timber
  * o audio focus do TTS). O estado e process-wide por natureza, mas o acesso e
  * serializado porque os produtores de evento rodam em threads diferentes.
  */
+@Suppress("LongParameterList", "TooManyFunctions") // controlador coeso da protecao de retomada
 internal class MediaResumeGuardController(
     private val context: Context,
     private val scope: CoroutineScope,
@@ -29,6 +30,7 @@ internal class MediaResumeGuardController(
     private val activeController: () -> MediaController?,
     private val shieldActive: () -> Boolean = { false },
     private val lastLegitimateKeyAtElapsedMs: () -> Long = { 0L },
+    private val btAutoPlay: () -> Boolean = { false },
 ) {
     private data class PlaybackObservation(
         val packageName: String,
@@ -40,6 +42,22 @@ internal class MediaResumeGuardController(
 
     @Volatile
     private var playbackObservation: PlaybackObservation? = null
+
+    /**
+     * Defesa de boot (ADR 0010, emenda 2026-12-18): true enquanto armada.
+     * Desarma permanentemente no primeiro disparo OU na primeira acao
+     * deliberada de reproducao do usuario (tecla real proxied ou play
+     * pelo card) — a partir dai o usuario esta no comando da sessao e
+     * PLAYINGs subsequentes sao quase certamente consequencia das
+     * acoes dele, inclusive os que propagam com dezenas de segundos de
+     * atraso quando o player do telefone esta frio no boot.
+     */
+    @Volatile
+    private var bootDefenseArmed = true
+
+    /** Ultimo timestamp de proxy conhecido — detecta acao nova do usuario. */
+    @Volatile
+    private var lastSeenLegitKeyAtElapsedMs = 0L
 
     private inline fun <T> withProtectionLock(
         block: (MutableMap<MediaInterruptionKind, MediaResumeProtection>) -> T,
@@ -232,6 +250,7 @@ internal class MediaResumeGuardController(
             }
         if (matches.isEmpty()) {
             spareLegitimatePlay(info, nowElapsedMs, legitKeyAtElapsedMs)
+            enforceBootDefense(controller, info, nowElapsedMs, legitKeyAtElapsedMs)
             return
         }
         val reasons = matches.keys.joinToString("+")
@@ -290,6 +309,68 @@ internal class MediaResumeGuardController(
         }
     }
 
+    /**
+     * Defesa de boot (ADR 0010, emenda 2026-12-18): pausa uma unica vez
+     * um PLAYING sem legitimidade dentro da janela de boot — a
+     * assinatura do auto-resume do telefone na conexao BT (rodada
+     * logs-test10 boot 3: ~21 s de musica ate pause manual, sem nenhum
+     * PLAY jamais enviado pela unidade; os proprios PAUSEs do stack
+     * vendor foram absorvidos na corrida de inicializacao do player).
+     *
+     * Condicoes cumulativas:
+     * - armada (primeiro disparo ou primeira acao deliberada desarmam);
+     * - escudo ativa: sem ela as teclas do volante vao direto a sessao
+     *   BT e nao deixam sinal de legitimidade — um play do volante
+     *   seria indistinguivel do fantasma e pausado injustamente;
+     * - `btAutoPlay` desligado: ligado, retomar no connect e o
+     *   comportamento pedido pelo usuario;
+     * - dentro da janela [MediaResumeGuardPolicy.BOOT_DEFENSE_WINDOW_MS]
+     *   desde o boot do aparelho;
+     * - PLAYING observado sem tecla legitimante dentro da graca.
+     *
+     * O falso positivo restante e o play deliberado NO TELEFONE dentro
+     * da janela (nao passa por nenhum canal de legitimidade): pausado
+     * uma vez, o segundo toque ja sobrevive porque a defesa desarmou.
+     */
+    private fun enforceBootDefense(
+        controller: MediaController,
+        info: MediaInfo,
+        nowElapsedMs: Long,
+        legitKeyAtElapsedMs: Long,
+    ) {
+        if (legitKeyAtElapsedMs != lastSeenLegitKeyAtElapsedMs) {
+            lastSeenLegitKeyAtElapsedMs = legitKeyAtElapsedMs
+            if (bootDefenseArmed && legitKeyAtElapsedMs > 0L) {
+                bootDefenseArmed = false
+                FieldLog.log(context, TAG, "boot: defesa desarmada por tecla real do usuario")
+            }
+        }
+        val shouldPause =
+            bootDefenseArmed &&
+                shieldActive() &&
+                !btAutoPlay() &&
+                info.isPlaying &&
+                MediaResumeGuardPolicy.bootDefenseWindowActive(nowElapsedMs) &&
+                !MediaResumeGuardPolicy.isLegitimatePlay(legitKeyAtElapsedMs, nowElapsedMs)
+        if (!shouldPause) return
+        bootDefenseArmed = false
+        FieldLog.log(
+            context,
+            TAG,
+            "boot: PLAYING sem legitimidade na janela de boot em ${info.packageName}; pausando (disparo unico)",
+        )
+        scope.launch(Dispatchers.IO) {
+            val pauseResult = runCatching { controller.transportControls.pause() }
+            pauseResult.onSuccess {
+                FieldLog.log(context, TAG, "boot: pause da defesa enviado para ${info.packageName}")
+            }
+            pauseResult.onFailure { error ->
+                Timber.w(error, "MediaRepository: pause da defesa de boot falhou")
+                FieldLog.log(context, TAG, "boot: pause da defesa falhou: ${error.message}")
+            }
+        }
+    }
+
     private fun observePlayback(info: MediaInfo) {
         val previous = playbackObservation
         val playingSinceElapsedMs =
@@ -316,6 +397,14 @@ internal class MediaResumeGuardController(
             }
         if (hadProtections) {
             FieldLog.log(context, TAG, "play do usuario: guard cancelado")
+        }
+        // Play pelo card e acao deliberada tanto quanto tecla do
+        // volante: desarma a defesa de boot — o PLAYING resultante e a
+        // resposta ao toque, mesmo quando propaga com dezenas de
+        // segundos de atraso de player frio, muito alem da graca de 3 s.
+        if (bootDefenseArmed) {
+            bootDefenseArmed = false
+            FieldLog.log(context, TAG, "boot: defesa desarmada por play do usuario no card")
         }
     }
 

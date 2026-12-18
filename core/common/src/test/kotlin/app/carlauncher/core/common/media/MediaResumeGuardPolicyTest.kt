@@ -233,6 +233,24 @@ class MediaResumeGuardPolicyTest {
         assertTrue(MediaResumeGuardPolicy.preemptiveBurstEnabled(shieldActive = false))
     }
 
+    @Test
+    fun `janela da defesa de boot cobre bordas`() {
+        assertTrue(MediaResumeGuardPolicy.bootDefenseWindowActive(0L))
+        assertTrue(MediaResumeGuardPolicy.bootDefenseWindowActive(59_999L))
+        assertTrue(
+            MediaResumeGuardPolicy.bootDefenseWindowActive(
+                MediaResumeGuardPolicy.BOOT_DEFENSE_WINDOW_MS,
+            ),
+        )
+        assertFalse(
+            MediaResumeGuardPolicy.bootDefenseWindowActive(
+                MediaResumeGuardPolicy.BOOT_DEFENSE_WINDOW_MS + 1,
+            ),
+        )
+        // elapsedRealtime nunca e negativo, mas a faixa fecha a porta.
+        assertFalse(MediaResumeGuardPolicy.bootDefenseWindowActive(-1L))
+    }
+
     private fun activeProtection(): MediaResumeProtection.Active =
         MediaResumeProtection.Active(
             kind = MediaInterruptionKind.HOME_RETURN,

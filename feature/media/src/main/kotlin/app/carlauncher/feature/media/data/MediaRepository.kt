@@ -61,6 +61,9 @@ class MediaRepository
         private val _uiState = MutableStateFlow<MediaUiState>(MediaUiState.Empty)
         val uiState: StateFlow<MediaUiState> = _uiState.asStateFlow()
 
+        /** Cache local da preferencia "retomar musica ao conectar BT". */
+        private var btAutoPlay = false
+
         private val resumeGuard =
             MediaResumeGuardController(
                 context = context,
@@ -69,12 +72,16 @@ class MediaRepository
                 activeController = { activeController() },
                 shieldActive = { mediaShield.isActive },
                 lastLegitimateKeyAtElapsedMs = { mediaShield.lastEffectfulProxyAtElapsedMs },
+                btAutoPlay = { btAutoPlay },
             )
 
         init {
             MediaBroadcastSniffer.start(context)
             registry.start()
             MediaInterruptionEvents.registerListener(resumeGuard::onInterruptionEvent)
+            scope.launch {
+                mediaPreferences.btAutoPlay.collect { btAutoPlay = it }
+            }
             scope.launch {
                 // Sessao-escudo (ADR 0010): ciclo de vida atrelado ao
                 // toggle de diagnostico. Aplica na hora — a sessao e

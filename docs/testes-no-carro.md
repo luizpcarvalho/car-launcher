@@ -1456,3 +1456,106 @@ o `deactivatePopup`, independente do estado da UI. Marcas no log:
       tentativa de ativação programática bloqueada (registrar o
       contexto — é a evidência de que o fantasma existe ou não no
       SDK 0.3.1).
+
+## Rodada logs-test11 — resultado (2026-12-18)
+
+Rodada executada no mesmo dia do protocolo, com a build que unificava
+mídia (binding sob demanda + defesa de boot + TTS sem foco), navegação
+(gate nativo de voz + estado preservado no recálculo) e o gate de
+painel endurecido. Relato do usuário: **todos os ajustes funcionaram —
+nenhum bug ou comportamento indesejado reproduzido**, com uma única
+exceção pequena (play morto pós-chamada, analisado abaixo — corrigido
+nesta build seguinte).
+
+### Confirmado nos logs
+
+- **Boot perfeito pela primeira vez na história do app:** escudo ativa
+  desde o início, play fantasma descartado no primeiro HOME_RETURN
+  (14:24:21), `wake play() suprimido` no único ponto em que dispararia
+  (14:24:28), zero probes. Primeira tecla do volante às 14:24:26 →
+  música tocando às 14:24:28 — **binding sob demanda confirmado** — e
+  a defesa de boot desarmou por tecla real sem jamais ter precisado
+  agir (`boot: defesa desarmada por tecla real do usuario`).
+- **TTS ponto-a-ponto falou pela primeira vez:** anúncios de manobra
+  gerados, sintetizados e falados em pt-BR — "Vire à esquerda",
+  "Entre na rotatória", "Pegue a segunda saída", "Saia da rotatória",
+  com distâncias ("Em cem metros"). Gate nativo abrindo/fechando com o
+  toggle (`gate nativo anuncios=true/false` nos momentos certos).
+  Ducking confirmado pelo usuário com música tocando; com música
+  pausada, `foco pulado (midia pausada)` em todos os anúncios — zero
+  blips, confirmado no relato.
+- **Faixa de navegação sobreviveu a todos os recálculos:** 3x
+  `recalculo concluido em navegacao; estado preservado` e anúncios de
+  manobra continuando imediatamente após cada um (ex.: recálculo
+  14:26:13 → "Vire à esquerda" 14:26:14).
+- **Painel de lugar:** uma única ativação na rodada inteira — tap
+  deliberado real (`ativacao aceita (tapAge=175ms obj=Rua Quintiliano
+  Alves)`). **Zero `ativacao ignorada`** — nenhuma ativação
+  programática sequer tentou acontecer no SDK 0.3.1 durante a rodada
+  (o gate fica como defesa dormente).
+- **Chamadas telefônicas:** popup de atender/rejeitar correto, popup
+  de chamada em curso persistente e fechando ao fim — confirmado no
+  relato e na evidência de sistema (HFP INCOMING 14:34:19 → ACTIVE
+  14:34:26 → TERMINATED 14:34:39, foco devolvido 14:34:44).
+- **Home silencioso em toda a rodada:** todos os retornos com phantom
+  descartado na escudo, inclusive o último às 15:02.
+
+### O único bug da rodada — zumbi de fim de faixa AVRCP
+
+Relato: após o fim da chamada, o play do volante não retornou a
+música; o next funcionou e ressuscitou tudo. **Causa raiz completa
+(3 camadas de evidência):**
+
+1. A faixa "Are You In?" (duration=264200 nos metadados AVRCP)
+   terminou exatamente durante a chamada — a posição congelou em
+   264200 (~4:24, o fim da faixa) já no início do ringue, e o player
+   do celular não avançou para a próxima nem atualizou o estado:
+   **PLAYING zumbi com posição congelada no fim**, por 30+ s.
+2. Os dois presses de play/pause do usuário (14:34:46 e 14:34:52)
+   foram transmitidos — mas o logcat do sistema mostra
+   `msgPassThru 70` = **PAUSE** nas duas: como o estado reportado era
+   PLAYING, o toggle foi resolvido como pausa, um no-op num player já
+   parado. O play/pause nunca teve chance.
+3. O NEXT (passthrough 75) carregou "Anna Molly" e destravou a
+   máquina — play/pause voltou a funcionar normalmente em seguida
+   (pausa às 14:34:59, play às 14:35:01, tudo responsivo).
+
+Não é bug nosso de transmissão nem da escudo — é a resolução de toggle
+contra um estado zumbi mentiroso. Correção nesta build: detector de
+zumbi de fim de faixa (posição crua congelada + PLAYING + a ≤3 s da
+duração por ≥6 s, policy pura testada em core:common) e os DOIS
+caminhos de play/pause (volante via escudo, card via MediaTransport)
+reescrevem o toggle para NEXT quando o zumbi está presente — o
+comando com evidência de campo de ressuscitar. A faixa atual já
+acabou no zumbi, então reescrever nunca perde música. Marcas no log:
+`zumbi fim-de-faixa DETECTADO` / `encerrou` e `zumbi: ... reescrito
+para NEXT`.
+
+## Rodada logs-test12 — zumbi de fim de faixa (protocolo)
+
+### Bateria
+
+- [ ] **🧑 TESTE CENTRAL — reproduzir o zumbi:** deixar uma faixa
+      terminar durante uma chamada telefônica (ou pausar bem no final
+      da faixa e retomar — o ponto é a faixa acabar sem avançar). Com
+      a música morta, apertar play/pause no volante UMA vez. Esperado:
+      a faixa seguinte começa (não a mesma — a atual já acabou).
+      Antes da correção: nada acontecia.
+- [ ] **🧑 Mesmo teste pelo card de mídia:** play/pause no card com
+      zumbi presente — mesma ressurreição pela faixa seguinte.
+- [ ] **🧑 Regressão — fim de faixa saudável:** em reprodução normal
+      sem chamadas, as faixas devem continuar avançando sozinhas no
+      fim de cada uma; play/pause e next/prev normais em qualquer
+      ponto do meio das faixas (o detector não pode reescrever nada
+      fora do zumbi — custo seria pular faixa indevidamente).
+- [ ] **🧑 Regressão — pause real perto do fim:** pausar faltando
+      poucos segundos para acabar uma faixa, esperar 30 s, dar play:
+      a faixa retoma de onde parou (pause real não é zumbi — o estado
+      reportado é PAUSED e o detector zera).
+- [ ] Conferir no `field-debug.log`: `zumbi fim-de-faixa DETECTADO`
+      aparecendo ~6-8 s após a morte da música nos testes de zumbi;
+      `reescrito para NEXT` a cada press de play/pause no zumbi;
+      AUSÊNCIA de DETECTADO durante reprodução saudável longa (falso
+      positivo — reportar com horário se aparecer; vereditos que abrem
+      e fecham sozinhos (`encerrou` sem toque) indicam transição de
+      fim de faixa lenta do player, não necessariamente erro).

@@ -130,6 +130,18 @@
   o `deactivatePopup` — se a UI um dia dessincronizar da verdade
   nativa, a rota ativa continua intocada (falha na consulta trata
   como navegando: o caminho do círculo de seleção é sempre seguro).
+- **Play/pause morto no zumbi de fim de faixa AVRCP (ADR 0017):** se a
+  faixa termina durante uma interrupção (chamada) e o player do
+  celular não conclui a transição, a sessão reporta PLAYING com a
+  posição congelada na duração — e o toggle play/pause é resolvido
+  como PAUSE, no-op num player já parado (evidência logs-test11:
+  `msgPassThru 70` nas duas tentativas; só o NEXT ressuscitou). Novo
+  detector em `core:common` (posição crua congelada ≥6 s + PLAYING +
+  a ≤3 s da duração, com testes de unidade) e os dois caminhos de
+  play/pause — volante via escudo e card — reescrevem o toggle para
+  NEXT no zumbi: a faixa atual já acabou, reescrever nunca perde
+  música. Duração desconhecida desliga o detector — falso positivo
+  custaria no máximo os segundos finais de uma faixa.
 
 ### Adicionado
 - **Sessão-escudo AVRCP** (Configurações → Mídia; ADR 0010, validada

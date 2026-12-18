@@ -18,10 +18,8 @@ import app.carlauncher.feature.settings.R
 /** Secao Mídia: comportamento do wake da sessao Bluetooth/AVRCP (ADR 0010). */
 @Composable
 internal fun MediaSection(
-    state: MediaSectionState,
+    btAutoPlay: Boolean,
     onBtAutoPlayChange: (Boolean) -> Unit,
-    onPassiveMediaModeChange: (Boolean) -> Unit,
-    onMediaShieldChange: (Boolean) -> Unit,
 ) {
     CarCard {
         Row(
@@ -35,7 +33,7 @@ internal fun MediaSection(
                 modifier = Modifier.weight(1f).padding(end = 8.dp),
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            Switch(checked = state.btAutoPlay, onCheckedChange = onBtAutoPlayChange)
+            Switch(checked = btAutoPlay, onCheckedChange = onBtAutoPlayChange)
         }
         Text(
             text = stringResource(R.string.settings_bt_autoplay_hint),
@@ -43,50 +41,5 @@ internal fun MediaSection(
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = 8.dp),
         )
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = stringResource(R.string.settings_passive_media),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f).padding(end = 8.dp),
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Switch(checked = state.passiveMediaMode, onCheckedChange = onPassiveMediaModeChange)
-        }
-        Text(
-            text = stringResource(R.string.settings_passive_media_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(top = 8.dp),
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = stringResource(R.string.settings_media_shield),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f).padding(end = 8.dp),
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Switch(checked = state.mediaShieldEnabled, onCheckedChange = onMediaShieldChange)
-        }
-        Text(
-            text = stringResource(R.string.settings_media_shield_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(top = 8.dp),
-        )
     }
 }
-
-/** Estado dos toggles da secao Midia (agrupado para nao inflar a assinatura). */
-internal data class MediaSectionState(
-    val btAutoPlay: Boolean,
-    val passiveMediaMode: Boolean,
-    val mediaShieldEnabled: Boolean,
-)

@@ -82,8 +82,6 @@ private data class MediaMapPrefs(
     val headingFollow: Boolean,
     val timeOfDayTheme: Boolean,
     val btAutoPlay: Boolean,
-    val passiveMediaMode: Boolean,
-    val mediaShieldEnabled: Boolean,
 )
 
 data class SettingsUiState(
@@ -100,10 +98,6 @@ data class SettingsUiState(
     val personalization: PersonalizationSettings = PersonalizationSettings(),
     /** Retomar a música BT/AVRCP pausada ao conectar (ADR 0010). */
     val btAutoPlay: Boolean = false,
-    /** Experimento A/B: observar a sessão AVRCP sem bind no MediaBrowser (ADR 0010). */
-    val passiveMediaMode: Boolean = false,
-    /** Experimento: sessao-escudo para interceptar injecoes sinteticas de PLAY (ADR 0010). */
-    val mediaShieldEnabled: Boolean = false,
     val avoidTolls: Boolean = false,
     val avoidUnpaved: Boolean = false,
     /** Estado das campanhas de clima (card de clima, plano weather-card). */
@@ -227,9 +221,7 @@ class SettingsViewModel
                     prefs.appearance.mapHeadingFollow,
                     prefs.appearance.mapTimeOfDayTheme,
                     prefs.media.btAutoPlay,
-                    prefs.media.passiveMediaMode,
-                    prefs.media.mediaShieldEnabled,
-                ) { h, t, bt, passive, shield -> MediaMapPrefs(h, t, bt, passive, shield) },
+                ) { h, t, bt -> MediaMapPrefs(h, t, bt) },
                 prefs.routing.options,
                 weatherRepository.campaign,
             ) { state, has, mapPrefs, routing, weatherCampaign ->
@@ -238,8 +230,6 @@ class SettingsViewModel
                     mapHeadingFollow = mapPrefs.headingFollow,
                     mapTimeOfDayTheme = mapPrefs.timeOfDayTheme,
                     btAutoPlay = mapPrefs.btAutoPlay,
-                    passiveMediaMode = mapPrefs.passiveMediaMode,
-                    mediaShieldEnabled = mapPrefs.mediaShieldEnabled,
                     avoidTolls = routing.avoidTolls,
                     avoidUnpaved = routing.avoidUnpaved,
                     weather = weatherCampaign,

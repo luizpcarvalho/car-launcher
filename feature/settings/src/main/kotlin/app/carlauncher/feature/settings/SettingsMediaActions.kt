@@ -7,13 +7,3 @@ import kotlinx.coroutines.launch
 fun SettingsViewModel.onBtAutoPlayChange(enabled: Boolean) {
     viewModelScope.launch { prefs.media.setBtAutoPlay(enabled) }
 }
-
-/** Acao do toggle do modo passivo de midia (experimento A/B — ADR 0010). */
-fun SettingsViewModel.onPassiveMediaModeChange(enabled: Boolean) {
-    viewModelScope.launch { prefs.media.setPassiveMediaMode(enabled) }
-}
-
-/** Acao do toggle da sessao-escudo (experimento — ADR 0010). */
-fun SettingsViewModel.onMediaShieldChange(enabled: Boolean) {
-    viewModelScope.launch { prefs.media.setMediaShieldEnabled(enabled) }
-}

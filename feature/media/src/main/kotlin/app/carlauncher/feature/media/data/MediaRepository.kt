@@ -84,18 +84,13 @@ class MediaRepository
             scope.launch {
                 mediaPreferences.btAutoPlay.collect { btAutoPlay = it }
             }
-            scope.launch {
-                // Sessao-escudo (ADR 0010): ciclo de vida atrelado ao
-                // toggle de diagnostico. Aplica na hora — a sessao e
-                // criada/destruida sem depender de restart do processo.
-                mediaPreferences.mediaShieldEnabled.collectLatest { enabled ->
-                    if (enabled) {
-                        mediaShield.start()
-                    } else {
-                        mediaShield.stop()
-                    }
-                }
-            }
+            // Sessao-escudo (ADR 0010): comportamento permanente do
+            // sistema desde a promocao de 18/12 — validada em campo nas
+            // rodadas logs-test8/10/11, todas as defesas de midia
+            // (probe/wake suprimidos, play fantasma descartado, defesa
+            // de boot, proxy das teclas reais) existem somente atraves
+            // dela. Sem toggle: desligar seria abrir mao de tudo.
+            mediaShield.start()
             scope.launch {
                 registry.sessions.collectLatest { sessions -> rebuild(sessions) }
             }

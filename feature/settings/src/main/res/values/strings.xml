@@ -72,10 +72,6 @@
     <string name="location_sim_speed">Velocidade simulada</string>
     <string name="settings_bt_autoplay">Retomar música ao conectar Bluetooth</string>
     <string name="settings_bt_autoplay_hint">Ligado: a música pausada volta a tocar sozinha. Desligado: registra a sessão sem iniciar o som.</string>
-    <string name="settings_passive_media">Modo passivo de mídia (experimento)</string>
-    <string name="settings_passive_media_hint">Diagnóstico: observa a sessão Bluetooth sem conexão ativa. Experimento concluído (dez/2026): não elimina as retomadas da firmware e atrasa os metadados do card — manter desligado em uso normal. Vale após reiniciar o app.</string>
-    <string name="settings_media_shield">Sessão-escudo de mídia (experimento)</string>
-    <string name="settings_media_shield_hint">Diagnóstico: sessão de mídia própria que disputa a prioridade do sistema para interceptar o play fantasma injetado pela firmware (Home e boot) antes de ele chegar ao celular — caminho do blip zero. Teclas reais (volante/card) são reemitidas por proxy. Manter reprodução silenciosa contínua enquanto ativo.</string>
     <string name="settings_appearance">Aparência</string>
     <string name="theme_system">Seguir o sistema</string>
     <string name="theme_light">Claro</string>

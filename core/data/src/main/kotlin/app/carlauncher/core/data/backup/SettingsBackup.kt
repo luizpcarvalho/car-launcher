@@ -71,9 +71,7 @@ class SettingsBackup
                 ).put(
                     "media",
                     JSONObject()
-                        .put("btAutoPlay", media.btAutoPlay.first())
-                        .put("passiveMediaMode", media.passiveMediaMode.first())
-                        .put("mediaShieldEnabled", media.mediaShieldEnabled.first()),
+                        .put("btAutoPlay", media.btAutoPlay.first()),
                 ).put(
                     "routing",
                     routing.options.first().let { options ->
@@ -158,12 +156,9 @@ class SettingsBackup
                 if (m.has("btAutoPlay")) {
                     media.setBtAutoPlay(m.getBoolean("btAutoPlay"))
                 }
-                if (m.has("passiveMediaMode")) {
-                    media.setPassiveMediaMode(m.getBoolean("passiveMediaMode"))
-                }
-                if (m.has("mediaShieldEnabled")) {
-                    media.setMediaShieldEnabled(m.getBoolean("mediaShieldEnabled"))
-                }
+                // passiveMediaMode/mediaShieldEnabled de backups antigos
+                // sao ignorados: experimento aposentado e escudo agora
+                // e comportamento permanente (ADR 0010 emenda 18/12).
             }
             root.optJSONObject("routing")?.let { r ->
                 routing.update(

@@ -117,6 +117,19 @@
   `onCommonBuildError` agora preservam `Navigating` quando o
   `RoutingController` Java segue navegando (no erro de recálculo o
   núcleo mantém a rota anterior, como no app oficial).
+- **Gate do painel de lugar endurecido (ADR 0016):** o relógio de
+  toque deliberado marcava qualquer `ACTION_DOWN` — pan e pinch
+  incluídos — então uma ativação programática colada num arrastar de
+  mapa passaria no gate sem toque deliberado. Agora só gesto de um
+  dedo e quase estático (tap/long-press, deslocamento dentro do
+  `scaledTouchSlop`) alimenta o relógio: arrastar, pinçar e rotacionar
+  o mapa nunca abrem painel, mesmo colados numa ativação fantasma.
+- **Fechamento do painel de lugar com defesa em profundidade:** a
+  decisão de não desativar o popup nativo dependia só da máquina de
+  estado da UI. Agora `RoutingController.isNavigating()` também barra
+  o `deactivatePopup` — se a UI um dia dessincronizar da verdade
+  nativa, a rota ativa continua intocada (falha na consulta trata
+  como navegando: o caminho do círculo de seleção é sempre seguro).
 
 ### Adicionado
 - **Sessão-escudo AVRCP** (Configurações → Mídia; ADR 0010, validada

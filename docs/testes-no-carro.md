@@ -1417,3 +1417,42 @@ Duas correções de bugs da rodada logs-test9 entram nesta build
       "Recalculando rota"); `recalculo concluido em navegacao; estado
       preservado` a cada desvio; AUSÊNCIA de queda para Ready/Failed
       durante navegação ativa.
+
+### Painel de lugar — gate endurecido e defesa em profundidade (mesma build)
+
+Refinamento do gate de toque (ADR 0016): o relógio de toque deliberado
+agora só registra gesto de um dedo e quase estático (tap/long-press) —
+pan, pinch e rotação nunca alimentam o gate. E o fechamento do painel
+ganhou segunda barreira: a verdade nativa de navegação também bloqueia
+o `deactivatePopup`, independente do estado da UI. Marcas no log:
+`ativacao ignorada: sem toque deliberado` (com `tapAge`/`ongoing`) e
+`dismiss place=... nativeNav=... idle=...`.
+
+#### Bateria do painel de lugar
+
+- [ ] **🧑 TESTE CENTRAL — arrastar o mapa nunca abre painel:** dar
+      pans longos e pinch zoom repetidos no mapa (com e sem navegação
+      ativa), imediatamente seguidos de espera de 2-3 s sem tocar —
+      o painel NUNCA pode abrir. Antes desta correção, uma ativação
+      programática colada num pan passaria no gate.
+- [ ] **🧑 Tap deliberado continua abrindo:** toque simples numa rua/
+      POI — o painel abre normalmente, com e sem navegação ativa.
+- [ ] **🧑 Long-press continua abrindo:** pressionar e segurar um
+      ponto do mapa — o painel abre com o ponto marcado.
+- [ ] **🧑 Fechar nunca mata rota — mesmo em estados estranhos:**
+      com navegação ativa, abrir o painel por tap e fechar pelo X em
+      momentos variados (inclusive logo após um desvio/recálculo) —
+      a navegação e a faixa continuam SEMPRE. Conferir no log a linha
+      `dismiss ... nativeNav=true idle=false` — o caminho do popup
+      não pode ter sido tomado.
+- [ ] **🧑 Fechar sempre apaga a marca:** em qualquer estado (com e
+      sem rota), fechar o painel faz o círculo/marca de seleção
+      sumir do mapa junto.
+- [ ] **🧑 Painel não esconde a navegação:** com navegação ativa e
+      painel aberto, a faixa de navegação ponto a ponto (manobra,
+      distância, ETA) permanece visível — os dois convivem.
+- [ ] Conferir no `field-debug.log`: ZERO linhas `ativacao aceita`
+      sem tap correspondente; qualquer `ativacao ignorada` indica
+      tentativa de ativação programática bloqueada (registrar o
+      contexto — é a evidência de que o fantasma existe ou não no
+      SDK 0.3.1).

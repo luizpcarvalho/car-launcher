@@ -52,6 +52,7 @@ class MediaRepository
         private val albumArtLoader: AlbumArtLoader,
         private val mediaShield: MediaShieldController,
         private val mediaPreferences: MediaPreferences,
+        private val zombieDetector: EndOfTrackZombieDetector,
     ) {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -214,6 +215,11 @@ class MediaRepository
                     lastSignature = null
                     _uiState.value = MediaUiState.Empty
                     MediaPlaybackMirror.update(isPlaying = false)
+                    // Sem sessao selecionada nao ha o que remediar — sem
+                    // o reset, um veredito zumbi velho sobreviveria a
+                    // morte da sessao e contaminaria o play/pause de uma
+                    // sessao futura.
+                    zombieDetector.reset()
                 } else {
                     lastActivePackage = controller.packageName
                     val newInfo = buildMediaInfo(controller)
@@ -284,6 +290,14 @@ class MediaRepository
                 val durationMs = metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
                 val nowElapsed = SystemClock.elapsedRealtime()
                 val isPlaying = playback.toMediaPlayState().isAdvancing
+                // Detector do zumbi de fim de faixa: alimentado com a
+                // posicao CRUA do PlaybackState — a extrapolada da UI
+                // avanca sozinha e esconderia o congelamento.
+                zombieDetector.observe(
+                    positionMs = playback?.position ?: 0L,
+                    durationMs = durationMs,
+                    isPlaying = isPlaying,
+                )
                 MediaInfo(
                     packageName = controller.packageName,
                     appLabel = appLabel(controller.packageName),
@@ -333,6 +347,7 @@ class MediaRepository
                     (_uiState.value as? MediaUiState.Active)?.info?.isPlaying == true
                 },
                 onUserPlay = resumeGuard::cancel,
+                isEndOfTrackZombie = zombieDetector::isZombie,
             )
 
         /** Abre o app de origem da midia (toque na capa, tarefa 3.6). */

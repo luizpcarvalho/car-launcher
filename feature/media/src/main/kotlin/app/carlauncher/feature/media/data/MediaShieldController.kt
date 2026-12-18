@@ -56,6 +56,7 @@ class MediaShieldController
     constructor(
         @ApplicationContext private val context: Context,
         private val avrcpBrowser: AvrcpMediaBrowser,
+        private val zombieDetector: EndOfTrackZombieDetector,
     ) {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -179,8 +180,9 @@ class MediaShieldController
             if (event.action == KeyEvent.ACTION_DOWN && canStartPlayback(event.keyCode)) {
                 lastEffectfulProxyAtElapsedMs = SystemClock.elapsedRealtime()
             }
+            val effective = rewriteZombieToggle(event)
             scope.launch(Dispatchers.IO) {
-                val result = runCatching { controller.dispatchMediaButtonEvent(event) }
+                val result = runCatching { controller.dispatchMediaButtonEvent(effective) }
                 result.onSuccess {
                     FieldLog.log(context, TAG, "proxy entregue a sessao AVRCP")
                 }
@@ -211,6 +213,42 @@ class MediaShieldController
                     fresh.start()
                 }
             }
+        }
+
+        /**
+         * Zumbi de fim de faixa (ver EndOfTrackZombiePolicy): no zumbi o
+         * estado reportado e PLAYING, entao o dispatcher da sessao
+         * resolveria o toggle PLAY/PLAY_PAUSE como PAUSE — no-op no
+         * celular parado, foi exatamente assim que o play/pause do
+         * volante morreu na rodada logs-test11 (evidencia:
+         * `msgPassThru 70` = PAUSE nas duas tentativas; so o NEXT —
+         * passthrough 75 — ressuscitou). Aqui o toggle vira NEXT
+         * verbatim: mesmo canal de passthrough, comando com evidencia
+         * de destravar a maquina remota. No zumbi a faixa atual ja
+         * acabou — reescrever nunca perde musica.
+         */
+        private fun rewriteZombieToggle(event: KeyEvent): KeyEvent {
+            val isToggle =
+                event.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ||
+                    event.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY
+            if (!isToggle || !zombieDetector.isZombie()) return event
+            FieldLog.log(
+                context,
+                TAG,
+                "zumbi: ${KeyEvent.keyCodeToString(event.keyCode)} reescrito para NEXT",
+            )
+            return KeyEvent(
+                event.downTime,
+                event.eventTime,
+                event.action,
+                KeyEvent.KEYCODE_MEDIA_NEXT,
+                event.repeatCount,
+                event.metaState,
+                event.deviceId,
+                event.scanCode,
+                event.flags,
+                event.source,
+            )
         }
 
         private fun canStartPlayback(keyCode: Int): Boolean =

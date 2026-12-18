@@ -81,6 +81,7 @@ class AvrcpWakeLatches {
             preexistingSession = preexistingSession,
             noneProbeSent = noneProbeSent,
             seenPlaying = seenPlaying,
+            probeAlreadySent = probeSent,
         )
 
     fun markNoneProbeSent() {

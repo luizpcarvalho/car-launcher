@@ -52,6 +52,7 @@ class MediaSessionRegistry
         @ApplicationContext private val context: Context,
         private val avrcpBrowser: AvrcpMediaBrowser,
         private val mediaPreferences: MediaPreferences,
+        private val mediaShield: MediaShieldController,
     ) {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -74,6 +75,7 @@ class MediaSessionRegistry
                 context,
                 { btAutoPlay },
                 { btLinkMonitor.lastConnected == true },
+                { mediaShield.isActive },
             )
 
         /** Preferencia "retomar música ao conectar BT" (cache do DataStore). */

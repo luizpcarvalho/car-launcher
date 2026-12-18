@@ -29,10 +29,18 @@ class MediaAccessPolicyTest {
 
     @Test
     fun noneProbeRequiresAclLinkUp() {
-        assertTrue(AvrcpWakerPolicy.shouldProbeOnNone(true, false, false, false))
-        assertFalse(AvrcpWakerPolicy.shouldProbeOnNone(false, false, false, false))
-        assertFalse(AvrcpWakerPolicy.shouldProbeOnNone(true, true, false, false))
-        assertFalse(AvrcpWakerPolicy.shouldProbeOnNone(true, false, true, false))
-        assertFalse(AvrcpWakerPolicy.shouldProbeOnNone(true, false, false, true))
+        assertTrue(AvrcpWakerPolicy.shouldProbeOnNone(true, false, false, false, false))
+        assertFalse(AvrcpWakerPolicy.shouldProbeOnNone(false, false, false, false, false))
+        assertFalse(AvrcpWakerPolicy.shouldProbeOnNone(true, true, false, false, false))
+        assertFalse(AvrcpWakerPolicy.shouldProbeOnNone(true, false, true, false, false))
+        assertFalse(AvrcpWakerPolicy.shouldProbeOnNone(true, false, false, true, false))
+    }
+
+    @Test
+    fun noneProbeIsSuppressedWhenPausedProbeAlreadyFired() {
+        // Brecha do probe duplo na mesma conexao: probe de PAUSED/
+        // STOPPED ja disparou, entao um churn posterior para NONE e
+        // transiente — um segundo play() seria um segundo blip.
+        assertFalse(AvrcpWakerPolicy.shouldProbeOnNone(true, false, false, false, true))
     }
 }

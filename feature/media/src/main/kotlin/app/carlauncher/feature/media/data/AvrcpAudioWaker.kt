@@ -49,12 +49,26 @@ import timber.log.Timber
  * mixer do Android. Mute de stream nao cala nada nesse desenho — e
  * tinha custo/risco (volume preso em zero se o processo morrer no
  * meio). O blip de ~400ms do probe e aceito como preco do vinculo.
+ *
+ * Era da sessao-escudo (ADR 0010, emenda 2026-12-18): com a escudo
+ * ativa, probe e wake play sao TODOS suprimidos. A evidencia das
+ * rodadas logs-test9/10 mostrou que eles viraram custo sem beneficio
+ * nesse desenho: a latencia phone-side no boot e ilimitada (400 ms a
+ * 42 s), o pause fixo de +1,2 s e absorvido e a reproducao disparada
+ * pelo proprio probe segue tocando; e cada PLAYING tardio re-dispara
+ * wake play, retroalimentando o caos. Com a escudo, o caminho das
+ * teclas ja passa pelo proxy — a primeira interacao real do usuario
+ * (volante ou card) e o mesmo comando AVRCP que vinculava SWC/A2DP,
+ * so que sob demanda e sem blip gratuito. Os latches continuam sendo
+ * atualizados normalmente: se a escudo for desligada no meio da
+ * sessao, o comportamento legado recomeca coerente.
  */
 @Suppress("TooManyFunctions")
 internal class AvrcpAudioWaker(
     private val context: Context,
     private val btAutoPlay: () -> Boolean,
     private val btLinkUp: () -> Boolean = { false },
+    private val shieldActive: () -> Boolean = { false },
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val stateStore = WakerStateStore(context)
@@ -98,7 +112,20 @@ internal class AvrcpAudioWaker(
                 val shouldWake = latches.onPlaying()
                 logProbePlayLatency()
                 if (shouldWake) {
-                    send(controller, play = true, reason = "STATE_PLAYING")
+                    if (shieldActive()) {
+                        // Com a escudo ativa o wake play e suprimido
+                        // (ADR 0010, emenda 2026-12-18): ele reforca
+                        // PLAYINGs nao legitimados — inclusive o
+                        // auto-resume do telefone no boot — e, na
+                        // propagacao atrasada do boot, retroalimenta o
+                        // ciclo play->STOPPED->play (episodio dos 4,5
+                        // min de PLAYING fantasma). O vinculo passa a
+                        // ser sob demanda: a primeira tecla real
+                        // proxied ja e o mesmo comando AVRCP.
+                        FieldLog.log(context, TAG, "wake play() suprimido (escudo ativa)")
+                    } else {
+                        send(controller, play = true, reason = "STATE_PLAYING")
+                    }
                 }
             }
             PlaybackState.STATE_PAUSED -> {
@@ -109,7 +136,11 @@ internal class AvrcpAudioWaker(
                 // ativacao e nao e uma sessao pre-existente.
                 if (latches.shouldProbe()) {
                     latches.markProbeSent()
-                    runProbe(controller, "PAUSED")
+                    if (shieldActive()) {
+                        FieldLog.log(context, TAG, "probe suprimido (escudo ativa) em PAUSED")
+                    } else {
+                        runProbe(controller, "PAUSED")
+                    }
                 }
             }
             PlaybackState.STATE_STOPPED -> {
@@ -117,7 +148,11 @@ internal class AvrcpAudioWaker(
                 // rearma o wake de play (nova ativacao adiante).
                 if (latches.shouldProbe()) {
                     latches.markProbeSent()
-                    runProbe(controller, "STOPPED")
+                    if (shieldActive()) {
+                        FieldLog.log(context, TAG, "probe suprimido (escudo ativa) em STOPPED")
+                    } else {
+                        runProbe(controller, "STOPPED")
+                    }
                 }
                 latches.onStopped()
             }
@@ -144,7 +179,11 @@ internal class AvrcpAudioWaker(
                     latches.shouldProbeOnNone(btLinkUp())
                 ) {
                     latches.markNoneProbeSent()
-                    runProbe(controller, "NONE")
+                    if (shieldActive()) {
+                        FieldLog.log(context, TAG, "probe suprimido (escudo ativa) em NONE")
+                    } else {
+                        runProbe(controller, "NONE")
+                    }
                 }
             }
         }

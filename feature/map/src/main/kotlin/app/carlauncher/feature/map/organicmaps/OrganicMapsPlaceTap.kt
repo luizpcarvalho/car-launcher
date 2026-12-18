@@ -46,6 +46,7 @@ import app.carlauncher.feature.map.R
 import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.PlacePageActivationListener
 import app.organicmaps.sdk.bookmarks.data.MapObject
+import app.organicmaps.sdk.routing.RoutingController
 import app.organicmaps.sdk.widget.placepage.PlacePageData
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -75,22 +76,29 @@ fun rememberOrganicMapsPlaceTap(): OrganicMapsPlaceTap {
             object : PlacePageActivationListener {
                 override fun onPlacePageActivated(data: PlacePageData) {
                     // O core OM ativa o place page por eventos
-                    // PROGRAMATICOS alem do toque — durante a navegacao
-                    // o recalculo automatico de rota dispara isto como
-                    // se o usuario tivesse tocado a rua atual (bug de
-                    // campo 12/2025: painel abrindo sozinho no meio da
-                    // navegacao). Busca e favoritos planejam rota direto
-                    // por selectDestination — nunca via painel — entao
-                    // a unica fonte legitima e o toque fisico no mapa,
-                    // medido pelo relogio do OrganicMapsGestureFilter.
-                    val touchAge =
-                        SystemClock.elapsedRealtime() - OrganicMapsMapTouch.lastTouchMs
-                    if (touchAge > ACTIVATION_TOUCH_WINDOW_MS) {
+                    // PROGRAMATICOS alem do toque (bug de campo 12/2025:
+                    // painel abrindo sozinho no meio da navegacao).
+                    // Busca e favoritos planejam rota direto por
+                    // selectDestination — nunca via painel — entao a
+                    // unica fonte legitima e o toque DELIBERADO no mapa:
+                    // gesto de um dedo so e quase estatico (tap ou
+                    // long-press), medido pelo OrganicMapsGestureFilter.
+                    // Pan/pinch/rotacao nao abrem painel em hipotese
+                    // alguma, mesmo colados numa ativacao programatica.
+                    val now = SystemClock.elapsedRealtime()
+                    val deliberate =
+                        OrganicMapsMapTouch.isDeliberateTouchRecent(
+                            now,
+                            ACTIVATION_TOUCH_WINDOW_MS,
+                        )
+                    if (!deliberate) {
                         FieldLog.log(
                             appContext,
                             TAG,
-                            "ativacao ignorada: sem toque recente " +
-                                "(touchAge=${touchAge}ms obj=${(data as? MapObject)?.title})",
+                            "ativacao ignorada: sem toque deliberado " +
+                                "(tapAge=${now - OrganicMapsMapTouch.lastTapMs}ms " +
+                                "ongoing=${OrganicMapsMapTouch.ongoingTapSinceMs > 0L} " +
+                                "obj=${(data as? MapObject)?.title})",
                         )
                         return
                     }
@@ -98,7 +106,7 @@ fun rememberOrganicMapsPlaceTap(): OrganicMapsPlaceTap {
                     FieldLog.log(
                         appContext,
                         TAG,
-                        "ativacao aceita (touchAge=${touchAge}ms obj=${obj?.title})",
+                        "ativacao aceita (tapAge=${now - OrganicMapsMapTouch.lastTapMs}ms obj=${obj?.title})",
                     )
                     pending = obj
                 }
@@ -134,14 +142,26 @@ class OrganicMapsPlaceTap(
         // construcao — sem tocar no place page/popup. No Idle/Failed
         // fecha o place page inteiro: sem isso o lugar tocado
         // continua "selecionado" no mapa com a barra escondida.
+        //
+        // Defesa em profundidade: a verdade nativa
+        // (RoutingController.isNavigating) tambem barra o deactivatePopup
+        // — se a maquina de estado da UI um dia dessincronizar, a rota
+        // ativa continua intocada. Falha na consulta trata como
+        // navegando: o caminho do circulo e sempre seguro, o do popup
+        // nunca e inocente.
+        val nativeNavigating =
+            runCatching { RoutingController.get().isNavigating() }.getOrDefault(true)
         val routingIdle =
-            routeState is OrganicMapsRoute.RouteState.Idle ||
-                routeState is OrganicMapsRoute.RouteState.Failed
+            (
+                routeState is OrganicMapsRoute.RouteState.Idle ||
+                    routeState is OrganicMapsRoute.RouteState.Failed
+            ) &&
+                !nativeNavigating
         FieldLog.log(
             appContext,
             TAG,
             "dismiss place=${place?.title} routeState=${routeState.javaClass.simpleName} " +
-                "idle=$routingIdle",
+                "nativeNav=$nativeNavigating idle=$routingIdle",
         )
         if (routingIdle) {
             runCatching { Framework.nativeDeactivatePopup() }

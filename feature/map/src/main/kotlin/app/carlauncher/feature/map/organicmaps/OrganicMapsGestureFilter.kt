@@ -2,6 +2,7 @@ package app.carlauncher.feature.map.organicmaps
 
 import android.content.Context
 import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.widget.FrameLayout
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -36,14 +37,16 @@ internal class OrganicMapsGestureFilter(
     // eventos seguintes engolidos ate todos os dedos subirem.
     private var blocked = false
 
+    // Estado do gesto tap-candidato (ver OrganicMapsMapTouch): um dedo
+    // so, sem deslocamento significativo. Pan/pinch/rotacao NUNCA
+    // alimentam o relogio de toque deliberado do painel de lugar.
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    private var tapCandidate = false
+    private var tapDownX = 0f
+    private var tapDownY = 0f
+
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        // Relogio de toque real do usuario — discriminante do painel
-        // de lugar (ver OrganicMapsMapTouch): o core OM tambem ativa
-        // place page por eventos programaticos (recalculo de rota).
-        // ACTION_DOWN inicia todo gesto — cobre tap, pan e pinch.
-        if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
-            OrganicMapsMapTouch.lastTouchMs = android.os.SystemClock.elapsedRealtime()
-        }
+        trackTapCandidate(ev)
         val consumed =
             when {
                 blocked -> {
@@ -71,6 +74,46 @@ internal class OrganicMapsGestureFilter(
                 }
             }
         return consumed
+    }
+
+    /**
+     * Alimenta [OrganicMapsMapTouch] com o stream de gestos: so um
+     * gesto de dedo unico e quase estatico conta como toque deliberado.
+     * Roda antes de qualquer consumo — inclusive dos eventos engolidos
+     * pelo bloqueio de rotacao — porque o que importa e a intencao do
+     * usuario, nao o destino do evento.
+     */
+    private fun trackTapCandidate(ev: MotionEvent) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                tapCandidate = true
+                tapDownX = ev.x
+                tapDownY = ev.y
+                OrganicMapsMapTouch.ongoingTapSinceMs = now
+            }
+
+            MotionEvent.ACTION_POINTER_DOWN -> invalidateTapCandidate()
+
+            MotionEvent.ACTION_MOVE -> {
+                if (tapCandidate) {
+                    val moved = hypot(ev.x - tapDownX, ev.y - tapDownY)
+                    if (moved > touchSlop) invalidateTapCandidate()
+                }
+            }
+
+            MotionEvent.ACTION_UP -> {
+                if (tapCandidate) OrganicMapsMapTouch.lastTapMs = now
+                invalidateTapCandidate()
+            }
+
+            MotionEvent.ACTION_CANCEL -> invalidateTapCandidate()
+        }
+    }
+
+    private fun invalidateTapCandidate() {
+        tapCandidate = false
+        OrganicMapsMapTouch.ongoingTapSinceMs = 0L
     }
 
     private fun isRotationStart(ev: MotionEvent): Boolean =

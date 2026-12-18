@@ -72,8 +72,47 @@
   PLAYING) é tratada como pré-existente e não recebe probe; o estado
   é limpo quando a sessão AVRCP termina, então conexão BT nova
   continua disparando wake/autoplay normalmente.
+- **Blips de boot e play contínuo (ADR 0010, emenda 2026-12-18):** a
+  latência de resposta do telefone no boot é ilimitada (medido em
+  campo: 400 ms a 42 s) — o pause fixo de +1,2 s do probe caía como
+  no-op na corrida de init do player e a reprodução disparada pelo
+  próprio probe continuava indefinidamente, realimentada pelo wake
+  play. Com a escudo ativa, probe e wake-play ficam totalmente
+  suprimidos: o SWC/A2DP vincula na primeira tecla real do volante
+  (binding sob demanda, sem blip). Gap de double-probe fechado
+  (`probeAlreadySent`). Com a escudo desligada o comportamento legado
+  se preserva.
+- **Auto-resume do telefone no boot sem cobertura:** o telefone
+  retoma a música ao conectar BT sem nenhum PLAY da unidade — o stack
+  vendor tentava conter com PAUSEs absorvidos na corrida de init e a
+  música tocava ~20 s. Nova **defesa de boot** single-shot no guarda:
+  o primeiro PLAYING sem tecla legítima nos primeiros 120 s de boot é
+  pausado uma única vez; a defesa desarma na primeira ação deliberada
+  do usuário (tecla do volante ou play/next/previous no card), porque
+  a propagação AVRCP no boot frio pode levar dezenas de segundos.
+  Inativa com `btAutoPlay` ligada (retomar é o comportamento pedido).
+- **Blip do primeiro TTS de navegação eliminado estruturalmente:** o
+  stack BT da ROM (SPRD) responde ao `AUDIOFOCUS_GAIN` pós-duck com um
+  PLAY AVRCP incondicional ao telefone (passthrough 2 ms após o gain,
+  sem nenhuma tecla). O TTS agora só pede foco quando há música
+  tocando — único caso em que o duck é necessário e o PLAY vendor é
+  no-op. Com música pausada não há ciclo de foco e o gatilho não
+  existe; o áudio do TTS sai normalmente (foco é cooperativo). Estado
+  de reprodução chega ao speaker via `MediaPlaybackMirror`
+  (process-wide, JVM-puro).
 
 ### Adicionado
+- **Sessão-escudo AVRCP** (Configurações → Mídia; ADR 0010, validada
+  em campo nas rodadas logs-test8/10): media session própria
+  (`CarLauncherShield`) assume a media button session do sistema e
+  intercepta as injeções sintéticas de tecla do stack vendor — PLAYs
+  fantasma descartados na escudo (42 numa única rodada), retorno ao
+  Home silencioso. Teclas reais do volante são distinguidas por
+  fingerprint (`eventTime==downTime`, `deviceId=-1`, `source=0x101`) e
+  proxied verbatim ao AVRCP — controle do volante preservado. O guarda
+  opera por sinal de legitimidade: PLAYING dentro de 3 s de tecla real
+  proxied é a resposta ao usuário e nunca é pausado; rajada preventiva
+  fica suprimida com a escudo ativa (o alvo dela já morre na escudo).
 - **Fundo do card de hora por faixa do dia:** madrugada (00h–05h59),
   manhã (06h–11h59), tarde (12h–17h59) e noite (18h–23h59), cada uma
   com sua imagem (`assets/*.jpeg` → `drawable-nodpi`).

@@ -764,3 +764,113 @@ HOME_RETURN — porque o sinal de legitimidade a torna precisa: ela so
 dispara contra PLAYING sem intencao do usuario, que e exatamente a
 assinatura do canal de controller direto. A validacao em campo desta
 convivencia e o proximo passo (protocolo em testes-no-carro.md).
+
+## Emenda 2026-12-18 — o fim do probe: binding sob demanda, defesa de boot e o gatilho de foco do TTS
+
+Investigacao conclusiva dos logs-test9/test10 cruzando field-debug com
+o logcat do sistema (keycodes AVRCP mapeados ao vivo: 68=PLAY,
+70=PAUSE, 75=NEXT via multi-click vendor). Tres mecanismos independentes
+explicam todo o caos de boot observado em campo.
+
+### 1. O probe era a fonte primaria do blip de boot — e a latencia do telefone e ilimitada
+
+O probe disparava `play()` no attach e `pause()` fixo em +1,2 s. A
+latencia de resposta do telefone no boot medida em campo vai de
+**400 ms (player quente) a 42 segundos (player frio)**. Quando excede
+1,2 s, o pause cai na corrida de inicializacao do player como no-op e
+a reproducao disparada pelo proprio probe continua indefinidamente —
+o "play continuo" do boot. E pior: cada PLAYING tardio re-disparava
+`wake play()` e cada STOPPED rearmava o ciclo, realimentando o caos
+(no test9: 4,5 minutos de PLAYING fantasma num loop play→STOPPED→play
+com o telefone processando uma fila contraditoria de comandos).
+
+**Decisao: com a escudo ativa, probe e wake-play ficam totalmente
+suprimidos** (`AvrcpAudioWaker`, parametro `shieldActive`). A premissa
+original do probe/wake — "o A2DP/SWC so vincula quando um comando de
+transporte chega a sessao" — continua verdadeira, mas a escudo a torna
+gratuita: **a primeira tecla real do volante proxied e ela mesma o
+comando AVRCP que vincula**. O binding passa a ser sob demanda, na
+primeira intencao real do usuario, sem blip algum. Os latches continuam
+atualizando para que o comportamento legado volte coerente se a escudo
+for desligada (testes de legado preservados). Fechado tambem o gap do
+double-probe: `shouldProbeOnNone` agora recebe `probeAlreadySent` —
+um churn NONE apos probe de PAUSED/STOPPED nao dispara segundo probe
+no mesmo boot.
+
+### 2. O auto-resume do telefone existe e nao era nosso — nasce a defesa de boot
+
+No boot 3 do test10 o stream A2DP abriu (`BTA_AV_START_EVT`) **sem
+nenhum PLAY jamais enviado pela unidade** — o proprio telefone retoma
+ao conectar BT. O stack vendor (com.tw.bt) chegou a disparar 5 PAUSEs
+em 300 ms tentando conter, todos absorvidos na corrida de init do
+player. Musica tocou ~21 s ate pausa manual. As janelas do guarda eram
+orientadas a eventos (Home, guidance) e nada cobria o boot.
+
+**Decisao: defesa de boot single-shot no `MediaResumeGuardController`.**
+Armada no constructo, vigente por `BOOT_DEFENSE_WINDOW_MS` (120 s de
+elapsedRealtime — o boot efetivo da unidade, nao do attach): o primeiro
+PLAYING sem tecla legitima na graca de 3 s e pausado uma unica vez, com
+a defesa desarmando em seguida. Desarma tambem na primeira acao
+deliberada do usuario (tecla real proxied ou play/next/previous no
+card — `MediaTransport` agora grava legitimidade em next/previous
+tambem), porque a propagacao AVRCP no boot frio pode levar dezenas de
+segundos, muito alem da graca — insistir seria brigar com o play que o
+proprio usuario pediu. Condicoes cumulativas: escudo ativa (sem ela,
+teclas do volante nao deixam sinal de legitimidade e a defesa seria
+cega), `btAutoPlay` desligada (ligada, o PLAYING e exatamente o
+comportamento pedido), dentro da janela, sem legitimidade na graca.
+
+### 3. O blip do primeiro TTS e o ciclo de foco — eliminado estruturalmente
+
+Evidencia completa: o TTS pedia foco (duck despachado ao
+A2dpSinkStreamHandler), e ao devolver foco o `btif_a2dp_sink` do stack
+BT da ROM (SPRD, processo com.android.bluetooth) respondia ao
+AUDIOFOCUS_GAIN com um PLAY AVRCP incondicional ao telefone — passthrough
+68 disparado **2 ms** apos o gain, sem nenhuma tecla em log nenhum.
+E o "resume apos duck" vendor, cego ao estado anterior da musica. So
+o primeiro TTS disparava porque o duck so e despachado ao sink uma vez
+por estado fresco de streaming.
+
+**Decisao: foco condicional no `OmTurnSpeaker`.** O foco so e pedido
+quando ha musica tocando — o unico caso em que o duck e de fato
+necessario e em que o PLAY vendor resultante e no-op inofensivo. Com a
+musica pausada o TTS toca sem pedir foco algum (foco no Android e
+cooperativo; o AudioTrack sai normalmente) e o gatilho vendor
+simplesmente nao existe. O estado de reproducao chega ao speaker via
+`MediaPlaybackMirror` (espelho process-wide JVM-puro atualizado pelo
+`MediaRepository` a cada sessao) — `core:common` nao depende de nada
+do feature:media. Blip esperado: zero, estruturalmente, em vez do piso
+de ~300 ms da defesa reativa.
+
+### 4. Morte do volante: dois incidentes, nenhuma regressao da escudo
+
+- **test9 (morte verdadeira):** zero teclas chegaram ao
+  MediaSessionService na sessao inteira — e a rodada rodou com a escudo
+  DESLIGADA (o reinstall anterior apagou o toggle). Afogamento na
+  camada vendor/nativa, independente do app; so reboot resolve.
+- **test10 (morte aparente):** as teclas chegaram, foram proxied e
+  geraram passthroughs corretos (5 presses, plays em ~300 ms cada) —
+o telefone frio de boot e que levou ~20 s para responder. Player
+  quente pos-reboot: ~600 ms.
+- Artefato vendor catalogado: presses rapidos demais de PLAY_PAUSE
+  podem ser mistraduzidos como NEXT pelo multi-click do stack (visto
+  `onSkipToNext` numa rajada a 279 ms) — comportamento pre-existente,
+  nao causado pela escudo.
+
+### Consequencias
+
+- Com a escudo ativa o sistema inteiro fica **passivo por padrao**:
+  nenhum comando de transporte sai da unidade sem intencao real do
+  usuario, em nenhum momento do boot. As unicas excecoes ofensivas sao
+  pauses (defesa reativa de janelas + defesa de boot single-shot) —
+  nunca plays.
+- A validacao do binding sob demanda e o teste central da proxima
+  rodada: apos boot, a PRIMEIRA tecla do volante deve funcionar (e
+  vincular SWC/A2DP) sem que nada tenha tocado antes. Se o SWC nao
+  responder nem na primeira tecla, a premissa do binding sob demanda
+  cai e o probe precisa voltar em alguma forma — protocolo em
+  testes-no-carro.md.
+- `btAutoPlay` ligada continua suportada no caminho legado (escudo
+  desligada); com escudo ativa + btAutoPlay, o auto-resume do telefone
+  passa a ser o mecanismo de retomada — o que e ate mais fiel ao nome
+  da preferencia.

@@ -1295,3 +1295,71 @@ Evidência dos logs:
 Pendentes para próximas rodadas: chamadas telefônicas (ainda não
 exercitadas), repetição do boot para medir a frequência do play
 contínuo, e observação do comportamento de áudio WhatsApp.
+
+## Rodada logs-test11 — binding sob demanda, defesa de boot e TTS sem foco (protocolo)
+
+Mudanças desta rodada (ADR 0010 emenda 2026-12-18), todas ativas
+somente com a escudo ligada:
+
+1. **Probe e wake-play suprimidos** — nenhum comando de transporte sai
+   da unidade sem intenção real do usuário. O SWC/A2DP passa a vincular
+   na primeira tecla real do volante (binding sob demanda).
+2. **Defesa de boot single-shot** — o primeiro PLAYING sem tecla
+   legítima nos primeiros 120 s de boot é pausado uma única vez
+   (`boot: PLAYING sem legitimidade na janela de boot ... disparo
+   unico`). Desarma na primeira ação deliberada do usuário.
+3. **TTS sem pedido de foco com música pausada** — o gatilho vendor do
+   blip de TTS (PLAY pós-duck do stack BT SPRD) deixa de existir.
+   Marca no log: `foco pulado (midia pausada)`.
+
+### Bateria
+
+- [ ] **🧑 TESTE CENTRAL — primeira tecla do volante após o boot:**
+      após boot completo com música pausada no telefone, NÃO tocar em
+      nada por 1 minuto. Depois apertar play no volante. Esperado: a
+      música toca (pode levar alguns segundos no player frio — é a
+      latência phone-side normal). Se nada acontecer mesmo após ~15 s,
+      apertar de novo e anotar. **Se o volante não responder nunca, a
+      premissa do binding sob demanda caiu — registrar com máxima
+      atenção** (horário, quantos presses, se o play do card funcionou).
+- [ ] **🧑 Boot silencioso:** em pelo menos 2-3 boots (incluindo um
+      com o carro ligado há mais tempo — phone-side frio), nada deve
+      tocar sozinho. Se algo tocar, a defesa de boot deve pausar uma
+      vez — anotar se houve blip audível, quanto tempo durou e se a
+      música ficou pausada depois. Se tocar DE NOVO após a defesa ter
+      pausado (ela é single-shot), registrar — é evidência de que o
+      auto-resume insiste e a defesa precisa de reforço.
+- [ ] **🧑 Auto-resume do telefone contido:** com a música tocando no
+      telefone ao desligar o carro na vez anterior, ligar a unidade e
+      observar — o auto-resume phone-side deve aparecer como PLAYING
+      sem legitimidade e ser pausado pela defesa de boot. Exceção: se
+      "Retomar música ao conectar Bluetooth" estiver LIGADA nas
+      configurações, a retomada é o comportamento pedido e a defesa
+      não age — validar os dois modos se possível.
+- [ ] **🧑 TTS de teste sem blip algum:** música PAUSADA, disparar o
+      TTS de teste (toque longo) várias vezes. Esperado: voz audível,
+      zero blips — inclusive o primeiro. Conferir no log as linhas
+      `foco pulado (midia pausada)`. Depois repetir com a música
+      TOCANDO: a voz deve sair com duck da música e a música retoma
+      ao final (aqui o foco é pedido e o PLAY vendor pós-duck é no-op
+      porque a música já estava tocando).
+- [ ] **🧑 Play/pause/next pelo card:** legitimidade do transporte do
+      card — dar play pelo card dentro dos 120 s de boot não pode ser
+      pausado pela defesa de boot mesmo que o PLAYING demore dezenas
+      de segundos para propagar.
+- [ ] **🧑 Home silencioso:** bateria padrão de retornos ao Home —
+      nenhum blip.
+- [ ] **🧑 Volante estável na sessão inteira:** após o binding da
+      primeira tecla, play/pause/next/previous devem funcionar o
+      tempo todo. Qualquer morte: anotar horário exato e se havia
+      acabado de mexer em configurações/toggles.
+- [ ] **🧑 Chamadas telefônicas** (pendente de duas rodadas):
+      receber/fazer uma chamada — áudio, microfone e retorno da música
+      ao fim.
+- [ ] Conferir no `field-debug.log`: AUSÊNCIA total de linhas
+      `probe: play enviado` e `wake play()` (suprimidos pela escudo);
+      presença de `probe suprimido (escudo ativa)` /
+      `wake play() suprimido (escudo ativa)` nos momentos certos;
+      no máximo UM disparo da defesa de boot por boot; nenhum pause
+      da defesa em cima de play legítimo do usuário (o teste decisivo
+      da lógica de desarme).

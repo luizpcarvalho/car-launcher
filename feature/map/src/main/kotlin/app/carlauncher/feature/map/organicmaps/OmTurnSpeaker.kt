@@ -10,6 +10,7 @@ import android.os.Process
 import app.carlauncher.core.common.media.MediaInterruptionEvent
 import app.carlauncher.core.common.media.MediaInterruptionEvents
 import app.carlauncher.core.common.media.MediaInterruptionKind
+import app.carlauncher.core.common.media.MediaPlaybackMirror
 import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.util.Config
 import com.github.csukuangfj.piper.phonemize.piperPhonemizeInitialize
@@ -371,7 +372,7 @@ object OmTurnSpeaker {
         MediaInterruptionEvents.publish(
             MediaInterruptionEvent.Started(MediaInterruptionKind.NAVIGATION_GUIDANCE),
         )
-        requestFocus()
+        val duckNeeded = requestFocusIfMusicPlaying(text)
         try {
             track.play()
             var offset = 0
@@ -404,7 +405,9 @@ object OmTurnSpeaker {
             MediaInterruptionEvents.publish(
                 MediaInterruptionEvent.Ended(MediaInterruptionKind.NAVIGATION_GUIDANCE),
             )
-            abandonFocus()
+            if (duckNeeded) {
+                abandonFocus()
+            }
         }
     }
 
@@ -471,6 +474,34 @@ object OmTurnSpeaker {
                 r.close()
             }
         }
+    }
+
+    /**
+     * O foco so e pedido quando ha musica tocando e o duck e de fato
+     * necessario (ADR 0010, emenda 2026-12-18). Com a midia pausada o
+     * pedido e inutil E perigoso na TS18: o stack BT da ROM (SPRD)
+     * responde ao AUDIOFOCUS_GAIN pos-duck com um PLAY AVRCP
+     * incondicional ao telefone — e o blip de retomada fantasma do
+     * primeiro TTS de cada "estado fresco". Sem o ciclo de foco o
+     * gatilho vendor simplesmente nao existe; o AudioTrack toca
+     * normalmente porque foco e cooperativo.
+     *
+     * @return true se o foco foi pedido (e portanto deve ser devolvido).
+     */
+    private fun requestFocusIfMusicPlaying(text: String): Boolean {
+        val duckNeeded = MediaPlaybackMirror.isPlaying
+        if (duckNeeded) {
+            requestFocus()
+        } else {
+            appContext?.let {
+                app.carlauncher.core.ui.debug.FieldLog.log(
+                    it,
+                    "om-tts",
+                    "foco pulado (midia pausada): '$text'",
+                )
+            }
+        }
+        return duckNeeded
     }
 
     private fun requestFocus() {

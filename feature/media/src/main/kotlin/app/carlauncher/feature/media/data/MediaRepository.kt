@@ -9,6 +9,7 @@ import android.os.SystemClock
 import app.carlauncher.core.common.media.MediaAccessPolicy
 import app.carlauncher.core.common.media.MediaInterruptionEvents
 import app.carlauncher.core.common.media.MediaPlayState
+import app.carlauncher.core.common.media.MediaPlaybackMirror
 import app.carlauncher.core.common.media.MediaSessionSelector
 import app.carlauncher.core.common.media.MediaSessionSnapshot
 import app.carlauncher.core.common.media.NotificationAccessTrust
@@ -212,9 +213,11 @@ class MediaRepository
                     lastActivePackage = null
                     lastSignature = null
                     _uiState.value = MediaUiState.Empty
+                    MediaPlaybackMirror.update(isPlaying = false)
                 } else {
                     lastActivePackage = controller.packageName
                     val newInfo = buildMediaInfo(controller)
+                    MediaPlaybackMirror.update(isPlaying = newInfo.isPlaying)
                     resumeGuard.enforce(controller, newInfo)
                     // Dedupe semantica: o poll de 2 s existe para cobrir
                     // callbacks perdidos e corrigir deriva de posicao — nao

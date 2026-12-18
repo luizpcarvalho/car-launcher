@@ -516,6 +516,26 @@ object OrganicMapsRoute {
             }
 
             override fun onBuiltRoute() {
+                // Recalculo AUTOMATICO durante a navegacao completa pelo
+                // mesmo canal nativo (onRoutingEvent -> onBuiltRoute) —
+                // evidencia logs-test9: onRoutingEvent(resultCode: 0) com
+                // State NAVIGATION inalterado a cada desvio de rota. O
+                // estado Java segue navegando (o core troca a rota por
+                // baixo); derrubar para Ready aqui matava a faixa de
+                // navegacao, o poll de manobras e os anuncios de voz no
+                // meio do trajeto — o "painel de navegacao some" de
+                // campo. Com a navegacao ativa o estado se preserva e
+                // a faixa continua sendo alimentada pelo navInfoLoop.
+                if (RoutingController.get().isNavigating()) {
+                    appContext?.let {
+                        app.carlauncher.core.ui.debug.FieldLog.log(
+                            it,
+                            "om-route",
+                            "recalculo concluido em navegacao; estado preservado",
+                        )
+                    }
+                    return
+                }
                 val info = RoutingController.get().cachedRoutingInfo
                 mutableRouteState.value =
                     RouteState.Ready(
@@ -530,6 +550,22 @@ object OrganicMapsRoute {
                 errorCode: Int,
                 missingMaps: Array<String>,
             ) {
+                // Falha de RECALCULO automatico em navegacao: o core
+                // mantem a rota anterior e segue guiando por ela (o
+                // retangulo de erro e transiente no app oficial).
+                // Derrubar para Failed mataria a UI de navegacao sem
+                // a navegacao real ter acabado.
+                if (RoutingController.get().isNavigating()) {
+                    appContext?.let {
+                        app.carlauncher.core.ui.debug.FieldLog.log(
+                            it,
+                            "om-route",
+                            "recalculo FALHOU em navegacao (code=$errorCode " +
+                                "maps=${missingMaps.size}); estado preservado",
+                        )
+                    }
+                    return
+                }
                 mutableRouteState.value =
                     if (missingMaps.isNotEmpty()) {
                         RouteState.Failed(

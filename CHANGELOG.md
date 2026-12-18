@@ -14,6 +14,14 @@
   (`CarDatabase` v4, migração `MIGRATION_3_4`).
 - ~19 arquivos scratch de investigação (manifests PMTiles/MBTiles,
   dumps `ui*.xml`, `tree.json`).
+- **Modo passivo de mídia (ADR 0010, emenda 2026-12-18b):** experimento
+  A/B concluído e refutado em campo (15/12) — as retomadas fantasma
+  continuavam idênticas sem bind e os metadados do card atrasavam.
+  Removidos a toggle, a preferência, os gates no registry e as entradas
+  de backup; backups antigos com a chave a restauram sem efeito.
+- **Toggles experimentais da seção Mídia:** a sessão-escudo virou
+  comportamento permanente (ver abaixo) e o modo passivo foi
+  aposentado — a seção fica reduzida ao toggle legítimo `btAutoPlay`.
 
 ### Corrigido
 - **Card de mídia BT/AVRCP (ADR 0010):** nova fonte `AvrcpMediaBrowser`
@@ -144,8 +152,9 @@
   custaria no máximo os segundos finais de uma faixa.
 
 ### Adicionado
-- **Sessão-escudo AVRCP** (Configurações → Mídia; ADR 0010, validada
-  em campo nas rodadas logs-test8/10): media session própria
+- **Sessão-escudo AVRCP** (ADR 0010; validada em campo nas rodadas
+  logs-test8/10/11 e promovida a comportamento permanente em 18/12 —
+  sem toggle, sempre ativa): media session própria
   (`CarLauncherShield`) assume a media button session do sistema e
   intercepta as injeções sintéticas de tecla do stack vendor — PLAYs
   fantasma descartados na escudo (42 numa única rodada), retorno ao

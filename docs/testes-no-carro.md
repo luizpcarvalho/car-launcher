@@ -1133,7 +1133,13 @@ Validação necessária na próxima rodada:
       `HomeLife activity pause/resume` e é revertido pelo `MediaGuard` —
       isso indica retomada externa da firmware, não probe do launcher.
 
-## Experimento: sessão-escudo (toggle em Configurações → Mídia)
+## Sessão-escudo (permanente desde 18/12 — antes, toggle em Configurações → Mídia)
+
+> **Nota (18/12):** a hipótese foi confirmada nas rodadas logs-test8/10/11
+> e a escudo virou comportamento permanente do sistema — a toggle deixou
+> de existir junto com o modo passivo (ADR 0010, emenda 2026-12-18b).
+> Tudo que se segue diz "ligar o toggle" por registro histórico; nas
+> builds atuais a escudo simplesmente está sempre ativa.
 
 Rodada dedicada a validar a hipótese central do ADR 0010 — se a
 titularidade de media button session é vencível sem privilégio. Ligado

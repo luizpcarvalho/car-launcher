@@ -874,3 +874,56 @@ o telefone frio de boot e que levou ~20 s para responder. Player
   desligada); com escudo ativa + btAutoPlay, o auto-resume do telefone
   passa a ser o mecanismo de retomada — o que e ate mais fiel ao nome
   da preferencia.
+
+## Emenda 2026-12-18b — promocao da escudo a comportamento permanente e aposentadoria do modo passivo
+
+Duas preferencias deixam de existir e o codigo correspondente e removido:
+
+### 1. Modo passivo — experimento concluido, hipotese refutada, caminho removido
+
+O experimento A/B (observar a sessao AVRCP apenas por `getActiveSessions`,
+sem bind no MediaBrowser) foi decidido na rodada de 15/12: as retomadas
+fantasma continuaram identicas no modo passivo — a causa e independente
+do nosso acesso a midia — e o efeito colateral era real (metadados do
+card so apareciam apos abrir o player de fabrica uma vez). A toggle
+permaneceu no codigo como peso morto documentado ("manter desligado").
+Agora o experimento sai de vez: preferencia, leitura no registry, gates
+`if (!passiveMode)` no bind/invalidate, linha da UI, strings e entradas
+de backup. O caminho com bind — unico usado na pratica — e o unico que
+resta. Backups antigos que tragam `passiveMediaMode` tem a chave
+ignorada no restore.
+
+### 2. Sessao-escudo — de experimento a comportamento permanente, sem toggle
+
+A escudo nasceu como hipotese a validar e foi confirmada em tres rodadas
+de campo (logs-test8/10/11): titularidade da media button session
+vencida sem privilegio, blip zero no Home, injecoes de boot descartadas,
+teclas reais do volante proxied verbatim. Mais que isso: **todas** as
+defesas atuais existem atraves dela — supressao de probe/wake, descarte
+do play fantasma, defesa de boot single-shot, sinal de legitimidade do
+guarda reativo, proxy SWC e a reescrita do zumbi de fim de faixa no
+volante (ADR 0017). Manter uma toggle que desliga tudo isso de uma vez
+e um convite a auto-sabotagem silenciosa — o proprio incidente do
+logs-test9 (rodada inteira invalidada porque um reinstall apagou o
+toggle) demonstrou o custo.
+
+Decisao: `MediaShieldController.start()` passa a ser chamado
+incondicionalmente no init do `MediaRepository`; a preferencia
+`mediaShieldEnabled`, a linha da UI e as entradas de backup sao
+removidas. O valor dinamico `mediaShield.isActive` continua alimentando
+as politicas internas (ha uma janela de boot em que a sessao ainda nao
+subiu) — o que some e a escolha do usuario, nao a observacao do estado.
+
+Beneficio hipotetico avaliado e rejeitado para justificar a toggle:
+escape hatch de diagnostico (desligar a escudo sem reflash se uma
+regressao aparecer). Rejeitado porque (a) qualquer regressao na escudo
+derruba junto todas as defesas validadas — o cenario "escudo ligada e
+problematica" exige correcao de codigo de qualquer forma; (b) o custo
+do falso negativo (usuario desliga sem perceber e perde tudo) e muito
+maior que o do falso positivo. Se um escape for necessario no futuro,
+ele deve ser interno (build/flag de desenvolvimento), nunca uma
+preferencia de usuario.
+
+Secao Midia das configuracoes fica reduzida ao toggle `btAutoPlay`,
+que e preferencia legitima de comportamento (retomar musica ao
+conectar), nao experimento.

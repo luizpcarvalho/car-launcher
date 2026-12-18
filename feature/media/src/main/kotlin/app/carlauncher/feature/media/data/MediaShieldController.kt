@@ -103,7 +103,9 @@ class MediaShieldController
 
         /**
          * Liga a escudo: sessao ativa + reproducao silenciosa continua.
-         * Idempotente. Chamado quando o toggle de diagnostico esta ativo.
+         * Idempotente. Comportamento permanente do sistema (ADR 0010
+         * emenda 2026-12-18b) — chamado uma vez no init do
+         * MediaRepository, sem preferencia de usuario.
          */
         fun start() {
             if (running) return

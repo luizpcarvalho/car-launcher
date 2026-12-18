@@ -4,7 +4,9 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.MarqueeAnimationMode
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -29,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -44,7 +47,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -137,22 +139,42 @@ private fun ActiveMediaCard(
                 modifier = Modifier.weight(1f),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(
-                    text = info.title ?: stringResource(R.string.media_unknown_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = info.artist ?: stringResource(R.string.media_unknown_artist),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = LocalContentColor.current,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                // Titulo e artista em marquee: quando o texto nao cabe no
+                // card, desliza em loop infinito apos uma pausa inicial —
+                // nomes longos ("On And On - When the Lights Go Down")
+                // ficam legiveis por inteiro sem ellipsis. O key() reinicia
+                // pausa+rolagem a cada troca de faixa. Sem efeito quando o
+                // texto cabe (marquee so atua em overflow).
+                key(info.title) {
+                    Text(
+                        text = info.title ?: stringResource(R.string.media_unknown_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        modifier =
+                            Modifier.basicMarquee(
+                                iterations = Int.MAX_VALUE,
+                                animationMode = MarqueeAnimationMode.Immediately,
+                                initialDelayMillis = MARQUEE_INITIAL_DELAY_MS,
+                            ),
+                    )
+                }
+                key(info.artist) {
+                    Text(
+                        text = info.artist ?: stringResource(R.string.media_unknown_artist),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = LocalContentColor.current,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        modifier =
+                            Modifier.basicMarquee(
+                                iterations = Int.MAX_VALUE,
+                                animationMode = MarqueeAnimationMode.Immediately,
+                                initialDelayMillis = MARQUEE_INITIAL_DELAY_MS,
+                            ),
+                    )
+                }
             }
         }
         if (info.durationMs > 0) {
@@ -192,6 +214,9 @@ private fun idleMediaInfo(unknown: String): MediaInfo =
 
 /** Duracao do realce pos-clique dos botoes de transporte (ms). */
 private const val TRANSPORT_FLASH_MS = 220L
+
+/** Pausa antes do marquee comecar a deslizar (ms) — leitura estatica inicial. */
+private const val MARQUEE_INITIAL_DELAY_MS = 3_000
 
 /** Aparencia do botao de transporte (agrupada p/ detekt). */
 private data class TransportButtonStyle(

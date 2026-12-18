@@ -5,7 +5,6 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import app.carlauncher.core.common.time.TimeOfDay
 import app.carlauncher.core.model.MapThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -21,7 +20,13 @@ private val MAP_THEME_KEY = stringPreferencesKey("map_theme_mode")
 /** Chave da rotacao do mapa conforme o rumo dentro de `map_theme_preferences`. */
 private val HEADING_FOLLOW_KEY = booleanPreferencesKey("map_heading_follow")
 
-/** Chave do tema do mapa automatico por faixa do dia dentro de `map_theme_preferences`. */
+/**
+ * Chave legada da toggle "tema por horario" (removida em dez/2026, quando
+ * virou o modo [MapThemeMode.TIME_OF_DAY] do seletor). Mantida somente
+ * para migracao: true em instalacoes antigas resolve como TIME_OF_DAY
+ * ate o usuario escolher qualquer opcao no seletor — a escrita remove
+ * a chave.
+ */
 private val TIME_OF_DAY_KEY = booleanPreferencesKey("map_theme_time_of_day")
 
 /**
@@ -30,17 +35,30 @@ private val TIME_OF_DAY_KEY = booleanPreferencesKey("map_theme_time_of_day")
  * [AppearancePreferences.setMapTheme] (mesma fonte, sem duplicar store).
  */
 object MapThemeStore {
-    /** Tema configurado; [MapThemeMode.AUTO] quando ausente/invalido. */
+    /**
+     * Tema configurado; [MapThemeMode.AUTO] quando ausente/invalido.
+     * Migracao: a toggle legada "por horario" ligada resolve como
+     * [MapThemeMode.TIME_OF_DAY] ate a proxima escrita explicita.
+     */
     val Context.mode: Flow<MapThemeMode>
         get() =
             mapThemeDataStore.data.map { prefs ->
-                prefs[MAP_THEME_KEY]
-                    ?.let { runCatching { MapThemeMode.valueOf(it) }.getOrNull() }
-                    ?: MapThemeMode.AUTO
+                val stored =
+                    prefs[MAP_THEME_KEY]
+                        ?.let { runCatching { MapThemeMode.valueOf(it) }.getOrNull() }
+                when {
+                    stored == MapThemeMode.TIME_OF_DAY -> stored
+                    prefs[TIME_OF_DAY_KEY] == true -> MapThemeMode.TIME_OF_DAY
+                    else -> stored ?: MapThemeMode.AUTO
+                }
             }
 
+    /** Grava o modo e aposenta a chave legada — a escrita e a migracao. */
     suspend fun Context.setMode(mode: MapThemeMode) {
-        mapThemeDataStore.edit { it[MAP_THEME_KEY] = mode.name }
+        mapThemeDataStore.edit {
+            it[MAP_THEME_KEY] = mode.name
+            it.remove(TIME_OF_DAY_KEY)
+        }
     }
 
     /**
@@ -52,17 +70,5 @@ object MapThemeStore {
 
     suspend fun Context.setHeadingFollow(enabled: Boolean) {
         mapThemeDataStore.edit { it[HEADING_FOLLOW_KEY] = enabled }
-    }
-
-    /**
-     * Tema do mapa por horario: ligado, claro em manha/tarde e escuro em
-     * noite/madrugada ([TimeOfDay]), sobrepondo o modo configurado.
-     * Default false.
-     */
-    val Context.timeOfDayTheme: Flow<Boolean>
-        get() = mapThemeDataStore.data.map { it[TIME_OF_DAY_KEY] ?: false }
-
-    suspend fun Context.setTimeOfDayTheme(enabled: Boolean) {
-        mapThemeDataStore.edit { it[TIME_OF_DAY_KEY] = enabled }
     }
 }

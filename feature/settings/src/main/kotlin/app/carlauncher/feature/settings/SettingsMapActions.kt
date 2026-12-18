@@ -13,8 +13,3 @@ fun SettingsViewModel.onMapThemeChange(mode: MapThemeMode) {
 fun SettingsViewModel.onMapHeadingFollowChange(enabled: Boolean) {
     viewModelScope.launch { prefs.appearance.setMapHeadingFollow(enabled) }
 }
-
-/** Acao do toggle Tema do mapa por horario do dia. */
-fun SettingsViewModel.onMapTimeOfDayThemeChange(enabled: Boolean) {
-    viewModelScope.launch { prefs.appearance.setMapTimeOfDayTheme(enabled) }
-}

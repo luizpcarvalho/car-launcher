@@ -80,7 +80,6 @@ private data class PrefsSlice(
 /** Preferencias de mapa + midia combinadas num unico fluxo do uiState. */
 private data class MediaMapPrefs(
     val headingFollow: Boolean,
-    val timeOfDayTheme: Boolean,
     val btAutoPlay: Boolean,
 )
 
@@ -92,7 +91,6 @@ data class SettingsUiState(
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val mapTheme: MapThemeMode = MapThemeMode.AUTO,
     val mapHeadingFollow: Boolean = true,
-    val mapTimeOfDayTheme: Boolean = false,
     val trips: List<TripEntity> = emptyList(),
     val autoStart: AutoStartSettings = AutoStartSettings(),
     val personalization: PersonalizationSettings = PersonalizationSettings(),
@@ -219,16 +217,14 @@ class SettingsViewModel
                 hasWallpaper,
                 combine(
                     prefs.appearance.mapHeadingFollow,
-                    prefs.appearance.mapTimeOfDayTheme,
                     prefs.media.btAutoPlay,
-                ) { h, t, bt -> MediaMapPrefs(h, t, bt) },
+                ) { h, bt -> MediaMapPrefs(h, bt) },
                 prefs.routing.options,
                 weatherRepository.campaign,
             ) { state, has, mapPrefs, routing, weatherCampaign ->
                 state.copy(
                     personalization = state.personalization.copy(hasWallpaper = has),
                     mapHeadingFollow = mapPrefs.headingFollow,
-                    mapTimeOfDayTheme = mapPrefs.timeOfDayTheme,
                     btAutoPlay = mapPrefs.btAutoPlay,
                     avoidTolls = routing.avoidTolls,
                     avoidUnpaved = routing.avoidUnpaved,

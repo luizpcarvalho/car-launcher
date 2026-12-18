@@ -11,7 +11,6 @@ import app.carlauncher.feature.settings.onFontScaleChange
 import app.carlauncher.feature.settings.onIconSizeChange
 import app.carlauncher.feature.settings.onMapHeadingFollowChange
 import app.carlauncher.feature.settings.onMapThemeChange
-import app.carlauncher.feature.settings.onMapTimeOfDayThemeChange
 import app.carlauncher.feature.settings.onWallpaperDimChange
 import app.carlauncher.feature.settings.onWallpaperPicked
 import app.carlauncher.feature.settings.onWallpaperRemoved
@@ -57,12 +56,6 @@ internal fun LazyListScope.preferenceSections(
         MapRotationSection(
             enabled = state.mapHeadingFollow,
             onToggle = viewModel::onMapHeadingFollowChange,
-        )
-    }
-    item {
-        MapTimeThemeSection(
-            enabled = state.mapTimeOfDayTheme,
-            onToggle = viewModel::onMapTimeOfDayThemeChange,
         )
     }
     personalizationSections(state, viewModel)

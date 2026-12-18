@@ -31,7 +31,6 @@ class SettingsBackupTest {
             val appearance = mockk<AppearancePreferences>()
             every { appearance.themeMode } returns flowOf(AppThemeMode.SYSTEM)
             every { appearance.mapTheme } returns flowOf(MapThemeMode.AUTO)
-            every { appearance.mapTimeOfDayTheme } returns flowOf(false)
             every { appearance.mapHeadingFollow } returns flowOf(true)
             every { appearance.accentArgb } returns flowOf(null)
             every { appearance.fontScale } returns flowOf(1f)

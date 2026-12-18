@@ -44,32 +44,3 @@ private fun RoutingSwitch(
         Switch(checked = checked, onCheckedChange = onChange)
     }
 }
-
-/** Tema do mapa Organic Maps por horario do dia (claro manha/tarde, escuro noite/madrugada). */
-@Composable
-internal fun MapTimeThemeSection(
-    enabled: Boolean,
-    onToggle: (Boolean) -> Unit,
-) {
-    CarCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = stringResource(R.string.settings_map_time_theme),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f).padding(end = 8.dp),
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Switch(checked = enabled, onCheckedChange = onToggle)
-        }
-        Text(
-            text = stringResource(R.string.settings_map_time_theme_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(top = 8.dp),
-        )
-    }
-}

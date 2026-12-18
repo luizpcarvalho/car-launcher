@@ -49,7 +49,6 @@ class SettingsBackup
                     JSONObject()
                         .put("themeMode", appearance.themeMode.first().name)
                         .put("mapTheme", appearance.mapTheme.first().name)
-                        .put("mapTimeOfDayTheme", appearance.mapTimeOfDayTheme.first())
                         .put("mapHeadingFollow", appearance.mapHeadingFollow.first())
                         .put("accentArgb", appearance.accentArgb.first() ?: JSONObject.NULL)
                         .put("fontScale", appearance.fontScale.first().toDouble())
@@ -104,13 +103,17 @@ class SettingsBackup
                     .takeIf { it.isNotEmpty() }
                     ?.let { runCatching { AppThemeMode.valueOf(it) }.getOrNull() }
                     ?.let { appearance.setThemeMode(it) }
-                a
-                    .optString("mapTheme")
-                    .takeIf { it.isNotEmpty() }
-                    ?.let { runCatching { MapThemeMode.valueOf(it) }.getOrNull() }
-                    ?.let { appearance.setMapTheme(it) }
-                if (a.has("mapTimeOfDayTheme")) {
-                    appearance.setMapTimeOfDayTheme(a.getBoolean("mapTimeOfDayTheme"))
+                if (a.optBoolean("mapTimeOfDayTheme", false)) {
+                    // Backup legado: a toggle "por horario" ligada
+                    // sobrepujava o modo — migra para o modo TIME_OF_DAY
+                    // do seletor (a chave foi aposentada do formato).
+                    appearance.setMapTheme(MapThemeMode.TIME_OF_DAY)
+                } else {
+                    a
+                        .optString("mapTheme")
+                        .takeIf { it.isNotEmpty() }
+                        ?.let { runCatching { MapThemeMode.valueOf(it) }.getOrNull() }
+                        ?.let { appearance.setMapTheme(it) }
                 }
                 if (a.has("mapHeadingFollow")) {
                     appearance.setMapHeadingFollow(a.getBoolean("mapHeadingFollow"))

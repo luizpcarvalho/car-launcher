@@ -154,6 +154,7 @@ private fun mapThemeLabelRes(mode: MapThemeMode): Int =
         MapThemeMode.AUTO -> R.string.map_theme_auto
         MapThemeMode.LIGHT -> R.string.theme_light
         MapThemeMode.DARK -> R.string.theme_dark
+        MapThemeMode.TIME_OF_DAY -> R.string.map_theme_time_of_day
     }
 
 /** Rotacao do mapa Organic Maps conforme o rumo do puck (norte-cima vs. direcao). */

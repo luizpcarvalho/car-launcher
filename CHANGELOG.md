@@ -152,6 +152,17 @@
   custaria no máximo os segundos finais de uma faixa.
 
 ### Adicionado
+- **Marquee no card de mídia:** título e artista longos deslizam em
+  loop infinito quando não cabem no card — pausa inicial de 3 s para
+  leitura estática, reinício automático a cada troca de faixa, sem
+  depender de foco. Quando o texto cabe, nada muda.
+- **"Tema do mapa por horário" integrado ao seletor de tema:** a toggle
+  avulsa virou a opção "Automático por horário" do combobox Tema do
+  mapa (`MapThemeMode.TIME_OF_DAY`). O comportamento é idêntico —
+  claro/escuro pelas mesmas faixas de horário de antes — e instalações
+  com a toggle ligada migram automaticamente para a nova opção (no
+  backup também: `mapTimeOfDayTheme: true` de arquivos antigos importa
+  como TIME_OF_DAY).
 - **Sessão-escudo AVRCP** (ADR 0010; validada em campo nas rodadas
   logs-test8/10/11 e promovida a comportamento permanente em 18/12 —
   sem toggle, sempre ativa): media session própria

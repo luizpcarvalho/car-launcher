@@ -90,9 +90,31 @@ class MediaSessionSelectorTest {
     }
 
     @Test
-    fun `stopped session with metadata stays empty`() {
+    fun `stopped session with metadata is shown without history`() {
+        // Espelho AVRCP reporta STOPPED para a sessao inativa do telefone,
+        // que continua retomavel (logs-test12) — o card exibe a faixa
+        // carregada para que play/pause ja funcionem.
         val sessions = listOf(snap("a.b", MediaPlayState.Stopped, hasMetadata = true))
+        assertEquals("a.b", MediaSessionSelector.selectActive(sessions, null))
+    }
+
+    @Test
+    fun `stopped session without metadata stays empty`() {
+        val sessions = listOf(snap("a.b", MediaPlayState.Stopped, hasMetadata = false))
         assertNull(MediaSessionSelector.selectActive(sessions, null))
+    }
+
+    @Test
+    fun `last active stopped yields to stopped session with metadata`() {
+        // A regra 2 (grude da ultima ativa) continua excluindo STOPPED —
+        // quem resgata sessao parada e a regra 3, exigindo metadados
+        // na propria sessao.
+        val sessions =
+            listOf(
+                snap("stopped.meta", MediaPlayState.Stopped, hasMetadata = true),
+                snap("last.app", MediaPlayState.Stopped),
+            )
+        assertEquals("stopped.meta", MediaSessionSelector.selectActive(sessions, "last.app"))
     }
 
     @Test

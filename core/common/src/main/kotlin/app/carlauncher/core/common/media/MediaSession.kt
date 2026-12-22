@@ -33,9 +33,14 @@ data class MediaSessionSnapshot(
  *    Se houver mais de uma, mantem a ultima ativa quando possivel (estabilidade).
  * 2. Se nenhuma estiver tocando, usar a ultima que tocou ([lastActivePackage])
  *    desde que ainda exista e nao esteja parada/em erro.
- * 3. Senao, uma sessao PAUSADA com metadados (ex.: faixa carregada via
- *    AVRCP que ainda nao tocou nesta execucao do app) — o card a exibe
- *    para que play/pause ja funcionem.
+ * 3. Senao, uma sessao PAUSADA ou PARADA com metadados (ex.: faixa
+ *    carregada via AVRCP que ainda nao tocou nesta execucao do app) —
+ *    o card a exibe para que play/pause ja funcionem. O STOPPED entra
+ *    porque o espelho AVRCP reporta STOPPED para a sessao do telefone
+ *    apenas INATIVA (player em segundo plano/desativado na pausa longa),
+ *    que continua plenamente retomavel — comprovado na rodada
+ *    logs-test12, em que o play retomou faixa e posicao exatas. Sem
+ *    metadados uteis o STOPPED segue ignorado: parado de verdade.
  * 4. Caso contrario, null (estado vazio).
  *
  * Funcao pura: testavel em JVM sem Android.
@@ -74,8 +79,11 @@ object MediaSessionSelector {
                 sessions.any { it.packageName == pkg && it.playState in resumableStates }
             }
             ?: sessions
-                .firstOrNull {
-                    it.playState == MediaPlayState.Paused && it.hasMetadata
+                .firstOrNull { session ->
+                    val resurfaced =
+                        session.playState == MediaPlayState.Paused ||
+                            session.playState == MediaPlayState.Stopped
+                    resurfaced && session.hasMetadata
                 }?.packageName
     }
 }

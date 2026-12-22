@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.media.MediaMetadata
 import android.media.session.MediaController
+import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.SystemClock
 import app.carlauncher.core.common.media.MediaAccessPolicy
@@ -14,8 +15,10 @@ import app.carlauncher.core.common.media.MediaSessionSelector
 import app.carlauncher.core.common.media.MediaSessionSnapshot
 import app.carlauncher.core.common.media.NotificationAccessTrust
 import app.carlauncher.core.common.media.PlaybackPosition
+import app.carlauncher.core.common.media.isUsefulMediaTitle
 import app.carlauncher.core.common.media.playbackPositionMs
 import app.carlauncher.core.data.prefs.MediaPreferences
+import app.carlauncher.core.ui.debug.FieldLog
 import app.carlauncher.feature.media.MediaAction
 import app.carlauncher.feature.media.MediaInfo
 import app.carlauncher.feature.media.MediaUiState
@@ -44,6 +47,7 @@ import javax.inject.Singleton
  * para IO dentro de [AlbumArtLoader].
  */
 @Singleton
+@Suppress("LongParameterList") // colaboradores coesos da fonte unica de midia
 class MediaRepository
     @Inject
     constructor(
@@ -53,11 +57,13 @@ class MediaRepository
         private val mediaShield: MediaShieldController,
         private val mediaPreferences: MediaPreferences,
         private val zombieDetector: EndOfTrackZombieDetector,
+        private val queueFallback: NowPlayingQueueFallback,
     ) {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
         private var lastActivePackage: String? = null
         private var lastSignature: String? = null
+        private val lastQueueEvidenceSigs = mutableMapOf<String, String>()
         private var accessTrust = NotificationAccessTrust.State()
 
         private val _uiState = MutableStateFlow<MediaUiState>(MediaUiState.Empty)
@@ -181,13 +187,33 @@ class MediaRepository
                 val snapshots =
                     withContext(Dispatchers.IO) {
                         sessions.map { controller ->
+                            val playback = controller.playbackState
+                            val directTitle =
+                                controller.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)
+                            val directUseful = isUsefulMediaTitle(directTitle)
+                            var fallbackItem: MediaSession.QueueItem? = null
+                            if (!directUseful) {
+                                val reading = queueFallback.read(controller, playback)
+                                fallbackItem = reading.item
+                                // Evidencia de campo do canal de browse —
+                                // decide definitivamente se a fila traz
+                                // titulos reais. Throttle por assinatura
+                                // e por pacote: o poll roda a cada 2 s e
+                                // pode haver mais de uma sessao.
+                                val pkg = controller.packageName
+                                if (reading.evidence != lastQueueEvidenceSigs[pkg]) {
+                                    lastQueueEvidenceSigs[pkg] = reading.evidence
+                                    FieldLog.log(
+                                        context,
+                                        TAG,
+                                        "fila np: ${reading.evidence} direto=${directTitle ?: "null"}",
+                                    )
+                                }
+                            }
                             MediaSessionSnapshot(
                                 packageName = controller.packageName,
-                                playState = controller.playbackState.toMediaPlayState(),
-                                hasMetadata =
-                                    controller.metadata
-                                        ?.getString(MediaMetadata.METADATA_KEY_TITLE)
-                                        ?.isNotBlank() == true,
+                                playState = playback.toMediaPlayState(),
+                                hasMetadata = directUseful || fallbackItem != null,
                             )
                         }
                     }
@@ -282,6 +308,13 @@ class MediaRepository
             withContext(Dispatchers.IO) {
                 val metadata = controller.metadata
                 val playback = controller.playbackState
+                val directTitle = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)
+                val fallback =
+                    if (isUsefulMediaTitle(directTitle)) {
+                        null
+                    } else {
+                        queueFallback.read(controller, playback).item
+                    }
                 val durationMs = metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
                 val nowElapsed = SystemClock.elapsedRealtime()
                 val isPlaying = playback.toMediaPlayState().isAdvancing
@@ -296,9 +329,21 @@ class MediaRepository
                 MediaInfo(
                     packageName = controller.packageName,
                     appLabel = appLabel(controller.packageName),
-                    title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE),
-                    artist = metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST),
-                    album = metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM),
+                    title =
+                        if (isUsefulMediaTitle(directTitle)) {
+                            directTitle
+                        } else {
+                            fallback?.description?.title?.toString()
+                        },
+                    artist =
+                        metadata
+                            ?.getString(MediaMetadata.METADATA_KEY_ARTIST)
+                            ?.takeIf { isUsefulMediaTitle(it) }
+                            ?: fallback?.description?.subtitle?.toString(),
+                    album =
+                        metadata
+                            ?.getString(MediaMetadata.METADATA_KEY_ALBUM)
+                            ?.takeIf { isUsefulMediaTitle(it) },
                     durationMs = durationMs,
                     positionMs =
                         playbackPositionMs(
@@ -359,6 +404,7 @@ class MediaRepository
             "adb shell cmd notification allow_listener ${registry.listenerComponent.flattenToString()}"
 
         private companion object {
+            const val TAG = "AvrcpMedia"
             const val POLL_INTERVAL_MS = 2_000L
             const val DRIFT_TOLERANCE_MS = 1_500L
 

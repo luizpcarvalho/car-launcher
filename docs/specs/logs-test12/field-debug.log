@@ -1,0 +1,512 @@
+device: sprd s9863a1h10_Natv android=10 sdk=29 fp=SPRD/s9863a1h10_Natv/s9863a1h10:10/QP1A.190711.020/50216:user/release-keys
+12-22 13:41:59.028 SysLogCapture: captura de logcat iniciada
+12-22 13:41:59.033 VendorCensus: com.tw.bt PRESENTE v=master_Android10.20241023 (32)
+12-22 13:41:59.034 VendorCensus: com.tw.service PRESENTE v=1.0 (1)
+12-22 13:41:59.034 VendorCensus: com.tw.service.xt PRESENTE v=2022.02.17 (2)
+12-22 13:41:59.035 VendorCensus: com.tw.radio PRESENTE v=TW_THEME.20240827 (75)
+12-22 13:41:59.036 VendorCensus: com.tw.music PRESENTE v=TW_THEME.20240715 (118)
+12-22 13:41:59.037 VendorCensus: com.dofun.variety PRESENTE v=V9.9.6.393.260901 (393)
+12-22 13:41:59.037 VendorCensus: com.dofun.carsetting PRESENTE v=master_1025_241209 (1025)
+12-22 13:41:59.038 VendorCensus: com.ts.MainUI ausente
+12-22 13:41:59.039 VendorCensus: com.clw.btmusic ausente
+12-22 13:41:59.045 VendorCensus: com.microntek.bluetooth ausente
+12-22 13:41:59.046 VendorCensus: com.syu.bt ausente
+12-22 13:41:59.055 VendorCensus: com.android.bluetooth PRESENTE v=10 (29)
+12-22 13:41:59.056 VendorCensus: com.google.android.projection.gearhead PRESENTE v=18.1.664444-release (181664444)
+12-22 13:41:59.057 VendorCensus: net.easyconn ausente
+12-22 13:41:59.061 VendorCensus: com.zjinnova.zlink PRESENTE v=5.4.101 (504101)
+12-22 13:41:59.346 HomeLife: activity resume
+12-22 13:41:59.614 OmMap: storage visivel apos 510ms
+12-22 13:42:00.312 MediaShield: sessao-escudo ativa; reproducao silenciosa iniciada
+12-22 13:42:00.322 AvrcpMedia: listener AUSENTE no settings: [com.google.android.projection.gearhead/com.google.android.gearhead.notifications.SharedNotificationListenerManager$ListenerService:com.dofun.variety/cn.cardoor.basic.media.NotifyService]
+12-22 13:42:01.770 OmLog: file logging ON: /storage/emulated/0/Android/data/app.carlauncher/files/logs
+12-22 13:42:04.022 OmLoc: acquire holds=1
+12-22 13:42:04.414 OmMap: engine ready: mwm visiveis=1
+12-22 13:42:04.434 OmMap: storage visivel apos 824ms
+12-22 13:42:04.580 OmLoc: helper morto: providers disabled (flicker ou GPS desligado) (holds=1)
+12-22 13:42:04.588 OmLog: file logging ON: /storage/emulated/0/Android/data/app.carlauncher/files/logs
+12-22 13:42:04.622 om-tts: locale anuncios=pt-BR (pedido pt-BR)
+12-22 13:42:04.623 om-tts: gate nativo anuncios=false (pedido false)
+12-22 13:42:04.915 OmMap: surface created: minimap
+12-22 13:42:04.979 AvrcpMedia: controller attach #171468164 fresh=true
+12-22 13:42:04.985 AvrcpMedia: onConnected: controller AVRCP criado
+12-22 13:42:05.012 AvrcpMedia: state=ERROR a2dp=off wakePending=true probeSent=false
+12-22 13:42:05.013 AvrcpMedia: audio outputs: 1,2,4
+12-22 13:42:05.452 HomeLife: activity pause
+12-22 13:42:06.209 OmMap: surface destroyed
+12-22 13:42:06.425 HomeLife: activity resume
+12-22 13:42:06.433 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY action=DOWN eventTime=0 downTime=0 deviceId=-1 source=0x0 -> DISCARD
+12-22 13:42:06.434 MediaShield: play fantasma descartado na escudo
+12-22 13:42:06.435 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY action=UP eventTime=0 downTime=0 deviceId=-1 source=0x0 -> DISCARD
+12-22 13:42:06.435 MediaShield: play fantasma descartado na escudo
+12-22 13:42:09.036 OmLoc: watchdog: helper ressuscitado
+12-22 13:42:09.040 OmLoc: helper morto: providers disabled (flicker ou GPS desligado) (holds=1)
+12-22 13:42:14.074 OmLoc: watchdog: helper ressuscitado
+12-22 13:42:25.708 HomeLife: activity pause
+12-22 13:42:25.746 HomeLife: activity resume
+12-22 13:42:25.786 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY action=DOWN eventTime=0 downTime=0 deviceId=-1 source=0x0 -> DISCARD
+12-22 13:42:25.787 MediaShield: play fantasma descartado na escudo
+12-22 13:42:25.788 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY action=UP eventTime=0 downTime=0 deviceId=-1 source=0x0 -> DISCARD
+12-22 13:42:25.789 MediaShield: play fantasma descartado na escudo
+12-22 13:42:44.073 OmLoc: helper morto: timeout de 30s sem fix aceito (holds=1)
+12-22 13:42:44.789 AvrcpMedia: state=NONE a2dp=off wakePending=true probeSent=false
+12-22 13:42:44.807 AvrcpMedia: state=STOPPED a2dp=off wakePending=true probeSent=false
+12-22 13:42:44.807 AvrcpMedia: probe suprimido (escudo ativa) em STOPPED
+12-22 13:42:44.820 AvrcpMedia: state=STOPPED a2dp=off wakePending=true probeSent=true
+12-22 13:42:44.830 AvrcpMedia: state=STOPPED a2dp=off wakePending=true probeSent=true
+12-22 13:42:44.831 AvrcpMedia: state=STOPPED a2dp=off wakePending=true probeSent=true
+12-22 13:42:45.129 AvrcpMedia: metadata: titulo=Not Provided ctrl=#171468164
+12-22 13:42:45.130 AvrcpMedia: state=STOPPED a2dp=off wakePending=true probeSent=true
+12-22 13:42:51.379 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:42:51.462 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:42:51.490 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:42:51.518 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:42:51.529 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:42:51.556 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:42:51.571 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:42:51.658 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:42:51.700 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:42:54.060 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:42:54.075 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:42:54.457 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:42:54.493 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:42:54.517 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:42:54.523 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:42:54.555 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:42:54.568 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:42:54.655 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:42:54.700 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:43:05.846 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_NEXT action=DOWN eventTime=97523 downTime=97523 deviceId=-1 source=0x101 -> PROXY
+12-22 13:43:05.851 MediaShield: proxy entregue a sessao AVRCP
+12-22 13:43:05.852 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_NEXT action=UP eventTime=97523 downTime=97523 deviceId=-1 source=0x101 -> PROXY
+12-22 13:43:05.855 MediaShield: proxy entregue a sessao AVRCP
+12-22 13:43:19.568 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_NEXT action=DOWN eventTime=111336 downTime=111336 deviceId=-1 source=0x101 -> PROXY
+12-22 13:43:19.571 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_NEXT action=UP eventTime=111336 downTime=111336 deviceId=-1 source=0x101 -> PROXY
+12-22 13:43:19.573 MediaShield: proxy entregue a sessao AVRCP
+12-22 13:43:19.574 MediaShield: proxy entregue a sessao AVRCP
+12-22 13:43:20.511 AvrcpMedia: state=PLAYING a2dp=off wakePending=true probeSent=true
+12-22 13:43:20.512 AvrcpMedia: wake play() suprimido (escudo ativa)
+12-22 13:43:20.520 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:20.544 MediaGuard: boot: defesa desarmada por tecla real do usuario
+12-22 13:43:20.545 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:20.549 AvrcpMedia: metadata: titulo=Bullets ctrl=#171468164
+12-22 13:43:20.552 AvrcpMedia: metadata: titulo=Bullets ctrl=#171468164
+12-22 13:43:20.553 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:20.555 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:20.557 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:20.559 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:22.449 AvrcpMedia: pos: raw=1919 updAge=-1 speed=1.0 buf=0
+12-22 13:43:21.462 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_NEXT action=DOWN eventTime=119465 downTime=119465 deviceId=-1 source=0x101 -> PROXY
+12-22 13:43:21.463 MediaShield: proxy entregue a sessao AVRCP
+12-22 13:43:21.466 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_NEXT action=UP eventTime=119465 downTime=119465 deviceId=-1 source=0x101 -> PROXY
+12-22 13:43:21.467 MediaShield: proxy entregue a sessao AVRCP
+12-22 13:43:21.587 AvrcpMedia: metadata: titulo=Beautiful ctrl=#171468164
+12-22 13:43:21.588 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:21.655 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:21.742 AvrcpMedia: metadata: titulo=Beautiful ctrl=#171468164
+12-22 13:43:21.745 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:21.752 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:21.789 AvrcpMedia: metadata: titulo=Beautiful ctrl=#171468164
+12-22 13:43:21.792 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:21.811 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:22.234 AvrcpMedia: pos: raw=540 updAge=-1 speed=1.0 buf=0
+12-22 13:43:23.144 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_NEXT action=DOWN eventTime=121143 downTime=121143 deviceId=-1 source=0x101 -> PROXY
+12-22 13:43:23.146 MediaShield: proxy entregue a sessao AVRCP
+12-22 13:43:23.148 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_NEXT action=UP eventTime=121143 downTime=121143 deviceId=-1 source=0x101 -> PROXY
+12-22 13:43:23.150 MediaShield: proxy entregue a sessao AVRCP
+12-22 13:43:23.307 AvrcpMedia: metadata: titulo=Pity For A Dime ctrl=#171468164
+12-22 13:43:23.309 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:23.374 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:23.437 AvrcpMedia: metadata: titulo=Pity For A Dime ctrl=#171468164
+12-22 13:43:23.439 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:23.447 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:24.346 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_NEXT action=DOWN eventTime=122348 downTime=122348 deviceId=-1 source=0x101 -> PROXY
+12-22 13:43:24.351 MediaShield: proxy entregue a sessao AVRCP
+12-22 13:43:24.352 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_NEXT action=UP eventTime=122348 downTime=122348 deviceId=-1 source=0x101 -> PROXY
+12-22 13:43:24.353 MediaShield: proxy entregue a sessao AVRCP
+12-22 13:43:24.461 AvrcpMedia: metadata: titulo=Away In Silence ctrl=#171468164
+12-22 13:43:24.462 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:24.507 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:24.570 AvrcpMedia: metadata: titulo=Away In Silence ctrl=#171468164
+12-22 13:43:24.572 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:24.634 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:25.870 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_NEXT action=DOWN eventTime=123870 downTime=123870 deviceId=-1 source=0x101 -> PROXY
+12-22 13:43:25.874 MediaShield: proxy entregue a sessao AVRCP
+12-22 13:43:25.876 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_NEXT action=UP eventTime=123870 downTime=123870 deviceId=-1 source=0x101 -> PROXY
+12-22 13:43:25.878 MediaShield: proxy entregue a sessao AVRCP
+12-22 13:43:26.006 AvrcpMedia: metadata: titulo=To Whom It May Concern - Remastered 2024 ctrl=#171468164
+12-22 13:43:26.007 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:26.073 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:26.159 AvrcpMedia: metadata: titulo=To Whom It May Concern - Remastered 2024 ctrl=#171468164
+12-22 13:43:26.160 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:26.200 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:26.397 AvrcpMedia: metadata: titulo=To Whom It May Concern - Remastered 2024 ctrl=#171468164
+12-22 13:43:26.399 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:26.422 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:26.615 AvrcpMedia: metadata: titulo=To Whom It May Concern - Remastered 2024 ctrl=#171468164
+12-22 13:43:26.617 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:26.629 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:43:28.255 AvrcpMedia: pos: raw=2172 updAge=0 speed=1.0 buf=0
+12-22 13:43:34.277 AvrcpMedia: pos: raw=8193 updAge=-1 speed=1.0 buf=0
+12-22 13:43:40.518 AvrcpMedia: pos: raw=14419 updAge=-1 speed=1.0 buf=0
+12-22 13:43:46.759 AvrcpMedia: pos: raw=20661 updAge=-1 speed=1.0 buf=0
+12-22 13:43:52.789 AvrcpMedia: pos: raw=26706 updAge=-1 speed=1.0 buf=0
+12-22 13:43:58.872 AvrcpMedia: pos: raw=32789 updAge=0 speed=1.0 buf=0
+12-22 13:44:05.102 AvrcpMedia: pos: raw=39004 updAge=-1 speed=1.0 buf=0
+12-22 13:44:11.120 AvrcpMedia: pos: raw=45037 updAge=0 speed=1.0 buf=0
+12-22 13:44:17.371 AvrcpMedia: pos: raw=51272 updAge=-1 speed=1.0 buf=0
+12-22 13:44:23.612 AvrcpMedia: pos: raw=57512 updAge=-1 speed=1.0 buf=0
+12-22 13:44:27.347 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_NEXT action=DOWN eventTime=185346 downTime=185346 deviceId=-1 source=0x101 -> PROXY
+12-22 13:44:27.351 MediaShield: proxy entregue a sessao AVRCP
+12-22 13:44:27.356 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_NEXT action=UP eventTime=185346 downTime=185346 deviceId=-1 source=0x101 -> PROXY
+12-22 13:44:27.357 MediaShield: proxy entregue a sessao AVRCP
+12-22 13:44:27.635 AvrcpMedia: metadata: titulo=Blistered - Demo ctrl=#171468164
+12-22 13:44:27.636 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:44:27.670 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:44:27.787 AvrcpMedia: metadata: titulo=Blistered - Demo ctrl=#171468164
+12-22 13:44:27.788 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:44:27.851 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:44:28.831 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_NEXT action=DOWN eventTime=186832 downTime=186832 deviceId=-1 source=0x101 -> PROXY
+12-22 13:44:28.833 MediaShield: proxy entregue a sessao AVRCP
+12-22 13:44:28.836 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_NEXT action=UP eventTime=186832 downTime=186832 deviceId=-1 source=0x101 -> PROXY
+12-22 13:44:28.837 MediaShield: proxy entregue a sessao AVRCP
+12-22 13:44:28.962 AvrcpMedia: metadata: titulo=Riders On The Storm - Remastered 2026 ctrl=#171468164
+12-22 13:44:28.965 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:44:28.969 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:44:29.118 AvrcpMedia: metadata: titulo=Riders On The Storm - Remastered 2026 ctrl=#171468164
+12-22 13:44:29.119 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:44:29.155 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:44:29.628 AvrcpMedia: pos: raw=527 updAge=0 speed=1.0 buf=0
+12-22 13:44:29.679 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:44:30.529 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:44:33.952 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:44:35.734 AvrcpMedia: pos: raw=6479 updAge=-1 speed=1.0 buf=0
+12-22 13:44:41.835 AvrcpMedia: pos: raw=12585 updAge=-1 speed=1.0 buf=0
+12-22 13:44:48.073 AvrcpMedia: pos: raw=18818 updAge=0 speed=1.0 buf=0
+12-22 13:44:54.117 AvrcpMedia: pos: raw=24877 updAge=-1 speed=1.0 buf=0
+12-22 13:44:54.881 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:44:54.882 AvrcpMedia: metadata: titulo=Lithium ctrl=#171468164
+12-22 13:44:54.901 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:44:54.914 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:44:55.040 AvrcpMedia: metadata: titulo=Lithium ctrl=#171468164
+12-22 13:44:55.042 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:44:55.105 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:44:56.871 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 13:45:00.135 AvrcpMedia: pos: raw=4982 updAge=0 speed=1.0 buf=0
+12-22 13:45:06.154 AvrcpMedia: pos: raw=11001 updAge=-1 speed=1.0 buf=0
+12-22 13:45:12.174 AvrcpMedia: pos: raw=17021 updAge=0 speed=1.0 buf=0
+12-22 13:45:18.194 AvrcpMedia: pos: raw=23041 updAge=0 speed=1.0 buf=0
+12-22 13:45:24.215 AvrcpMedia: pos: raw=29063 updAge=-1 speed=1.0 buf=0
+12-22 13:45:30.234 AvrcpMedia: pos: raw=35081 updAge=-1 speed=1.0 buf=0
+12-22 13:45:36.256 AvrcpMedia: pos: raw=41103 updAge=-1 speed=1.0 buf=0
+12-22 13:45:42.275 AvrcpMedia: pos: raw=47122 updAge=-1 speed=1.0 buf=0
+12-22 13:45:48.295 AvrcpMedia: pos: raw=53142 updAge=0 speed=1.0 buf=0
+12-22 13:45:54.315 AvrcpMedia: pos: raw=59162 updAge=0 speed=1.0 buf=0
+12-22 13:46:00.334 AvrcpMedia: pos: raw=65181 updAge=-1 speed=1.0 buf=0
+12-22 13:46:06.355 AvrcpMedia: pos: raw=71202 updAge=-1 speed=1.0 buf=0
+12-22 13:46:12.373 AvrcpMedia: pos: raw=77219 updAge=-1 speed=1.0 buf=0
+12-22 13:46:18.392 AvrcpMedia: pos: raw=83239 updAge=-1 speed=1.0 buf=0
+12-22 13:46:24.412 AvrcpMedia: pos: raw=89259 updAge=-1 speed=1.0 buf=0
+12-22 13:46:30.429 AvrcpMedia: pos: raw=95276 updAge=0 speed=1.0 buf=0
+12-22 13:46:36.446 AvrcpMedia: pos: raw=101292 updAge=0 speed=1.0 buf=0
+12-22 13:46:42.463 AvrcpMedia: pos: raw=107310 updAge=0 speed=1.0 buf=0
+12-22 13:46:48.485 AvrcpMedia: pos: raw=113331 updAge=-1 speed=1.0 buf=0
+12-22 13:46:54.502 AvrcpMedia: pos: raw=119349 updAge=0 speed=1.0 buf=0
+12-22 13:47:00.519 AvrcpMedia: pos: raw=125366 updAge=-1 speed=1.0 buf=0
+12-22 13:47:06.542 AvrcpMedia: pos: raw=131388 updAge=-4 speed=1.0 buf=0
+12-22 13:47:12.561 AvrcpMedia: pos: raw=137408 updAge=-1 speed=1.0 buf=0
+12-22 13:47:18.574 AvrcpMedia: pos: raw=143421 updAge=0 speed=1.0 buf=0
+12-22 13:47:24.592 AvrcpMedia: pos: raw=149439 updAge=-1 speed=1.0 buf=0
+12-22 13:47:30.609 AvrcpMedia: pos: raw=155456 updAge=0 speed=1.0 buf=0
+12-22 13:47:36.629 AvrcpMedia: pos: raw=161475 updAge=-1 speed=1.0 buf=0
+12-22 13:47:42.646 AvrcpMedia: pos: raw=167493 updAge=0 speed=1.0 buf=0
+12-22 13:47:48.662 AvrcpMedia: pos: raw=173509 updAge=0 speed=1.0 buf=0
+12-22 13:47:54.679 AvrcpMedia: pos: raw=179526 updAge=-1 speed=1.0 buf=0
+12-22 13:48:00.701 AvrcpMedia: pos: raw=185548 updAge=-1 speed=1.0 buf=0
+12-22 13:48:06.720 AvrcpMedia: pos: raw=191566 updAge=-1 speed=1.0 buf=0
+12-22 13:48:12.739 AvrcpMedia: pos: raw=197586 updAge=-1 speed=1.0 buf=0
+12-22 13:48:18.760 AvrcpMedia: pos: raw=203606 updAge=0 speed=1.0 buf=0
+12-22 13:48:24.776 AvrcpMedia: pos: raw=209623 updAge=-1 speed=1.0 buf=0
+12-22 13:48:30.792 AvrcpMedia: pos: raw=215639 updAge=-1 speed=1.0 buf=0
+12-22 13:48:36.806 AvrcpMedia: pos: raw=221653 updAge=0 speed=1.0 buf=0
+12-22 13:48:42.695 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY_PAUSE action=DOWN eventTime=440693 downTime=440693 deviceId=-1 source=0x101 -> PROXY
+12-22 13:48:42.696 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY_PAUSE action=UP eventTime=440693 downTime=440693 deviceId=-1 source=0x101 -> PROXY
+12-22 13:48:42.697 MediaShield: proxy entregue a sessao AVRCP
+12-22 13:48:42.698 MediaShield: proxy entregue a sessao AVRCP
+12-22 13:48:42.822 AvrcpMedia: pos: raw=227669 updAge=-1 speed=1.0 buf=0
+12-22 13:48:43.436 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 13:48:43.501 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 13:48:43.502 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 13:48:43.566 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 13:48:58.282 OmLoc: helper morto: providers disabled (flicker ou GPS desligado) (holds=1)
+12-22 13:48:58.287 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PAUSE action=DOWN eventTime=456288 downTime=456288 deviceId=-1 source=0x101 -> PROXY
+12-22 13:48:58.291 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PAUSE action=UP eventTime=456288 downTime=456288 deviceId=-1 source=0x101 -> PROXY
+12-22 13:48:58.292 MediaShield: proxy entregue a sessao AVRCP
+12-22 13:48:58.293 MediaShield: proxy entregue a sessao AVRCP
+12-22 13:48:58.726 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:48:58.775 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:48:59.348 AvrcpMedia: state=ERROR a2dp=off wakePending=false probeSent=true
+12-22 13:48:59.348 AvrcpMedia: metadata: titulo=null ctrl=#171468164
+12-22 13:48:59.349 AvrcpMedia: state=ERROR a2dp=off wakePending=false probeSent=true
+12-22 13:48:59.844 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:48:59.993 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:49:00.391 AvrcpMedia: onConnectionSuspended
+12-22 13:49:01.625 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:49:01.648 AvrcpMedia: controller attach #22304602 fresh=false
+12-22 13:49:01.651 AvrcpMedia: onConnected: controller AVRCP criado
+12-22 13:49:01.652 AvrcpMedia: state=ERROR a2dp=off wakePending=false probeSent=true
+12-22 13:49:01.653 AvrcpMedia: audio outputs: 1,2,4
+12-22 13:49:01.751 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:49:02.804 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:49:02.983 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 13:49:03.118 OmLoc: watchdog: helper ressuscitado
+12-22 13:49:03.123 OmLoc: helper morto: providers disabled (flicker ou GPS desligado) (holds=1)
+12-22 13:49:05.867 HomeLife: activity pause
+12-22 14:07:54.899 OmLoc: watchdog: helper ressuscitado
+12-22 14:07:54.902 OmLoc: helper morto: providers disabled (flicker ou GPS desligado) (holds=1)
+12-22 14:07:55.149 HomeLife: activity resume
+12-22 14:07:55.154 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY action=DOWN eventTime=0 downTime=0 deviceId=-1 source=0x0 -> DISCARD
+12-22 14:07:55.155 MediaShield: play fantasma descartado na escudo
+12-22 14:07:55.156 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY action=UP eventTime=0 downTime=0 deviceId=-1 source=0x0 -> DISCARD
+12-22 14:07:55.157 MediaShield: play fantasma descartado na escudo
+12-22 14:07:55.334 HomeLife: activity pause
+12-22 14:07:55.798 HomeLife: activity resume
+12-22 14:07:55.803 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY action=DOWN eventTime=0 downTime=0 deviceId=-1 source=0x0 -> DISCARD
+12-22 14:07:55.804 MediaShield: play fantasma descartado na escudo
+12-22 14:07:55.805 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY action=UP eventTime=0 downTime=0 deviceId=-1 source=0x0 -> DISCARD
+12-22 14:07:55.806 MediaShield: play fantasma descartado na escudo
+12-22 14:07:59.170 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:07:59.178 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:07:59.243 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:07:59.913 OmLoc: watchdog: helper ressuscitado
+12-22 14:08:02.706 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:02.738 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:02.745 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:02.749 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:02.781 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:02.810 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:02.974 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:03.007 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:03.062 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:03.107 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:03.119 AvrcpMedia: state=NONE a2dp=off wakePending=false probeSent=true
+12-22 14:08:03.129 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:03.165 AvrcpMedia: state=STOPPED a2dp=off wakePending=false probeSent=true
+12-22 14:08:03.173 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:03.198 AvrcpMedia: state=STOPPED a2dp=off wakePending=true probeSent=true
+12-22 14:08:03.234 AvrcpMedia: state=STOPPED a2dp=off wakePending=true probeSent=true
+12-22 14:08:03.236 AvrcpMedia: state=STOPPED a2dp=off wakePending=true probeSent=true
+12-22 14:08:03.244 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:03.248 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:03.252 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:03.343 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:03.455 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:03.460 AvrcpMedia: metadata: titulo=Not Provided ctrl=#22304602
+12-22 14:08:03.462 AvrcpMedia: state=STOPPED a2dp=off wakePending=true probeSent=true
+12-22 14:08:03.464 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:03.480 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:03.501 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:03.536 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:03.590 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:03.633 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:04.392 HomeLife: activity pause
+12-22 14:08:05.217 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:05.725 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:05.733 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:05.777 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:05.807 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:05.972 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:06.006 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:06.060 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:06.127 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:06.173 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:08:30.384 HomeLife: activity resume
+12-22 14:08:30.476 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY action=DOWN eventTime=0 downTime=0 deviceId=-1 source=0x0 -> DISCARD
+12-22 14:08:30.478 MediaShield: play fantasma descartado na escudo
+12-22 14:08:30.480 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY action=UP eventTime=0 downTime=0 deviceId=-1 source=0x0 -> DISCARD
+12-22 14:08:30.483 MediaShield: play fantasma descartado na escudo
+12-22 14:08:36.668 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY_PAUSE action=DOWN eventTime=507557 downTime=507557 deviceId=-1 source=0x101 -> PROXY
+12-22 14:08:36.669 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY_PAUSE action=UP eventTime=507557 downTime=507557 deviceId=-1 source=0x101 -> PROXY
+12-22 14:08:36.670 MediaShield: proxy entregue a sessao AVRCP
+12-22 14:08:36.671 MediaShield: proxy entregue a sessao AVRCP
+12-22 14:08:38.143 AvrcpMedia: state=PLAYING a2dp=off wakePending=true probeSent=true
+12-22 14:08:38.143 AvrcpMedia: wake play() suprimido (escudo ativa)
+12-22 14:08:38.148 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:08:38.152 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:08:38.154 AvrcpMedia: metadata: titulo=Lithium ctrl=#22304602
+12-22 14:08:38.156 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:08:38.160 AvrcpMedia: metadata: titulo=Lithium ctrl=#22304602
+12-22 14:08:38.161 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:08:38.163 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:08:38.171 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:08:39.274 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:08:39.314 AvrcpMedia: pos: raw=229112 updAge=-1 speed=1.0 buf=0
+12-22 14:08:45.333 AvrcpMedia: pos: raw=235131 updAge=-1 speed=1.0 buf=0
+12-22 14:08:51.349 AvrcpMedia: pos: raw=241146 updAge=0 speed=1.0 buf=0
+12-22 14:08:57.367 AvrcpMedia: pos: raw=247165 updAge=-1 speed=1.0 buf=0
+12-22 14:09:03.383 AvrcpMedia: pos: raw=253181 updAge=-1 speed=1.0 buf=0
+12-22 14:09:04.602 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:09:06.320 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:09:07.559 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:09:07.565 AvrcpMedia: metadata: titulo=Polly ctrl=#22304602
+12-22 14:09:07.569 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:09:07.604 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:09:07.623 AvrcpMedia: metadata: titulo=Polly ctrl=#22304602
+12-22 14:09:07.624 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:09:07.634 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:09:08.439 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:09:09.402 AvrcpMedia: pos: raw=1882 updAge=0 speed=1.0 buf=0
+12-22 14:09:15.418 AvrcpMedia: pos: raw=7898 updAge=0 speed=1.0 buf=0
+12-22 14:09:21.435 AvrcpMedia: pos: raw=13915 updAge=-1 speed=1.0 buf=0
+12-22 14:09:27.452 AvrcpMedia: pos: raw=19933 updAge=-1 speed=1.0 buf=0
+12-22 14:09:33.469 AvrcpMedia: pos: raw=25949 updAge=-1 speed=1.0 buf=0
+12-22 14:09:39.501 AvrcpMedia: pos: raw=31981 updAge=0 speed=1.0 buf=0
+12-22 14:09:45.525 AvrcpMedia: pos: raw=38006 updAge=-1 speed=1.0 buf=0
+12-22 14:09:51.539 AvrcpMedia: pos: raw=44020 updAge=-1 speed=1.0 buf=0
+12-22 14:09:57.555 AvrcpMedia: pos: raw=50036 updAge=-1 speed=1.0 buf=0
+12-22 14:10:03.572 AvrcpMedia: pos: raw=56052 updAge=0 speed=1.0 buf=0
+12-22 14:10:09.586 AvrcpMedia: pos: raw=62067 updAge=0 speed=1.0 buf=0
+12-22 14:10:15.604 AvrcpMedia: pos: raw=68085 updAge=-1 speed=1.0 buf=0
+12-22 14:10:21.619 AvrcpMedia: pos: raw=74100 updAge=0 speed=1.0 buf=0
+12-22 14:10:27.633 AvrcpMedia: pos: raw=80114 updAge=-1 speed=1.0 buf=0
+12-22 14:10:33.652 AvrcpMedia: pos: raw=86133 updAge=-1 speed=1.0 buf=0
+12-22 14:10:39.671 AvrcpMedia: pos: raw=92152 updAge=0 speed=1.0 buf=0
+12-22 14:10:45.690 AvrcpMedia: pos: raw=98171 updAge=-1 speed=1.0 buf=0
+12-22 14:10:51.710 AvrcpMedia: pos: raw=104191 updAge=-1 speed=1.0 buf=0
+12-22 14:10:57.726 AvrcpMedia: pos: raw=110207 updAge=-1 speed=1.0 buf=0
+12-22 14:11:03.742 AvrcpMedia: pos: raw=116223 updAge=-1 speed=1.0 buf=0
+12-22 14:11:09.759 AvrcpMedia: pos: raw=122240 updAge=0 speed=1.0 buf=0
+12-22 14:11:15.775 AvrcpMedia: pos: raw=128255 updAge=0 speed=1.0 buf=0
+12-22 14:11:21.793 AvrcpMedia: pos: raw=134273 updAge=-1 speed=1.0 buf=0
+12-22 14:11:27.808 AvrcpMedia: pos: raw=140289 updAge=-1 speed=1.0 buf=0
+12-22 14:11:33.825 AvrcpMedia: pos: raw=146306 updAge=-1 speed=1.0 buf=0
+12-22 14:11:39.841 AvrcpMedia: pos: raw=152322 updAge=-1 speed=1.0 buf=0
+12-22 14:11:45.857 AvrcpMedia: pos: raw=158337 updAge=0 speed=1.0 buf=0
+12-22 14:11:51.875 AvrcpMedia: pos: raw=164356 updAge=-1 speed=1.0 buf=0
+12-22 14:11:57.890 AvrcpMedia: pos: raw=170371 updAge=0 speed=1.0 buf=0
+12-22 14:11:58.491 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:12:00.179 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:12:01.338 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:12:01.347 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:12:01.362 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:12:01.425 AvrcpMedia: metadata: titulo=Territorial Pissings ctrl=#22304602
+12-22 14:12:01.428 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:12:01.460 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:12:01.467 AvrcpMedia: metadata: titulo=Territorial Pissings ctrl=#22304602
+12-22 14:12:01.467 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:12:01.468 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:12:03.907 AvrcpMedia: pos: raw=2661 updAge=0 speed=1.0 buf=0
+12-22 14:12:04.441 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:12:08.223 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:12:09.925 AvrcpMedia: pos: raw=8680 updAge=-1 speed=1.0 buf=0
+12-22 14:12:11.227 MediaSniffer: action=com.android.bt.connected component=- extras=[]
+12-22 14:12:15.941 AvrcpMedia: pos: raw=14696 updAge=0 speed=1.0 buf=0
+12-22 14:12:19.019 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY_PAUSE action=DOWN eventTime=729908 downTime=729908 deviceId=-1 source=0x101 -> PROXY
+12-22 14:12:19.020 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY_PAUSE action=UP eventTime=729908 downTime=729908 deviceId=-1 source=0x101 -> PROXY
+12-22 14:12:19.021 MediaShield: proxy entregue a sessao AVRCP
+12-22 14:12:19.021 MediaShield: proxy entregue a sessao AVRCP
+12-22 14:12:21.959 AvrcpMedia: pos: raw=20713 updAge=0 speed=1.0 buf=0
+12-22 14:12:27.974 AvrcpMedia: pos: raw=26728 updAge=0 speed=1.0 buf=0
+12-22 14:12:28.048 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:12:30.435 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY_PAUSE action=DOWN eventTime=741324 downTime=741324 deviceId=-1 source=0x101 -> PROXY
+12-22 14:12:30.436 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY_PAUSE action=UP eventTime=741324 downTime=741324 deviceId=-1 source=0x101 -> PROXY
+12-22 14:12:30.437 MediaShield: proxy entregue a sessao AVRCP
+12-22 14:12:30.437 MediaShield: proxy entregue a sessao AVRCP
+12-22 14:12:33.081 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY_PAUSE action=DOWN eventTime=743969 downTime=743969 deviceId=-1 source=0x101 -> PROXY
+12-22 14:12:33.082 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY_PAUSE action=UP eventTime=743969 downTime=743969 deviceId=-1 source=0x101 -> PROXY
+12-22 14:12:33.083 MediaShield: proxy entregue a sessao AVRCP
+12-22 14:12:33.084 MediaShield: proxy entregue a sessao AVRCP
+12-22 14:12:33.756 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 14:12:33.761 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 14:12:33.766 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 14:12:33.844 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 14:13:08.445 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:13:08.471 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:13:08.507 AvrcpMedia: metadata: titulo=Territorial Pissings ctrl=#22304602
+12-22 14:13:08.511 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:13:08.546 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:13:10.106 AvrcpMedia: pos: raw=7205 updAge=0 speed=1.0 buf=0
+12-22 14:13:11.687 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 14:13:11.691 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 14:13:11.697 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 14:13:11.699 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 14:13:32.844 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:13:32.853 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:13:32.886 AvrcpMedia: metadata: titulo=Territorial Pissings ctrl=#22304602
+12-22 14:13:32.888 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:13:32.910 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:13:34.171 AvrcpMedia: pos: raw=6907 updAge=-1 speed=1.0 buf=0
+12-22 14:13:37.134 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 14:13:37.138 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 14:13:37.143 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 14:13:37.155 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 14:13:41.869 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:13:41.877 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:13:41.880 AvrcpMedia: metadata: titulo=Territorial Pissings ctrl=#22304602
+12-22 14:13:41.883 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:13:41.884 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:13:42.191 AvrcpMedia: pos: raw=5954 updAge=-1 speed=1.0 buf=0
+12-22 14:13:45.574 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 14:13:45.604 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 14:13:45.605 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 14:13:45.612 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 14:14:04.363 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY_PAUSE action=DOWN eventTime=835251 downTime=835251 deviceId=-1 source=0x101 -> PROXY
+12-22 14:14:04.364 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY_PAUSE action=UP eventTime=835251 downTime=835251 deviceId=-1 source=0x101 -> PROXY
+12-22 14:14:04.365 MediaShield: proxy entregue a sessao AVRCP
+12-22 14:14:04.365 MediaShield: proxy entregue a sessao AVRCP
+12-22 14:14:05.479 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:14:05.485 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:14:05.486 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:14:05.495 AvrcpMedia: metadata: titulo=Territorial Pissings ctrl=#22304602
+12-22 14:14:05.499 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:14:05.513 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:14:06.256 AvrcpMedia: pos: raw=7091 updAge=0 speed=1.0 buf=0
+12-22 14:14:12.275 AvrcpMedia: pos: raw=13109 updAge=0 speed=1.0 buf=0
+12-22 14:14:18.291 AvrcpMedia: pos: raw=19125 updAge=0 speed=1.0 buf=0
+12-22 14:14:24.308 AvrcpMedia: pos: raw=25142 updAge=0 speed=1.0 buf=0
+12-22 14:14:30.324 AvrcpMedia: pos: raw=31158 updAge=0 speed=1.0 buf=0
+12-22 14:14:36.344 AvrcpMedia: pos: raw=37178 updAge=0 speed=1.0 buf=0
+12-22 14:14:42.364 AvrcpMedia: pos: raw=43199 updAge=-1 speed=1.0 buf=0
+12-22 14:14:48.380 AvrcpMedia: pos: raw=49215 updAge=0 speed=1.0 buf=0
+12-22 14:14:54.398 AvrcpMedia: pos: raw=55233 updAge=-1 speed=1.0 buf=0
+12-22 14:15:00.418 AvrcpMedia: pos: raw=61253 updAge=-1 speed=1.0 buf=0
+12-22 14:15:06.432 AvrcpMedia: pos: raw=67267 updAge=-1 speed=1.0 buf=0
+12-22 14:15:12.446 AvrcpMedia: pos: raw=73281 updAge=0 speed=1.0 buf=0
+12-22 14:15:18.461 AvrcpMedia: pos: raw=79296 updAge=0 speed=1.0 buf=0
+12-22 14:15:24.476 AvrcpMedia: pos: raw=85311 updAge=-1 speed=1.0 buf=0
+12-22 14:15:30.494 AvrcpMedia: pos: raw=91326 updAge=-1 speed=1.0 buf=0
+12-22 14:15:36.523 AvrcpMedia: pos: raw=97358 updAge=-1 speed=1.0 buf=0
+12-22 14:15:42.537 AvrcpMedia: pos: raw=103372 updAge=0 speed=1.0 buf=0
+12-22 14:15:48.555 AvrcpMedia: pos: raw=109390 updAge=0 speed=1.0 buf=0
+12-22 14:15:53.570 HomeLife: activity pause
+12-22 14:15:54.570 AvrcpMedia: pos: raw=115405 updAge=0 speed=1.0 buf=0
+12-22 14:16:00.585 AvrcpMedia: pos: raw=121419 updAge=0 speed=1.0 buf=0
+12-22 14:16:06.600 AvrcpMedia: pos: raw=127434 updAge=0 speed=1.0 buf=0
+12-22 14:16:12.614 AvrcpMedia: pos: raw=133448 updAge=0 speed=1.0 buf=0
+12-22 14:16:18.627 AvrcpMedia: pos: raw=139462 updAge=-1 speed=1.0 buf=0
+12-22 14:16:19.701 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:16:21.239 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:16:22.582 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:16:22.592 AvrcpMedia: metadata: titulo=Drain You ctrl=#22304602
+12-22 14:16:22.594 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:16:22.633 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:16:22.698 AvrcpMedia: metadata: titulo=Drain You ctrl=#22304602
+12-22 14:16:22.700 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:16:22.706 AvrcpMedia: state=PLAYING a2dp=off wakePending=false probeSent=true
+12-22 14:16:24.645 AvrcpMedia: pos: raw=2101 updAge=0 speed=1.0 buf=0
+12-22 14:16:30.659 AvrcpMedia: pos: raw=8115 updAge=0 speed=1.0 buf=0
+12-22 14:16:33.160 HomeLife: activity resume
+12-22 14:16:33.303 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY action=DOWN eventTime=0 downTime=0 deviceId=-1 source=0x0 -> DISCARD
+12-22 14:16:33.304 MediaShield: play fantasma descartado na escudo
+12-22 14:16:33.305 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY action=UP eventTime=0 downTime=0 deviceId=-1 source=0x0 -> DISCARD
+12-22 14:16:33.305 MediaShield: play fantasma descartado na escudo
+12-22 14:16:34.245 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY_PAUSE action=DOWN eventTime=985174 downTime=985174 deviceId=-1 source=0x101 -> PROXY
+12-22 14:16:34.247 MediaShield: tecla recebida: keyCode=KEYCODE_MEDIA_PLAY_PAUSE action=UP eventTime=985174 downTime=985174 deviceId=-1 source=0x101 -> PROXY
+12-22 14:16:34.248 MediaShield: proxy entregue a sessao AVRCP
+12-22 14:16:34.249 MediaShield: proxy entregue a sessao AVRCP
+12-22 14:16:34.889 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 14:16:34.904 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 14:16:34.905 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 14:16:34.911 AvrcpMedia: state=PAUSED a2dp=off wakePending=false probeSent=true
+12-22 14:18:22.961 HomeLife: activity pause
+12-22 14:18:22.962 MediaGuard: guard HOME_RETURN: pausa registrada pkg=com.android.bluetooth

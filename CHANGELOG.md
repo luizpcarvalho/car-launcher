@@ -150,6 +150,28 @@
   NEXT no zumbi: a faixa atual já acabou, reescrever nunca perde
   música. Duração desconhecida desliga o detector — falso positivo
   custaria no máximo os segundos finais de uma faixa.
+- **Card vazio no boot com música carregada no celular (ADR 0018):**
+  com a sessão do player inativa no telefone (player frio ou sessão
+  desativada na pausa longa), o espelho AVRCP reporta STOPPED + título
+  literal "Not Provided" no connect — e nunca se corrige: os atributos
+  da faixa chegam dentro do callback `track_changed` e não existe
+  re-leitura no AOSP/ROM (fonte verificado; evidência nos dois connects
+  da logs-test12). O card ficava vazio até o primeiro play, embora o
+  telefone tivesse a faixa carregada (play retomava faixa e posição
+  exatas). Correção em três partes: (1) fallback de metadados pela
+  **fila now-playing** — o telefone notifica
+  `now_playing_content_changed` no connect, a ROM sincroniza o escopo
+  (1 item nos dois episódios) e os itens viram a `queue` da sessão
+  espelhada, um canal somente-leitura independente que o
+  `NowPlayingQueueFallback` usa para título/artista do card;
+  (2) `"Not Provided"` tratado como ausência (`isUsefulMediaTitle` em
+  core:common) — antes podia ser exibido como título literal;
+  (3) regra 3 do seletor estendida — sessão STOPPED com metadados
+  úteis passa a emerger no card, porque o STOPPED do espelho é sessão
+  inativa e comprovadamente retomável, não parada de verdade. Sem
+  capa/progresso até o primeiro play (limitação aceita e documentada).
+  Instrumentação `fila np:` no field-debug decide em campo se o canal
+  browse traz títulos reais nesta ROM+telefone.
 
 ### Adicionado
 - **Marquee no card de mídia:** título e artista longos deslizam em

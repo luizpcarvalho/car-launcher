@@ -1565,3 +1565,115 @@ para NEXT`.
       positivo — reportar com horário se aparecer; vereditos que abrem
       e fecham sozinhos (`encerrou` sem toque) indicam transição de
       fim de faixa lenta do player, não necessariamente erro).
+
+## Rodada logs-test12 — resultado (2026-12-22)
+
+Rodada de ~37 minutos (boot 13:41:59 → parada final 14:18), com a
+build do detector de zumbi. Dois episódios de conexão BT: boot frio
+(13:42:44) e reconnect após ~20 min estacionado (14:07-14:08).
+
+### Zumbi de fim de faixa — central NÃO exercitado, regressões aprovadas
+
+- **Nenhuma chamada na rodada** — o alinhamento raro (faixa terminando
+  durante a chamada) não aconteceu e nenhum zumbi se formou. O teste
+  central segue PENDENTE para a próxima rodada.
+- **Zero falsos positivos do detector:** nenhuma marca `zumbi
+  DETECTADO`/`reescrito` em toda a rodada, incluindo ~8 min de
+  reprodução saudável contínua (14:08–14:16) e as duas transições
+  naturais de fim de faixa (Polly→Territorial Pissings ~14:12,
+  Territorial→Drain You ~14:16 — posições avançando até o fim, fila
+  virando sozinha). A regressão "fim de faixa saudável" passa.
+- **Resolução do toggle correta em todos os presses confirmada no
+  passthrough:** PLAY (68) com sessão parada/pausada (14:08:36,
+  14:14:04), PAUSE (70) tocando (14:12:19/30/33, 14:16:34). Pause real
+  retomando da mesma posição, sem reescrita — regressão "pause real"
+  passa.
+- **Latência/absorção phone-side observada:** os presses de 14:12:19 e
+  14:12:30 foram transmitidos como PAUSE mas só o terceiro (14:12:33)
+  surtiu efeito (~14 s depois do primeiro). Transmissão nossa correta
+  nas três — a absorção é do player telefone-side, fora do nosso
+  alcance. Vale relato do usuário sobre como foi percebido.
+
+### Descoberta estrutural — a fábrica de zumbis tem nome: foco HFP transitório
+
+Às 14:12:01.269, sem nenhuma chamada em curso, o cliente HFP pediu
+foco transitório (`HeadsetClientStateMachine: requestAudioFocus`,
+`AudioFocus_For_Phone_Ring_And_Calls`); o A2DP sink recebeu
+`AUDIOFOCUS_LOSS_TRANSIENT` e o `AvrcpControllerStateMachine` da ROM
+disparou **PAUSE AVRCP espontâneo ao telefone** (msgPassThru 70) —
+seguido de PLAY (68) às 14:12:08 quando o foco voltou. Mesmo mecanismo
+do PAUSE de connect às 13:42:51 (HFP conectando). Ou seja: **toda
+perda transitória de foco vira um par PAUSE/PLAY automático ao
+telefone** — e é essa interrupção caindo em cima de uma transição de
+fim de faixa que fabrica o zumbi da logs-test11. O comportamento é do
+stack vendor, não desligável por nós — reafirma a importância da
+reescrita para NEXT (ADR 0017) como remediação no gesto do usuário.
+Nesta rodada a faixa sobreviveu (a transição absorveu o ciclo).
+
+### A investigação central — metadados ausentes no boot (ADR 0018)
+
+Relato confirmado e dissecado nos DOIS episódios de connect:
+
+1. **Sintoma nos logs:** connect → estado STOPPED + título literal
+   `Not Provided` (13:42:45 e 14:08:03) — e nada mais por 33 s+, até o
+   primeiro play. O card ficava vazio porque o seletor nunca exibe
+   STOPPED — e mesmo que exibisse, o título era placeholder.
+2. **O telefone tinha a faixa carregada:** o play de 14:08:36 retomou
+   "Lithium" na posição exata 229112 — sessão inativa, não vazia. Os
+   metadados existiam no telefone; simplesmente não atravessavam o
+   AVRCP com a sessão inativa.
+3. **Causa raiz (fonte AOSP android10-release verificado):** os
+   atributos da faixa chegam montados dentro do próprio callback
+   `btavrcp_track_changed` — não há fetch posterior nem retry. Sessão
+   inativa → atributos vazios na notificação → placeholder definitivo
+   até a sessão reativar (isto é, até tocar). Nudge por
+   `prepare()` descartado: no AOSP ele só pede audio focus — e na ROM
+   SPRD foco ganho dispara PLAY fantasma ao telefone.
+4. **O canal que resta:** o telefone notifica
+   `now_playing_content_changed` no connect e a ROM sincroniza o escopo
+   NOW_PLAYING na hora — **fetch com count 1 nos dois episódios**: um
+   item de mídia existia na fila mesmo sem metadados na notificação.
+   Pelo AOSP, esses itens viram a `queue` da sessão espelhada, legível
+   pelo controller que já temos — somente leitura, zero efeito
+   colateral.
+
+**Correção nesta build (ADR 0018):** fallback de metadados pela fila
+now-playing (`NowPlayingQueueFallback`) — título/artista do card e o
+`hasMetadata` do seletor passam a usar a fila quando o título direto não
+é útil; `"Not Provided"` tratado como ausência (`isUsefulMediaTitle`);
+regra 3 do seletor estendida — STOPPED com metadados úteis emerge no
+card, porque o STOPPED do espelho é sessão inativa e comprovadamente
+retomável. Instrumentação decisória: `fila np: ctrl=#… n=… activeId=…
+titulos=[…]` no field-debug enquanto o título direto não for útil —
+confirma se o canal browse traz títulos reais nesta ROM+telefone.
+
+## Rodada logs-test13 — metadados de boot pela fila + zumbi (protocolo)
+
+### Bateria
+
+- [ ] **🧑 TESTE CENTRAL — card no boot sem tocar em nada:** ligar o
+      carro com música pausada no celular (de preferência após horas
+      desligado — sessão phone-side inativa). Quando o BT conectar,
+      observar o card de mídia SEM apertar nada. Esperado: em alguns
+      segundos o card aparece com o título da faixa carregada (sem
+      capa/progresso — limitação aceita). Antes: card vazio até o
+      primeiro play. Reportar: apareceu? quanto demorou? título certo?
+- [ ] **🧑 Play retoma pelo card e pelo volante:** com o card exibido
+      via fallback, o play deve retomar a faixa certa na posição certa
+      — e os metadados completos (artista/capa/progresso) devem
+      aparecer ao tocar.
+- [ ] **🧑 Sanidade de não-invenção:** se trocar de música no celular
+      com o carro desligado, o card do boot deve mostrar a faixa NOVA
+      (o dado vem do telefone no connect, não de memória nossa).
+- [ ] **🧑 Zumbi (pendente da logs-test12):** se houver chamada na
+      rodada, deixar uma faixa terminar durante ela e testar play/pause
+      no zumbi — deve pular para a faixa seguinte. Na impossibilidade
+      de encenar, o protocolo segue rolando para a próxima rodada.
+- [ ] **🧑 Regressão — parada curta:** numa parada rápida (posto,
+      mercado), o card deve continuar mostrando a faixa ao voltar —
+      agora possivelmente até mais rápido/completo que antes.
+- [ ] Conferir no `field-debug.log`: linhas `fila np:` nos connects —
+      o conteúdo `titulos=[…]` decide se o canal browse carrega títulos
+      reais (sucesso do fallback) ou placeholders/vazio (próximo passo
+      seria browse ativo por subscribe). `n=0` persistente indicaria
+      que o telefone não expõe a fila com a sessão inativa.

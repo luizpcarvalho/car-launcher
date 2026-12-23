@@ -2,6 +2,8 @@
 
 > Espelho da seção 4 do plano de desenvolvimento. Leia
 > `docs/specs/task-car-launcher.md` (seções 1–5) antes de qualquer etapa.
+> Recuperação de contexto: leia `docs/historico-sessoes.md` no início da
+> sessão e acrescente a entrada da sessão ao final (mais recente primeiro).
 
 1. **Verifique, não invente.** Antes de usar API/biblioteca, leia a doc da
    versão usada. Se não confirmar um nome/parâmetro, registre em `docs/adr/`

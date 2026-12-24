@@ -10,6 +10,75 @@
 > **No início de cada sessão:** ler este arquivo antes de mergulhar nos
 > documentos detalhados.
 
+## 2026-12-24 — Zumbi autônomo com histerese; legitimidade phone-side por troca de faixa
+
+**Commits:** `57d3652` feat(media) · `b8196a9` docs(media) · `3fd12f7` chore baseline.
+
+### O que foi feito
+
+- O usuário escolheu implementar os dois itens em aberto da sessão
+  anterior: remediação autônoma do zumbi (com histerese) e legitimidade
+  phone-side (implementar direto, backward-only).
+- **ADR 0019 — remediação autônoma do zumbi.** Reabertura pre-autorizada
+  pelo ADR 0017 (logs-test12 confirmou zero falsos positivos).
+  `ZombieAutoRemedyPolicy` pura em core:common: veredito sustentado
+  continuamente por 4 s além do discriminante (total ~10-12 s de música
+  morta) autoriza UM NEXT autônomo por episódio — consumido no rebuild
+  do MediaRepository com `resumeGuard.cancel(reason)` antes do disparo.
+  Supressão por gesto manual (`suppressEpisode`): toggle reescrito e
+  NEXT/PREVIOUS diretos calam a autonomia do episódio — sem isso o NEXT
+  autônomo sairia colado no manual em propagação (pulo duplo). Race
+  encontrada na auto-revisão, não em campo.
+- **ADR 0020 — legitimidade phone-side por troca de faixa.**
+  `TrackChangeLegitimacyPolicy` pura em core:common, alimentada pelo
+  `observePlayback` a cada rebuild: transição confiante de identidade
+  na janela backward de 5 s antes do PLAYING desarma a defesa de boot.
+- **Refinamento estrutural sobre o design de 18/12** (documentado no
+  próprio design doc): o compósito ingênuo título+artista+duração se
+  auto-legitimaria neste ambiente — o fallback de fila preenche título/
+  artista no boot mas a duração vem zerada até a sessão ativar, e o
+  metadado completo chegando com o fantasma seria "compósito diferente
+  da mesma faixa". Solução: diferença confiante por componente —
+  componente desconhecido de um lado nunca testemunha transição.
+- **Segundo furo fechado na auto-revisão:** baseline resetado na morte
+  da sessão (`onSessionLost`). Comparação é intra-sessão por design —
+  sem o reset, processo quente em deep sleep herdaria baseline do ciclo
+  de ignição anterior e a simples propagação de metadados do connect
+  (usuário ouviu outra coisa fora do carro) viraria falsa troca,
+  auto-legitimando o fantasma. O reset cobre também o `playingSince`
+  herdado de horas atrás.
+- Verificação: `./gradlew build` completo verde **duas vezes** (a
+  segunda já com o fix de sessão), incluindo os 2 testes instrumentados
+  do baselineprofile no Tablet_9. Baseline profiles regenerados (regra
+  14 — MediaRepository é caminho quente). 33 testes JVM novos, todos
+  verdes. detekt exigiu extrair o disparo para função própria
+  (`rebuildUnsafe` estourou 80 linhas) e suprimir TooManyFunctions no
+  repositório — precedente do guard controller.
+
+### Descobertas além do escopo
+
+- Nenhuma — sessão sem campo, só implementação. As hipóteses de campo
+  seguem para a logs-test13.
+
+### Aberto para as próximas sessões
+
+- **🧑 logs-test13** (protocolo em `docs/testes-no-carro.md`,
+  redesenhado nesta sessão): além do teste central do card no boot sem
+  tocar em nada, agora inclui — zumbi voltando SOZINHO em ~10-12 s;
+  gesto no zumbi sem disparo autônomo colado; música DIFERENTE no
+  telefone sobrevivendo de primeira na janela de boot; MESMA música
+  pausada uma vez (limite documentado); regressão do fantasma de boot.
+  Forense: marcas `zumbi: histerese completa` / `NEXT autonomo
+  entregue` e `boot: play legitimado por troca de faixa` — os instantes
+  `trocadaEm`/`playingDesde` medem a ordenação metadata-first vs
+  state-first do player real, fechando a hipótese pendente do design.
+- **Observação de campo a vigiar** (registrada no ADR 0020): se algum
+  player formatar o título da fila diferente do título do metadado para
+  a mesma faixa, o refinamento vira falsa troca — as linhas `fila np:`
+  e as marcas de legitimidade são comparáveis na forense.
+- Branch `feat/organic-maps` com ~100 commits à frente do origin, não
+  publicada.
+
 ## 2026-12-22 — Metadados de boot pela fila now-playing; resultados logs-test12
 
 **Commits:** `637943d` fix(media) · `8b80681` docs(testes) · `0fbcd9a` chore baseline.

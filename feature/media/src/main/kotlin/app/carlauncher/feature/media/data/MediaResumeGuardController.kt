@@ -8,6 +8,9 @@ import app.carlauncher.core.common.media.MediaInterruptionKind
 import app.carlauncher.core.common.media.MediaResumeGuardPolicy
 import app.carlauncher.core.common.media.MediaResumeProtection
 import app.carlauncher.core.common.media.MediaResumeSnapshot
+import app.carlauncher.core.common.media.TrackChangeLegitimacyPolicy
+import app.carlauncher.core.common.media.TrackIdentity
+import app.carlauncher.core.common.media.isUsefulMediaTitle
 import app.carlauncher.core.ui.debug.FieldLog
 import app.carlauncher.feature.media.MediaInfo
 import kotlinx.coroutines.CoroutineScope
@@ -39,6 +42,15 @@ internal class MediaResumeGuardController(
     )
 
     private val protections = mutableMapOf<MediaInterruptionKind, MediaResumeProtection>()
+
+    /**
+     * Canal de legitimidade phone-side (ADR 0020): correlacao temporal
+     * entre troca de identidade de faixa e a transicao para PLAYING —
+     * o auto-resume so retoma a faixa carregada, quem troca de faixa e
+     * o usuario. Alimentada a cada rebuild pelo [observePlayback] e
+     * consultada na defesa de boot.
+     */
+    private val trackChangeLegitimacy = TrackChangeLegitimacyPolicy()
 
     @Volatile
     private var playbackObservation: PlaybackObservation? = null
@@ -328,8 +340,10 @@ internal class MediaResumeGuardController(
      *   desde o boot do aparelho;
      * - PLAYING observado sem tecla legitimante dentro da graca.
      *
-     * O falso positivo restante e o play deliberado NO TELEFONE dentro
-     * da janela (nao passa por nenhum canal de legitimidade): pausado
+     * O play deliberado NO TELEFONE com troca de faixa passa pelo canal
+     * de legitimidade phone-side (ADR 0020) e desarma a defesa sem ser
+     * pausado. O falso positivo restante e o play na MESMA faixa
+     * pausada — indistinguivel do auto-resume por construcao: pausado
      * uma vez, o segundo toque ja sobrevive porque a defesa desarmou.
      */
     private fun enforceBootDefense(
@@ -343,6 +357,33 @@ internal class MediaResumeGuardController(
             if (bootDefenseArmed && legitKeyAtElapsedMs > 0L) {
                 bootDefenseArmed = false
                 FieldLog.log(context, TAG, "boot: defesa desarmada por tecla real do usuario")
+            }
+        }
+        // Canal de legitimidade phone-side (ADR 0020): PLAYING precedido
+        // de troca confiante de identidade de faixa na janela backward e
+        // o usuario escolhendo musica diferente no telefone — o
+        // auto-resume nao tem como selecionar faixa nova. Desarma como
+        // as desarmadas por tecla real e por play no card: a partir
+        // daqui o usuario esta no comando da sessao. Cobre o falso
+        // positivo documentado abaixo — menos o play na MESMA faixa,
+        // que segue indistinguivel do fantasma (limite fundamental).
+        if (bootDefenseArmed && info.isPlaying) {
+            val playingSinceElapsedMs =
+                playbackObservation
+                    ?.takeIf { it.packageName == info.packageName && it.isPlaying }
+                    ?.playingSinceElapsedMs
+            if (playingSinceElapsedMs != null &&
+                trackChangeLegitimacy.isLegitimatedByTrackChange(playingSinceElapsedMs)
+            ) {
+                bootDefenseArmed = false
+                val (baseline, changeAt) = trackChangeLegitimacy.debugSnapshot()
+                FieldLog.log(
+                    context,
+                    TAG,
+                    "boot: play legitimado por troca de faixa no telefone; defesa desarmada " +
+                        "(faixa=${baseline?.title} trocadaEm=$changeAt playingDesde=$playingSinceElapsedMs)",
+                )
+                return
             }
         }
         val shouldPause =
@@ -386,9 +427,44 @@ internal class MediaResumeGuardController(
                 isPlaying = info.isPlaying,
                 playingSinceElapsedMs = playingSinceElapsedMs,
             )
+        // Canal phone-side alimentado em qualquer estado — e pausado
+        // que o baseline se estabelece e a troca de faixa do usuario
+        // chega, na ordenacao metadata-first. Sem titulo util nao ha
+        // identidade: observacao ignorada pela politica.
+        trackChangeLegitimacy.observe(
+            packageName = info.packageName,
+            identity =
+                info.title
+                    ?.takeIf { isUsefulMediaTitle(it) }
+                    ?.let { title ->
+                        TrackIdentity(
+                            title = title,
+                            artist = info.artist,
+                            durationMs = info.durationMs,
+                        )
+                    },
+            nowElapsedMs = info.positionUpdatedAtElapsedMs,
+        )
     }
 
-    fun cancel() {
+    /**
+     * Sessao morreu ou nao ha selecionada: esquece observacao de
+     * reproducao e o baseline de legitimidade. A comparacao de
+     * identidade e intra-sessao (design ADR 0020) — um baseline de um
+     * ciclo de ignicao anterior, vivo num processo quente em deep
+     * sleep, transformaria a propagacao de metadados do connect em
+     * falsa troca e o fantasma se auto-legitimaria. A observacao de
+     * reproducao velha tambem nao pode sobreviver: sem o reset, uma
+     * sessao que morre tocando e volta tocando herdaria um
+     * playingSince de horas atras e a ancora da janela backward
+     * estaria no passado.
+     */
+    fun onSessionLost() {
+        playbackObservation = null
+        trackChangeLegitimacy.reset()
+    }
+
+    fun cancel(reason: String = "play do usuario no card") {
         val hadProtections =
             withProtectionLock { protectionMap ->
                 val had = protectionMap.isNotEmpty()
@@ -396,7 +472,7 @@ internal class MediaResumeGuardController(
                 had
             }
         if (hadProtections) {
-            FieldLog.log(context, TAG, "play do usuario: guard cancelado")
+            FieldLog.log(context, TAG, "$reason: guard cancelado")
         }
         // Play pelo card e acao deliberada tanto quanto tecla do
         // volante: desarma a defesa de boot — o PLAYING resultante e a
@@ -404,7 +480,7 @@ internal class MediaResumeGuardController(
         // segundos de atraso de player frio, muito alem da graca de 3 s.
         if (bootDefenseArmed) {
             bootDefenseArmed = false
-            FieldLog.log(context, TAG, "boot: defesa desarmada por play do usuario no card")
+            FieldLog.log(context, TAG, "boot: defesa desarmada — $reason")
         }
     }
 

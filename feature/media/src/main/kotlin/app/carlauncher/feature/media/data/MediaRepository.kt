@@ -47,7 +47,7 @@ import javax.inject.Singleton
  * para IO dentro de [AlbumArtLoader].
  */
 @Singleton
-@Suppress("LongParameterList") // colaboradores coesos da fonte unica de midia
+@Suppress("LongParameterList", "TooManyFunctions") // colaboradores coesos da fonte unica de midia
 class MediaRepository
     @Inject
     constructor(
@@ -241,11 +241,18 @@ class MediaRepository
                     // morte da sessao e contaminaria o play/pause de uma
                     // sessao futura.
                     zombieDetector.reset()
+                    // Baseline de legitimidade e intra-sessao (ADR 0020):
+                    // sem o reset, um baseline de ciclo de ignicao
+                    // anterior auto-legitimaria o fantasma no connect.
+                    resumeGuard.onSessionLost()
                 } else {
                     lastActivePackage = controller.packageName
                     val newInfo = buildMediaInfo(controller)
                     MediaPlaybackMirror.update(isPlaying = newInfo.isPlaying)
                     resumeGuard.enforce(controller, newInfo)
+                    if (zombieDetector.consumeAutoRemedyFire()) {
+                        fireAutonomousZombieNext(controller)
+                    }
                     // Dedupe semantica: o poll de 2 s existe para cobrir
                     // callbacks perdidos e corrigir deriva de posicao — nao
                     // para recompor o card quando nada mudou. Se o conteudo e
@@ -300,6 +307,38 @@ class MediaRepository
                     nowElapsedMs = new.positionUpdatedAtElapsedMs,
                 )
             return kotlin.math.abs(new.positionMs - expectedMs) > DRIFT_TOLERANCE_MS
+        }
+
+        /**
+         * Remediacao autonoma do zumbi de fim de faixa (ADR 0019): a
+         * histerese completou — a musica esta morta ha ~10-12 s sem
+         * nenhum sinal de recuperacao. O NEXT e deliberado do sistema
+         * mas a servico da intencao do usuario, que estava ouvindo
+         * quando a interrupcao matou a faixa: cancelar o guarda impede
+         * que as defesas pausem a retomada que o proprio NEXT produz.
+         * Disparo unico por episodio, re-verificado no instante da
+         * decisao pela propria histerese.
+         */
+        private fun fireAutonomousZombieNext(controller: MediaController) {
+            resumeGuard.cancel(reason = "NEXT autonomo do zumbi")
+            scope.launch(Dispatchers.IO) {
+                val result = runCatching { controller.transportControls.skipToNext() }
+                result.onSuccess {
+                    FieldLog.log(
+                        context,
+                        TAG,
+                        "zumbi: NEXT autonomo entregue para ${controller.packageName}",
+                    )
+                }
+                result.onFailure { error ->
+                    Timber.w(error, "MediaRepository: NEXT autonomo do zumbi falhou")
+                    FieldLog.log(
+                        context,
+                        TAG,
+                        "zumbi: NEXT autonomo falhou: ${error.message}",
+                    )
+                }
+            }
         }
 
         private suspend fun buildMediaInfo(controller: MediaController): MediaInfo =
@@ -386,8 +425,9 @@ class MediaRepository
                 isPlaying = {
                     (_uiState.value as? MediaUiState.Active)?.info?.isPlaying == true
                 },
-                onUserPlay = resumeGuard::cancel,
+                onUserPlay = { resumeGuard.cancel() },
                 isEndOfTrackZombie = zombieDetector::isZombie,
+                onZombieRemediatedManually = zombieDetector::notifyManualRemediation,
             )
 
         /** Abre o app de origem da midia (toque na capa, tarefa 3.6). */

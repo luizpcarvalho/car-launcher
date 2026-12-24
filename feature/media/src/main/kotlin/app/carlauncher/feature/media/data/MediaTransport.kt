@@ -12,6 +12,7 @@ class MediaTransport(
     private val isPlaying: () -> Boolean,
     private val onUserPlay: () -> Unit = {},
     private val isEndOfTrackZombie: () -> Boolean = { false },
+    private val onZombieRemediatedManually: () -> Unit = {},
 ) {
     fun playPause() {
         val controller = activeController() ?: return
@@ -22,6 +23,7 @@ class MediaTransport(
         // ressuscitar: carrega a faixa seguinte e destrava a maquina
         // remota. No zumbi a faixa atual ja acabou — nada se perde.
         if (isEndOfTrackZombie()) {
+            onZombieRemediatedManually()
             onUserPlay()
             controller.transportControls.skipToNext()
             return
@@ -42,11 +44,13 @@ class MediaTransport(
     fun next() {
         // Troca de faixa tambem e acao deliberada capaz de iniciar a
         // reproducao numa sessao pausada — mesmo sinal do play.
+        onZombieRemediatedManually()
         onUserPlay()
         activeController()?.transportControls?.skipToNext()
     }
 
     fun previous() {
+        onZombieRemediatedManually()
         onUserPlay()
         activeController()?.transportControls?.skipToPrevious()
     }

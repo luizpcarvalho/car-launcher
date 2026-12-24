@@ -182,6 +182,17 @@ class MediaShieldController
             if (event.action == KeyEvent.ACTION_DOWN && canStartPlayback(event.keyCode)) {
                 lastEffectfulProxyAtElapsedMs = SystemClock.elapsedRealtime()
             }
+            // NEXT/PREVIOUS diretos nao passam pela reescrita mas tambem
+            // remediam o zumbi com as maos do usuario — suprime a
+            // autonomia do episodio (no-op fora de episodio, ADR 0019).
+            if (event.action == KeyEvent.ACTION_DOWN &&
+                (
+                    event.keyCode == KeyEvent.KEYCODE_MEDIA_NEXT ||
+                        event.keyCode == KeyEvent.KEYCODE_MEDIA_PREVIOUS
+                )
+            ) {
+                zombieDetector.notifyManualRemediation()
+            }
             val effective = rewriteZombieToggle(event)
             scope.launch(Dispatchers.IO) {
                 val result = runCatching { controller.dispatchMediaButtonEvent(effective) }
@@ -234,6 +245,10 @@ class MediaShieldController
                 event.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ||
                     event.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY
             if (!isToggle || !zombieDetector.isZombie()) return event
+            // O usuario assumiu o episodio: a remediacao autonoma se
+            // cala — sem isso o NEXT autonomo sairia colado neste,
+            // pulando duas faixas no mesmo episodio (ADR 0019).
+            zombieDetector.notifyManualRemediation()
             FieldLog.log(
                 context,
                 TAG,

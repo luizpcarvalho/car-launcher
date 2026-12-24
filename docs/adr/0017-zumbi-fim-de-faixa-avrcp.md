@@ -43,6 +43,10 @@
     de campo é de nunca comandar sem intenção do usuário. Se a rodada
     logs-test12 mostrar o detector estável (zero falsos positivos),
     reabrir esta decisão é um passo pequeno.
+    **REABERTA em 24/12/2026 — ver ADR 0019: a logs-test12 confirmou
+    zero falsos positivos e a remediação autônoma foi implementada com
+    histerese, disparo único por episódio e supressão por gesto
+    manual.**
   - *Reescrever para PLAY em vez de NEXT:* sem evidência de campo — no
     zumbi o toggle nunca chegou a ser PLAY. E mesmo funcionando, PLAY
     tende a reiniciar a faixa terminada; NEXT corresponde melhor à

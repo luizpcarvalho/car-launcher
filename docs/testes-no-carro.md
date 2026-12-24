@@ -1647,7 +1647,7 @@ retomável. Instrumentação decisória: `fila np: ctrl=#… n=… activeId=…
 titulos=[…]` no field-debug enquanto o título direto não for útil —
 confirma se o canal browse traz títulos reais nesta ROM+telefone.
 
-## Rodada logs-test13 — metadados de boot pela fila + zumbi (protocolo)
+## Rodada logs-test13 — metadados de boot pela fila + zumbi autônomo + legitimidade phone-side (protocolo)
 
 ### Bateria
 
@@ -1665,10 +1665,34 @@ confirma se o canal browse traz títulos reais nesta ROM+telefone.
 - [ ] **🧑 Sanidade de não-invenção:** se trocar de música no celular
       com o carro desligado, o card do boot deve mostrar a faixa NOVA
       (o dado vem do telefone no connect, não de memória nossa).
-- [ ] **🧑 Zumbi (pendente da logs-test12):** se houver chamada na
-      rodada, deixar uma faixa terminar durante ela e testar play/pause
-      no zumbi — deve pular para a faixa seguinte. Na impossibilidade
-      de encenar, o protocolo segue rolando para a próxima rodada.
+- [ ] **🧑 Zumbi AUTÔNOMO (pendente da logs-test12, redesenhado pelo
+      ADR 0019):** se houver chamada na rodada, deixar uma faixa
+      terminar durante ela e **não tocar em nada** ao desligar a
+      chamada. Esperado: a música volta SOZINHA em ~10-12 s (detecção
+      6-8 s + histerese 4 s), já na faixa seguinte. Reportar: voltou?
+      quanto demorou? era a faixa certa (a seguinte da que morreu)?
+      Depois, repetir a encenação testando o gesto: play/pause no zumbi
+      deve pular para a seguinte SEM disparo autônomo colado (nunca
+      pode pular duas faixas). Na impossibilidade de encenar, o
+      protocolo segue rolando.
+- [ ] **🧑 Zumbi — regressão de zero falsos positivos:** com reprodução
+      saudável contínua (sem chamadas), NENHUM NEXT autônomo pode
+      acontecer — música pulando faixa sozinha em reprodução normal é
+      falha grave, reportar imediatamente.
+- [ ] **🧑 NOVO — legitimidade phone-side (ADR 0020), teste central:**
+      ligar o carro com música pausada; quando o BT conectar (ainda na
+      janela de boot), pegar o celular e tocar numa música DIFERENTE da
+      que estava pausada. Esperado: toca sem ser pausada pela defesa —
+      antes desta build ela era pausada uma vez e só o segundo toque
+      sobrevivia. Reportar: sobreviveu de primeira?
+- [ ] **🧑 NOVO — limite documentado:** mesmo cenário, mas retomando a
+      MESMA música pausada pelo celular: indistinguível do fantasma por
+      construção — será pausada uma vez e o segundo toque sobrevive.
+      Confirmar que é isso que acontece (e não algo pior).
+- [ ] **🧑 Regressão — fantasma de boot:** se o telefone auto-retomar
+      sozinho no connect (sem nenhum toque), a defesa deve continuar
+      pausando — o auto-resume retoma a mesma faixa, sem troca de
+      identidade, e não pode se legitimar.
 - [ ] **🧑 Regressão — parada curta:** numa parada rápida (posto,
       mercado), o card deve continuar mostrando a faixa ao voltar —
       agora possivelmente até mais rápido/completo que antes.
@@ -1677,3 +1701,12 @@ confirma se o canal browse traz títulos reais nesta ROM+telefone.
       reais (sucesso do fallback) ou placeholders/vazio (próximo passo
       seria browse ativo por subscribe). `n=0` persistente indicaria
       que o telefone não expõe a fila com a sessão inativa.
+- [ ] Conferir no `field-debug.log` as marcas novas: `zumbi: histerese
+      completa, NEXT autonomo autorizado` / `NEXT autonomo entregue` —
+      cada disparo autônomo deve ter uma música morta correspondente na
+      percepção; `boot: play legitimado por troca de faixa no telefone`
+      — os instantes `trocadaEm`/`playingDesde` medem a ordenação
+      metadata-first vs state-first do player real (hipótese pendente
+      do design). Vereditos `zumbi DETECTADO` que abrem e fecham sozinhos
+      SEM disparo são a histerese trabalhando certo (transição lenta) —
+      mas se forem frequentes, a janela precisa de revisão.

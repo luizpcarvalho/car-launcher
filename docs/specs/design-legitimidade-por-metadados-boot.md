@@ -1,9 +1,16 @@
 # Design pendente: legitimidade de play phone-side por troca de metadados na janela de boot
 
+> **IMPLEMENTADO em 24/12/2026 — ver ADR 0020.** Backward-only ~5 s,
+> com um refinamento estrutural em relação a este documento: o compósito
+> ingênuo título+artista+duração foi substituído pela **diferença
+> confiante por componente** (componente desconhecido de um lado nunca
+> testemunha transição), porque o fallback de fila preenche título sem
+> duração no boot — o compósito ingênuo faria o refinamento de metadados
+> auto-legitimar o fantasma. Texto abaixo preservado como registro da
+> análise original.
+>
 > Nota de design salva em 18/12 para recuperação em sessão futura.
 > Pergunta do usuário, análise de viabilidade e regras de implementação.
-> **Nada implementado ainda** — decisão de implementar ou medir primeiro
-> ficou em aberto (ver última seção).
 
 ## A pergunta do usuário
 

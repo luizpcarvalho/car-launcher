@@ -1710,3 +1710,42 @@ confirma se o canal browse traz títulos reais nesta ROM+telefone.
       do design). Vereditos `zumbi DETECTADO` que abrem e fecham sozinhos
       SEM disparo são a histerese trabalhando certo (transição lenta) —
       mas se forem frequentes, a janela precisa de revisão.
+
+## Rodada logs-test13 — mapa: auto-recentralizar por inatividade (protocolo, ADR 0021)
+
+### Bateria
+
+- [ ] **🧑 TESTE CENTRAL — pan simples:** com o carro parado e o mapa
+      seguindo o puck, arrastar o mapa para longe do carro e largar.
+      Esperado: em ~10-11 s o mapa volta sozinho ao puck, no modo de
+      rotação configurado. Reportar: voltou? quanto demorou?
+- [ ] **🧑 Exploração longa não é interrompida:** arrastar e SEGUIR
+      mexendo no mapa por mais de 10 s contínuos (explorando a região).
+      Esperado: NADA acontece enquanto o dedo trabalha — o countdown
+      só corre depois da última interação. Ao parar de mexer, voltar em
+      ~10 s.
+- [ ] **🧑 Revisão de rota protegida:** traçar uma rota (busca ou
+      favorito) e, na tela de revisão (antes de "Navegar"), arrastar o
+      mapa para inspecionar o trajeto. Esperado: o mapa NÃO recentraliza
+      enquanto a revisão estiver aberta. Ao iniciar a navegação (ou
+      cancelar a rota) com o mapa descentralizado e ocioso, o disparo
+      sai no primeiro tick.
+- [ ] **🧑 Durante a navegação:** com rota ativa, arrastar para ver um
+      trecho à frente e largar. Esperado: em ~10 s o mapa volta ao puck
+      e a navegação segue normalmente.
+- [ ] **🧑 Mini-mapa do dashboard:** arrastar o mapa dentro do card da
+      home. Esperado: mesmo comportamento — volta sozinho em ~10 s.
+- [ ] **🧑 Toggle de Config:** desligar "Centralizar mapa
+      automaticamente" em Config e repetir o pan. Esperado: o mapa
+      permanece descentralizado indefinidamente (só o botão manual
+      recentraliza). Religar ao final.
+- [ ] **🧑 Regressão — botão manual:** o botão de recentralizar deve
+      continuar funcionando em qualquer estado, inclusive antes dos
+      10 s.
+- [ ] Conferir no `field-debug.log`: marcas `auto-recentro: 10s ocioso,
+      alvo=...` — cada marca deve corresponder a um momento em que o
+      mapa estava visivelmente parado fora do puck. Marca SEM pan
+      anterior é falso positivo estrutural, reportar. Observação
+      pendente de design: anotar se um PINCH de zoom sozinho (sem
+      arrastar) também dispara o countdown depois — decide se o zoom
+      exploratório deve ou não contar como descentramento.

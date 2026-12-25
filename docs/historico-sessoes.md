@@ -12,7 +12,7 @@
 
 ## 2026-12-24 — Zumbi autônomo com histerese; legitimidade phone-side por troca de faixa
 
-**Commits:** `57d3652` feat(media) · `b8196a9` docs(media) · `3fd12f7` chore baseline.
+**Commits:** `57d3652` feat(media) · `b8196a9` docs(media) · `3fd12f7` chore baseline · `2b75ca7` feat(mapa) · `075e8c1` docs(mapa) · `6c4a331` chore baseline.
 
 ### O que foi feito
 
@@ -55,6 +55,27 @@
   (`rebuildUnsafe` estourou 80 linhas) e suprimir TooManyFunctions no
   repositório — precedente do guard controller.
 
+- **ADR 0021 — auto-recentralizar o mapa por inatividade.** Pedido do
+  usuário na mesma sessão: o core OM derruba o modo para NOT_FOLLOW no
+  primeiro pan e nada o traz de volta (nem o app oficial corrige).
+  Viabilidade verificada antes de implementar: o veredito de
+  descentramento chega pronto do engine (`LocationState`), o atuador
+  (`requestMode`) já existia e o funil de toques é único — faltava só
+  a política e o relógio de interação. `AutoRecenterPolicy` pura em
+  core:common: countdown de 10 s ancorado na ÚLTIMA INTERAÇÃO (não no
+  descentramento — recenter no meio de gesto ativo lutaria contra a
+  mão), disparo único por episódio, supressão durante revisão de rota
+  (Building/Ready) sem consumir o token, alvo = preferência de rotação
+  lida direto do DataStore. Toggle em Config, default ligado, no backup
+  de configurações. Refinamento da auto-revisão: o alvo usa o
+  DataStore, não o `desiredHeadingFollow` — este só é alimentado na
+  composição de um host e poderia estar velho/ausente.
+- Verificação da feature de mapa: `./gradlew build` completo verde com
+  os 2 instrumentados no Tablet_9; 7 testes JVM novos da política;
+  baseline profiles regenerados de novo (OrganicMapsRuntime é caminho
+  quente). detekt exigiu mover a seção nova de Config para
+  `MapPreferenceSections.kt` (limite de funções por arquivo).
+
 ### Descobertas além do escopo
 
 - Nenhuma — sessão sem campo, só implementação. As hipóteses de campo
@@ -76,6 +97,12 @@
   player formatar o título da fila diferente do título do metadado para
   a mesma faixa, o refinamento vira falsa troca — as linhas `fila np:`
   e as marcas de legitimidade são comparáveis na forense.
+- **🧑 logs-test13 — mapa** (protocolo novo em `docs/testes-no-carro.md`,
+  ADR 0021): pan simples voltando em ~10-11 s; exploração longa SEM
+  interrupção; revisão de rota protegida; navegação ativa; mini-mapa;
+  toggle de Config. Observação pendente de design: pinch-zoom sozinho
+  dispara ou não o countdown (decide se zoom exploratório conta como
+  descentramento).
 - Branch `feat/organic-maps` com ~100 commits à frente do origin, não
   publicada.
 

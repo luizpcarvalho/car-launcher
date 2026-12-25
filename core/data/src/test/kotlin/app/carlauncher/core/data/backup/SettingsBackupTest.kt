@@ -32,6 +32,7 @@ class SettingsBackupTest {
             every { appearance.themeMode } returns flowOf(AppThemeMode.SYSTEM)
             every { appearance.mapTheme } returns flowOf(MapThemeMode.AUTO)
             every { appearance.mapHeadingFollow } returns flowOf(true)
+            every { appearance.mapAutoRecenter } returns flowOf(true)
             every { appearance.accentArgb } returns flowOf(null)
             every { appearance.fontScale } returns flowOf(1f)
             every { appearance.iconSize } returns flowOf(IconSize.NORMAL)

@@ -9,6 +9,7 @@ import app.carlauncher.feature.settings.onAutoStartChange
 import app.carlauncher.feature.settings.onBtAutoPlayChange
 import app.carlauncher.feature.settings.onFontScaleChange
 import app.carlauncher.feature.settings.onIconSizeChange
+import app.carlauncher.feature.settings.onMapAutoRecenterChange
 import app.carlauncher.feature.settings.onMapHeadingFollowChange
 import app.carlauncher.feature.settings.onMapThemeChange
 import app.carlauncher.feature.settings.onWallpaperDimChange
@@ -56,6 +57,12 @@ internal fun LazyListScope.preferenceSections(
         MapRotationSection(
             enabled = state.mapHeadingFollow,
             onToggle = viewModel::onMapHeadingFollowChange,
+        )
+    }
+    item {
+        MapAutoRecenterSection(
+            enabled = state.mapAutoRecenter,
+            onToggle = viewModel::onMapAutoRecenterChange,
         )
     }
     personalizationSections(state, viewModel)

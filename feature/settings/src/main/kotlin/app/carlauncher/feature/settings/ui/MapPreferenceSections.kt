@@ -29,6 +29,35 @@ internal fun RoutingOptionsSection(
     }
 }
 
+/** Auto-recentralizar no puck apos ~10 s sem mexer no mapa descentralizado (ADR 0021). */
+@Composable
+internal fun MapAutoRecenterSection(
+    enabled: Boolean,
+    onToggle: (Boolean) -> Unit,
+) {
+    CarCard {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = stringResource(R.string.settings_map_auto_recenter),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Switch(checked = enabled, onCheckedChange = onToggle)
+        }
+        Text(
+            text = stringResource(R.string.settings_map_auto_recenter_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+    }
+}
+
 @Composable
 private fun RoutingSwitch(
     label: Int,

@@ -34,6 +34,17 @@ internal object OrganicMapsMapTouch {
     var lastTapMs = 0L
 
     /**
+     * Ultimo evento de toque QUALQUER no mapa (elapsedRealtime); 0 =
+     * nenhum desde o inicio do processo. Diferente dos relogios de tap
+     * acima — restritos a gesto de um dedo quase estatico — este conta
+     * pan, pinch, rotacao bloqueada e qualquer contato: e a ancora do
+     * countdown do auto-recentralizar (ADR 0021), para quem interessa
+     * apenas "ha quanto tempo o usuario parou de mexer no mapa".
+     */
+    @Volatile
+    var lastInteractionMs = 0L
+
+    /**
      * true se ha um gesto tap-like em curso ou concluido dentro de
      * [windowMs] de [nowMs]. Limite causal do desenho: um tap numa
      * area vazia (que nao seleciona nada) seguido de uma ativacao

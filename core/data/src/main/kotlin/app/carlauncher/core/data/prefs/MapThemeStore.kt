@@ -20,6 +20,9 @@ private val MAP_THEME_KEY = stringPreferencesKey("map_theme_mode")
 /** Chave da rotacao do mapa conforme o rumo dentro de `map_theme_preferences`. */
 private val HEADING_FOLLOW_KEY = booleanPreferencesKey("map_heading_follow")
 
+/** Chave do auto-recentralizar por inatividade dentro de `map_theme_preferences`. */
+private val AUTO_RECENTER_KEY = booleanPreferencesKey("map_auto_recenter")
+
 /**
  * Chave legada da toggle "tema por horario" (removida em dez/2026, quando
  * virou o modo [MapThemeMode.TIME_OF_DAY] do seletor). Mantida somente
@@ -70,5 +73,17 @@ object MapThemeStore {
 
     suspend fun Context.setHeadingFollow(enabled: Boolean) {
         mapThemeDataStore.edit { it[HEADING_FOLLOW_KEY] = enabled }
+    }
+
+    /**
+     * Auto-recentralizar no puck apos ~10 s sem interacao com o mapa
+     * descentralizado (ADR 0021). Default true: padrao de todo sistema
+     * de navegacao automotivo.
+     */
+    val Context.autoRecenter: Flow<Boolean>
+        get() = mapThemeDataStore.data.map { it[AUTO_RECENTER_KEY] ?: true }
+
+    suspend fun Context.setAutoRecenter(enabled: Boolean) {
+        mapThemeDataStore.edit { it[AUTO_RECENTER_KEY] = enabled }
     }
 }

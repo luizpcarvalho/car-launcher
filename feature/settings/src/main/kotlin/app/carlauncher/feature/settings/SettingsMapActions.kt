@@ -13,3 +13,8 @@ fun SettingsViewModel.onMapThemeChange(mode: MapThemeMode) {
 fun SettingsViewModel.onMapHeadingFollowChange(enabled: Boolean) {
     viewModelScope.launch { prefs.appearance.setMapHeadingFollow(enabled) }
 }
+
+/** Acao do toggle Centralizar mapa automaticamente (ADR 0021). */
+fun SettingsViewModel.onMapAutoRecenterChange(enabled: Boolean) {
+    viewModelScope.launch { prefs.appearance.setMapAutoRecenter(enabled) }
+}

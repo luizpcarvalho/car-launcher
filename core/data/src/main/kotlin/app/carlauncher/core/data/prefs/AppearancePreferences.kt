@@ -69,6 +69,10 @@ class AppearancePreferences
         val mapHeadingFollow: Flow<Boolean> =
             with(MapThemeStore) { context.headingFollow }
 
+        /** Auto-recentralizar por inatividade (delega para [MapThemeStore]). */
+        val mapAutoRecenter: Flow<Boolean> =
+            with(MapThemeStore) { context.autoRecenter }
+
         suspend fun setThemeMode(mode: AppThemeMode) {
             context.appearancePreferencesDataStore.edit { it[THEME_MODE_KEY] = mode.name }
         }
@@ -95,6 +99,10 @@ class AppearancePreferences
 
         suspend fun setMapHeadingFollow(enabled: Boolean) {
             with(MapThemeStore) { context.setHeadingFollow(enabled) }
+        }
+
+        suspend fun setMapAutoRecenter(enabled: Boolean) {
+            with(MapThemeStore) { context.setAutoRecenter(enabled) }
         }
 
         private companion object {

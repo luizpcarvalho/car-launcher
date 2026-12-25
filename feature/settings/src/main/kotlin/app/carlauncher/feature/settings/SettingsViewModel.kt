@@ -81,6 +81,7 @@ private data class PrefsSlice(
 private data class MediaMapPrefs(
     val headingFollow: Boolean,
     val btAutoPlay: Boolean,
+    val autoRecenter: Boolean,
 )
 
 data class SettingsUiState(
@@ -91,6 +92,8 @@ data class SettingsUiState(
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val mapTheme: MapThemeMode = MapThemeMode.AUTO,
     val mapHeadingFollow: Boolean = true,
+    /** Recentralizar o mapa no puck apos ~10 s ocioso (ADR 0021). */
+    val mapAutoRecenter: Boolean = true,
     val trips: List<TripEntity> = emptyList(),
     val autoStart: AutoStartSettings = AutoStartSettings(),
     val personalization: PersonalizationSettings = PersonalizationSettings(),
@@ -218,7 +221,8 @@ class SettingsViewModel
                 combine(
                     prefs.appearance.mapHeadingFollow,
                     prefs.media.btAutoPlay,
-                ) { h, bt -> MediaMapPrefs(h, bt) },
+                    prefs.appearance.mapAutoRecenter,
+                ) { h, bt, ar -> MediaMapPrefs(h, bt, ar) },
                 prefs.routing.options,
                 weatherRepository.campaign,
             ) { state, has, mapPrefs, routing, weatherCampaign ->
@@ -226,6 +230,7 @@ class SettingsViewModel
                     personalization = state.personalization.copy(hasWallpaper = has),
                     mapHeadingFollow = mapPrefs.headingFollow,
                     btAutoPlay = mapPrefs.btAutoPlay,
+                    mapAutoRecenter = mapPrefs.autoRecenter,
                     avoidTolls = routing.avoidTolls,
                     avoidUnpaved = routing.avoidUnpaved,
                     weather = weatherCampaign,

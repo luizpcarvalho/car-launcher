@@ -46,6 +46,11 @@ internal class OrganicMapsGestureFilter(
     private var tapDownY = 0f
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        // Relogio de interacao do auto-recentralizar: qualquer evento
+        // conta — inclusive dos gestos de rotacao engolidos abaixo —
+        // porque o que importa e o usuario mexendo no mapa, nao o
+        // destino do evento.
+        OrganicMapsMapTouch.lastInteractionMs = android.os.SystemClock.elapsedRealtime()
         trackTapCandidate(ev)
         val consumed =
             when {

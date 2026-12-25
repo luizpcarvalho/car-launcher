@@ -9,8 +9,10 @@ import android.os.Environment
 import android.os.SystemClock
 import android.view.SurfaceHolder
 import android.view.ViewGroup
+import app.carlauncher.core.common.map.AutoRecenterPolicy
 import app.carlauncher.core.common.map.LocationModeMachine
 import app.carlauncher.core.data.perf.StartupTimer
+import app.carlauncher.core.data.prefs.MapThemeStore
 import app.carlauncher.core.location.ui.hasLocationPermission
 import app.carlauncher.core.ui.debug.FieldLog
 import app.organicmaps.sdk.Framework
@@ -519,6 +521,93 @@ object OrganicMapsRuntime {
     }
 
     // ------------------------------------------------------------------
+    // Auto-recentralizar por inatividade (ADR 0021)
+    //
+    // O core OM derruba o modo para NOT_FOLLOW no primeiro pan do
+    // usuario e nada o traz de volta sozinho (o app oficial tambem
+    // nao). Numa head unit o mapa descentralizado e quase sempre sobra
+    // de uma olhada, nao intencao — todo sistema automotivo recentraliza
+    // apos alguns segundos ociosos. O poll avalia a politica pura
+    // ([AutoRecenterPolicy], core:common) e dispara UM requestMode por
+    // episodio de descentramento, ancorado na ultima interacao com o
+    // mapa ([OrganicMapsMapTouch.lastInteractionMs]) e suprimido
+    // durante a revisao de rota — recentralizar ali destruiria o
+    // enquadramento origem-destino que o usuario esta avaliando.
+    // ------------------------------------------------------------------
+
+    private val autoRecenterPolicy = AutoRecenterPolicy(timeoutMs = AUTO_RECENTER_TIMEOUT_MS)
+
+    private var autoRecenterJob: Job? = null
+
+    /** Toggle de Config coletada no init; default ligado (padrao carro). */
+    @Volatile
+    private var autoRecenterEnabled = true
+
+    /**
+     * Preferencia "girar com o rumo" lida DIRETO do DataStore — nao do
+     * [desiredHeadingFollow], que so e alimentado quando um host compoe
+     * e poderia estar velho/ausente num disparo sem composicao previa.
+     */
+    @Volatile
+    private var headingFollowPref = true
+
+    /** Um passo do poll: le modo/rotas/ociosidade e dispara se autorizado. */
+    private fun evaluateAutoRecenterOnce() {
+        if (!Map.isEngineCreated()) return
+        val mode = runCatching { LocationState.getMode() }.getOrNull() ?: return
+        val routeState = OrganicMapsRoute.routeState.value
+        val suppressed =
+            !autoRecenterEnabled ||
+                routeState is OrganicMapsRoute.RouteState.Building ||
+                routeState is OrganicMapsRoute.RouteState.Ready
+        val fire =
+            autoRecenterPolicy.evaluate(
+                decentered = mode == LocationState.NOT_FOLLOW,
+                lastInteractionMs = OrganicMapsMapTouch.lastInteractionMs,
+                suppressed = suppressed,
+                nowMs = SystemClock.elapsedRealtime(),
+            )
+        if (fire) fireAutoRecenter()
+    }
+
+    /** Disparo autorizado: recentraliza no modo da preferencia de rotacao. */
+    private fun fireAutoRecenter() {
+        val target =
+            if (headingFollowPref) {
+                LocationState.FOLLOW_AND_ROTATE
+            } else {
+                LocationState.FOLLOW
+            }
+        Timber.d("OM auto-recentro: disparo autorizado, alvo %s", LocationState.nameOf(target))
+        locationAppContext?.let {
+            FieldLog.log(
+                it,
+                TAG_MAP,
+                "auto-recentro: ${AUTO_RECENTER_TIMEOUT_MS / 1000}s ocioso, alvo=${LocationState.nameOf(target)}",
+            )
+        }
+        requestMode(target)
+    }
+
+    /** Liga o poll (1 s) e a coleta da toggle — idempotente, vive no processo. */
+    private fun ensureAutoRecenter(context: Context) {
+        if (autoRecenterJob?.isActive == true) return
+        autoRecenterJob =
+            scope.launch {
+                launch {
+                    with(MapThemeStore) { context.autoRecenter }.collect { autoRecenterEnabled = it }
+                }
+                launch {
+                    with(MapThemeStore) { context.headingFollow }.collect { headingFollowPref = it }
+                }
+                while (true) {
+                    delay(AUTO_RECENTER_POLL_MS)
+                    evaluateAutoRecenterOnce()
+                }
+            }
+    }
+
+    // ------------------------------------------------------------------
     // Maquina de modos orientada a eventos
     //
     // nativeSwitchToNextMode aplica o modo de forma ASSINCRONA: getMode()
@@ -749,6 +838,10 @@ object OrganicMapsRuntime {
                     // e a unica parte que toca a main.
                     om.init {
                         mutableReady.value = true
+                        // Poll do auto-recentralizar + coleta da toggle:
+                        // o engine existe a partir daqui, entao getMode()
+                        // ja responde no primeiro tick.
+                        ensureAutoRecenter(context)
                         // Diagnostico do scan de mapas: se o init rodou
                         // antes do FUSE expor os .mwm, o engine sobe sem
                         // nenhum mapa e o campo ve "mapa nao renderiza"
@@ -956,3 +1049,5 @@ private const val STORAGE_SETTLE_MS = 500L
 private const val VIEWPORT_SEED_ZOOM = 15
 private const val VIEWPORT_RESEED_DISTANCE_M = 25_000.0
 private const val EARTH_RADIUS_M = 6_371_000.0
+private const val AUTO_RECENTER_TIMEOUT_MS = 10_000L
+private const val AUTO_RECENTER_POLL_MS = 1_000L

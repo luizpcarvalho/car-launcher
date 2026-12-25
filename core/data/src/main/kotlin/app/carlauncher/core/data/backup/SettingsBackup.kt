@@ -50,6 +50,7 @@ class SettingsBackup
                         .put("themeMode", appearance.themeMode.first().name)
                         .put("mapTheme", appearance.mapTheme.first().name)
                         .put("mapHeadingFollow", appearance.mapHeadingFollow.first())
+                        .put("mapAutoRecenter", appearance.mapAutoRecenter.first())
                         .put("accentArgb", appearance.accentArgb.first() ?: JSONObject.NULL)
                         .put("fontScale", appearance.fontScale.first().toDouble())
                         .put("iconSize", appearance.iconSize.first().name),
@@ -117,6 +118,9 @@ class SettingsBackup
                 }
                 if (a.has("mapHeadingFollow")) {
                     appearance.setMapHeadingFollow(a.getBoolean("mapHeadingFollow"))
+                }
+                if (a.has("mapAutoRecenter")) {
+                    appearance.setMapAutoRecenter(a.getBoolean("mapAutoRecenter"))
                 }
                 if (a.has("accentArgb") && !a.isNull("accentArgb")) {
                     appearance.setAccentArgb(a.getInt("accentArgb"))

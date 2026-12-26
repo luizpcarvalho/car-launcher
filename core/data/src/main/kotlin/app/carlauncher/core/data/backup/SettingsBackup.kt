@@ -71,7 +71,8 @@ class SettingsBackup
                 ).put(
                     "media",
                     JSONObject()
-                        .put("btAutoPlay", media.btAutoPlay.first()),
+                        .put("btAutoPlay", media.btAutoPlay.first())
+                        .put("audioBindingEnabled", media.audioBindingEnabled.first()),
                 ).put(
                     "routing",
                     routing.options.first().let { options ->
@@ -162,6 +163,11 @@ class SettingsBackup
             root.optJSONObject("media")?.let { m ->
                 if (m.has("btAutoPlay")) {
                     media.setBtAutoPlay(m.getBoolean("btAutoPlay"))
+                }
+                // Ausente em backups antigos: default ligado se mantem —
+                // a chave so existe depois que o usuario mexe no toggle.
+                if (m.has("audioBindingEnabled")) {
+                    media.setAudioBindingEnabled(m.getBoolean("audioBindingEnabled"))
                 }
                 // passiveMediaMode/mediaShieldEnabled de backups antigos
                 // sao ignorados: experimento aposentado e escudo agora

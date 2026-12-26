@@ -72,6 +72,8 @@
     <string name="location_sim_speed">Velocidade simulada</string>
     <string name="settings_bt_autoplay">Retomar música ao conectar Bluetooth</string>
     <string name="settings_bt_autoplay_hint">Ligado: a música pausada volta a tocar sozinha. Desligado: registra a sessão sem iniciar o som.</string>
+    <string name="settings_audio_binding">Ativar som do Bluetooth automaticamente</string>
+    <string name="settings_audio_binding_hint">Ligado: música iniciada no celular sai pelos alto-falantes sem precisar tocar em nada. Desligado: o som só sai após a primeira tecla (volante ou card).</string>
     <string name="settings_appearance">Aparência</string>
     <string name="theme_system">Seguir o sistema</string>
     <string name="theme_light">Claro</string>

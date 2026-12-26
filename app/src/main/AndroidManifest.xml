@@ -13,6 +13,13 @@
     <!-- Status Bluetooth da barra de status (tarefa 2.6); permissao opcional:
          sem ela o icone simplesmente nao aparece. -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Permissao legada (install-time) para identidade do dispositivo
+         pareado no cache de ultima faixa por dispositivo (ADR 0023) —
+         necessaria ate API 30; na unidade de campo (API 29) e a unica
+         que habilita bondedDevices. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
     <!-- Notificacao de andamento da midia (Etapa 3). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Etapa 12 (12.1/12.2): restaurar o HOME e auto-start no boot. -->

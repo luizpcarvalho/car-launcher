@@ -24,6 +24,15 @@ data class MediaSessionSnapshot(
     val playState: MediaPlayState,
     /** true quando a sessão já publicou metadados úteis (título/faixa). */
     val hasMetadata: Boolean = false,
+    /**
+     * true quando a sessão anuncia ação de play no bitmask do
+     * PlaybackState — comando de play faria *algo*. O espelho AVRCP
+     * anuncia play mesmo sem metadados úteis (título "Not Provided"):
+     * a sessão é plenamente controlável, comprovado na rodada
+     * logs-test13 em que as teclas do volante operavam o telefone com
+     * o card vazio.
+     */
+    val canPlay: Boolean = false,
 )
 
 /**
@@ -39,8 +48,16 @@ data class MediaSessionSnapshot(
  *    porque o espelho AVRCP reporta STOPPED para a sessao do telefone
  *    apenas INATIVA (player em segundo plano/desativado na pausa longa),
  *    que continua plenamente retomavel — comprovado na rodada
- *    logs-test12, em que o play retomou faixa e posicao exatas. Sem
- *    metadados uteis o STOPPED segue ignorado: parado de verdade.
+ *    logs-test12, em que o play retomou faixa e posicao exatas.
+ *    Emenda (logs-test13): sessao que anuncia acao de play no bitmask
+ *    emerge MESMO SEM metadados — nesta ROM o espelho AVRCP nunca
+ *    expoe titulo real nem pelo metadado nem pela fila now-playing,
+ *    mas o transporte funciona (volante operava o telefone com o card
+ *    vazio). Exigir metadados condenava o card ao estado vazio com
+ *    controles esmaecidos justamente quando o play era possivel. O
+ *    "parado de verdade" que a exigencia de metadados evitava nao se
+ *    concretizou em campo neste ambiente — e uma sessao que anuncia
+ *    play e nao faz nada falha no toque, nao na composicao do card.
  * 4. Caso contrario, null (estado vazio).
  *
  * Funcao pura: testavel em JVM sem Android.
@@ -83,7 +100,7 @@ object MediaSessionSelector {
                     val resurfaced =
                         session.playState == MediaPlayState.Paused ||
                             session.playState == MediaPlayState.Stopped
-                    resurfaced && session.hasMetadata
+                    resurfaced && (session.hasMetadata || session.canPlay)
                 }?.packageName
     }
 }

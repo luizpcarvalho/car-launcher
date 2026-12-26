@@ -3,6 +3,7 @@ package app.carlauncher.feature.media.data
 import android.content.Context
 import android.media.session.MediaController
 import android.os.SystemClock
+import app.carlauncher.core.common.media.AudioBindingPolicy
 import app.carlauncher.core.common.media.MediaInterruptionEvent
 import app.carlauncher.core.common.media.MediaInterruptionKind
 import app.carlauncher.core.common.media.MediaResumeGuardPolicy
@@ -34,6 +35,7 @@ internal class MediaResumeGuardController(
     private val shieldActive: () -> Boolean = { false },
     private val lastLegitimateKeyAtElapsedMs: () -> Long = { 0L },
     private val btAutoPlay: () -> Boolean = { false },
+    private val audioBindingEnabled: () -> Boolean = { false },
 ) {
     private data class PlaybackObservation(
         val packageName: String,
@@ -51,6 +53,16 @@ internal class MediaResumeGuardController(
      * consultada na defesa de boot.
      */
     private val trackChangeLegitimacy = TrackChangeLegitimacyPolicy()
+
+    /**
+     * Vinculacao do caminho de audio BT e retomada retroativa (ADR
+     * 0024): todo PLAYING que a defesa nao pausou recebe um play() de
+     * vinculacao por episodio — no-op phone-side, abre o caminho de
+     * hardware do MCU. Episodio pausado pela defesa nunca recebe
+     * binding; se revelar troca confiante de faixa na janela
+     * retroativa, era o usuario escolhendo musica e e retomado.
+     */
+    private val audioBinding = AudioBindingPolicy()
 
     @Volatile
     private var playbackObservation: PlaybackObservation? = null
@@ -263,7 +275,22 @@ internal class MediaResumeGuardController(
         if (matches.isEmpty()) {
             spareLegitimatePlay(info, nowElapsedMs, legitKeyAtElapsedMs)
             enforceBootDefense(controller, info, nowElapsedMs, legitKeyAtElapsedMs)
+            evaluateAudioBinding(controller, info)
             return
+        }
+        // ADR 0024: episodio revertido pelas protecoes de cauda tambem
+        // fica suprimido para binding — sem isso o play() de vinculacao
+        // chegaria ao telefone junto do pause da protecao e os dois se
+        // anulariam, mantendo viva a retomada de firmware que a
+        // protecao acabou de matar. A vigilia retroativa vale igual:
+        // troca confiante de faixa aqui e o usuario escolhendo musica
+        // no meio de um evento de interrupcao.
+        val pausedAnchor =
+            playbackObservation
+                ?.takeIf { it.packageName == info.packageName && it.isPlaying }
+                ?.playingSinceElapsedMs
+        if (pausedAnchor != null) {
+            audioBinding.onDefensePause(pausedAnchor)
         }
         val reasons = matches.keys.joinToString("+")
         FieldLog.log(
@@ -279,6 +306,55 @@ internal class MediaResumeGuardController(
             pauseResult.onFailure { error ->
                 Timber.w(error, "MediaRepository: guard pause falhou")
                 FieldLog.log(context, TAG, "guard pause falhou: ${error.message}")
+            }
+        }
+        evaluateAudioBinding(controller, info)
+    }
+
+    /**
+     * Vinculacao do caminho de audio BT (ADR 0024): avalia a politica
+     * pura a cada tick e executa o disparo — um unico play() por
+     * episodio tolerado, ou a retomada retroativa do episodio pausado
+     * que revelou troca confiante de faixa. O play() e no-op
+     * phone-side quando a sessao ja toca, mas abre o caminho de
+     * hardware do MCU nesta unidade; na retomada ele restaura a
+     * intencao do usuario que a defesa pausou por precaucao.
+     */
+    private fun evaluateAudioBinding(
+        controller: MediaController,
+        info: MediaInfo,
+    ) {
+        val playingSince =
+            playbackObservation
+                ?.takeIf { it.packageName == info.packageName && it.isPlaying }
+                ?.playingSinceElapsedMs
+        val decision =
+            audioBinding.evaluate(
+                packageName = info.packageName,
+                isPlaying = info.isPlaying,
+                playingSinceMs = playingSince,
+                trackChangeAtMs = trackChangeLegitimacy.lastConfidentChangeAtElapsedMs(),
+                enabled = audioBindingEnabled(),
+            )
+        if (decision == AudioBindingPolicy.Decision.NONE) return
+        val what =
+            if (decision == AudioBindingPolicy.Decision.FIRE_RESUME) {
+                "retomada retroativa"
+            } else {
+                "binding"
+            }
+        scope.launch(Dispatchers.IO) {
+            val result = runCatching { controller.transportControls.play() }
+            result.onSuccess {
+                FieldLog.log(
+                    context,
+                    TAG,
+                    "audio binding: play() de $what enviado para ${info.packageName}",
+                )
+            }
+            result.onFailure { error ->
+                Timber.w(error, "MediaRepository: play() de $what falhou")
+                FieldLog.log(context, TAG, "audio binding: play() de $what falhou: ${error.message}")
             }
         }
     }
@@ -395,6 +471,16 @@ internal class MediaResumeGuardController(
                 !MediaResumeGuardPolicy.isLegitimatePlay(legitKeyAtElapsedMs, nowElapsedMs)
         if (!shouldPause) return
         bootDefenseArmed = false
+        // ADR 0024: o episodio pausado fica suprimido para binding e
+        // sob vigilia retroativa — se revelar troca confiante de faixa,
+        // era o usuario escolhendo musica e sera retomado.
+        val pausedAnchor =
+            playbackObservation
+                ?.takeIf { it.packageName == info.packageName && it.isPlaying }
+                ?.playingSinceElapsedMs
+        if (pausedAnchor != null) {
+            audioBinding.onDefensePause(pausedAnchor)
+        }
         FieldLog.log(
             context,
             TAG,
@@ -427,23 +513,35 @@ internal class MediaResumeGuardController(
                 isPlaying = info.isPlaying,
                 playingSinceElapsedMs = playingSinceElapsedMs,
             )
-        // Canal phone-side alimentado em qualquer estado — e pausado
-        // que o baseline se estabelece e a troca de faixa do usuario
-        // chega, na ordenacao metadata-first. Sem titulo util nao ha
-        // identidade: observacao ignorada pela politica.
+    }
+
+    /**
+     * Alimenta o canal de legitimidade phone-side com os metadados
+     * CRUS do controller — chamado pelo repositorio, que tem acesso ao
+     * [android.media.MediaMetadata] antes da cadeia de fallbacks de
+     * display. NUNCA pode receber titulo de fallback (fila ou cache
+     * persistido — ADR 0023): o fallback e dado de display,
+     * potencialmente velho ou propagado, e corromperia o baseline que
+     * distingue troca de faixa real. A legitimidade se alimenta em
+     * qualquer estado — e pausado que o baseline se estabelece e a
+     * troca de faixa do usuario chega na ordenacao metadata-first.
+     * Sem titulo util nao ha identidade: observacao ignorada pela
+     * politica.
+     */
+    fun observeTrackIdentity(
+        packageName: String,
+        title: String?,
+        artist: String?,
+        durationMs: Long,
+        nowElapsedMs: Long,
+    ) {
         trackChangeLegitimacy.observe(
-            packageName = info.packageName,
+            packageName = packageName,
             identity =
-                info.title
+                title
                     ?.takeIf { isUsefulMediaTitle(it) }
-                    ?.let { title ->
-                        TrackIdentity(
-                            title = title,
-                            artist = info.artist,
-                            durationMs = info.durationMs,
-                        )
-                    },
-            nowElapsedMs = info.positionUpdatedAtElapsedMs,
+                    ?.let { TrackIdentity(title = it, artist = artist, durationMs = durationMs) },
+            nowElapsedMs = nowElapsedMs,
         )
     }
 
@@ -462,6 +560,7 @@ internal class MediaResumeGuardController(
     fun onSessionLost() {
         playbackObservation = null
         trackChangeLegitimacy.reset()
+        audioBinding.reset()
     }
 
     fun cancel(reason: String = "play do usuario no card") {

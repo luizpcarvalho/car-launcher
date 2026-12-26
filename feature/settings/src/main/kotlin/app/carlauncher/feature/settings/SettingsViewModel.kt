@@ -82,6 +82,7 @@ private data class MediaMapPrefs(
     val headingFollow: Boolean,
     val btAutoPlay: Boolean,
     val autoRecenter: Boolean,
+    val audioBinding: Boolean,
 )
 
 data class SettingsUiState(
@@ -99,6 +100,8 @@ data class SettingsUiState(
     val personalization: PersonalizationSettings = PersonalizationSettings(),
     /** Retomar a música BT/AVRCP pausada ao conectar (ADR 0010). */
     val btAutoPlay: Boolean = false,
+    /** Vincular o caminho de audio BT em plays tolerados (ADR 0024). */
+    val audioBindingEnabled: Boolean = true,
     val avoidTolls: Boolean = false,
     val avoidUnpaved: Boolean = false,
     /** Estado das campanhas de clima (card de clima, plano weather-card). */
@@ -222,7 +225,8 @@ class SettingsViewModel
                     prefs.appearance.mapHeadingFollow,
                     prefs.media.btAutoPlay,
                     prefs.appearance.mapAutoRecenter,
-                ) { h, bt, ar -> MediaMapPrefs(h, bt, ar) },
+                    prefs.media.audioBindingEnabled,
+                ) { h, bt, ar, ab -> MediaMapPrefs(h, bt, ar, ab) },
                 prefs.routing.options,
                 weatherRepository.campaign,
             ) { state, has, mapPrefs, routing, weatherCampaign ->
@@ -230,6 +234,7 @@ class SettingsViewModel
                     personalization = state.personalization.copy(hasWallpaper = has),
                     mapHeadingFollow = mapPrefs.headingFollow,
                     btAutoPlay = mapPrefs.btAutoPlay,
+                    audioBindingEnabled = mapPrefs.audioBinding,
                     mapAutoRecenter = mapPrefs.autoRecenter,
                     avoidTolls = routing.avoidTolls,
                     avoidUnpaved = routing.avoidUnpaved,

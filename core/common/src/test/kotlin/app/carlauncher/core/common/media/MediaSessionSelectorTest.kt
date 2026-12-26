@@ -9,10 +9,12 @@ class MediaSessionSelectorTest {
         pkg: String,
         state: MediaPlayState,
         hasMetadata: Boolean = false,
+        canPlay: Boolean = false,
     ) = MediaSessionSnapshot(
         packageName = pkg,
         playState = state,
         hasMetadata = hasMetadata,
+        canPlay = canPlay,
     )
 
     @Test
@@ -135,5 +137,28 @@ class MediaSessionSelectorTest {
                 snap("new.app", MediaPlayState.Playing),
             )
         assertEquals("new.app", MediaSessionSelector.selectActive(sessions, "paused.app"))
+    }
+
+    @Test
+    fun `paused session with play action emerges without metadata`() {
+        // logs-test13: o espelho AVRCP anuncia play no bitmask mesmo com
+        // titulo "Not Provided" — o transporte funciona (volante operava
+        // o telefone), o card nao pode condenar a sessao ao vazio.
+        val sessions = listOf(snap("a.b", MediaPlayState.Paused, canPlay = true))
+        assertEquals("a.b", MediaSessionSelector.selectActive(sessions, null))
+    }
+
+    @Test
+    fun `stopped session with play action emerges without metadata`() {
+        val sessions = listOf(snap("a.b", MediaPlayState.Stopped, canPlay = true))
+        assertEquals("a.b", MediaSessionSelector.selectActive(sessions, null))
+    }
+
+    @Test
+    fun `stopped session without metadata and without play action stays empty`() {
+        // Nem metadados nem play anunciado: nada indica que o toque
+        // faria algo — a protecao original segue de pe para esse caso.
+        val sessions = listOf(snap("a.b", MediaPlayState.Stopped))
+        assertNull(MediaSessionSelector.selectActive(sessions, null))
     }
 }

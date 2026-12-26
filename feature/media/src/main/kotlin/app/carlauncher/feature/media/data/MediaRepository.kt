@@ -66,11 +66,19 @@ class MediaRepository
         private val lastQueueEvidenceSigs = mutableMapOf<String, String>()
         private var accessTrust = NotificationAccessTrust.State()
 
+        /** Cache da ultima faixa por dispositivo BT (ADR 0023) — display apenas. */
+        private val lastTrackStore = LastTrackStore(context)
+        private val btDeviceIdentity = BtDeviceIdentity(context)
+        private var lastPersistedEvidenceSig: String? = null
+
         private val _uiState = MutableStateFlow<MediaUiState>(MediaUiState.Empty)
         val uiState: StateFlow<MediaUiState> = _uiState.asStateFlow()
 
         /** Cache local da preferencia "retomar musica ao conectar BT". */
         private var btAutoPlay = false
+
+        /** Cache local do kill-switch de vinculacao de audio (ADR 0024). */
+        private var audioBindingEnabled = true
 
         private val resumeGuard =
             MediaResumeGuardController(
@@ -81,6 +89,7 @@ class MediaRepository
                 shieldActive = { mediaShield.isActive },
                 lastLegitimateKeyAtElapsedMs = { mediaShield.lastEffectfulProxyAtElapsedMs },
                 btAutoPlay = { btAutoPlay },
+                audioBindingEnabled = { audioBindingEnabled },
             )
 
         init {
@@ -89,6 +98,9 @@ class MediaRepository
             MediaInterruptionEvents.registerListener(resumeGuard::onInterruptionEvent)
             scope.launch {
                 mediaPreferences.btAutoPlay.collect { btAutoPlay = it }
+            }
+            scope.launch {
+                mediaPreferences.audioBindingEnabled.collect { audioBindingEnabled = it }
             }
             // Sessao-escudo (ADR 0010): comportamento permanente do
             // sistema desde a promocao de 18/12 — validada em campo nas
@@ -186,36 +198,7 @@ class MediaRepository
             } else {
                 val snapshots =
                     withContext(Dispatchers.IO) {
-                        sessions.map { controller ->
-                            val playback = controller.playbackState
-                            val directTitle =
-                                controller.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)
-                            val directUseful = isUsefulMediaTitle(directTitle)
-                            var fallbackItem: MediaSession.QueueItem? = null
-                            if (!directUseful) {
-                                val reading = queueFallback.read(controller, playback)
-                                fallbackItem = reading.item
-                                // Evidencia de campo do canal de browse —
-                                // decide definitivamente se a fila traz
-                                // titulos reais. Throttle por assinatura
-                                // e por pacote: o poll roda a cada 2 s e
-                                // pode haver mais de uma sessao.
-                                val pkg = controller.packageName
-                                if (reading.evidence != lastQueueEvidenceSigs[pkg]) {
-                                    lastQueueEvidenceSigs[pkg] = reading.evidence
-                                    FieldLog.log(
-                                        context,
-                                        TAG,
-                                        "fila np: ${reading.evidence} direto=${directTitle ?: "null"}",
-                                    )
-                                }
-                            }
-                            MediaSessionSnapshot(
-                                packageName = controller.packageName,
-                                playState = playback.toMediaPlayState(),
-                                hasMetadata = directUseful || fallbackItem != null,
-                            )
-                        }
+                        sessions.map { controller -> buildSnapshot(controller) }
                     }
                 val selected = MediaSessionSelector.selectActive(snapshots, lastActivePackage)
                 // Diagnostico de campo: registra a assinatura das sessoes so
@@ -271,6 +254,82 @@ class MediaRepository
                     }
                 }
             }
+        }
+
+        /**
+         * Ultimo fallback de display do cache por dispositivo (ADR 0023):
+         * nesta ROM o titulo real nao passa nem pelo metadado nem pela
+         * fila — o card nasceria vazio em toda reconexao. Usado SOMENTE
+         * quando nem direto nem fila trazem titulo util, e nunca alimenta
+         * legitimidade/zumbi/transporte: dado potencialmente velho nao
+         * pode decidir nada. A evidencia throttled registra cada uso no
+         * field-debug.
+         */
+        private fun resolvePersistedTrack(
+            deviceKey: String,
+            directUseful: Boolean,
+            queueTitle: String?,
+        ): LastTrackStore.LastTrack? {
+            val persisted =
+                if (!directUseful && queueTitle == null) {
+                    lastTrackStore.load(deviceKey)
+                } else {
+                    null
+                }
+            if (persisted != null) {
+                val sig = "$deviceKey|${persisted.title}"
+                if (sig != lastPersistedEvidenceSig) {
+                    lastPersistedEvidenceSig = sig
+                    FieldLog.log(
+                        context,
+                        TAG,
+                        "cache ultima faixa: exibindo '${persisted.title}' dev=$deviceKey",
+                    )
+                }
+            } else {
+                lastPersistedEvidenceSig = null
+            }
+            return persisted
+        }
+
+        /**
+         * Foto de uma sessao para o seletor (roda em IO). Leituras binder
+         * de estado/metadados mais a evidencia throttled do canal de
+         * browse — a decisao definitiva de que esta ROM nao expoe titulo
+         * real na fila saiu daqui (logs-test13).
+         */
+        private fun buildSnapshot(controller: MediaController): MediaSessionSnapshot {
+            val playback = controller.playbackState
+            val directTitle =
+                controller.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)
+            val directUseful = isUsefulMediaTitle(directTitle)
+            var fallbackItem: MediaSession.QueueItem? = null
+            if (!directUseful) {
+                val reading = queueFallback.read(controller, playback)
+                fallbackItem = reading.item
+                // Evidencia de campo do canal de browse — decide
+                // definitivamente se a fila traz titulos reais. Throttle
+                // por assinatura e por pacote: o poll roda a cada 2 s e
+                // pode haver mais de uma sessao.
+                val pkg = controller.packageName
+                if (reading.evidence != lastQueueEvidenceSigs[pkg]) {
+                    lastQueueEvidenceSigs[pkg] = reading.evidence
+                    FieldLog.log(
+                        context,
+                        TAG,
+                        "fila np: ${reading.evidence} direto=${directTitle ?: "null"}",
+                    )
+                }
+            }
+            return MediaSessionSnapshot(
+                packageName = controller.packageName,
+                playState = playback.toMediaPlayState(),
+                hasMetadata =
+                    directUseful ||
+                        fallbackItem != null ||
+                        lastTrackStore.load(btDeviceIdentity.currentDeviceKey()) != null,
+                canPlay = playback.hasPlayAction(),
+            )
         }
 
         /** Mesma faixa/estado/controles/capa — ignora os campos de tempo. */
@@ -341,67 +400,150 @@ class MediaRepository
             }
         }
 
+        /**
+         * Leitura crua do espelho de uma sessao: metadados, estado e a
+         * consulta a fila now-playing — tudo binder, antes de qualquer
+         * fallback de display ou alimentacao de observadores.
+         */
+        private data class MirrorRead(
+            val metadata: MediaMetadata?,
+            val playback: PlaybackState?,
+            val directTitle: String?,
+            val directUseful: Boolean,
+            val queueTitle: String?,
+            val queueSubtitle: String?,
+            val rawArtist: String?,
+            val rawAlbum: String?,
+            val rawDurationMs: Long,
+            val isPlaying: Boolean,
+        )
+
         private suspend fun buildMediaInfo(controller: MediaController): MediaInfo =
             // metadata/playbackState/packageManager sao binder; album art
             // pode decodificar imagem — tudo fora da main (Sprint 2.4).
             withContext(Dispatchers.IO) {
-                val metadata = controller.metadata
-                val playback = controller.playbackState
-                val directTitle = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)
-                val fallback =
-                    if (isUsefulMediaTitle(directTitle)) {
-                        null
-                    } else {
-                        queueFallback.read(controller, playback).item
-                    }
-                val durationMs = metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
+                val mirror = readMirror(controller)
                 val nowElapsed = SystemClock.elapsedRealtime()
-                val isPlaying = playback.toMediaPlayState().isAdvancing
-                // Detector do zumbi de fim de faixa: alimentado com a
-                // posicao CRUA do PlaybackState — a extrapolada da UI
-                // avanca sozinha e esconderia o congelamento.
-                zombieDetector.observe(
-                    positionMs = playback?.position ?: 0L,
-                    durationMs = durationMs,
-                    isPlaying = isPlaying,
-                )
-                MediaInfo(
-                    packageName = controller.packageName,
-                    appLabel = appLabel(controller.packageName),
-                    title =
-                        if (isUsefulMediaTitle(directTitle)) {
-                            directTitle
-                        } else {
-                            fallback?.description?.title?.toString()
-                        },
-                    artist =
-                        metadata
-                            ?.getString(MediaMetadata.METADATA_KEY_ARTIST)
-                            ?.takeIf { isUsefulMediaTitle(it) }
-                            ?: fallback?.description?.subtitle?.toString(),
-                    album =
-                        metadata
-                            ?.getString(MediaMetadata.METADATA_KEY_ALBUM)
-                            ?.takeIf { isUsefulMediaTitle(it) },
-                    durationMs = durationMs,
-                    positionMs =
-                        playbackPositionMs(
-                            PlaybackPosition(
-                                positionMs = playback?.position ?: 0L,
-                                lastUpdateElapsedMs = playback?.lastPositionUpdateTime ?: nowElapsed,
-                                playbackSpeed = playback?.playbackSpeed ?: 1f,
-                                isPlaying = isPlaying,
-                                durationMs = durationMs,
-                            ),
-                            nowElapsedMs = nowElapsed,
-                        ),
-                    positionUpdatedAtElapsedMs = nowElapsed,
-                    playbackSpeed = playback?.playbackSpeed ?: 1f,
-                    isPlaying = isPlaying,
-                    supportedActions = playback.toMediaActions(),
-                    cover = albumArtLoader.load(metadata),
-                )
+                val deviceKey = btDeviceIdentity.currentDeviceKey()
+                if (mirror.directUseful && mirror.directTitle != null) {
+                    lastTrackStore.saveIfChanged(
+                        deviceKey = deviceKey,
+                        title = mirror.directTitle,
+                        artist = mirror.rawArtist,
+                        album = mirror.rawAlbum,
+                        durationMs = mirror.rawDurationMs,
+                    )
+                }
+                val persisted =
+                    resolvePersistedTrack(deviceKey, mirror.directUseful, mirror.queueTitle)
+                feedObservers(controller, mirror, nowElapsed)
+                assembleMediaInfo(controller, mirror, persisted, nowElapsed)
             }
+
+        private fun readMirror(controller: MediaController): MirrorRead {
+            val metadata = controller.metadata
+            val playback = controller.playbackState
+            val directTitle = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)
+            val directUseful = isUsefulMediaTitle(directTitle)
+            val fallback =
+                if (directUseful) {
+                    null
+                } else {
+                    queueFallback.read(controller, playback).item
+                }
+            // Titulo da fila so testemunha se for util — "Not Provided"
+            // dentro do item (padrao desta ROM, logs-test13) e ausencia.
+            return MirrorRead(
+                metadata = metadata,
+                playback = playback,
+                directTitle = directTitle,
+                directUseful = directUseful,
+                queueTitle =
+                    fallback
+                        ?.description
+                        ?.title
+                        ?.toString()
+                        ?.takeIf { isUsefulMediaTitle(it) },
+                queueSubtitle = fallback?.description?.subtitle?.toString(),
+                rawArtist =
+                    metadata
+                        ?.getString(MediaMetadata.METADATA_KEY_ARTIST)
+                        ?.takeIf { isUsefulMediaTitle(it) },
+                rawAlbum =
+                    metadata
+                        ?.getString(MediaMetadata.METADATA_KEY_ALBUM)
+                        ?.takeIf { isUsefulMediaTitle(it) },
+                rawDurationMs = metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L,
+                isPlaying = playback.toMediaPlayState().isAdvancing,
+            )
+        }
+
+        private fun feedObservers(
+            controller: MediaController,
+            mirror: MirrorRead,
+            nowElapsed: Long,
+        ) {
+            // Canal de legitimidade phone-side (ADR 0020): alimentado
+            // com dados GENUINOS do telefone — metadado direto ou fila
+            // now-playing — JAMAIS o cache persistido, que e display
+            // velho e corromperia o baseline de troca de faixa.
+            resumeGuard.observeTrackIdentity(
+                packageName = controller.packageName,
+                title = if (mirror.directUseful) mirror.directTitle else mirror.queueTitle,
+                artist = mirror.rawArtist ?: mirror.queueSubtitle,
+                durationMs = mirror.rawDurationMs,
+                nowElapsedMs = nowElapsed,
+            )
+            // Detector do zumbi de fim de faixa: alimentado com a
+            // posicao CRUA do PlaybackState — a extrapolada da UI
+            // avanca sozinha e esconderia o congelamento. A duracao
+            // tambem e a crua: a persistida e display e poderia
+            // posicionar a regiao de fim de faixa em lugar errado.
+            zombieDetector.observe(
+                positionMs = mirror.playback?.position ?: 0L,
+                durationMs = mirror.rawDurationMs,
+                isPlaying = mirror.isPlaying,
+            )
+        }
+
+        private suspend fun assembleMediaInfo(
+            controller: MediaController,
+            mirror: MirrorRead,
+            persisted: LastTrackStore.LastTrack?,
+            nowElapsed: Long,
+        ): MediaInfo {
+            val displayDurationMs =
+                if (mirror.rawDurationMs > 0L) mirror.rawDurationMs else persisted?.durationMs ?: 0L
+            return MediaInfo(
+                packageName = controller.packageName,
+                appLabel = appLabel(controller.packageName),
+                title =
+                    when {
+                        mirror.directUseful -> mirror.directTitle
+                        mirror.queueTitle != null -> mirror.queueTitle
+                        else -> persisted?.title
+                    },
+                artist = mirror.rawArtist ?: mirror.queueSubtitle ?: persisted?.artist,
+                album = mirror.rawAlbum ?: persisted?.album,
+                durationMs = displayDurationMs,
+                positionMs =
+                    playbackPositionMs(
+                        PlaybackPosition(
+                            positionMs = mirror.playback?.position ?: 0L,
+                            lastUpdateElapsedMs = mirror.playback?.lastPositionUpdateTime ?: nowElapsed,
+                            playbackSpeed = mirror.playback?.playbackSpeed ?: 1f,
+                            isPlaying = mirror.isPlaying,
+                            durationMs = displayDurationMs,
+                        ),
+                        nowElapsedMs = nowElapsed,
+                    ),
+                positionUpdatedAtElapsedMs = nowElapsed,
+                playbackSpeed = mirror.playback?.playbackSpeed ?: 1f,
+                isPlaying = mirror.isPlaying,
+                supportedActions = mirror.playback.toMediaActions(),
+                cover = albumArtLoader.load(mirror.metadata),
+            )
+        }
 
         private fun appLabel(packageName: String): String =
             runCatching {
@@ -469,6 +611,13 @@ private fun PlaybackState?.toMediaPlayState(): MediaPlayState =
         PlaybackState.STATE_ERROR -> MediaPlayState.Error
         else -> MediaPlayState.Unknown
     }
+
+/** A sessao anuncia que um comando de play faria algo (ADR 0022). */
+private fun PlaybackState?.hasPlayAction(): Boolean {
+    val actions = this?.actions ?: return false
+    return (actions and PlaybackState.ACTION_PLAY) != 0L ||
+        (actions and PlaybackState.ACTION_PLAY_PAUSE) != 0L
+}
 
 private val MediaPlayState.isAdvancing: Boolean
     get() =

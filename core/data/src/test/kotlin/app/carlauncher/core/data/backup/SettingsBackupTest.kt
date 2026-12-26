@@ -55,6 +55,7 @@ class SettingsBackupTest {
             every { location.simulatedSpeedMps } returns flowOf(10f)
             val media = mockk<MediaPreferences>()
             every { media.btAutoPlay } returns flowOf(false)
+            every { media.audioBindingEnabled } returns flowOf(true)
             val wallpaper = mockk<WallpaperPreferences>()
             every { wallpaper.dim } returns flowOf(0.35f)
             val routing = mockk<RoutingPreferences>()

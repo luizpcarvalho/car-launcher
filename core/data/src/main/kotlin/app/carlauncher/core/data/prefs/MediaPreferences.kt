@@ -37,7 +37,27 @@ class MediaPreferences
             context.mediaPreferencesDataStore.edit { it[BT_AUTO_PLAY_KEY] = value }
         }
 
+        /**
+         * Vinculacao automatica do caminho de audio BT (ADR 0024):
+         * quando true (padrao), todo PLAYING tolerado pelas defesas
+         * recebe um play() de vinculacao — no-op para o telefone, mas
+         * abre a saida de hardware do MCU — e episodios pausados pela
+         * defesa que revelam troca de faixa sao retomados. Quando
+         * false, o comportamento e exatamente o da era anterior: play
+         * phone-side so sai mudo ate a primeira tecla manual.
+         * Kill-switch de reversao em campo, documentado no ADR.
+         */
+        val audioBindingEnabled: Flow<Boolean> =
+            context.mediaPreferencesDataStore.data.map {
+                it[AUDIO_BINDING_KEY] ?: true
+            }
+
+        suspend fun setAudioBindingEnabled(value: Boolean) {
+            context.mediaPreferencesDataStore.edit { it[AUDIO_BINDING_KEY] = value }
+        }
+
         private companion object {
             val BT_AUTO_PLAY_KEY = booleanPreferencesKey("bt_auto_play")
+            val AUDIO_BINDING_KEY = booleanPreferencesKey("audio_binding_enabled")
         }
     }

@@ -127,6 +127,16 @@ class TrackChangeLegitimacyPolicy(
     @Synchronized
     fun debugSnapshot(): Pair<TrackIdentity?, Long> = Pair(baseline, lastChangeAtElapsedMs)
 
+    /**
+     * Instante da ultima transicao confiante observada (-1 = nenhuma).
+     * Consulta da vigilia retroativa do ADR 0024: ao contrario da
+     * janela backward de [isLegitimatedByTrackChange], a correlacao
+     * retroativa olha para transicoes observadas APOS o inicio do play
+     * — cobrindo a ordenacao state-first da logs-test13.
+     */
+    @Synchronized
+    fun lastConfidentChangeAtElapsedMs(): Long = lastChangeAtElapsedMs
+
     private fun confidentlyDiffers(
         a: TrackIdentity,
         b: TrackIdentity,

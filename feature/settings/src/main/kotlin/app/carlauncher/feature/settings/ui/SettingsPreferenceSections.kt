@@ -5,6 +5,7 @@ import app.carlauncher.core.model.LauncherApp
 import app.carlauncher.feature.settings.SettingsUiState
 import app.carlauncher.feature.settings.SettingsViewModel
 import app.carlauncher.feature.settings.onAccentColorChange
+import app.carlauncher.feature.settings.onAudioBindingChange
 import app.carlauncher.feature.settings.onAutoStartChange
 import app.carlauncher.feature.settings.onBtAutoPlayChange
 import app.carlauncher.feature.settings.onFontScaleChange
@@ -38,7 +39,9 @@ internal fun LazyListScope.preferenceSections(
     item {
         MediaSection(
             btAutoPlay = state.btAutoPlay,
+            audioBindingEnabled = state.audioBindingEnabled,
             onBtAutoPlayChange = viewModel::onBtAutoPlayChange,
+            onAudioBindingChange = viewModel::onAudioBindingChange,
         )
     }
     item {

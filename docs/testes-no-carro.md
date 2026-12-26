@@ -1749,3 +1749,86 @@ confirma se o canal browse traz títulos reais nesta ROM+telefone.
       pendente de design: anotar se um PINCH de zoom sozinho (sem
       arrastar) também dispara o countdown depois — decide se o zoom
       exploratório deve ou não contar como descentramento.
+
+## Rodada logs-test14 — cache de última faixa + controles habilitados sem metadados (protocolo, ADR 0022/0023)
+
+### Bateria
+
+- [ ] **🧑 TESTE CENTRAL — card na reconexão sem tocar em nada:**
+      pré-condição: ter ouvido música no carro na sessão anterior (o
+      cache precisa ter gravado algo). Ligar o carro com música pausada
+      no celular. Quando o BT conectar, observar o card SEM apertar
+      nada. Esperado: o card aparece com o título/artista da última
+      faixa ouvida — vindos do cache, não do telefone. Reportar:
+      apareceu? era a faixa certa (a última que tocou de verdade)?
+- [ ] **🧑 Controles habilitados mesmo sem metadados:** no cenário
+      acima (ou no primeiro uso, com cache ainda vazio — título
+      "Desconhecido"), os botões play/pause/next/previous NÃO podem
+      estar esmaecidos/inertes. Esperado: aspecto habilitado e
+      funcionais — o play pelo CARD retoma a música no telefone.
+      Reportar: aspecto? funcionou?
+- [ ] **🧑 Cache não inventa — troca fora do carro:** ouvir música no
+      carro, desligar, trocar de faixa/playlist no celular longe do
+      carro (fones, por exemplo) e depois ligar o carro. Esperado: o
+      card mostra a faixa VELHA do cache por alguns segundos — custo
+      documentado — e se corrige quando o metadado real chega (ou ao
+      dar play). Reportar: o que apareceu? corrigiu? incomodou?
+- [ ] **🧑 Metadados reais sempre vencem o cache:** com a música
+      tocando de verdade (metadados fluindo), o card nunca pode exibir
+      a faixa do cache no lugar da atual. Troca de faixa em reprodução
+      normal atualiza na hora.
+- [ ] **🧑 Regressão — play retoma faixa e posição certas:** o cache é
+      display-only — o play deve continuar retomando o que o TELEFONE
+      tem carregado, não o que o card mostra. Num cenário de divergência
+      (trocou fora do carro), o play traz a faixa nova e o card se
+      corrige — nunca o contrário.
+- [ ] **🧑 Regressão — fantasma de boot:** o auto-resume no connect
+      segue pausado pela defesa. O cache não pode ter enfraquecido
+      nada da defesa.
+- [ ] Conferir no `field-debug.log` as marcas novas:
+      `identidade BT: mac:...` ou `solo` — qual chave foi resolvida;
+      `cache ultima faixa: exibindo '<título>' dev=...` — cada uso do
+      cache deve corresponder a um card que o usuário viu sem metadados
+      reais. Uso de cache COM metadados reais fluindo é bug, reportar.
+- [ ] Observação de identidade: anotar quantos dispositivos estão
+      pareados na unidade — se mais de um, a chave será `solo` e a
+      resolução fina por perfil vira candidata a refinamento.
+
+## Rodada logs-test14 — áudio: binding de plays tolerados + retomada retroativa (protocolo, ADR 0024)
+
+### Bateria
+
+- [ ] **🧑 TESTE CENTRAL — música escolhida no celular sai som sozinha:**
+      ligar o carro com música pausada; quando o BT conectar, pegar o
+      celular e tocar numa música DIFERENTE da pausada. Esperado: a
+      música sai pelos alto-falantes SOZINHA em alguns segundos, sem
+      tocar em nada na unidade — antes exigia play/pause manual no
+      volante. Reportar: saiu som? quanto demorou? houve algum soluço?
+- [ ] **🧑 Meio da sessão:** com o carro já ligado há minutos, pausar a
+      música e depois escolher outra faixa no celular. Esperado: som
+      imediato/curto delay, sem intervenção na unidade.
+- [ ] **🧑 Mesma faixa pausada (limite documentado):** retomar a MESMA
+      música pelo celular dentro da janela de boot: pode ser pausada
+      uma vez pela defesa — o segundo toque deve sobreviver E sair som.
+      Reportar se algo pior acontecer.
+- [ ] **🧑 Regressão crítica — fantasma não pode ganhar voz:** se o
+      telefone auto-retomar sozinho no connect (sem nenhum toque), a
+      música NÃO pode tocar — a defesa pausa e o fantasma não recebe
+      binding. Ouvir atentamente o boot: qualquer música iniciando
+      sozinha audível é regressão grave, reportar com o horário.
+- [ ] **🧑 Regressão — pausa respeitada:** pausar no celular ou no
+      volante e confirmar que a música NÃO volta sozinha nunca. Um
+      pause desfeito espontaneamente é a corrida documentada do ADR —
+      reportar se acontecer mais de uma vez.
+- [ ] **🧑 Regressão — zumbi autônomo:** o NEXT autônomo segue único por
+      episódio e sem loop; música saudável nunca pula faixa sozinha.
+- [ ] **🧑 Kill-switch:** se qualquer comportamento incomodar, desligar
+      "Ativar som do Bluetooth automaticamente" em Config — o
+      comportamento deve voltar a ser exatamente o de antes (som só após
+      tecla manual). Reportar se o toggle não reverter de fato.
+- [ ] Conferir no `field-debug.log` as marcas novas: `audio binding:
+      play() de binding enviado` — cada uma deve corresponder a um play
+      que VOCÊ iniciou no celular; `audio binding: play() de retomada
+      retroativa enviado` — deve aparecer só quando a defesa pausou um
+      play que era seu. Marca sem play correspondente, ou colada em
+      fantasma, é o sinal de falha que decide a reversão.

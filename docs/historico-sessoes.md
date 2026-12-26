@@ -10,6 +10,83 @@
 > **No início de cada sessão:** ler este arquivo antes de mergulhar nos
 > documentos detalhados.
 
+## 2026-12-25 — Forense logs-test13: cache por dispositivo BT, controles por canPlay, vinculação de áudio
+
+**Commits:** `9ca2a33` fix(media) · `44f2e7f` docs(media) · `c4500a1` chore baseline.
+
+### O que foi feito
+
+O usuário rodou a logs-test13 em campo e reportou três achados. A
+forense dos logs (evidência em `docs/specs/logs-test13/`) confirmou
+dois e **corrigiu** o terceiro — e todas as correções foram
+implementadas, verificadas e commitadas nesta sessão:
+
+- **ADR 0022 — emersão por ação de play.** Achado confirmado: o card
+  nascia `Empty` com botões inertes esmaecidos apesar de o volante
+  funcionar — o seletor exigia metadados úteis para sessão
+  PAUSED/STOPPED, mas a sessão AVRCP da TS18 é plenamente controlável
+  sem título (a escudo faz proxy das teclas independente do card).
+  `MediaSessionSnapshot` ganhou `canPlay`; a regra 3 passa a emerger
+  sessão com ação de play mesmo sem metadados.
+- **ADR 0023 — cache da última faixa por dispositivo BT.** Achado
+  confirmado e agravado: o fallback de fila do ADR 0018 é
+  estruturalmente morto nesta ROM — todas as 6 leituras `fila np:` dos
+  dois ciclos de boot mostram `n=0` ou o placeholder `"Not Provided"`
+  dentro dos próprios itens. Título real nunca passa pelo canal de
+  browse vendor. Solução (sugerida pelo usuário): `LastTrackStore`
+  (SharedPreferences+JSON, recência, máx 8 dispositivos) +
+  `BtDeviceIdentity` (endereço do dispositivo pareado, permissão
+  legada `BLUETOOTH` adicionada — necessária em API 29). Cadeia de
+  display: direto → fila → persistido. **Invariante crítica**: o cache
+  NUNCA alimenta legitimidade/zumbi/decisão de transporte — canais
+  separados (`observeTrackIdentity` no guarda, alimentado só com dados
+  genuínos; zumbi com duração crua). Permissão de teste: sem
+  Robolectric no projeto, o store não tem teste de unidade.
+- **ADR 0024 — vinculação automática do áudio BT.** O achado 3 foi
+  **corrigido pela forense antes da implementação**: a legitimidade
+  phone-side NUNCA disparou no campo (zero marcas `boot: play
+  legitimado`) — os metadados da faixa nova chegam 9-12 ms DEPOIS do
+  PLAYING (ordenação state-first), fora da janela backward de 5 s. O
+  que salvou as músicas do usuário foi o disparo único da defesa já
+  gasto pelo fantasma. E o silêncio é o sink passivo documentado da
+  TS18: só comando de transporte AVRCP vincula o caminho do MCU —
+  impossível detectar silêncio (estados bit-idênticos: `a2dp=off`
+  sempre, saídas sempre `1,2,4`). Desenho aprovado pelo usuário com
+  exigência de reversão fácil documentada: todo PLAYING tolerado pela
+  defesa recebe `play()` de binding (no-op phone-side, abre o MCU);
+  episódio pausado pela defesa que revela troca confiante de faixa em
+  4 s é retomado retroativamente (janela forward-only — troca velha de
+  episódio anterior não revoga nada). Supressão unificada: defesa de
+  boot E proteções de cauda (TTS/HOME) registram — sem isso o binding
+  anularia o pause da proteção. Kill-switch `audioBindingEnabled` em
+  Config → Mídia, default ligado, no backup de configurações. O ADR
+  documenta a reversão passo a passo.
+
+### Descobertas além do escopo
+
+- **Bug de adoção na política de binding** — pego pelos testes JVM, não
+  em campo: o reset por troca de pacote disparava também na adoção
+  inicial (null → primeiro pacote), apagando supressão registrada antes
+  da primeira avaliação — exatamente o caso do fantasma de boot, pausado
+  no mesmo enforce que a primeira avaliação. Fix: reset só em troca de
+  pacote já estabelecido.
+- Propagação pause→STOPPED medida: ~3,3 s nos dois ciclos — comandos
+  próximos (pause+play da retomada) não chegam como rajada ao telefone.
+
+### Aberto para as próximas sessões
+
+- **🧑 logs-test14** (protocolo em `docs/testes-no-carro.md`): validar
+  as três correções — card com metadados do cache no connect; controles
+  nunca esmaecidos com play disponível; música phone-side audível sem
+  intervenção nos cenários do protocolo (faixa diferente com defesa
+  gasta/não gasta, meio de sessão); retomada retroativa; regressão do
+  fantasma inalterada; **teste do kill-switch** (desligar, repetir o
+  cenário de faixa diferente — silêncio esperado — religar). O usuário
+  decide depois do campo se a vinculação fica ou é revertida (ADR 0024
+  §reversão).
+- Pendente de sempre: mesma faixa pausada phone-side segue
+  indistinguível do fantasma — limite fundamental, documentado.
+
 ## 2026-12-24 — Zumbi autônomo com histerese; legitimidade phone-side por troca de faixa
 
 **Commits:** `57d3652` feat(media) · `b8196a9` docs(media) · `3fd12f7` chore baseline · `2b75ca7` feat(mapa) · `075e8c1` docs(mapa) · `6c4a331` chore baseline.
